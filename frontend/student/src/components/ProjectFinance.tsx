@@ -1,4 +1,3 @@
-import { PurchaseAssistant } from "./PurchaseAssistant";
 import { Link } from "@tanstack/react-router";
 import { useProjectWorkspace } from "@/lib/projectWorkspace";
 import { useFinanceEditor } from "../../../../shared/project-work/useFinanceEditor";
@@ -258,20 +257,6 @@ function FinanceForms({ finance }: { finance: FinanceClient }) {
           Save part
         </Button>
       </section>
-      <PurchaseAssistant
-        finance={finance}
-        onApply={(draft) => {
-          f.startNewExpense();
-          f.setExpense({
-            bomItemId: draft.bomItemId,
-            label: draft.label,
-            quantity: draft.quantity === null ? "" : String(draft.quantity),
-            unitPrice: draft.unitPrice ?? "",
-            sellerName: draft.sellerName,
-            purchasedOn: draft.purchasedOn,
-          });
-        }}
-      />
       <section className="insight-paper grid gap-4">
         <h2>Record purchase</h2>
         <label>

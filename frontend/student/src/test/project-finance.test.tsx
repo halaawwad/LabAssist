@@ -28,7 +28,6 @@ const fake = (save = vi.fn(async () => true)): FinanceClient => ({
   loading: false,
   saving: false,
   reload: vi.fn(async () => data),
-  assistantRequest: vi.fn(),
   save,
 });
 describe("shared project finance drafts", () => {

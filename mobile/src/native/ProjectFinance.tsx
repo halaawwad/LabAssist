@@ -1,4 +1,3 @@
-import { PurchaseAssistant } from "./PurchaseAssistant";
 import { router } from "./router";
 import { View } from "react-native";
 import { AppText, Button } from "@/components";
@@ -258,20 +257,6 @@ function FinanceForms({ finance }: { finance: FinanceClient }) {
           onPress={() => void f.saveBom()}
         />
       </Panel>
-      <PurchaseAssistant
-        finance={finance}
-        onApply={(draft) => {
-          f.startNewExpense();
-          f.setExpense({
-            bomItemId: draft.bomItemId,
-            label: draft.label,
-            quantity: draft.quantity === null ? "" : String(draft.quantity),
-            unitPrice: draft.unitPrice ?? "",
-            sellerName: draft.sellerName,
-            purchasedOn: draft.purchasedOn,
-          });
-        }}
-      />
       <Panel title={copy("Record purchase", "تسجيل شراء")}>
         <SegmentedControl
           accessibilityLabel={copy("Purchased part", "القطعة المشتراة")}

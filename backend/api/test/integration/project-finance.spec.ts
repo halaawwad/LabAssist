@@ -1,4 +1,3 @@
-import { PurchaseAIProvider } from "../../src/project-finance/purchase-ai.provider";
 import { overlap, freshQuery } from "../helpers/concurrent";
 import "reflect-metadata";
 import { Test } from "@nestjs/testing";
@@ -27,20 +26,6 @@ describe("Sprint 2B project finance", () => {
     if (!process.env.DATABASE_URL?.includes("_test"))
       throw Error("Disposable test database required");
     const mod = await Test.createTestingModule({ imports: [AppModule] })
-      .overrideProvider(PurchaseAIProvider)
-      .useValue({
-        extract: async () => ({
-          name: "Resistor",
-          quantity: 2,
-          amount: "4",
-          basis: "unit",
-          currency: "ILS",
-          seller: null,
-          date: null,
-          itemCount: 1,
-        }),
-        transcribe: async () => "اشتريت مقاومتين سعر الواحدة 4 شيكل",
-      })
       .overrideProvider(Mailer)
       .useValue({ send: async () => {} })
       .compile();
@@ -410,34 +395,6 @@ describe("Sprint 2B project finance", () => {
     expect(
       await freshQuery("SELECT id FROM labassist_student.files WHERE id=$1", [file.id]),
     ).toEqual([{ id: file.id }]);
-  });
-  it("previews and transcribes without saving or exposing another team", async () => {
-    const before = await freshQuery(
-      "SELECT count(*)::int AS n FROM labassist_student.project_expenses WHERE project_id=$1",
-      [pid],
-    );
-    await call("post", "/purchase-assistant/preview", "c", { text: "purchase" }).expect(404);
-    await call("post", "/purchase-assistant/preview", "sup", { text: "purchase" }).expect(403);
-    const preview = await call("post", "/purchase-assistant/preview", "a", {
-      text: "اشتريت مقاومتين سعر الواحدة 4 شيكل",
-    }).expect(201);
-    expect(preview.body).toMatchObject({
-      label: "Resistor",
-      quantity: 2,
-      unitPrice: "4",
-      canApply: true,
-    });
-    const audio = await call("post", "/purchase-assistant/transcribe", "a", {
-      content: Buffer.from("test audio bytes").toString("base64"),
-      format: "webm",
-    }).expect(201);
-    expect(audio.body.transcript).toContain("مقاومتين");
-    expect(
-      await freshQuery(
-        "SELECT count(*)::int AS n FROM labassist_student.project_expenses WHERE project_id=$1",
-        [pid],
-      ),
-    ).toEqual(before);
   });
   it("documents finance contracts and makes archived projects read-only", async () => {
     const docs = (await request(app.getHttpServer()).get("/docs-json").expect(200)).body;
