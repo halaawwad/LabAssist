@@ -362,46 +362,39 @@ describe("Sprint 2B project finance", () => {
       )[0].spent,
     ).toBe("1.00");
   });
-  it("uploads real PDF bytes, links an owned receipt and restricts downloading", async () => {
-    const pdf = Buffer.from(
-      "%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF",
-    );
-    const uploaded = await call("post", "/receipts", "a", {
-      name: "receipt.pdf",
-      content: pdf.toString("base64"),
-    }).expect(201);
-    const purchase = await call("post", "/expenses", "a", {
+  it("rejects removed receipt routes and new attachment fields while preserving legacy file references", async () => {
+    await call("post", "/receipts", "a", { name: "receipt.pdf", content: "JVBERg==" }).expect(404);
+    await call("get", "/receipts/" + randomUUID(), "a").expect(404);
+    const [file] = await db.$queryRaw<
+      { id: string }[]
+    >`INSERT INTO labassist_student.files(uploaded_by,storage_key,original_name,mime_type,byte_size,status) VALUES(${ids.a}::uuid,${"legacy/" + randomUUID()},'legacy.pdf','application/pdf',1,'READY') RETURNING id`;
+    const body = {
       requestKey: randomUUID(),
       purchasedOn: "2026-11-01",
-      sellerName: "Receipt shop",
-      receiptFileId: uploaded.body.id,
-      lines: [{ label: "Receipt purchase", quantity: 1, unitPrice: "2.00" }],
-    }).expect(201);
+      sellerName: "Legacy",
+      receiptFileId: file.id,
+      lines: [{ label: "Legacy expense", quantity: 1, unitPrice: "2.00" }],
+    };
+    await call("post", "/expenses", "a", body).expect(400);
+    const [old] = await db.$queryRaw<
+      { id: string }[]
+    >`SELECT labassist_student.record_project_expense(${ids.a}::uuid,${pid}::uuid,${body.requestKey}::uuid,'2026-11-01'::date,'Legacy',${JSON.stringify(body.lines.map((l) => ({ label: l.label, quantity: l.quantity, unit_price: Number(l.unitPrice) })))}::jsonb,${file.id}::uuid) AS id`;
     expect(
-      (await call("get", "/finance", "b")).body.expenses.find((e: any) => e.id === purchase.body.id)
-        .receiptFileId,
-    ).toBe(uploaded.body.id);
-    const download = await call("get", "/receipts/" + uploaded.body.id, "b").expect(200);
-    expect(download.headers["content-type"]).toContain("application/pdf");
-    expect(Buffer.from(download.body).equals(pdf)).toBe(true);
-    await call("get", "/receipts/" + uploaded.body.id, "c").expect(404);
-    await call("get", "/receipts/" + uploaded.body.id, "sup").expect(403);
-    await call("post", "/receipts", "c", {
-      name: "foreign.pdf",
-      content: pdf.toString("base64"),
-    }).expect(404);
-    await call("post", "/receipts", "sup", {
-      name: "foreign.pdf",
-      content: pdf.toString("base64"),
-    }).expect(403);
-    await call("post", "/receipts", "a", {
-      name: "large.pdf",
-      content: Buffer.alloc(1048577, 1).toString("base64"),
-    }).expect(400);
-    await call("post", "/receipts", "a", {
-      name: "fake.pdf",
-      content: Buffer.from("<html>fake</html>").toString("base64"),
-    }).expect(400);
+      (await call("get", "/finance")).body.expenses.find((e: any) => e.id === old.id).receiptFileId,
+    ).toBe(file.id);
+    await call("post", "/expenses/" + old.id + "/void", "a", {
+      expectedRevision: 1,
+      reason: "Preserve old history",
+    }).expect(200);
+    expect(
+      await freshQuery(
+        "SELECT receipt_file_id FROM labassist_student.project_expenses WHERE id=$1",
+        [old.id],
+      ),
+    ).toEqual([{ receipt_file_id: file.id }]);
+    expect(
+      await freshQuery("SELECT id FROM labassist_student.files WHERE id=$1", [file.id]),
+    ).toEqual([{ id: file.id }]);
   });
   it("documents finance contracts and makes archived projects read-only", async () => {
     const docs = (await request(app.getHttpServer()).get("/docs-json").expect(200)).body;

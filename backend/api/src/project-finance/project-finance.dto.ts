@@ -55,7 +55,6 @@ export class ExpenseDto {
   requestKey!: string;
   @ApiProperty() @Matches(/^\d{4}-\d{2}-\d{2}$/) @IsISO8601({ strict: true }) purchasedOn!: string;
   @ApiProperty() @IsString() @MaxLength(240) sellerName!: string;
-  @ApiPropertyOptional() @ValidateIf((_, v) => v !== undefined) @IsUUID() receiptFileId?: string;
   @ApiProperty({ type: [ExpenseLineDto] })
   @IsArray()
   @ArrayMinSize(1)
@@ -67,13 +66,4 @@ export class ExpenseDto {
 export class VoidExpenseDto {
   @ApiProperty() @IsInt() @Min(0) expectedRevision!: number;
   @ApiProperty() @Matches(/\S/u) @MaxLength(2000) reason!: string;
-}
-
-export class ReceiptDto {
-  @ApiProperty() @IsString() @MaxLength(200) @Matches(/\S/) name!: string;
-  @ApiProperty({ description: "Base64 PDF, PNG or JPEG, maximum 1 MiB decoded" })
-  @IsString()
-  @MaxLength(1398104)
-  @Matches(/^[A-Za-z0-9+/]+={0,2}$/)
-  content!: string;
 }

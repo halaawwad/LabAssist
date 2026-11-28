@@ -20,7 +20,6 @@ export type ExpenseInput = {
   requestKey: string;
   purchasedOn: string;
   sellerName: string;
-  receiptFileId?: string;
   lines: ExpenseLineInput[];
 };
 export type ProjectBudget = {
