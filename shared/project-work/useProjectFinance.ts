@@ -60,6 +60,18 @@ export function useProjectFinance(
       setSaving(false);
     }
   }
+  async function assistantRequest<T>(path: string, body: unknown): Promise<T> {
+    if (!client || !projectId || !current?.data || current.data.readOnly)
+      throw new Error("No active project");
+    const version = request.current;
+    const result = await client.authorizedRequest<T>(
+      "/projects/" + projectId + "/purchase-assistant/" + path,
+      "POST",
+      body,
+    );
+    if (request.current !== version) throw new Error("Project changed");
+    return result;
+  }
   return {
     data: current?.data ?? null,
     error: current?.error ?? null,
@@ -67,6 +79,7 @@ export function useProjectFinance(
     saving,
     reload,
     save,
+    assistantRequest,
   };
 }
 export type FinanceClient = ReturnType<typeof useProjectFinance>;
