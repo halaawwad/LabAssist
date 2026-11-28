@@ -1,3 +1,4 @@
+import { ProjectAnalysis } from "@/components/ProjectAnalysis";
 import { ProjectWorkspaceStatus } from "@/components/ProjectWorkspaceStatus";
 import { ProjectIssueEditor } from "@/components/ProjectIssueEditor";
 import { ProjectMetricArt } from "@/components/ProjectMetricArt";
@@ -417,6 +418,8 @@ function ProjectPage() {
               </section>
             </TabsContent>
             <TabsContent value="components" className="project-tab-panel">
+              <ProjectAnalysis projectId={workspace.project?.id} />
+              {!workspace.live && <>
               <div className="components-workspace-grid">
                 <section className="insight-paper">
                   <div className="insight-section-heading">
@@ -513,6 +516,7 @@ function ProjectPage() {
                   ))}
                 </div>
               </section>
+              </>}
             </TabsContent>
             <TabsContent value="reports" className="project-tab-panel">
               <div className="project-reports-grid">

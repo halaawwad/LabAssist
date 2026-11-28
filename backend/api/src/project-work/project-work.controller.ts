@@ -3,7 +3,7 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from "@nestjs/swagger";
 import { SessionGuard } from "../auth/guards/session.guard";
 import { Actor } from "../common/security/identity";
 import { ProjectWorkService } from "./project-work.service";
-import { CreateProjectIssueDto, CreateProjectTaskDto, ProjectDetailsDto, UpdateProjectIssueDto, UpdateProjectTaskDto } from "./project-work.dto";
+import { CreateProjectIssueDto, CreateProjectTaskDto, ProjectDetailsDto, SaveBomSuggestionsDto, UpdateBomItemDto, UpdateProjectIssueDto, UpdateProjectTaskDto } from "./project-work.dto";
 @ApiTags("Project work")
 @ApiBearerAuth()
 @UseGuards(SessionGuard)
@@ -37,6 +37,13 @@ export class ProjectWorkController {
   ) {
     return this.work.updateDetails(req.actor, id, input);
   }
+
+  @Get(":id/bom")
+  bom(@Req() req: { actor: Actor }, @Param("id", ParseUUIDPipe) id: string) { return this.work.bom(req.actor, id); }
+  @Patch(":id/bom/:itemId")
+  updateBom(@Req() req: { actor: Actor }, @Param("id", ParseUUIDPipe) id: string, @Param("itemId", ParseUUIDPipe) itemId: string, @Body() input: UpdateBomItemDto) { return this.work.updateBomItem(req.actor, id, itemId, input); }
+  @Post(":id/bom/suggestions")
+  saveBom(@Req() req: { actor: Actor }, @Param("id", ParseUUIDPipe) id: string, @Body() input: SaveBomSuggestionsDto) { return this.work.saveBomSuggestions(req.actor, id, input); }
 
   @Post(":id/tasks")
   createTask(
