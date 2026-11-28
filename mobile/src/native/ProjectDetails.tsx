@@ -1,5 +1,6 @@
 import { LiveBudgetSummary, LiveFinancePanel } from "./ProjectFinance";
 import { LiveTaskForm, NativeProjectIssue } from "./ProjectWorkForms";
+import { LiveProjectAnalysis } from "./ProjectAnalysis";
 import { MobileInput as TextInput } from "@/components/MobileInput";
 import { Disclosure } from "@/components/Disclosure";
 import { TouchTarget as Pressable } from "@/components/TouchTarget";
@@ -350,7 +351,12 @@ export function ReferenceProject({ initial = "Overview" }: { initial?: string })
             </AppText>
           </Panel>
         ))}
-      {tab === "Components" && (workspace.liveMode ? <LiveFinancePanel /> : (
+      {tab === "Components" && (workspace.liveMode ? (
+        <>
+          <LiveProjectAnalysis />
+          <LiveFinancePanel />
+        </>
+      ) : (
         <>
           <Panel title={copy("Build readiness", "جاهزية البناء")}>
             <Ring value={40} />
