@@ -27,9 +27,13 @@ export function usePurchaseAssistant(finance: FinanceClient) {
       if (epoch.current === version) accept(value);
     } catch (e) {
       setError(
-        e instanceof ApiError && (e.status === 429 || e.status === 503)
-          ? "AI unavailable or free quota reached. Retry later or enter manually. / الخدمة غير متاحة أو انتهت الحصة المجانية."
-          : "Could not analyse the purchase. Edit the text or enter manually. / تعذّر التحليل؛ عدّل النص أو أدخل يدويًا.",
+        path === "transcribe" && e instanceof ApiError && e.status !== 429
+          ? "Could not understand the recording. Check Arabic/English selection, record again or type. / لم نفهم التسجيل؛ تأكدي من اختيار اللغة أو اكتبي النص."
+          : e instanceof ApiError && e.status === 429
+            ? "AI rate/quota limit reached. Wait briefly, then retry or enter manually. / وصلنا حد الطلبات؛ انتظري قليلًا ثم أعيدي المحاولة."
+            : e instanceof ApiError && e.status === 503
+              ? "AI temporarily unavailable. Retry later or enter manually. / خدمة الذكاء الاصطناعي غير متاحة مؤقتًا."
+              : "Could not analyse the purchase. Edit the text or enter manually. / تعذّر التحليل؛ عدّل النص أو أدخل يدويًا.",
       );
     } finally {
       active.current = false;
@@ -42,9 +46,25 @@ export function usePurchaseAssistant(finance: FinanceClient) {
     draft,
     busy,
     error,
-    analyse: () => run<PurchaseDraft>("preview", { text }, setDraft),
-    transcribe: (content: string, format: string) =>
-      run<{ transcript: string }>("transcribe", { content, format }, (value) =>
+    clearDraft: () => setDraft(null),
+    analyse: () =>
+      run<PurchaseDraft>("preview", { text }, (value) => {
+        if (
+          !value.label ||
+          (value.quantity === null &&
+            value.unitPrice === null &&
+            !value.lines?.some((line) => line.quantity !== null || line.unitPrice !== null))
+        ) {
+          setDraft(null);
+          setError(
+            "Purchase is unclear. Edit the transcript or record again, including the item, quantity and price. / الشراء مش واضح؛ عدّلي النص أو أعيدي التسجيل مع اسم القطعة والكمية والسعر.",
+          );
+          return;
+        }
+        setDraft(value);
+      }),
+    transcribe: (content: string, format: string, language: "ar" | "en" = "ar") =>
+      run<{ transcript: string }>("transcribe", { content, format, language }, (value) =>
         setText(value.transcript),
       ),
   };

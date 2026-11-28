@@ -1,3 +1,4 @@
+import type { PurchaseDraft } from "../../../../shared/contracts/purchase-assistant";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { describe, it, expect, vi } from "vitest";
 import { useFinanceEditor } from "../../../../shared/project-work/useFinanceEditor";
@@ -141,4 +142,54 @@ describe("shared project finance drafts", () => {
     });
     expect(result.current.data?.projectId).toBe("second");
   });
+});
+
+it("saves all reviewed lines directly, reuses its key on an uncertain retry and prevents a second confirmed save", async () => {
+  const save = vi.fn().mockResolvedValueOnce(false).mockResolvedValue(true),
+    finance = fake(save);
+  const { result } = renderHook(() => useFinanceEditor(finance));
+  const draft = {
+    canApply: true,
+    label: "A,B",
+    quantity: null,
+    unitPrice: null,
+    currency: "ILS",
+    sellerName: "Shop",
+    purchasedOn: "2026-11-28",
+    lines: [
+      { label: "A", quantity: 1, unitPrice: "70.00", currency: "ILS", bomItemId: "" },
+      { label: "B", quantity: 1, unitPrice: "60.00", currency: "ILS", bomItemId: "" },
+    ],
+  } as PurchaseDraft;
+  await act(async () => {
+    expect(await result.current.saveReviewedPurchase(draft)).toBe(false);
+  });
+  await act(async () => {
+    expect(await result.current.saveReviewedPurchase(draft)).toBe(true);
+  });
+  await act(async () => {
+    expect(await result.current.saveReviewedPurchase(draft)).toBe(true);
+  });
+  expect(save).toHaveBeenCalledTimes(2);
+  const first = save.mock.calls[0] as [string, string, { requestKey: string; lines: unknown[] }],
+    second = save.mock.calls[1] as typeof first;
+  expect(first[2].lines).toHaveLength(2);
+  expect(first[2].requestKey).toBe(second[2].requestKey);
+});
+it("does not directly save a review with incomplete line details", async () => {
+  const save = vi.fn(),
+    finance = fake(save);
+  const { result } = renderHook(() => useFinanceEditor(finance));
+  await act(async () => {
+    expect(
+      await result.current.saveReviewedPurchase({
+        canApply: true,
+        label: "A",
+        quantity: null,
+        unitPrice: "2.00",
+        currency: "ILS",
+      } as PurchaseDraft),
+    ).toBe(false);
+  });
+  expect(save).not.toHaveBeenCalled();
 });

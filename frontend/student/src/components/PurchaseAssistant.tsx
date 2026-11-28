@@ -1,3 +1,4 @@
+import { useReviewedPurchaseSave } from "../../../../shared/project-work/useReviewedPurchaseSave";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "./ui/button";
 import { usePurchaseAssistant } from "../../../../shared/project-work/usePurchaseAssistant";
@@ -10,8 +11,10 @@ export function PurchaseAssistant({
   finance: FinanceClient;
   onApply: (draft: PurchaseDraft) => void;
 }) {
+  const reviewedSave = useReviewedPurchaseSave(finance);
   const ai = usePurchaseAssistant(finance);
   const [recording, setRecording] = useState(false),
+    [language, setLanguage] = useState<"ar" | "en">("ar"),
     [preparing, setPreparing] = useState(false),
     [micError, setMicError] = useState("");
   const recorder = useRef<MediaRecorder | null>(null),
@@ -67,6 +70,7 @@ export function PurchaseAssistant({
             void ai.transcribe(
               String(reader.result).split(",")[1] ?? "",
               rec.mimeType.includes("mp4") ? "mp4" : "webm",
+              language,
             );
         };
         reader.readAsDataURL(blob);
@@ -89,13 +93,46 @@ export function PurchaseAssistant({
       if (alive.current) setPreparing(false);
     }
   }
+  async function saveDraft() {
+    if (!ai.draft) return;
+    setMicError("");
+    try {
+      const saved = await reviewedSave.save(ai.draft);
+      if (saved) ai.clearDraft();
+      else
+        setMicError(
+          "Could not save. The review is preserved; retry after checking the connection. / تعذّر الحفظ؛ الملخص محفوظ للمحاولة مجددًا.",
+        );
+    } catch {
+      setMicError(
+        "Could not save. Reload and retry; your review has not been cleared. / تعذّر الحفظ؛ أعيدي التحميل والمحاولة.",
+      );
+    }
+  }
+
   return (
     <section className="insight-paper grid gap-3">
       <h2>Purchase assistant · مساعد الشراء</h2>
       <p>
-        Say what you bought, the quantity and price. Review the text and draft before saving. Audio
-        and purchase text are sent to Groq for analysis.
+        Choose Arabic or English and say what you bought, the quantity and price. For mixed
+        Arabic/English speech, choose Arabic. Review the text and draft before saving. Audio and
+        purchase text are sent to Groq for analysis.
       </p>
+      <label className="grid gap-2">
+        Recording language
+        <select
+          aria-label="Recording language"
+          value={language}
+          disabled={recording || preparing || ai.busy}
+          onChange={(e) => {
+            setLanguage(e.target.value as "ar" | "en");
+            ai.setText(ai.text);
+          }}
+        >
+          <option value="ar">العربية</option>
+          <option value="en">English</option>
+        </select>
+      </label>
       <Button
         variant="outline"
         disabled={preparing || ai.busy || finance.saving || !!finance.data?.readOnly}
@@ -124,13 +161,16 @@ export function PurchaseAssistant({
       >
         {ai.busy ? "Analysing…" : "Analyse purchase"}
       </Button>
+      {reviewedSave.saved && <p role="status">Purchase recorded.</p>}
       {ai.draft && (
         <div className="grid gap-2 rounded-xl border border-border p-4">
           <strong>Review purchase · راجع الشراء</strong>
-          <p>
-            {ai.draft.label || "Item not clear"} · Quantity: {ai.draft.quantity ?? "—"} · Unit
-            price: {ai.draft.unitPrice ?? "—"} {ai.draft.currency ?? finance.data?.budget?.currency}
-          </p>
+          {(ai.draft.lines?.length ? ai.draft.lines : [ai.draft]).map((line, index) => (
+            <p key={index}>
+              {line.label || "Item not clear"} · Quantity: {line.quantity ?? "—"} · Unit price:{" "}
+              {line.unitPrice ?? "—"} {line.currency ?? finance.data?.budget?.currency}
+            </p>
+          ))}
           <p>
             {ai.draft.bomItemId
               ? "Matched to a project part."
@@ -142,18 +182,30 @@ export function PurchaseAssistant({
           <p>
             {ai.draft.sellerName} · {ai.draft.purchasedOn}
           </p>
-          {ai.draft.questions.map((q) => (
-            <p key={q} role="alert">
+          {ai.draft.questions.map((q, index) => (
+            <p key={index} role="alert">
               {q}
             </p>
           ))}
           <Button
-            disabled={!ai.draft.canApply || finance.saving}
-            onClick={() => onApply(ai.draft!)}
+            aria-label="Save reviewed purchase"
+            disabled={
+              !ai.draft.canApply ||
+              finance.saving ||
+              (ai.draft.lines?.length ? ai.draft.lines : [ai.draft]).some(
+                (l) => l.quantity === null || l.unitPrice === null,
+              )
+            }
+            onClick={() => void saveDraft()}
           >
-            Use in purchase form
+            {finance.saving ? "Saving…" : "Save purchase"}
           </Button>
-          <p>Nothing is saved yet. Check the form below, then press Save purchase.</p>
+          {(ai.draft.lines?.length ?? 1) === 1 && (
+            <Button variant="ghost" disabled={finance.saving} onClick={() => onApply(ai.draft!)}>
+              Edit details manually
+            </Button>
+          )}
+          <p>Review all items and the total, then press Save purchase once.</p>
         </div>
       )}
     </section>

@@ -59,3 +59,19 @@ it("preserves input and shows the manual fallback when free limits are reached",
   expect(result.current.error).toContain("quota");
   expect(finance.save).not.toHaveBeenCalled();
 });
+
+it("shows one useful correction prompt instead of an empty purchase review", async () => {
+  const finance = fake(
+    vi
+      .fn()
+      .mockResolvedValue({ ...draft, label: "", quantity: null, unitPrice: null, canApply: false }),
+  );
+  const { result } = renderHook(() => usePurchaseAssistant(finance));
+  act(() => result.current.setText("راز باري باي بشري شاكت"));
+  await act(async () => {
+    await result.current.analyse();
+  });
+  expect(result.current.draft).toBeNull();
+  expect(result.current.error).toContain("Purchase is unclear");
+  expect(finance.save).not.toHaveBeenCalled();
+});
