@@ -75,3 +75,28 @@ it("shows two items for 15 as total 15 and unit price 7.50", () => {
     total: "15.00",
   });
 });
+
+it("preserves every purchased item and sums multi-item totals exactly", () => {
+  const d = parse({
+    items: [
+      { ...raw, name: "Transistor", quantity: 1, amount: "70", basis: "total" },
+      { ...raw, name: "Arduino", quantity: 1, amount: "60", basis: "total" },
+      { ...raw, name: "Raspberry Pi", quantity: 1, amount: "190", basis: "total" },
+    ],
+    seller: null,
+    date: null,
+  });
+  expect(d.lines).toHaveLength(3);
+  expect(d.total).toBe("320.00");
+  expect(d.canApply).toBe(true);
+});
+it("blocks a mixed-currency purchase without converting or hiding an item", () => {
+  const d = parse({
+    items: [{ ...raw }, { ...raw, name: "Arduino", currency: "USD" }],
+    seller: null,
+    date: null,
+  });
+  expect(d.lines).toHaveLength(2);
+  expect(d.total).toBeNull();
+  expect(d.canApply).toBe(false);
+});

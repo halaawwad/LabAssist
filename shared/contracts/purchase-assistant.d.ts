@@ -1,4 +1,12 @@
+export type PurchaseDraftLine = {
+  label: string;
+  quantity: number | null;
+  unitPrice: string | null;
+  currency: string | null;
+  bomItemId: string;
+};
 export type PurchaseDraft = {
+  lines?: PurchaseDraftLine[];
   total: string | null;
   transcript: string;
   label: string;

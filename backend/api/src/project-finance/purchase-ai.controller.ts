@@ -1,7 +1,7 @@
 import { Body, Controller, Param, ParseUUIDPipe, Post, Req, UseGuards } from "@nestjs/common";
-import { ApiBearerAuth, ApiProperty, ApiTags } from "@nestjs/swagger";
+import { ApiBearerAuth, ApiProperty, ApiPropertyOptional, ApiTags } from "@nestjs/swagger";
 import { Throttle } from "@nestjs/throttler";
-import { IsString, MaxLength, Matches, IsIn } from "class-validator";
+import { IsString, MaxLength, Matches, IsIn, IsOptional } from "class-validator";
 import { Actor } from "../common/security/identity";
 import { SessionGuard } from "../auth/guards/session.guard";
 import { PurchaseAIService } from "./purchase-ai.service";
@@ -9,6 +9,10 @@ export class PurchaseTextDto {
   @ApiProperty() @IsString() @MaxLength(2000) @Matches(/\S/) text!: string;
 }
 export class PurchaseAudioDto {
+  @ApiPropertyOptional({ enum: ["ar", "en"], default: "ar" })
+  @IsOptional()
+  @IsIn(["ar", "en"])
+  language?: "ar" | "en";
   @ApiProperty()
   @IsString()
   @MaxLength(5592408)
@@ -35,6 +39,6 @@ export class PurchaseAIController {
     @Param("projectId", ParseUUIDPipe) id: string,
     @Body() b: PurchaseAudioDto,
   ) {
-    return this.ai.transcribe(r.actor, id, b.content, b.format);
+    return this.ai.transcribe(r.actor, id, b.content, b.format, b.language ?? "ar");
   }
 }

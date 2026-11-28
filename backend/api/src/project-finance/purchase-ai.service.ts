@@ -1,3 +1,4 @@
+import { verifiedPrice } from "./purchase-evidence";
 import {
   BadRequestException,
   ForbiddenException,
@@ -9,7 +10,7 @@ import { Actor } from "../common/security/identity";
 import { ProjectFinanceService } from "./project-finance.service";
 import { PurchaseAIProvider } from "./purchase-ai.provider";
 const money = /^(0|[1-9]\d{0,11})(\.\d{1,2})?$/;
-export function purchaseDraft(
+function singlePurchaseDraft(
   raw: any,
   transcript: string,
   budgetCurrency: string,
@@ -93,6 +94,57 @@ export function purchaseDraft(
     questions,
   };
 }
+export function purchaseDraft(
+  raw: any,
+  transcript: string,
+  budgetCurrency: string,
+  today: string,
+  bom: { id: string; name: string }[],
+) {
+  const sources = Array.isArray(raw?.items) ? raw.items : null;
+  if (sources && (!sources.length || sources.length > 10))
+    throw new BadRequestException("Describe between one and ten purchased items.");
+  const drafts = sources
+    ? sources.map((item: any) =>
+        singlePurchaseDraft(
+          { ...verifiedPrice(item, transcript), itemCount: 1, seller: raw.seller, date: raw.date },
+          transcript,
+          budgetCurrency,
+          today,
+          bom,
+        ),
+      )
+    : [singlePurchaseDraft(raw, transcript, budgetCurrency, today, bom)];
+  const first = drafts[0];
+  let total: string | null = null;
+  if (
+    drafts.every((d: any) => d.total !== null && (!d.currency || d.currency === budgetCurrency))
+  ) {
+    const cents = drafts.reduce((sum: bigint, d: any) => {
+      const p = d.total.split(".");
+      return sum + BigInt(p[0]) * 100n + BigInt(p[1] || "0");
+    }, 0n);
+    total = String(cents / 100n) + "." + String(cents % 100n).padStart(2, "0");
+  }
+  return {
+    ...first,
+    total,
+    label: drafts.map((d: any) => d.label).join("، "),
+    quantity: drafts.length === 1 ? first.quantity : null,
+    unitPrice: drafts.length === 1 ? first.unitPrice : null,
+    canApply: drafts.every((d: any) => d.canApply),
+    questions: drafts.flatMap((d: any) =>
+      d.questions.map((q: string) => (drafts.length > 1 ? d.label + ": " + q : q)),
+    ),
+    lines: drafts.map((d: any) => ({
+      label: d.label,
+      quantity: d.quantity,
+      unitPrice: d.unitPrice,
+      currency: d.currency,
+      bomItemId: d.bomItemId,
+    })),
+  };
+}
 @Injectable()
 export class PurchaseAIService {
   private usage = new Map<string, { day: string; count: number; busy: boolean }>();
@@ -134,13 +186,19 @@ export class PurchaseAIService {
       );
     });
   }
-  async transcribe(actor: Actor, id: string, content: string, format: string) {
+  async transcribe(
+    actor: Actor,
+    id: string,
+    content: string,
+    format: string,
+    language: "ar" | "en" = "ar",
+  ) {
     await this.context(actor, id);
     const bytes = Buffer.from(content, "base64");
     if (!bytes.length || bytes.length > 4194304 || bytes.toString("base64") !== content)
       throw new BadRequestException("Record up to 60 seconds (max 4 MiB).");
     return this.limited(actor, async () => ({
-      transcript: await this.provider.transcribe(content, format),
+      transcript: await this.provider.transcribe(content, format, language),
     }));
   }
 }
