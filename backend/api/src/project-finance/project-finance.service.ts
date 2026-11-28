@@ -19,7 +19,7 @@ type Tx = Prisma.TransactionClient;
 @Injectable()
 export class ProjectFinanceService {
   constructor(private db: Database) {}
-  private async member<T>(
+  async member<T>(
     actor: Actor,
     id: string,
     write: boolean,

@@ -1,5 +1,7 @@
+import { Type } from "class-transformer";
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import {
+  IsArray, ArrayMaxSize, ArrayMinSize, ValidateNested, IsOptional, Max,
   IsBoolean,
   IsIn,
   IsInt,
@@ -101,4 +103,22 @@ export class UpdateProjectIssueDto extends CreateProjectIssueDto {
   @IsString()
   @MaxLength(10000)
   resolution!: string;
+}
+
+export class BomSuggestionDto {
+  @IsOptional() @IsString() @Matches(/^[a-z0-9_-]+$/) @MaxLength(100) catalogKey?: string;
+  @IsString() @Matches(/\S/) @MaxLength(240) name!: string;
+  @IsInt() @Min(1) @Max(50) quantity!: number;
+  @IsString() @MaxLength(300) role!: string;
+  @IsString() @MaxLength(300) reason!: string;
+}
+export class SaveBomSuggestionsDto {
+  @IsArray() @ArrayMinSize(1) @ArrayMaxSize(100) @ValidateNested({ each: true }) @Type(() => BomSuggestionDto)
+  items!: BomSuggestionDto[];
+}
+
+export class UpdateBomItemDto {
+  @IsInt() @Min(0) expectedRevision!: number;
+  @IsOptional() @IsInt() @Min(1) @Max(50) quantity?: number;
+  @IsOptional() @IsBoolean() remove?: boolean;
 }

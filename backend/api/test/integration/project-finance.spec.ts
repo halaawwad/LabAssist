@@ -110,6 +110,7 @@ describe("Sprint 2B project finance", () => {
       bom: [],
       expenses: [],
     });
+    await call("post", "/bom/suggestions", "a", { items: [{ name: "Pending", quantity: 1, role: "", reason: "" }] }).expect(400);
     await call("post", "/bom", "a", {
       name: "Sensor",
       quantityRequired: 1,
@@ -396,6 +397,18 @@ describe("Sprint 2B project finance", () => {
       await freshQuery("SELECT id FROM labassist_student.files WHERE id=$1", [file.id]),
     ).toEqual([{ id: file.id }]);
   });
+  it("shares AI BOM requirements with finance without colliding with manual edits", async () => {
+    const input = { items: [{ name: "AI enclosure", quantity: 2, role: "Protection", reason: "Outdoor use" }] };
+    await call("post", "/bom/suggestions", "c", input).expect(404);
+    await call("post", "/bom/suggestions", "a", input).expect(201);
+    const f = (await call("get", "/finance", "b").expect(200)).body;
+    const item = f.bom.find((part: any) => part.name === "AI enclosure");
+    expect(item).toMatchObject({ quantityRequired: 2, estimatedUnitPrice: null });
+    await call("patch", "/bom/" + item.id, "a", { expectedRevision: item.revision, name: item.name, quantityRequired: 3, estimatedUnitPrice: null, notes: item.notes, isNeeded: true, notNeededReason: "" }).expect(200);
+    await call("patch", "/bom/" + item.id + "/suggestion", "b", { expectedRevision: item.revision + 1, quantity: 4 }).expect(200);
+    const refreshed = (await call("get", "/finance", "a").expect(200)).body.bom.find((part: any) => part.id === item.id);
+    expect(refreshed.quantityRequired).toBe(4);
+  });
   it("documents finance contracts and makes archived projects read-only", async () => {
     const docs = (await request(app.getHttpServer()).get("/docs-json").expect(200)).body;
     expect(
@@ -406,6 +419,7 @@ describe("Sprint 2B project finance", () => {
     expect(docs.components.schemas.ExpenseDto.properties.requestKey).toBeDefined();
     await db.$executeRaw`UPDATE labassist_student.projects SET status='ARCHIVED' WHERE id=${pid}::uuid`;
     expect((await call("get", "/finance")).body.readOnly).toBe(true);
+    await call("post", "/bom/suggestions", "a", { items: [{ name: "Blocked", quantity: 1, role: "", reason: "" }] }).expect(403);
     await call("put", "/budget", "a", {
       amount: "10.00",
       currency: "ILS",

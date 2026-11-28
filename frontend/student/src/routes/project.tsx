@@ -1,3 +1,4 @@
+import { ProjectAnalysis } from "@/components/ProjectAnalysis";
 import { LiveFinanceSummary, LiveProjectFinance } from "@/components/ProjectFinance";
 import { ProjectWorkspaceStatus } from "@/components/ProjectWorkspaceStatus";
 import { ProjectIssueEditor } from "@/components/ProjectIssueEditor";
@@ -422,6 +423,7 @@ function ProjectPage() {
               </section>
             </TabsContent>
             <TabsContent value="components" className="project-tab-panel">
+              <ProjectAnalysis projectId={workspace.project?.id} finance={workspace.finance} />
               {workspace.live ? (
                 <LiveProjectFinance />
               ) : (

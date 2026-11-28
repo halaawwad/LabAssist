@@ -7,6 +7,7 @@ import { AuthModule } from "./auth/auth.module";
 import { AccountsModule } from "./accounts/accounts.module";
 import { MarketModule } from "./market.controllers";
 import { ProjectWorkModule } from "./project-work/project-work.module";
+import { SuggestModule } from "./suggest/suggest.module";
 import { HealthController } from "./health/health.controller";
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { HealthController } from "./health/health.controller";
     AccountsModule,
     MarketModule,
     ProjectWorkModule,
+    SuggestModule,
     ProjectFinanceModule,
     ThrottlerModule.forRoot([{ ttl: 60000, limit: process.env.NODE_ENV === "test" ? 1000 : 60 }]),
   ],

@@ -2,11 +2,12 @@ import { BadRequestException, ConflictException, ForbiddenException, Injectable,
 import type { Prisma } from "@prisma/client";
 import type { ProjectWorkspace } from "../../../../shared/contracts/project-work";
 import { Actor, Role } from "../common/security/identity";
+import { ProjectFinanceService } from "../project-finance/project-finance.service";
 import { Database } from "../database/database.service";
-import { CreateProjectIssueDto, CreateProjectTaskDto, ProjectDetailsDto, UpdateProjectIssueDto, UpdateProjectTaskDto } from "./project-work.dto";
+import { CreateProjectIssueDto, CreateProjectTaskDto, ProjectDetailsDto, SaveBomSuggestionsDto, UpdateBomItemDto, UpdateProjectIssueDto, UpdateProjectTaskDto } from "./project-work.dto";
 @Injectable()
 export class ProjectWorkService {
-  constructor(private readonly db: Database) {}
+  constructor(private readonly db: Database, private readonly finance: ProjectFinanceService) {}
 
   async read(actor: Actor, projectId: string | null) {
     const [project] = await this.readVisible(actor, projectId);
@@ -104,6 +105,43 @@ export class ProjectWorkService {
       FOR SHARE
     `;
     return rows.length > 0;
+  }
+
+  private bomAccess<T>(actor: Actor, id: string, write: boolean, action: (tx: Prisma.TransactionClient) => Promise<T>) {
+    return this.finance.member(actor, id, write, action);
+  }
+
+  bom(actor: Actor, id: string) {
+    return this.bomAccess(actor, id, false, async tx => tx.$queryRaw`SELECT id, catalog_key AS "catalogKey", name, quantity_required AS quantity, revision, notes FROM labassist_student.project_bom_items WHERE project_id = ${id}::uuid AND is_needed ORDER BY created_at, id`);
+  }
+  updateBomItem(actor: Actor, id: string, itemId: string, input: UpdateBomItemDto) {
+    if ((input.quantity === undefined) === (input.remove !== true)) throw new BadRequestException("Choose a quantity or remove the item.");
+    return this.bomAccess(actor, id, true, async tx => {
+      const rows = await tx.$queryRaw<{id: string}[]>`UPDATE labassist_student.project_bom_items SET quantity_required = COALESCE(${input.quantity ?? null}::int, quantity_required), is_needed = ${input.remove !== true}, not_needed_reason = ${input.remove ? "Removed from BOM" : ""}, updated_by = ${actor.id}::uuid WHERE id = ${itemId}::uuid AND project_id = ${id}::uuid AND is_needed AND revision = ${input.expectedRevision} RETURNING id`;
+      if (!rows.length) throw new ConflictException("BOM item changed or was not found. Reload and try again.");
+      return rows[0];
+    });
+  }
+  saveBomSuggestions(actor: Actor, id: string, input: SaveBomSuggestionsDto) {
+    return this.bomAccess(actor, id, true, async tx => {
+      await tx.$queryRaw`SELECT id FROM labassist_student.projects WHERE id = ${id}::uuid FOR UPDATE`;
+      const keys = input.items.map(item => item.catalogKey).filter((key): key is string => !!key);
+      if (new Set(keys).size !== keys.length) throw new BadRequestException("Duplicate catalog component.");
+      const catalog = await tx.catalog_parts.findMany({ where: { key: { in: keys }, active: true }, select: { key: true, name_en: true } });
+      if (catalog.length !== keys.length) throw new BadRequestException("A catalog component is no longer available.");
+      const names = new Map(catalog.map(item => [item.key, item.name_en]));
+      const budget = await tx.$queryRaw<{project_id: string}[]>`SELECT project_id FROM labassist_student.project_budgets WHERE project_id=${id}::uuid`;
+      if (!budget.length) throw new BadRequestException("Set the project budget and currency first.");
+      for (const item of input.items) {
+        const name = item.catalogKey ? names.get(item.catalogKey)! : item.name.trim();
+        const notes = JSON.stringify({ role: item.role.trim(), reason: item.reason.trim() });
+        const key = item.catalogKey || null;
+        const existing = await tx.$queryRaw<{id: string}[]>`SELECT id FROM labassist_student.project_bom_items WHERE project_id = ${id}::uuid AND is_needed AND ((${key}::text IS NOT NULL AND catalog_key = ${key}) OR (${key}::text IS NULL AND catalog_key IS NULL AND lower(name) = lower(${name}))) ORDER BY created_at LIMIT 1 FOR UPDATE`;
+        if (existing.length) await tx.$executeRaw`UPDATE labassist_student.project_bom_items SET quantity_required = ${item.quantity}, notes = CASE WHEN notes = '' THEN ${notes} WHEN notes = ${notes} THEN notes ELSE notes || E'\\n' || ${notes} END, updated_by = ${actor.id}::uuid WHERE id = ${existing[0].id}::uuid`;
+        else await tx.$executeRaw`INSERT INTO labassist_student.project_bom_items(project_id, catalog_key, name, quantity_required, notes, created_by, updated_by) VALUES (${id}::uuid, ${key}, ${name}, ${item.quantity}, ${notes}, ${actor.id}::uuid, ${actor.id}::uuid)`;
+      }
+      return { saved: input.items.length };
+    });
   }
 
   updateDetails(actor: Actor, id: string, input: ProjectDetailsDto) {

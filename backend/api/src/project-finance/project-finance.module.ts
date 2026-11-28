@@ -6,5 +6,6 @@ import { ProjectFinanceService } from "./project-finance.service";
   imports: [AuthModule],
   controllers: [ProjectFinanceController],
   providers: [ProjectFinanceService],
+  exports: [ProjectFinanceService],
 })
 export class ProjectFinanceModule {}
