@@ -40,7 +40,7 @@ export class ProjectWorkController {
 
   @Get(":id/bom")
   bom(@Req() req: { actor: Actor }, @Param("id", ParseUUIDPipe) id: string) { return this.work.bom(req.actor, id); }
-  @Patch(":id/bom/:itemId")
+  @Patch(":id/bom/:itemId/suggestion")
   updateBom(@Req() req: { actor: Actor }, @Param("id", ParseUUIDPipe) id: string, @Param("itemId", ParseUUIDPipe) itemId: string, @Body() input: UpdateBomItemDto) { return this.work.updateBomItem(req.actor, id, itemId, input); }
   @Post(":id/bom/suggestions")
   saveBom(@Req() req: { actor: Actor }, @Param("id", ParseUUIDPipe) id: string, @Body() input: SaveBomSuggestionsDto) { return this.work.saveBomSuggestions(req.actor, id, input); }

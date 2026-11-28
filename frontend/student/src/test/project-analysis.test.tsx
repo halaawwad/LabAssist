@@ -17,7 +17,8 @@ describe("project analysis BOM", () => {
     mocks.client.variants.mockResolvedValue({ items: [{ id: "variant", exact: true, manufacturer: "Maker", modelNumber: "M" }], nextCursor: null });
     mocks.client.shopPrices.mockResolvedValue({ localShops: [{ shop: "TECHNOLAB", priceStatus: "PRICE_FOUND", price: "10.00", currency: "ILS", availability: "IN_STOCK", stale: true, offerId: "offer", observedAt: "2026-11-28T00:00:00Z", lastSuccessfulCheck: "2026-11-28T00:00:00Z", sourceUrl: "https://example.com/board" }], globalFallbackEligible: false, globalReference: null });
     mocks.request.mockImplementation(async (path: string) => path.endsWith("/bom") ? [] : path === "/project-analysis/price-estimates" ? { estimates: [{ id: "missing:Solar panel", low: 20, high: 40, currency: "ILS", estimatedAt: "2026-11-28T00:00:00Z" }] } : path === "/project-analysis" ? { language: "en", summary: "Irrigation", parts: [{ key: "board", name: "Board", quantity: 1, role: "Control", reason: "Automation" }], missing: [{ name: "Solar panel", quantity: 1, role: "Power", reason: "Supply" }], dropped: 0 } : { saved: 2 });
-    render(<ProjectAnalysis projectId="project-1" />);
+    const reloadFinance = vi.fn().mockResolvedValue(null);
+    render(<ProjectAnalysis projectId="project-1" finance={{ data: { budget: {}, readOnly: false }, reload: reloadFinance } as any} />);
     fireEvent.change(screen.getByLabelText(/What would you like/), { target: { value: "Watering" } });
     fireEvent.click(screen.getByRole("button", { name: /Suggest components/ }));
     await screen.findByText(/Technolab/);
@@ -32,6 +33,7 @@ describe("project analysis BOM", () => {
     expect(screen.getByText("Details board")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Save confirmed list to BOM" }));
     await waitFor(() => expect(mocks.request).toHaveBeenCalledWith("/projects/project-1/bom/suggestions", "POST", { items: [{ catalogKey: "board", name: "Board", quantity: 3, role: "Control", reason: "Automation" }, { name: "Solar panel", quantity: 1, role: "Power", reason: "Supply" }] }));
+    await waitFor(() => expect(reloadFinance).toHaveBeenCalled());
   });
   it("edits and removes a saved requirement with its revision", async () => {
     mocks.client.parts.mockResolvedValue({ items: [], nextCursor: null });
@@ -40,10 +42,10 @@ describe("project analysis BOM", () => {
     render(<ProjectAnalysis projectId="project-2" />);
     await screen.findByRole("button", { name: "Increase Pump" });
     fireEvent.click(screen.getByRole("button", { name: "Increase Pump" }));
-    await waitFor(() => expect(mocks.request).toHaveBeenCalledWith("/projects/project-2/bom/item", "PATCH", { expectedRevision: 4, quantity: 3 }));
+    await waitFor(() => expect(mocks.request).toHaveBeenCalledWith("/projects/project-2/bom/item/suggestion", "PATCH", { expectedRevision: 4, quantity: 3 }));
     await waitFor(() => expect(screen.getByRole("button", { name: "Remove saved Pump" })).not.toBeDisabled());
     fireEvent.click(screen.getByRole("button", { name: "Remove saved Pump" }));
-    await waitFor(() => expect(mocks.request).toHaveBeenCalledWith("/projects/project-2/bom/item", "PATCH", { expectedRevision: 4, remove: true }));
+    await waitFor(() => expect(mocks.request).toHaveBeenCalledWith("/projects/project-2/bom/item/suggestion", "PATCH", { expectedRevision: 4, remove: true }));
   });
 
   it("offers a retry when the estimate request fails", async () => {
