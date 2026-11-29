@@ -110,6 +110,7 @@ describe("project analysis BOM", () => {
           saving: false,
           reload: reloadFinance,
           save: vi.fn(),
+          assistantRequest: vi.fn(),
         }}
       />,
     );

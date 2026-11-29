@@ -1,3 +1,4 @@
+import { PurchaseAIProvider } from "../../src/project-finance/purchase-ai.provider";
 import { overlap, freshQuery } from "../helpers/concurrent";
 import "reflect-metadata";
 import { Test } from "@nestjs/testing";
@@ -26,6 +27,20 @@ describe("Sprint 2B project finance", () => {
     if (!process.env.DATABASE_URL?.includes("_test"))
       throw Error("Disposable test database required");
     const mod = await Test.createTestingModule({ imports: [AppModule] })
+      .overrideProvider(PurchaseAIProvider)
+      .useValue({
+        extract: async () => ({
+          name: "Resistor",
+          quantity: 2,
+          amount: "4",
+          basis: "unit",
+          currency: "ILS",
+          seller: null,
+          date: null,
+          itemCount: 1,
+        }),
+        transcribe: async () => "اشتريت مقاومتين سعر الواحدة 4 شيكل",
+      })
       .overrideProvider(Mailer)
       .useValue({ send: async () => {} })
       .compile();
@@ -110,7 +125,9 @@ describe("Sprint 2B project finance", () => {
       bom: [],
       expenses: [],
     });
-    await call("post", "/bom/suggestions", "a", { items: [{ name: "Pending", quantity: 1, role: "", reason: "" }] }).expect(400);
+    await call("post", "/bom/suggestions", "a", {
+      items: [{ name: "Pending", quantity: 1, role: "", reason: "" }],
+    }).expect(400);
     await call("post", "/bom", "a", {
       name: "Sensor",
       quantityRequired: 1,
@@ -397,16 +414,59 @@ describe("Sprint 2B project finance", () => {
       await freshQuery("SELECT id FROM labassist_student.files WHERE id=$1", [file.id]),
     ).toEqual([{ id: file.id }]);
   });
+  it("previews and transcribes without saving or exposing another team", async () => {
+    const before = await freshQuery(
+      "SELECT count(*)::int AS n FROM labassist_student.project_expenses WHERE project_id=$1",
+      [pid],
+    );
+    await call("post", "/purchase-assistant/preview", "c", { text: "purchase" }).expect(404);
+    await call("post", "/purchase-assistant/preview", "sup", { text: "purchase" }).expect(403);
+    const preview = await call("post", "/purchase-assistant/preview", "a", {
+      text: "اشتريت مقاومتين سعر الواحدة 4 شيكل",
+    }).expect(201);
+    expect(preview.body).toMatchObject({
+      label: "Resistor",
+      quantity: 2,
+      unitPrice: "4",
+      canApply: true,
+    });
+    const audio = await call("post", "/purchase-assistant/transcribe", "a", {
+      content: Buffer.from("test audio bytes").toString("base64"),
+      format: "webm",
+    }).expect(201);
+    expect(audio.body.transcript).toContain("مقاومتين");
+    expect(
+      await freshQuery(
+        "SELECT count(*)::int AS n FROM labassist_student.project_expenses WHERE project_id=$1",
+        [pid],
+      ),
+    ).toEqual(before);
+  });
   it("shares AI BOM requirements with finance without colliding with manual edits", async () => {
-    const input = { items: [{ name: "AI enclosure", quantity: 2, role: "Protection", reason: "Outdoor use" }] };
+    const input = {
+      items: [{ name: "AI enclosure", quantity: 2, role: "Protection", reason: "Outdoor use" }],
+    };
     await call("post", "/bom/suggestions", "c", input).expect(404);
     await call("post", "/bom/suggestions", "a", input).expect(201);
     const f = (await call("get", "/finance", "b").expect(200)).body;
     const item = f.bom.find((part: any) => part.name === "AI enclosure");
     expect(item).toMatchObject({ quantityRequired: 2, estimatedUnitPrice: null });
-    await call("patch", "/bom/" + item.id, "a", { expectedRevision: item.revision, name: item.name, quantityRequired: 3, estimatedUnitPrice: null, notes: item.notes, isNeeded: true, notNeededReason: "" }).expect(200);
-    await call("patch", "/bom/" + item.id + "/suggestion", "b", { expectedRevision: item.revision + 1, quantity: 4 }).expect(200);
-    const refreshed = (await call("get", "/finance", "a").expect(200)).body.bom.find((part: any) => part.id === item.id);
+    await call("patch", "/bom/" + item.id, "a", {
+      expectedRevision: item.revision,
+      name: item.name,
+      quantityRequired: 3,
+      estimatedUnitPrice: null,
+      notes: item.notes,
+      isNeeded: true,
+      notNeededReason: "",
+    }).expect(200);
+    await call("patch", "/bom/" + item.id + "/suggestion", "b", {
+      expectedRevision: item.revision + 1,
+      quantity: 4,
+    }).expect(200);
+    const refreshed = (await call("get", "/finance", "a").expect(200)).body.bom.find(
+      (part: any) => part.id === item.id,
+    );
     expect(refreshed.quantityRequired).toBe(4);
   });
   it("documents finance contracts and makes archived projects read-only", async () => {
@@ -419,7 +479,9 @@ describe("Sprint 2B project finance", () => {
     expect(docs.components.schemas.ExpenseDto.properties.requestKey).toBeDefined();
     await db.$executeRaw`UPDATE labassist_student.projects SET status='ARCHIVED' WHERE id=${pid}::uuid`;
     expect((await call("get", "/finance")).body.readOnly).toBe(true);
-    await call("post", "/bom/suggestions", "a", { items: [{ name: "Blocked", quantity: 1, role: "", reason: "" }] }).expect(403);
+    await call("post", "/bom/suggestions", "a", {
+      items: [{ name: "Blocked", quantity: 1, role: "", reason: "" }],
+    }).expect(403);
     await call("put", "/budget", "a", {
       amount: "10.00",
       currency: "ILS",

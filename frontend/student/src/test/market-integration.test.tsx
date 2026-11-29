@@ -347,12 +347,14 @@ describe("market screens", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("No documents")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Add to BOM/ })).not.toBeInTheDocument();
-    expect(fetchImpl.mock.calls.map(([u]) => new URL(String(u)).pathname).sort()).toEqual([
-      "/v1/catalog/parts/sprint6_unmapped",
-      "/v1/catalog/parts/sprint6_unmapped/documents",
-      "/v1/catalog/parts/sprint6_unmapped/pins",
-      "/v1/catalog/parts/sprint6_unmapped/variants",
-    ]);
+    await waitFor(() =>
+      expect(fetchImpl.mock.calls.map(([u]) => new URL(String(u)).pathname).sort()).toEqual([
+        "/v1/catalog/parts/sprint6_unmapped",
+        "/v1/catalog/parts/sprint6_unmapped/documents",
+        "/v1/catalog/parts/sprint6_unmapped/pins",
+        "/v1/catalog/parts/sprint6_unmapped/variants",
+      ]),
+    );
   });
   it("labels offers exact only through an exact catalog variant", async () => {
     const fetchImpl = api((url) => {

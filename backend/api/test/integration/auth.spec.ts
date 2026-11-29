@@ -479,4 +479,68 @@ describe("Sprint 1 real PostgreSQL API", () => {
     expect(list.body.find((a: any) => a.id === created.body.id).fullName).toBe("Updated Name");
     expect(JSON.stringify(list.body)).not.toContain("password_hash");
   });
+  it("keeps four devices independent until password reset revokes every old access and refresh", async () => {
+    const created = await post(
+      "/accounts",
+      {
+        role: "STUDENT",
+        fullName: "Disposable multi-device student",
+        universityNumber: "29876666",
+      },
+      headAccess,
+    );
+    expect(created.status).toBe(201);
+    const activation = new URL(
+      mail.filter((m) => m.email === created.body.email).at(-1)!.url,
+    ).searchParams.get("token");
+    expect(
+      (await post("/auth/activate", { email: created.body.email, token: activation, password }))
+        .status,
+    ).toBe(201);
+    const sessions = await Promise.all(
+      Array.from({ length: 4 }, () =>
+        post("/auth/login", {
+          role: "STUDENT",
+          identifier: created.body.email,
+          password,
+        }),
+      ),
+    );
+    expect(sessions.every((r) => r.status === 201)).toBe(true);
+    expect(new Set(sessions.map((r) => r.body.refreshToken)).size).toBe(4);
+    expect((await post("/auth/logout", {}, sessions[0].body.accessToken)).status).toBe(201);
+    for (const session of sessions.slice(1))
+      await request(app.getHttpServer())
+        .get("/v1/auth/me")
+        .set("Authorization", "Bearer " + session.body.accessToken)
+        .expect(200);
+    expect((await post("/auth/forgot-password", { email: created.body.email })).status).toBe(202);
+    const token = new URL(
+      mail.filter((m) => m.email === created.body.email).at(-1)!.url,
+    ).searchParams.get("token");
+    const replacement = "FourDevicesNewPassword123!";
+    expect((await post("/auth/reset-password", { token, password: replacement })).status).toBe(201);
+    for (const session of sessions) {
+      await request(app.getHttpServer())
+        .get("/v1/auth/me")
+        .set("Authorization", "Bearer " + session.body.accessToken)
+        .expect(401);
+      expect(
+        (await post("/auth/refresh", { refreshToken: session.body.refreshToken })).status,
+      ).toBe(401);
+    }
+    expect(
+      (await post("/auth/login", { role: "STUDENT", identifier: created.body.email, password }))
+        .status,
+    ).toBe(401);
+    expect(
+      (
+        await post("/auth/login", {
+          role: "STUDENT",
+          identifier: created.body.email,
+          password: replacement,
+        })
+      ).status,
+    ).toBe(201);
+  });
 });

@@ -21,7 +21,13 @@
     },
     "plugins": [
       "expo-router",
-      "expo-font"
+      "expo-font",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Allow LabAssist to record a spoken purchase for your review."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

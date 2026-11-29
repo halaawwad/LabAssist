@@ -8,6 +8,7 @@
     "start:dev": "node --watch -r ts-node/register src/main.ts",
     "test": "node tools/test.cjs",
     "test:coverage": "node tools/test.cjs --coverage",
+    "test:sprint1": "node tools/test.cjs --config jest.sprint1.config.cjs",
     "prisma:generate": "prisma generate",
     "db:baseline": "node tools/baseline.cjs",
     "db:bootstrap": "tsx tools/bootstrap.ts",
@@ -19,6 +20,9 @@
     "test:contracts": "jest --runInBand test/contracts",
     "test:integration": "node tools/test.cjs --runTestsByPath test/integration/auth.spec.ts",
     "test:load": "k6 run test/load/auth.k6.js",
+    "test:load:capacity": "k6 run test/load/auth-capacity.k6.js",
+    "test:load:abuse": "k6 run test/load/auth-abuse.k6.js",
+    "test:load:ui": "node test/load/auth-ui.browser.cjs",
     "prices:dry-run": "tsx tools/collect-shop-prices.ts",
     "prices:sync": "tsx tools/sync-shop-prices.ts"
   },

@@ -1,3 +1,5 @@
+import { useReviewedPurchaseSave } from "./useReviewedPurchaseSave";
+import type { PurchaseDraft } from "../contracts/purchase-assistant";
 import { useRef, useState } from "react";
 import { newExpenseKey, validMoney, type FinanceClient } from "./useProjectFinance";
 import type { FinanceBom, FinanceExpense } from "../contracts/project-finance";
@@ -28,6 +30,7 @@ export function useFinanceEditor(finance: FinanceClient) {
   const [bom, setBom] = useState(emptyBom);
   const [expense, setExpense] = useState(emptyExpense);
   const key = useRef(newExpenseKey());
+  const reviewedSave = useReviewedPurchaseSave(finance);
   const [voidDraft, setVoidDraft] = useState<{
     id: string;
     expectedRevision: number;
@@ -137,6 +140,11 @@ export function useFinanceEditor(finance: FinanceClient) {
         setBom(emptyBom());
         setNotice("bomSaved");
       }
+    },
+    saveReviewedPurchase: async (draft: PurchaseDraft) => {
+      const result = await reviewedSave.save(draft);
+      if (result) setNotice("expenseSaved");
+      return result;
     },
     saveExpense: async () => {
       setNotice("");
