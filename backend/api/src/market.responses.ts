@@ -4,10 +4,10 @@ import {ApiProperty,ApiResponse} from '@nestjs/swagger';
 const NS={type:String,nullable:true},NN={type:Number,nullable:true};
 // Body produced by the global ApiErrors filter: validation errors carry a message array; Nest exceptions add `error`.
 export class ErrorResponse{
- @ApiProperty() requestId!:string;
- @ApiProperty() statusCode!:number;
- @ApiProperty({oneOf:[{type:'string'},{type:'array',items:{type:'string'}}]}) message!:string|string[];
- @ApiProperty({required:false,description:'Present on framework exceptions such as validation failures.'}) error?:string;
+ @ApiProperty({type:String}) requestId!:string;
+ @ApiProperty({type:Number}) statusCode!:number;
+ @ApiProperty({type:String,oneOf:[{type:'string'},{type:'array',items:{type:'string'}}]}) message!:string|string[];
+ @ApiProperty({type:String,required:false,description:'Present on framework exceptions such as validation failures.'}) error?:string;
 }
 const ERRORS:Record<number,string>={400:'Invalid input, rule violation or cursor.',401:'Sign in required.',403:'Permission denied or not a registered reader.',404:'Record not found.',409:'Stale revision or conflicting state.',429:'Too many requests.',500:'Unexpected failure.'};
 export const ApiErrors=(...codes:number[])=>applyDecorators(...codes.map(status=>ApiResponse({status,description:ERRORS[status],type:ErrorResponse})));
