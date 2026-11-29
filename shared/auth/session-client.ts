@@ -157,13 +157,20 @@ export class SessionClient {
     return this.refreshFlight;
   }
   async me(): Promise<Account> {
+    const epoch = this.epoch;
     const attempted = this.access;
+    const send = async (access: string | null): Promise<Account> => {
+      const account = await this.request("/auth/me", undefined, access);
+      if (epoch !== this.epoch) throw new ApiError(401);
+      return account;
+    };
     try {
-      return await this.request("/auth/me", undefined, attempted);
+      return await send(attempted);
     } catch (error) {
-      if (!(error instanceof ApiError) || error.status !== 401) throw error;
+      if (!(error instanceof ApiError) || error.status !== 401 || epoch !== this.epoch) throw error;
       if (this.access === attempted && !(await this.restore())) throw new ApiError(401);
-      return this.request("/auth/me", undefined, this.access);
+      if (epoch !== this.epoch) throw new ApiError(401);
+      return send(this.access);
     }
   }
   async getAccessToken(): Promise<string | null> {
