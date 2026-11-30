@@ -339,4 +339,111 @@ describe("Sprint 2A project workspace", () => {
     `;
     expect(memberships).toEqual([{ project_id: target.id }]);
   });
+  it("validates group identity, term window, account roles and stale revisions without partial writes", async () => {
+    const get = async () =>
+      (
+        await request(app.getHttpServer())
+          .get(groupPath)
+          .set("Authorization", "Bearer " + tokens.head)
+          .expect(200)
+      ).body;
+    const initial = await get(),
+      current = initial.groups.find((g: ProjectGroupRecord) => g.id === projectId);
+    const input = {
+      title: current.title,
+      projectNumber: current.projectNumber,
+      termId,
+      studentIds: current.studentIds,
+      supervisorIds: current.supervisorIds,
+      confirmedTransfer: false,
+      expectedUpdatedAt: current.updatedAt,
+    };
+    const create = ({ expectedUpdatedAt: _revision, ...body }: any) =>
+      request(app.getHttpServer())
+        .post(groupPath)
+        .set("Authorization", "Bearer " + tokens.head)
+        .send(body);
+    const update = (body: any, id = projectId) =>
+      request(app.getHttpServer())
+        .patch(groupPath + "/" + id)
+        .set("Authorization", "Bearer " + tokens.head)
+        .send(body);
+    await create({
+      ...input,
+      projectNumber: "Invalid members",
+      studentIds: [current.studentIds[0]],
+    }).expect(400);
+    await create({
+      ...input,
+      projectNumber: "Duplicate members",
+      studentIds: [current.studentIds[0], current.studentIds[0]],
+    }).expect(400);
+    await create({
+      ...input,
+      projectNumber: "Wrong roles",
+      supervisorIds: [current.studentIds[0]],
+    }).expect(400);
+    await create({
+      ...input,
+      projectNumber: "Missing term",
+      termId: "11111111-1111-4111-8111-111111111111",
+    }).expect(400);
+    await update({ ...input, expectedUpdatedAt: "2000-01-01T00:00:00.000Z" }).expect(409);
+    await update(input, "11111111-1111-4111-8111-111111111111").expect(409);
+    await create({ ...input, confirmedTransfer: true }).expect(409);
+    const db = app.get(Database);
+    await db.$executeRaw`UPDATE labassist_student.academic_terms SET starts_on=(now() AT TIME ZONE 'Asia/Hebron')::date-15 WHERE id=${termId}::uuid`;
+    try {
+      await update(input).expect(400);
+    } finally {
+      await db.$executeRaw`UPDATE labassist_student.academic_terms SET starts_on=(now() AT TIME ZONE 'Asia/Hebron')::date WHERE id=${termId}::uuid`;
+    }
+    const after = await get();
+    expect(after.groups).toEqual(initial.groups);
+    await call("get", "/supervised", "member").expect(403);
+    const assigned = await call("get", "/supervised", "advisor").expect(200);
+    expect(assigned.body.some((p: any) => p.id === projectId)).toBe(true);
+  });
+  it("does not transfer a student out of a completed group or commit an invalid team size", async () => {
+    const db = app.get(Database),
+      before = (
+        await request(app.getHttpServer())
+          .get(groupPath)
+          .set("Authorization", "Bearer " + tokens.head)
+          .expect(200)
+      ).body.groups;
+    const target = before.find((g: ProjectGroupRecord) => g.id === projectId),
+      source = before.find((g: ProjectGroupRecord) => g.id !== projectId);
+    const body = {
+      title: target.title,
+      projectNumber: target.projectNumber,
+      termId,
+      studentIds: [...target.studentIds, source.studentIds[0]],
+      supervisorIds: target.supervisorIds,
+      expectedUpdatedAt: target.updatedAt,
+      confirmedTransfer: true,
+    };
+    await db.$executeRaw`UPDATE labassist_student.projects SET status='COMPLETED' WHERE id=${source.id}::uuid`;
+    try {
+      await request(app.getHttpServer())
+        .patch(groupPath + "/" + target.id)
+        .set("Authorization", "Bearer " + tokens.head)
+        .send(body)
+        .expect(400);
+    } finally {
+      await db.$executeRaw`UPDATE labassist_student.projects SET status='DRAFT' WHERE id=${source.id}::uuid`;
+    }
+    const after = (
+      await request(app.getHttpServer())
+        .get(groupPath)
+        .set("Authorization", "Bearer " + tokens.head)
+        .expect(200)
+    ).body.groups;
+    expect(after.find((g: ProjectGroupRecord) => g.id === target.id).studentIds).toEqual(
+      target.studentIds,
+    );
+    expect(after.find((g: ProjectGroupRecord) => g.id === source.id).studentIds).toEqual(
+      source.studentIds,
+    );
+  });
 });

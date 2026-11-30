@@ -32,6 +32,7 @@ jobs:
       - run: npm ci --workspaces=false
       - name: Resolve dependencies for shared sources
         run: ln -s "$PWD/node_modules" ../node_modules
+      - run: npm run lint
       - run: npm run typecheck
       - run: npm test
       - name: Verify iOS JavaScript bundle

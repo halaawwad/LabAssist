@@ -48,7 +48,10 @@ const { Client } = require("pg");
         ...memory,
         ...activity,
       });
-      fs.writeFileSync(".local/sprint1-soak-resources.json", JSON.stringify({ samples }, null, 2));
+      fs.writeFileSync(
+        process.env.RESOURCE_REPORT || ".local/sprint1-soak-resources.json",
+        JSON.stringify({ samples }, null, 2),
+      );
       await new Promise((resolve) => setTimeout(resolve, 5000));
     }
     console.log(

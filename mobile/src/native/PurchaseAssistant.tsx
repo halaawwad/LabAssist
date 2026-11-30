@@ -85,7 +85,9 @@ export function PurchaseAssistant({
       }
     }
   }
-  stopRef.current = () => void stop();
+  useEffect(() => {
+    stopRef.current = () => void stop();
+  });
   async function start() {
     if (starting.current) return;
     starting.current = true;

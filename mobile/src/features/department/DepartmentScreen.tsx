@@ -1,3 +1,4 @@
+import { DepartmentGroupForm } from "./DepartmentGroupForm";
 import { useDepartmentProjectGroups } from "../../../../shared/project-work/useDepartmentProjectGroups";
 import { MobileInput as TextInput } from "@/components/MobileInput";
 import { authClient, demoMode } from "@/features/auth/client";
@@ -29,7 +30,6 @@ import {
   useCopy,
   errorText,
   SearchField,
-  SegmentedControl,
   ActionSheet,
   FormSheet,
   Greeting,
@@ -64,7 +64,6 @@ import {
   GroupPeople,
   PersonRow,
   PersonAvatar,
-  readableNumber,
   statusLabel,
 } from "./DepartmentCards";
 import {
@@ -1167,146 +1166,34 @@ export default function DepartmentScreen() {
           </>
         )}
       </Sheet>
-      <Sheet
-        visible={!!groupDraft && !accountDraft}
-        title={t("Group details", "تفاصيل المجموعة")}
-        busy={demoMode ? saving : liveGroups.saving}
-        onClose={() => setGroupDraft(null)}
-        footer={
-          groupDraft ? (
-            <Button
-              title={t("Save group", "حفظ المجموعة")}
-              disabled={demoMode ? !ready : !groupDraft.termId}
-              loading={demoMode ? saving : liveGroups.saving}
-              onPress={saveGroup}
-            />
-          ) : undefined
-        }
-      >
-        {!!groupDraft && (
-          <>
-            {!demoMode && !groupDraft.updatedAt && (
-              <SegmentedControl
-                accessibilityLabel={t("Academic term", "الفصل الدراسي")}
-                value={groupDraft.termId ?? ""}
-                onChange={(termId) => {
-                  setGroupDraft({ ...groupDraft, termId });
-                  setTransfers(false);
-                }}
-                options={liveGroups.openTerms.map(({ id, name }) => ({ id, label: name }))}
-              />
-            )}
-            <Field
-              label={t("Project number", "رقم المشروع")}
-              value={groupDraft.projectNumber ?? readableNumber(groupDraft)}
-              onChangeText={(projectNumber) => setGroupDraft({ ...groupDraft, projectNumber })}
-            />
-            <Field
-              label={t("Project name (optional)", "اسم المشروع (اختياري)")}
-              value={groupDraft.title ?? ""}
-              onChangeText={(title) => setGroupDraft({ ...groupDraft, title })}
-            />
-            <Field
-              label={t("Find people", "البحث عن أشخاص")}
-              value={peopleQuery}
-              onChangeText={setPeopleQuery}
-            />
-            {(["student", "supervisor"] as const).map((role) => {
-              const key = role === "student" ? "studentIds" : "supervisorIds";
-              const eligible = accounts.filter(
-                (a) =>
-                  a.role === role &&
-                  matches(a, peopleQuery) &&
-                  (groupDraft[key].includes(a.id) ||
-                    effectiveAccountStatus(a) === "ACTIVE" ||
-                    ((groupDraft.status ?? "DRAFT") === "DRAFT" &&
-                      effectiveAccountStatus(a) === "PENDING_ACTIVATION")),
-              );
-              return (
-                <View key={role} style={{ gap: 8 }}>
-                  <AppText weight="bold">
-                    {roleName(role)} · {groupDraft[key].length}
-                    {role === "student" ? "/3" : ""}
-                  </AppText>
-                  <Button
-                    title={t("Create missing account", "إنشاء حساب جديد")}
-                    variant="soft"
-                    size="sm"
-                    onPress={() => {
-                      if (demoMode) openAccount(undefined, role);
-                      else {
-                        setGroupDraft(null);
-                        setPage("Accounts");
-                      }
-                    }}
-                  />
-                  {!eligible.length && (
-                    <AppText>{t("No matching accounts.", "لا توجد حسابات مطابقة.")}</AppText>
-                  )}
-                  {eligible.map((a) => (
-                    <Button
-                      key={a.id}
-                      title={`${groupDraft[key].includes(a.id) ? "✓ " : ""}${a.name} · ${a.number}`}
-                      accessibilityState={{ selected: groupDraft[key].includes(a.id) }}
-                      variant={groupDraft[key].includes(a.id) ? "soft" : "ghost"}
-                      disabled={
-                        role === "student" &&
-                        groupDraft.studentIds.length >= 3 &&
-                        !groupDraft.studentIds.includes(a.id)
-                      }
-                      onPress={() => {
-                        setGroupDraft({
-                          ...groupDraft,
-                          [key]: groupDraft[key].includes(a.id)
-                            ? groupDraft[key].filter((id) => id !== a.id)
-                            : [...groupDraft[key], a.id],
-                        });
-                        setTransfers(false);
-                      }}
-                    />
-                  ))}
-                </View>
-              );
-            })}
-            {sources.length > 0 && (
-              <Panel title={t("Confirm student transfers", "تأكيد نقل الطلاب")}>
-                {sources.map((source) => (
-                  <AppText key={source.id}>
-                    {readableNumber(source) ||
-                      source.title ||
-                      t("Untitled project", "مشروع بلا اسم")}
-                    :{" "}
-                    {source.studentIds
-                      .filter((id) => groupDraft.studentIds.includes(id))
-                      .map((id) => accounts.find((a) => a.id === id)?.name)
-                      .join(", ")}
-                  </AppText>
-                ))}
-                <Button
-                  title={
-                    transfers
-                      ? t("Transfers confirmed", "تم تأكيد النقل")
-                      : t("Confirm transfers", "تأكيد النقل")
-                  }
-                  variant="soft"
-                  onPress={() => setTransfers(!transfers)}
-                />
-              </Panel>
-            )}
-            {!!error && (
-              <AppText tone="danger" accessibilityRole="alert">
-                {error}
-              </AppText>
-            )}
-            {!!store.error && (
-              <>
-                <AppText tone="danger">{errorText(t, store.error)}</AppText>
-                {retry}
-              </>
-            )}
-          </>
-        )}
-      </Sheet>
+      <DepartmentGroupForm
+        groupDraft={groupDraft}
+        setGroupDraft={setGroupDraft}
+        accountDraft={!!accountDraft}
+        demoMode={demoMode}
+        ready={ready}
+        saving={saving}
+        liveGroups={liveGroups}
+        saveGroup={saveGroup}
+        peopleQuery={peopleQuery}
+        setPeopleQuery={setPeopleQuery}
+        transfers={transfers}
+        setTransfers={setTransfers}
+        accounts={accounts}
+        sources={sources}
+        error={error}
+        store={store}
+        retry={retry}
+        roleName={roleName}
+        matches={matches}
+        onCreateAccount={(role) => {
+          if (demoMode) openAccount(undefined, role);
+          else {
+            setGroupDraft(null);
+            setPage("Accounts");
+          }
+        }}
+      />
       <Sheet
         visible={!!change}
         title={t("Delete account?", "حذف الحساب؟")}

@@ -24,7 +24,8 @@
     "test:load:abuse": "k6 run test/load/auth-abuse.k6.js",
     "test:load:ui": "node test/load/auth-ui.browser.cjs",
     "prices:dry-run": "tsx tools/collect-shop-prices.ts",
-    "prices:sync": "tsx tools/sync-shop-prices.ts"
+    "prices:sync": "tsx tools/sync-shop-prices.ts",
+    "test:sprint2": "node tools/test.cjs --config jest.sprint2.config.cjs"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",
