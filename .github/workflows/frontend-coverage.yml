@@ -6,6 +6,7 @@ on:
       [
         "frontend/**",
         "shared/auth/**",
+        "shared/project-work/**",
         "shared/web/AccessLogin.tsx",
         "mobile/src/**",
         "tools/frontend-quality/**",
@@ -17,6 +18,7 @@ on:
       [
         "frontend/**",
         "shared/auth/**",
+        "shared/project-work/**",
         "shared/web/AccessLogin.tsx",
         "mobile/src/**",
         "tools/frontend-quality/**",
@@ -63,6 +65,10 @@ jobs:
         run: npm test --prefix tools/frontend-quality
       - name: Sprint 1 web and native minimum 90 percent coverage
         run: npm run test:sprint1 --prefix tools/frontend-quality
+      - name: Sprint 2 web and shared project-work coverage
+        run: npm run test:sprint2:web --prefix tools/frontend-quality
+      - name: Sprint 2 native task and finance coverage
+        run: npm run test:sprint2:native --prefix tools/frontend-quality
       - name: Existing role suite coverage baselines
         run: node tools/frontend-quality/run-role-coverage.cjs
       - name: Normalize source paths for Sonar
