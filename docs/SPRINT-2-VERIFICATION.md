@@ -42,7 +42,7 @@ The first 37-user concurrent run passed 371 checks and 275 requests, with zero u
 ## Remaining before full Sprint 2 sign-off
 
 - Expand the scope to remaining department group presentation and workspace adapters; native project details and purchase components are now included.
-- Extend browser evidence for stale edits; task/issue and BOM purchase/void cross-client UI flows have now passed.
+- Stale budget edits and offline save recovery now passed in both clients through `backend/api/test/e2e/project-conflicts.browser.cjs`: stale writes were rejected without losing typed values, explicit reload recovered the latest version, and offline saving wrote nothing.
 - Longer resource/GC observation is still required before making any memory-leak claim. A 45-second monitored run passed 1,013 requests with zero HTTP errors and p95 101.67 ms. Eleven resource samples observed at most 17 database connections and no idle transactions; working set rose from about 103 MiB to 149 MiB. The bounded stress run reached 111 virtual clients reusing 37 identities, passed 3,153 requests and 4,707 checks with zero failures (p95 15.42 ms). This is not 111 distinct accounts or a measured maximum capacity.
-- Current backend/web/native 90% gates are wired into CI, and Sprint 1 plus role baselines were rerun locally. Remote checks still need verification after publishing. Sonar report paths include the scoped Sprint 1 and Sprint 2 reports; publishing remains unverified.
+- Current backend/web/native 90% gates are wired into CI, and Sprint 1 plus role baselines were rerun locally. All 19 GitHub checks passed at commit `5e35205`; later commits require their own check results. Sonar report paths include the scoped Sprint 1 and Sprint 2 reports; publishing remains unverified.
 - Physical iPhone validation and Sonar publication remain separate evidence requirements.
