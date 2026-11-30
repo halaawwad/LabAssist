@@ -67,6 +67,8 @@ jobs:
         run: npm run test:sprint1
       - name: Sprint 2 project-work and finance minimum 90 percent coverage
         run: npm run test:sprint2
+      - name: Sprint 3 weekly API minimum 90 percent coverage
+        run: npm run test:sprint3:api
       - name: Upload API coverage
         if: always()
         uses: actions/upload-artifact@v4

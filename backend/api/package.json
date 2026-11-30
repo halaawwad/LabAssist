@@ -25,7 +25,8 @@
     "test:load:ui": "node test/load/auth-ui.browser.cjs",
     "prices:dry-run": "tsx tools/collect-shop-prices.ts",
     "prices:sync": "tsx tools/sync-shop-prices.ts",
-    "test:sprint2": "node tools/test.cjs --config jest.sprint2.config.cjs"
+    "test:sprint2": "node tools/test.cjs --config jest.sprint2.config.cjs",
+    "test:sprint3:api": "node tools/test.cjs --config jest.sprint3.config.cjs"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",
