@@ -61,6 +61,8 @@ jobs:
       - run: npm ci --prefix frontend/workshop
       - name: Resolve shared source dependencies
         run: ln -s "$PWD/frontend/student/node_modules" node_modules
+      - name: Verify scoped Sonar report paths
+        run: node --test tools/frontend-quality/tests/sonar-reports.test.cjs
       - name: Four-role account UI coverage
         run: npm test --prefix tools/frontend-quality
       - name: Sprint 1 web and native minimum 90 percent coverage

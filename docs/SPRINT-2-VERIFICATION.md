@@ -1,6 +1,6 @@
 # Sprint 2 verification
 
-Status: in progress. These gates are explicit owned-code scopes, not coverage of every screen or every repository file.
+Automated Sprint 2 acceptance is complete for desktop web and Expo Web. Final analysis and merge evidence is tracked in [PR #70](https://github.com/halaawwad/LabAssist/pull/70). These gates are explicit owned-code scopes, not coverage of every screen or every repository file.
 
 ## Repeatable checks
 
@@ -14,8 +14,8 @@ Status: in progress. These gates are explicit owned-code scopes, not coverage of
 | Gate                      | Tests |  Lines | Branches | Functions | Statements |
 | ------------------------- | ----: | -----: | -------: | --------: | ---------: |
 | Backend                   |    75 | 98.94% |   90.41% |    98.26% |     97.36% |
-| Web/shared                |    90 | 98.24% |   90.06% |    96.72% |     97.46% |
-| Native project components |    38 | 97.73% |   93.03% |    93.26% |     96.34% |
+| Web/shared                |    98 | 98.59% |   91.29% |    97.50% |     97.99% |
+| Native project components |    54 | 98.34% |   94.36% |    95.54% |     97.35% |
 
 Existing regression suites also passed: student web 127 tests, mobile 92 tests. Mobile TypeScript check passed.
 
@@ -39,10 +39,17 @@ Required environment: `API_URL` (explicit local `/v1` URL), `DISPOSABLE_TEST=yes
 
 The first 37-user concurrent run passed 371 checks and 275 requests, with zero unexpected HTTP failures and request p95 of 125.9 ms. The five-minute 37-user soak passed 8,693 checks and 5,813 requests with zero unexpected HTTP failures; request p95 was 95.33 ms. A final concurrent rerun after making the purchase date configurable passed 341 checks and 245 requests (existing groups reused), p95 97.8 ms. Performance measurements are specific to this local environment and workload.
 
-## Remaining before full Sprint 2 sign-off
+## Acceptance scope and follow-ups
 
-- Expand the scope to remaining department group presentation and workspace adapters; native project details and purchase components are now included.
+- Department group form and both workspace adapters are now included in the scoped gates. The extracted native group form has 100% line/function coverage and 96.36% branch coverage; the real department browser flow was replayed after extraction.
 - Stale budget edits and offline save recovery now passed in both clients through `backend/api/test/e2e/project-conflicts.browser.cjs`: stale writes were rejected without losing typed values, explicit reload recovered the latest version, and offline saving wrote nothing.
 - Longer resource/GC observation is still required before making any memory-leak claim. A 45-second monitored run passed 1,013 requests with zero HTTP errors and p95 101.67 ms. Eleven resource samples observed at most 17 database connections and no idle transactions; working set rose from about 103 MiB to 149 MiB. The bounded stress run reached 111 virtual clients reusing 37 identities, passed 3,153 requests and 4,707 checks with zero failures (p95 15.42 ms). This is not 111 distinct accounts or a measured maximum capacity.
-- Current backend/web/native 90% gates are wired into CI, and Sprint 1 plus role baselines were rerun locally. All 19 GitHub checks passed at commit `5e35205`; later commits require their own check results. Sonar report paths include the scoped Sprint 1 and Sprint 2 reports; publishing remains unverified.
-- Physical iPhone validation and Sonar publication remain separate evidence requirements.
+- Backend/web/native 90% gates are wired into CI; Sprint 1 and existing role baselines were rerun. All 36 push/PR checks passed for source candidate `c517735`. The final merge must target a head with successful required checks.
+- Release UI acceptance uses desktop web and Expo Web. Physical iPhone regression is explicitly deferred to a separate follow-up; no physical-device success is claimed.
+
+## Sonar scope and plan limit
+
+The whole-repository scan was uploaded but rejected during SonarCloud processing: 82,276 LOC exceeds the organization allowance of 50,000 LOC. It is not a successful full-project analysis. ools/frontend-quality/sonar.sprint2.properties explicitly lists the same production files/directories owned by the Sprint 2 coverage gates. It does not lower a quality gate or make the project public. A full-project scan remains a plan-capacity follow-up.
+
+After running the three Sprint 2 coverage commands, run
+ode tools/frontend-quality/prepare-sprint2-sonar.cjs from the repository root to normalize the scoped reports. Invoke a scanner with -Dproject.settings=tools/frontend-quality/sonar.sprint2.properties, providing credentials through its secure environment. No token belongs in Git. Final server processing and quality-gate evidence is recorded in PR #70.
