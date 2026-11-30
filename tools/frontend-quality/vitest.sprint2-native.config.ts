@@ -39,8 +39,10 @@ export default defineConfig({
       reporter: ["text", "json-summary", "json", "lcov"],
       reportsDirectory: "tools/frontend-quality/coverage/sprint2-native",
       include: [
+        "mobile/src/features/department/DepartmentGroupForm.tsx",
         "mobile/src/native/ProjectWorkForms.tsx",
         "mobile/src/native/ProjectFinance.tsx",
+        "mobile/src/native/StudentReference.tsx",
         "mobile/src/native/ProjectDetails.tsx",
         "mobile/src/native/PurchaseAssistant.tsx",
       ],

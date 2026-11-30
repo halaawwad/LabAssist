@@ -34,6 +34,7 @@ export default defineConfig({
       reportsDirectory: "tools/frontend-quality/coverage/sprint2-web",
       include: [
         "shared/project-work/**/*.{ts,tsx}",
+        "frontend/student/src/lib/projectWorkspace.tsx",
         "frontend/student/src/components/ProjectFinance.tsx",
         "frontend/student/src/components/PurchaseAssistant.tsx",
         "frontend/student/src/components/ProjectTeamTasks.tsx",
