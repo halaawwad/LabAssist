@@ -26,6 +26,7 @@ export function usePurchaseAssistant(finance: FinanceClient) {
       const value = await finance.assistantRequest<T>(path, body);
       if (epoch.current === version) accept(value);
     } catch (e) {
+      if (epoch.current !== version) return;
       setError(
         path === "transcribe" && e instanceof ApiError && e.status !== 429
           ? "Could not understand the recording. Check Arabic/English selection, record again or type. / لم نفهم التسجيل؛ تأكدي من اختيار اللغة أو اكتبي النص."
