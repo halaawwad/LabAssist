@@ -1,3 +1,4 @@
+import { ReportsModule } from "./reports/reports.module";
 import { ProjectFinanceModule } from "./project-finance/project-finance.module";
 import { Module } from "@nestjs/common";
 import { APP_GUARD } from "@nestjs/core";
@@ -16,6 +17,7 @@ import { HealthController } from "./health/health.controller";
     AccountsModule,
     MarketModule,
     ProjectWorkModule,
+    ReportsModule,
     SuggestModule,
     ProjectFinanceModule,
     ThrottlerModule.forRoot([{ ttl: 60000, limit: process.env.NODE_ENV === "test" ? 1000 : 60 }]),
