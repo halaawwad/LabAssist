@@ -1,4 +1,5 @@
 import { Bell, CalendarDays, ChevronDown, Search } from 'lucide-react'
+import { apiMode } from '../../../../../shared/auth/web-session'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useI18n } from '../../i18n/i18nContext'
@@ -18,7 +19,8 @@ export function SupervisorTopBar() {
   const { t, tp, language } = useI18n()
   const l = interactionLabels[language]
   const { profile } = useAccount()
-  const { unreadCount } = useNotifications()
+  const { unreadCount: demoUnreadCount } = useNotifications()
+  const unreadCount = apiMode(import.meta.env) ? 0 : demoUnreadCount
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState<'search' | 'semester' | null>(null)

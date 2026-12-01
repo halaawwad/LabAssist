@@ -1,4 +1,6 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { apiMode, webClient } from "../../../../shared/auth/web-session";
+import type { AttendanceNotice } from "../../../../shared/contracts/workshop-attendance";
 import { useMessages } from "@/lib/messages";
 import { thisWeek, useReports } from "@/lib/reports";
 import { usePartRequests } from "@/lib/partRequests";
@@ -10,7 +12,7 @@ export type WorkspaceNotification = {
   title: string;
   description: string;
   caption: string;
-  target: "messages" | "reports" | "meetings" | "requests";
+  target: "messages" | "reports" | "meetings" | "requests" | "attendance";
   chat?: string;
   sample?: boolean;
   priority?: boolean;
@@ -34,7 +36,34 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   const [read, setRead] = useState<string[]>([]),
     [dismissed, setDismissed] = useState<string[]>([]),
     [open, setOpen] = useState(false);
+  const [attendanceNotices, setAttendanceNotices] = useState<AttendanceNotice[]>([]);
+  useEffect(() => {
+    if (!apiMode(import.meta.env)) return;
+    let active = true;
+    webClient(import.meta.env)
+      .authorizedRequest<AttendanceNotice[]>("/workshop-attendance/notifications")
+      .then((items) => {
+        if (active) setAttendanceNotices(items);
+      })
+      .catch(() => {
+        /* Attendance panel provides retry and error feedback. */
+      });
+    return () => {
+      active = false;
+    };
+  }, [open]);
   const items: WorkspaceNotification[] = [];
+  for (const notice of attendanceNotices)
+    items.push({
+      id: `attendance-${notice.id}`,
+      category: "Workshop",
+      title: notice.body.startsWith("Attendance corrected to present on ")
+        ? "Attendance corrected to present · تم تصحيح الحضور إلى حاضر"
+        : "Workshop absence · غياب الورشة",
+      description: notice.body,
+      caption: notice.createdAt.slice(0, 10),
+      target: "attendance",
+    });
   for (const chat of chats.filter(
     (chat) => chat.unread > 0 && !chat.muted && chat.kind !== "saved",
   )) {

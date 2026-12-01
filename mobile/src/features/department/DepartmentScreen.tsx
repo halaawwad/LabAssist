@@ -2,6 +2,7 @@ import { DepartmentGroupForm } from "./DepartmentGroupForm";
 import { useDepartmentProjectGroups } from "../../../../shared/project-work/useDepartmentProjectGroups";
 import { MobileInput as TextInput } from "@/components/MobileInput";
 import { authClient, demoMode } from "@/features/auth/client";
+import { LiveAttendanceNotifications } from "@/features/supervisor/screens/LiveAttendanceNotifications";
 import { AccountAdministration } from "./AccountAdministration";
 import { useNativeSession } from "@/state/NativeSession";
 import type { Account as ApiAccount } from "../../../../shared/auth/session-client";
@@ -469,7 +470,9 @@ export default function DepartmentScreen() {
       ) : subPage ? (
         // Profile and Settings for the Department Head only (no workspace account data).
         <ScrollView contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: 28 }}>
-          {page === "notifications" ? (
+          {page === "notifications" && !demoMode ? (
+            <LiveAttendanceNotifications showUnresolved />
+          ) : page === "notifications" ? (
             <Panel>
               <AppText>
                 {t("No Department notifications are available.", "لا توجد إشعارات متاحة للقسم.")}

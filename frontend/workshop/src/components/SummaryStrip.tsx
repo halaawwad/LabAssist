@@ -2,19 +2,21 @@ import { Armchair, Package, UserX, Users } from 'lucide-react'
 import { tableStatus } from '../data/workshopTables'
 import { useI18n } from '../i18n/i18nContext'
 import { useWorkshop } from '../state/workshopContext'
+import { apiMode } from '../../../../shared/auth/web-session'
+import type { AttendanceDay } from '../../../../shared/contracts/workshop-attendance'
 
 /** The four daily indicators: compact, no charts. */
-export function SummaryStrip() {
+export function SummaryStrip({ live }: { live?: AttendanceDay | null }) {
   const { t } = useI18n()
   const { attendance, handover, tables: workshopTables } = useWorkshop()
   const statuses = Object.values(attendance)
   const assigned = workshopTables.filter((table) => tableStatus(table) !== 'free').length
 
   const tiles = [
-    { id: 'present', icon: Users, value: String(statuses.filter((status) => status === 'present').length), label: t('summary.present') },
-    { id: 'absent', icon: UserX, value: String(statuses.filter((status) => status === 'absent').length), label: t('summary.absent') },
-    { id: 'tables', icon: Armchair, value: `${assigned} / ${workshopTables.length}`, label: t('summary.tables') },
-    { id: 'pending', icon: Package, value: String(handover.filter((record) => !record.checked).length), label: t('summary.pending') },
+    { id: 'present', icon: Users, value: apiMode(import.meta.env) ? live ? String(live.students.filter(s => s.status === 'PRESENT').length) : '—' : String(statuses.filter((status) => status === 'present').length), label: t('summary.present') },
+    { id: 'absent', icon: UserX, value: apiMode(import.meta.env) ? live ? String(live.students.filter(s => s.status === 'ABSENT').length) : '—' : String(statuses.filter((status) => status === 'absent').length), label: t('summary.absent') },
+    { id: 'tables', icon: Armchair, value: apiMode(import.meta.env) ? '—' : `${assigned} / ${workshopTables.length}`, label: t('summary.tables') },
+    { id: 'pending', icon: Package, value: apiMode(import.meta.env) ? '—' : String(handover.filter((record) => !record.checked).length), label: t('summary.pending') },
   ]
 
   return (

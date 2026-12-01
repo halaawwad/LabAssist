@@ -1,4 +1,7 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { apiMode, webClient } from '../../../../../shared/auth/web-session'
+import type { SupervisedAttendanceStudent } from '../../../../../shared/contracts/workshop-attendance'
+import { filterSupervisedStudents, supervisedStatusOn } from '../../../../../shared/attendance/filter'
 import { AlertTriangle, ChevronDown, MoreVertical, Search } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
 import studentsHero from '../../assets/supervisor-students-hero.png'
@@ -28,6 +31,47 @@ const attendanceLabelKeys: Record<Attendance, TranslationKey> = {
 }
 
 export function Students() {
+  return apiMode(import.meta.env) ? <LiveStudents /> : <DemoStudents />
+}
+
+function LiveStudents() {
+  const { language } = useI18n()
+  const ar = language === 'ar'
+  const [rows, setRows] = useState<SupervisedAttendanceStudent[] | null>(null)
+  const [error, setError] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+  const [query, setQuery] = useState('')
+  const [project, setProject] = useState('all')
+  const [attendance, setAttendance] = useState('all')
+  const [selected, setSelected] = useState<SupervisedAttendanceStudent | null>(null)
+  const [day, setDay] = useState(() => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Hebron', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()))
+  useEffect(() => {
+    let active = true
+    webClient(import.meta.env).authorizedRequest<SupervisedAttendanceStudent[]>('/workshop-attendance/supervised')
+      .then((result) => { if (active) { setRows(result); setError(false) } })
+      .catch(() => { if (active) setError(true) })
+    return () => { active = false }
+  }, [attempt])
+  const copy = (en: string, arabic: string) => ar ? arabic : en
+  const statusOf = (student: SupervisedAttendanceStudent) => supervisedStatusOn(student, day)
+  const visible = filterSupervisedStudents(rows ?? [], day, query, project, attendance)
+  return <section className="students-page" dir={ar ? 'rtl' : 'ltr'}>
+    <div className="students-visual-top"><img className="students-hero-image" src={studentsHero} alt="" aria-hidden="true" /><SupervisorTopBar /><header className="students-hero"><div><h1>{copy('Students', 'الطلاب')}</h1><p>{copy('Attendance for your assigned students', 'حضور الطلاب المكلّفين بك')}</p></div></header></div>
+    <section className="students-filter-panel glass-panel" aria-label={copy('Student filters', 'تصفية الطلاب')}>
+      <label className="students-search-field"><Search size={22} aria-hidden="true" /><input type="search" placeholder={copy('Search students or projects', 'ابحث عن طالب أو مشروع')} value={query} onChange={e => setQuery(e.target.value)} /></label>
+      <FilterSelect label={copy('Project', 'المشروع')} value={project} onChange={setProject} options={[{ value: 'all', label: copy('All projects', 'كل المشاريع') }, ...Array.from(new Set((rows ?? []).map(s => s.project))).map(value => ({ value, label: value }))]} />
+      <FilterSelect label={copy('Attendance', 'الحضور')} value={attendance} onChange={setAttendance} options={[{ value: 'all', label: copy('All', 'الكل') }, { value: 'PRESENT', label: copy('Present', 'حاضر') }, { value: 'ABSENT', label: copy('Absent', 'غائب') }, { value: 'PENDING', label: copy('Pending', 'قيد الانتظار') }]} />
+      <label className="students-select-field"><span>{copy('Date', 'التاريخ')}</span><div><input type="date" value={day} onChange={e => setDay(e.target.value)} /></div></label>
+      <label className="students-select-field"><span>{copy('Student status', 'حالة الطالب')}</span><div><select disabled aria-label={copy('Student status unavailable', 'حالة الطالب غير متاحة')}><option>{copy('Unavailable', 'غير متاحة')}</option></select></div></label>
+    </section>
+    <section className="students-table-panel glass-panel" aria-label={copy('Assigned students', 'الطلاب المكلّفون')}>
+      {error ? <p role="alert">{copy('Could not load attendance.', 'تعذر تحميل الحضور.')} <button className="dialog-secondary-button" type="button" onClick={() => setAttempt(value => value + 1)}>{copy('Retry', 'إعادة المحاولة')}</button></p> : !rows ? <p role="status">{copy('Loading…', 'جارٍ التحميل…')}</p> : <div className="students-table"><div className="students-table-header"><span>{copy('Student', 'الطالب')}</span><span>{copy('University ID', 'الرقم الجامعي')}</span><span>{copy('Project', 'المشروع')}</span><span>{copy('Progress', 'التقدم')}</span><span>{copy('Issues', 'المشكلات')}</span><span>{copy('Attendance', 'الحضور')}</span><span>{copy('Term', 'الفصل')}</span><span /></div><div className="students-table-body">{visible.map(student => <article className="student-row" key={`${student.termId}:${student.id}`}><div className="student-cell student-identity"><span className="student-initials">{student.name.split(/\s+/).slice(0, 2).map(part => part[0]).join('')}</span><strong>{student.name}</strong></div><span className="student-id">{student.universityNumber ?? '—'}</span><span className="student-project">{student.project}</span><span>—</span><span>—</span><span className={`attendance-pill ${statusOf(student) === 'PENDING' ? '' : statusOf(student) === 'PRESENT' ? 'tone-present' : 'tone-absence'}`}>{statusOf(student) === 'PRESENT' ? copy('Present', 'حاضر') : statusOf(student) === 'ABSENT' ? copy('Absent', 'غائب') : copy('Pending', 'قيد الانتظار')}</span><span>{student.termName}</span><button className="student-menu-button" type="button" aria-label={copy(`Attendance history for ${student.name}`, `سجل حضور ${student.name}`)} onClick={() => setSelected(student)}><MoreVertical size={20} /></button></article>)}</div>{!visible.length && <p>{copy('No matching assigned students.', 'لا يوجد طلاب مطابقون.')}</p>}</div>}
+    </section>
+    {selected && <ActionDialog title={selected.name} description={`${selected.universityNumber ?? ''} · ${selected.project} · ${selected.termName}`} icon={AlertTriangle} onClose={() => setSelected(null)}><h3>{copy('Attendance history', 'سجل الحضور')}</h3>{selected.days.length ? selected.days.map(record => <p key={record.day}>{record.day} · {record.status === 'ABSENT' ? copy('Absent', 'غائب') : copy('Present', 'حاضر')}</p>) : <p>{copy('No confirmed attendance.', 'لا يوجد حضور مؤكد.')}</p>}</ActionDialog>}
+  </section>
+}
+
+function DemoStudents() {
   const { t, language } = useI18n()
   const l = interactionLabels[language]
   const [records, setRecords] = useLocalState('students.v1', students)

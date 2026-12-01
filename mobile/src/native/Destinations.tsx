@@ -1,4 +1,5 @@
 import { LiveFinancePanel } from "./ProjectFinance";
+import { LivePersonalAttendance } from "@/features/workshop/LiveAttendance";
 import { StudentSettings } from "@/features/student/StudentSettings";
 import { StudentMeetingsPanel } from "@/features/student/StudentMeetingsPanel";
 import { View } from "react-native";
@@ -72,9 +73,9 @@ export function StudentDestination({ page }: { page: string }) {
     case "settings":
       return <StudentSettings />;
     case "notifications":
-      return <NotificationsPanel />;
+      return <><NotificationsPanel />{!demoMode && <LivePersonalAttendance />}</>;
     case "workshop":
-      return <NoticesPanel />;
+      return <><NoticesPanel />{!demoMode && <LivePersonalAttendance />}</>;
     case "circuits":
       return (
         <View style={{ gap: 16 }}>

@@ -26,7 +26,10 @@ import {
   IsUUID,
   Matches,
   MaxLength,
+  IsOptional,
+  ValidateNested,
 } from "class-validator";
+import { Type } from "class-transformer";
 import type {
   ProjectGroupList,
   ProjectGroupRecord,
@@ -35,6 +38,14 @@ import { SessionGuard } from "../auth/guards/session.guard";
 import { DepartmentGuard } from "../common/guards/department.guard";
 import type { Actor } from "../common/security/identity";
 import { Database } from "../database/database.service";
+
+class StudentSupervisorDto {
+  @IsUUID()
+  studentId!: string;
+
+  @IsUUID()
+  supervisorId!: string;
+}
 
 class GroupDto {
   @IsString()
@@ -60,6 +71,12 @@ class GroupDto {
   @ArrayMinSize(1)
   @IsUUID(undefined, { each: true })
   supervisorIds!: string[];
+
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => StudentSupervisorDto)
+  studentSupervisors?: StudentSupervisorDto[];
 
   @IsBoolean()
   confirmedTransfer!: boolean;
@@ -89,7 +106,9 @@ export class DepartmentProjectService {
           ARRAY(SELECT m.student_id FROM labassist_student.project_students m
             WHERE m.project_id = p.id AND m.left_at IS NULL ORDER BY m.student_id) AS "studentIds",
           ARRAY(SELECT m.supervisor_id FROM labassist_student.project_supervisors m
-            WHERE m.project_id = p.id ORDER BY m.supervisor_id) AS "supervisorIds"
+            WHERE m.project_id = p.id ORDER BY m.supervisor_id) AS "supervisorIds",
+          COALESCE((SELECT jsonb_agg(jsonb_build_object('studentId', m.student_id, 'supervisorId', m.supervisor_id) ORDER BY m.student_id)
+            FROM labassist_student.project_students m WHERE m.project_id=p.id AND m.left_at IS NULL), '[]'::jsonb) AS "studentSupervisors"
         FROM labassist_student.projects p
         JOIN labassist_student.academic_terms term ON term.id = p.term_id
         WHERE NOT term.is_demo
@@ -108,6 +127,13 @@ export class DepartmentProjectService {
   async save(actor: Actor, input: GroupDto, id?: string, expectedUpdatedAt?: string) {
     const studentIds = input.studentIds.map((value) => value.toLowerCase());
     const supervisorIds = input.supervisorIds.map((value) => value.toLowerCase());
+    const assignments = input.studentSupervisors?.map((a) => ({ studentId: a.studentId.toLowerCase(), supervisorId: a.supervisorId.toLowerCase() }))
+      ?? (supervisorIds.length === 1 ? studentIds.map((studentId) => ({ studentId, supervisorId: supervisorIds[0]! })) : []);
+    if (assignments.length !== studentIds.length || new Set(assignments.map((a) => a.studentId)).size !== studentIds.length ||
+        assignments.some((a) => !studentIds.includes(a.studentId) || !supervisorIds.includes(a.supervisorId)) ||
+        new Set(assignments.map((a) => a.supervisorId)).size > 2) {
+      throw new BadRequestException("Choose an authorized supervisor for each student, using at most two supervisors.");
+    }
     const students = Prisma.sql`ARRAY[${Prisma.join(studentIds)}]::uuid[]`;
     const supervisors = Prisma.sql`ARRAY[${Prisma.join(supervisorIds)}]::uuid[]`;
     try {
@@ -189,6 +215,11 @@ export class DepartmentProjectService {
           ON CONFLICT (student_id, term_id) WHERE left_at IS NULL DO NOTHING
         `;
         await tx.$executeRaw`
+          UPDATE labassist_student.project_students SET supervisor_id = NULL
+          WHERE project_id = ${project.id}::uuid AND left_at IS NULL
+            AND supervisor_id IS NOT NULL AND supervisor_id <> ALL(${supervisors})
+        `;
+        await tx.$executeRaw`
           DELETE FROM labassist_student.project_supervisors
           WHERE project_id = ${project.id}::uuid AND supervisor_id <> ALL(${supervisors})
         `;
@@ -197,6 +228,12 @@ export class DepartmentProjectService {
           SELECT ${project.id}::uuid, supervisor_id FROM unnest(${supervisors}) AS supervisor_id
           ON CONFLICT DO NOTHING
         `;
+        for (const assignment of assignments) {
+          await tx.$executeRaw`
+            UPDATE labassist_student.project_students SET supervisor_id=${assignment.supervisorId}::uuid
+            WHERE project_id=${project.id}::uuid AND student_id=${assignment.studentId}::uuid AND left_at IS NULL
+          `;
+        }
         return project;
       });
     } catch (error) {

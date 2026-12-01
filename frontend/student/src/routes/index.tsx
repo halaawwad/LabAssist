@@ -24,6 +24,7 @@ import { WorkspaceSidebar } from "@/components/WorkspaceSidebar";
 import { ProjectMedia } from "@/components/ProjectMedia";
 import { ProgressRing } from "@/components/ProjectVisuals";
 import { WorkshopDashboard } from "@/components/WorkshopDashboard";
+import { PersonalAttendance } from "@/components/PersonalAttendance";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -309,6 +310,7 @@ function Dashboard() {
                 </button>
               </section>
               <WorkshopDashboard />
+              <PersonalAttendance />
             </div>
             <aside className="insight-secondary-stack">
               <section className="insight-paper">

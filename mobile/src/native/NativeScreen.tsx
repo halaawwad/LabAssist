@@ -1,4 +1,6 @@
 import { SupervisedProjects } from "./SupervisedProjects";
+import { LiveStudentsAttendance } from "@/features/supervisor/screens/LiveStudentsAttendance";
+import { LiveAttendanceNotifications } from "@/features/supervisor/screens/LiveAttendanceNotifications";
 import { demoMode } from "@/features/auth/client";
 import { useLanguage } from "@/i18n";
 import { useWorkspace, useRole } from "@/state/WorkspaceProvider";
@@ -15,6 +17,7 @@ import { StudentDestination } from "./Destinations";
 import { SupervisorScreen } from "@/features/supervisor/screens/SupervisorScreen";
 import { DashboardScreen } from "@/features/supervisor/screens/DashboardScreen";
 import { AttendancePanel, WorkshopScreen } from "@/features/workshop/WorkshopScreen";
+import { LiveManagerAttendance } from "@/features/workshop/LiveAttendance";
 import type { SupervisorPageId } from "@/features/supervisor/navigation";
 import type { Role } from "@/domain/workspace";
 import { router } from "./router";
@@ -125,6 +128,10 @@ export function NativeScreen({ role, page }: { role: Role; page: string }) {
           <ScrollView contentContainerStyle={s.content}>
             <SupervisedProjects />
           </ScrollView>
+        ) : page === "notifications" && !demoMode ? (
+          <ScrollView contentContainerStyle={s.content}><LiveAttendanceNotifications /></ScrollView>
+        ) : page === "students" && !demoMode ? (
+          <ScrollView contentContainerStyle={s.content}><LiveStudentsAttendance /></ScrollView>
         ) : ["projects", "students", "progress", "tasks"].includes(page) ? (
           <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
             <WebSupervisorPanels
@@ -137,7 +144,7 @@ export function NativeScreen({ role, page }: { role: Role; page: string }) {
         )
       ) : page === "attendance" ? (
         // Owns its scroll so the present/absent summary stays fixed above the list.
-        <AttendancePanel />
+        demoMode ? <AttendancePanel /> : <LiveManagerAttendance />
       ) : ["dashboard", "map", "handover", "notices", "observations", "notifications"].includes(
           page,
         ) ? (

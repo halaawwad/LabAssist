@@ -1,4 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { apiMode, webClient } from '../../../../../shared/auth/web-session'
+import type { AttendanceNotice } from '../../../../../shared/contracts/workshop-attendance'
+import { attendanceNoticeText } from '../../../../../shared/attendance/notice'
 import {
   CalendarDays,
   Check,
@@ -33,6 +36,32 @@ const typeIcons: Record<NotificationType, LucideIcon> = {
 }
 
 export function Notifications() {
+  return apiMode(import.meta.env) ? <LiveAttendanceNotifications /> : <DemoNotifications />
+}
+
+function LiveAttendanceNotifications() {
+  const [notices, setNotices] = useState<AttendanceNotice[] | null>(null)
+  const [error, setError] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+  const [readFilter, setReadFilter] = useState<ReadFilter>('all')
+  const [attendanceFilter, setAttendanceFilter] = useState(false)
+  const { language } = useI18n()
+  const ar = language === 'ar'
+  useEffect(() => {
+    let active = true
+    webClient(import.meta.env).authorizedRequest<AttendanceNotice[]>('/workshop-attendance/notifications')
+      .then((rows) => { if (active) { setNotices(rows); setError(false) } }).catch(() => { if (active) setError(true) })
+    return () => { active = false }
+  }, [attempt])
+  const visible = (notices ?? []).filter(n => readFilter === 'all' || !n.readAt)
+  return <><SupervisorTopBar /><section className="account-page notifications-page" dir={ar ? 'rtl' : 'ltr'}>
+    <header className="account-heading"><div><h1>{ar ? 'الإشعارات' : 'Notifications'}</h1><p>{ar ? 'إشعارات الحضور والتصحيحات' : 'Attendance and correction notifications'}</p></div></header>
+    <div className="notifications-toolbar"><div className="tasks-filters" role="group" aria-label={ar ? 'تصفية القراءة' : 'Read filter'}><button aria-pressed={readFilter === 'all'} onClick={() => setReadFilter('all')}>{ar ? 'الكل' : 'All'}</button><button aria-pressed={readFilter === 'unread'} onClick={() => setReadFilter('unread')}>{ar ? 'غير مقروء' : 'Unread'}</button></div><div className="tasks-filters notifications-type-filters"><button aria-pressed={attendanceFilter} onClick={() => setAttendanceFilter(!attendanceFilter)}><UserX size={15} /> {ar ? 'الحضور' : 'Attendance'}</button></div></div>
+    <section className="glass-panel notifications-panel">{error ? <><p role="alert">{ar ? 'تعذر تحميل الإشعارات.' : 'Could not load notifications.'}</p><button className="dialog-secondary-button" onClick={() => setAttempt(v => v + 1)}>{ar ? 'إعادة المحاولة' : 'Retry'}</button></> : !notices ? <p role="status">{ar ? 'جارٍ التحميل…' : 'Loading…'}</p> : <ul className="notification-list">{visible.map(n => <li className={`notification-row ${n.readAt ? '' : 'is-unread'}`} key={n.id}><Link className="notification-open" to="/supervisor/students"><span className="notification-icon type-attendance"><UserX size={20} /></span><span className="notification-copy"><strong>{ar ? 'الحضور' : 'Attendance'}</strong><span>{attendanceNoticeText(n.body, ar)}</span><small><time dateTime={n.createdAt}>{n.createdAt.slice(0, 10)}</time></small></span>{!n.readAt && <i className="notification-dot" />}</Link></li>)}{!visible.length && <li className="tasks-empty">{ar ? 'لا توجد إشعارات.' : 'No notifications.'}</li>}</ul>}</section>
+  </section></>
+}
+
+function DemoNotifications() {
   const { t, tp } = useI18n()
   const { notifications, unreadCount, mutedTypes, setRead, markAllRead } = useNotifications()
   const navigate = useNavigate()

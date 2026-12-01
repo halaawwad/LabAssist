@@ -309,6 +309,16 @@ export function DepartmentGroups({
                 )}
               </fieldset>
             ))}
+            {draft.studentIds.map((studentId) => (
+              <label key={studentId}>
+                Responsible supervisor · المشرف المسؤول: {accounts.find((a) => a.id === studentId)?.name ?? studentId}
+                <select required value={draft.studentSupervisors?.find((a) => a.studentId === studentId && draft.supervisorIds.includes(a.supervisorId ?? ""))?.supervisorId ?? (draft.supervisorIds.length === 1 ? draft.supervisorIds[0] : "")}
+                  onChange={(e) => setDraft({ ...draft, studentSupervisors: [...(draft.studentSupervisors ?? []).filter((a) => a.studentId !== studentId), { studentId, supervisorId: e.target.value }] })}>
+                  <option value="">Select supervisor · اختر المشرف</option>
+                  {draft.supervisorIds.map((id) => <option key={id} value={id}>{accounts.find((a) => a.id === id)?.name ?? id}</option>)}
+                </select>
+              </label>
+            ))}
             {sources.length > 0 && (
               <div className="dept-error">
                 <p>

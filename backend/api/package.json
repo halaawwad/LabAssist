@@ -14,7 +14,7 @@
     "db:bootstrap": "tsx tools/bootstrap.ts",
     "test:unit": "jest --runInBand test/unit",
     "db:prepare": "node tools/prepare.cjs",
-    "db:migrate": "prisma migrate deploy",
+    "db:migrate": "node tools/prepare.cjs",
     "db:verify-baseline": "node tools/verify-baseline.cjs",
     "db:demo:create": "node tools/demo.cjs",
     "test:contracts": "jest --runInBand test/contracts",

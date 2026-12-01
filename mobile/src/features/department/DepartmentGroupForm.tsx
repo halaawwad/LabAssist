@@ -155,6 +155,17 @@ export function DepartmentGroupForm({
               </View>
             );
           })}
+          {groupDraft.studentIds.map((studentId) => (
+            <View key={studentId} style={{ gap: 8 }}>
+              <AppText weight="bold">{t("Responsible supervisor", "المشرف المسؤول")} · {accounts.find((a) => a.id === studentId)?.name ?? studentId}</AppText>
+              <SegmentedControl
+                accessibilityLabel={t("Responsible supervisor", "المشرف المسؤول")}
+                value={groupDraft.studentSupervisors?.find((a) => a.studentId === studentId && groupDraft.supervisorIds.includes(a.supervisorId ?? ""))?.supervisorId ?? (groupDraft.supervisorIds.length === 1 ? groupDraft.supervisorIds[0] : "")}
+                onChange={(supervisorId) => setGroupDraft({ ...groupDraft, studentSupervisors: [...(groupDraft.studentSupervisors ?? []).filter((a) => a.studentId !== studentId), { studentId, supervisorId }] })}
+                options={groupDraft.supervisorIds.map((id) => ({ id, label: accounts.find((a) => a.id === id)?.name ?? id }))}
+              />
+            </View>
+          ))}
           {sources.length > 0 && (
             <Panel title={t("Confirm student transfers", "تأكيد نقل الطلاب")}>
               {sources.map((source) => (

@@ -23,6 +23,7 @@ export type DepartmentAccount = {
   profilePhotoUrl?: string;
 };
 export type DepartmentGroup = ProjectGroup & {
+  studentSupervisors?: { studentId: string; supervisorId: string | null }[];
   projectNumber?: string;
   code?: string;
   label?: string;

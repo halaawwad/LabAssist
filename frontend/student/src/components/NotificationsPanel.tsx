@@ -58,6 +58,7 @@ export function NotificationsPanel() {
       navigate({ to: "/messages", search: item.chat ? { chat: item.chat } : {} });
     else if (item.target === "reports") navigate({ to: "/reports", search: { type: "weekly" } });
     else if (item.target === "meetings") navigate({ to: "/meetings" });
+    else if (item.target === "attendance") navigate({ to: "/" });
     else navigate({ to: "/inventory", search: { tab: "requests" } });
   };
   return (
