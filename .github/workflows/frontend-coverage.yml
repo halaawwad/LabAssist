@@ -63,8 +63,6 @@ jobs:
         run: ln -s "$STUDENT_CHECK_DIR/node_modules" frontend/student/node_modules
       - run: npm ci --prefix frontend/supervisor
       - run: npm ci --prefix frontend/workshop
-      - name: Install locked mobile dependencies for native coverage
-        run: npm ci --prefix mobile --ignore-scripts
       - name: Resolve shared source dependencies
         run: ln -s "$PWD/frontend/student/node_modules" node_modules
       - name: Verify scoped Sonar report paths
@@ -79,6 +77,8 @@ jobs:
         run: npm run test:sprint2:native --prefix tools/frontend-quality
       - name: Existing role suite coverage baselines
         run: node tools/frontend-quality/run-role-coverage.cjs
+      - name: Install locked mobile dependencies for native coverage
+        run: npm ci --prefix mobile --ignore-scripts
       - name: Task 4.4 Web and Mobile coverage gates
         working-directory: tools/frontend-quality
         run: |
