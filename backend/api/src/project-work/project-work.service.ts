@@ -57,8 +57,10 @@ export class ProjectWorkService {
           OR (
             ${projectId}::uuid IS NULL AND (${actor.role} = 'STUDENT' OR ${allAssigned})
             AND p.status <> 'ARCHIVED'
-            AND term.starts_on <= (now() AT TIME ZONE 'Asia/Hebron')::date
-            AND (term.ends_on IS NULL OR term.ends_on >= (now() AT TIME ZONE 'Asia/Hebron')::date)
+            AND (${allAssigned} OR (
+              term.starts_on <= (now() AT TIME ZONE 'Asia/Hebron')::date
+              AND (term.ends_on IS NULL OR term.ends_on >= (now() AT TIME ZONE 'Asia/Hebron')::date)
+            ))
           )
         )
         ORDER BY term.starts_on DESC, term.created_at DESC, p.id

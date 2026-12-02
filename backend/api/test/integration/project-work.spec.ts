@@ -143,6 +143,21 @@ describe("Sprint 2A project workspace", () => {
     if (app) await app.close();
   });
 
+  it("keeps assigned historical projects visible to supervisors without selecting them as a current student project", async () => {
+    const db = app.get(Database);
+    await db.$executeRaw`UPDATE labassist_student.academic_terms SET starts_on=current_date-90,ends_on=current_date-30 WHERE id=${termId}::uuid`;
+    try {
+      const assigned=await call("get","/supervised","advisor").expect(200);
+      expect(assigned.body.map((p:{id:string})=>p.id)).toContain(projectId);
+      expect(assigned.body).toHaveLength(1);
+      await call("get","/mine","member").expect(404);
+      await call("get","/"+projectId,"outsider").expect(404);
+      await call("get","/supervised","member").expect(403);
+    } finally {
+      await db.$executeRaw`UPDATE labassist_student.academic_terms SET starts_on=(now() AT TIME ZONE 'Asia/Hebron')::date,ends_on=NULL WHERE id=${termId}::uuid`;
+    }
+  });
+
   it("returns the same workspace to teammates and the assigned supervisor, and hides it from another team", async () => {
     await call("get", "/mine").expect(401);
     const mine = await call("get", "/mine", "member").expect(200);
