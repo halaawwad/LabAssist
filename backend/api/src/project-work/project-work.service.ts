@@ -48,7 +48,7 @@ export class ProjectWorkService {
         LIMIT CASE WHEN ${allAssigned} THEN NULL ELSE 1 END
       )
       SELECT jsonb_build_object(
-        'id', p.id, 'name', p.name, 'subtitle', p.subtitle, 'abstract', p.abstract,
+        'id', p.id, 'projectNumber', p.project_number, 'name', p.name, 'subtitle', p.subtitle, 'abstract', p.abstract,
         'status', p.status, 'updatedAt', p.updated_at,
         'term', jsonb_build_object('id', p.term_id, 'name', p.term_name),
         'students', COALESCE((

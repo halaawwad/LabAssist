@@ -18,14 +18,14 @@ type FeaturedProjectProps = {
 
 export function FeaturedProject({ project, onOpen }: FeaturedProjectProps) {
   const { t, tp, formatDate } = useI18n()
-  const ChangeIcon = project.weeklyChange >= 0 ? TrendingUp : TrendingDown
+  const ChangeIcon = (project.weeklyChange ?? 0) >= 0 ? TrendingUp : TrendingDown
 
   return (
     <section className="mp-featured glass-panel" aria-labelledby="mp-featured-title">
       <img
         className="mp-featured-photo"
-        src={project.image}
-        alt={t('projects.featured.photoAlt', { name: project.name })}
+        src={project.image || undefined}
+        alt={project.imageIsIllustration ? '' : t('projects.featured.photoAlt', { name: project.name })}
       />
       <button
         className="mp-featured-open"
@@ -67,8 +67,8 @@ export function FeaturedProject({ project, onOpen }: FeaturedProjectProps) {
               <em>{t('projects.featured.overallProgress')}</em>
               <b className="mp-change">
                 <ChangeIcon size={14} aria-hidden="true" />
-                {project.weeklyChange >= 0 ? '+' : '−'}
-                {Math.abs(project.weeklyChange)}%
+                {project.weeklyChange === null ? '' : project.weeklyChange >= 0 ? '+' : '−'}
+                {project.weeklyChange === null ? '—' : `${Math.abs(project.weeklyChange)}%`}
               </b>
             </span>
             <span className="visually-hidden">
@@ -88,11 +88,11 @@ export function FeaturedProject({ project, onOpen }: FeaturedProjectProps) {
             <CalendarDays className="mp-stat-icon tone-at-risk" size={22} aria-hidden="true" />
             <span>
               <b>
-                {formatDate(project.milestoneDate, {
+                {project.milestoneDate ? formatDate(project.milestoneDate, {
                   month: 'short',
                   day: '2-digit',
                   year: 'numeric',
-                })}
+                }) : '—'}
               </b>
               <em>{t('projects.featured.nextMilestone')}</em>
               <small>{project.nextMilestone}</small>

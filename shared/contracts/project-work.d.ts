@@ -30,6 +30,7 @@ export type ProjectIssue = {
 
 export type ProjectWorkspace = {
   id: string;
+  projectNumber?: string | null;
   name: string;
   subtitle: string;
   abstract: string;

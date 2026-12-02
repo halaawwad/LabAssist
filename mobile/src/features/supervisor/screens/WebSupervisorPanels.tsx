@@ -19,7 +19,7 @@ import {
 import { useLanguage } from "@/i18n";
 import { router } from "@/native/router";
 import { useLocalPreview } from "@/lib/useLocalPreview";
-import { supervisedProjects, upcomingReviews } from "@/domain/webSupervisor/projectsMockData";
+import { supervisedProjects as demoProjects, upcomingReviews as demoReviews } from "@/domain/webSupervisor/projectsMockData";
 import { supervisedStudents } from "@/domain/webSupervisor/studentsMockData";
 import { progressProjects, projectMilestones } from "@/domain/webSupervisor/progressMockData";
 import {
@@ -89,9 +89,13 @@ function Badge({ text }: { text: string }) {
 }
 export function WebSupervisorPanels({
   page,
+  liveProjects,
 }: {
+  liveProjects?: typeof demoProjects;
   page: "projects" | "students" | "progress" | "tasks";
 }) {
+  const supervisedProjects = liveProjects ?? demoProjects;
+  const upcomingReviews = liveProjects ? [] : demoReviews;
   const { state, actorId } = useWorkspace();
   const tx = useCopy();
   const { ltr, formatLongDate } = useLanguage();
@@ -143,10 +147,10 @@ export function WebSupervisorPanels({
     );
   // These legacy preview collections are explicitly assigned to SUP01.
   const actor = state.users.find((user) => user.id === actorId);
-  if (
+  if (!liveProjects && (
     actor?.role !== "supervisor" ||
     (actor.canonicalId ?? (actor.id === "d1" ? demoSupervisor.id : actor.id)) !== demoSupervisor.id
-  )
+  ))
     return (
       <Panel title={tx("Linked projects", "المشاريع المرتبطة")}>
         <AppText>
@@ -181,7 +185,7 @@ export function WebSupervisorPanels({
             <Ring value={p.progress} />
             <View style={kit.wrap}>
               <Badge
-                text={`${ltr(`${p.weeklyChange >= 0 ? "+" : ""}${p.weeklyChange}%`)} ${tx("this week", "هذا الأسبوع")}`}
+                text={`${p.weeklyChange === null ? "—" : ltr(`${p.weeklyChange >= 0 ? "+" : ""}${p.weeklyChange}%`)} ${tx("this week", "هذا الأسبوع")}`}
               />
               <Badge text={`${p.openIssues} ${tx("open issues", "مشكلات مفتوحة")}`} />
             </View>
