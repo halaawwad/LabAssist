@@ -18,23 +18,26 @@ export class AccountsService {
     await this.mail.enqueue(tx, accountId, `${process.env.PUBLIC_APP_URL}/activate?token=${token}`);
   }
   async provision(input: AccountDto, head: Actor) {
-    const data = identity(input);
-    const result = await this.repository.transaction(async (tx) => {
-      const rows = await this.repository.createPendingAccount(
-        data.role,
-        data.fullName,
-        data.email,
-        data.universityNumber ?? null,
-        data.employeeNumber ?? null,
-        head.id,
-        tx,
-      );
-      await this.invitation(tx, rows[0].id, head.id);
-      await this.repository.recordProvision(head.id, rows[0].id, tx);
-      return actor(rows[0]);
-    });
+    const result = await this.repository.transaction((tx) =>
+      this.provisionInTransaction(input, head, tx),
+    );
     await this.mail.flush();
     return result;
+  }
+  async provisionInTransaction(input: AccountDto, head: Actor, tx: Prisma.TransactionClient) {
+    const data = identity(input);
+    const rows = await this.repository.createPendingAccount(
+      data.role,
+      data.fullName,
+      data.email,
+      data.universityNumber ?? null,
+      data.employeeNumber ?? null,
+      head.id,
+      tx,
+    );
+    await this.invitation(tx, rows[0].id, head.id);
+    await this.repository.recordProvision(head.id, rows[0].id, tx);
+    return actor(rows[0]);
   }
   async resend(id: string, head: Actor) {
     await this.repository.transaction(async (tx) => {

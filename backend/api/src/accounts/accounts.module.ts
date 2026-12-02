@@ -8,6 +8,7 @@ import { DepartmentGuard } from "../common/guards/department.guard";
 @Module({
   imports: [AuthModule, MailModule],
   controllers: [AccountsController],
+  exports: [AccountsService],
   providers: [AccountsService, AccountsRepository, DepartmentGuard],
 })
 export class AccountsModule {}

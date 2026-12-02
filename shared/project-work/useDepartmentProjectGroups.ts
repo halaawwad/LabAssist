@@ -1,3 +1,5 @@
+import type { Workbook, Column } from "../department/workbook";
+import type { ImportReview } from "../department/records";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, type Account, type SessionClient } from "../auth/session-client";
 import type { ProjectGroupInput, ProjectGroupList } from "../contracts/project-work";
@@ -91,6 +93,35 @@ export function useDepartmentProjectGroups(client: SessionClient | null, active:
     }
   }
 
+  async function importWorkbook(
+    workbook: Workbook,
+    mapping: Record<Column, number>,
+    keepExisting: string[],
+    transfers: boolean,
+  ) {
+    if (!client || busy.current) throw Error("Wait for the current operation to finish.");
+    const termId = data?.openTerms[0]?.id;
+    if (!termId) throw Error("No active term is available for import.");
+    busy.current = true;
+    setSaving(true);
+    try {
+      const payload = { workbook, mapping, keepExisting, transfers, termId };
+      const preview = await client.authorizedRequest<ImportReview>(path + "/import", "POST", {
+        ...payload,
+        confirm: false,
+      });
+      if (preview.errors.length || preview.rows.some((row) => row.errors.length)) return preview;
+      const result = await client.authorizedRequest<ImportReview>(path + "/import", "POST", {
+        ...payload,
+        confirm: true,
+      });
+      if (!result.errors.length && !result.rows.some((row) => row.errors.length)) await reload();
+      return result;
+    } finally {
+      busy.current = false;
+      setSaving(false);
+    }
+  }
   return {
     groups: data?.groups ?? [],
     openTerms: data?.openTerms ?? [],
@@ -99,5 +130,6 @@ export function useDepartmentProjectGroups(client: SessionClient | null, active:
     loadFailed,
     reload,
     save,
+    importWorkbook,
   };
 }

@@ -16,7 +16,9 @@ export function DepartmentImport({
   accounts,
   groups,
   onConfirm,
+  termId,
 }: {
+  termId?: string;
   accounts: DepartmentAccount[];
   groups: DepartmentGroup[];
   onConfirm: (
@@ -24,7 +26,7 @@ export function DepartmentImport({
     mapping: Record<Column, number>,
     keepExisting: string[],
     transfers: boolean,
-  ) => ImportReview;
+  ) => ImportReview | Promise<ImportReview>;
 }) {
   const [open, setOpen] = useState(false);
   const [file, setFile] = useState<File | null>(null);
@@ -38,8 +40,19 @@ export function DepartmentImport({
   const request = useRef(0);
   const review = useMemo(
     () =>
-      workbook ? planImport(workbook, mapping, accounts, groups, keepExisting, transfers) : null,
-    [workbook, mapping, accounts, groups, keepExisting, transfers],
+      workbook
+        ? planImport(
+            workbook,
+            mapping,
+            accounts,
+            groups,
+            keepExisting,
+            transfers,
+            "pending-drafts",
+            termId,
+          )
+        : null,
+    [workbook, mapping, accounts, groups, keepExisting, transfers, termId],
   );
   const reasons = review
     ? [
@@ -296,11 +309,12 @@ export function DepartmentImport({
                 className="dept-primary"
                 disabled={blocked}
                 aria-describedby={blocked ? "department-import-blocker" : undefined}
-                onClick={() => {
+                onClick={async () => {
                   if (!workbook || blocked) return;
+                  setBusy(true);
                   setError("");
                   try {
-                    const applied = onConfirm(workbook, mapping, keepExisting, transfers);
+                    const applied = await onConfirm(workbook, mapping, keepExisting, transfers);
                     const failures = [
                       ...applied.errors,
                       ...applied.rows.flatMap((r) =>
@@ -318,6 +332,8 @@ export function DepartmentImport({
                         ? cause.message
                         : "Could not save. Your preview is preserved; try again.",
                     );
+                  } finally {
+                    setBusy(false);
                   }
                 }}
               >

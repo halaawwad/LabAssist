@@ -14,6 +14,7 @@ import { pickDepartmentWorkbook, shareDepartmentTemplate } from "./departmentFil
 
 export function DepartmentImport({
   accounts,
+  termId,
   groups,
   ready,
   saving,
@@ -22,6 +23,7 @@ export function DepartmentImport({
   storageError,
   revision,
 }: {
+  termId?: string;
   accounts: Account[];
   groups: Group[];
   ready: boolean;
@@ -62,9 +64,10 @@ export function DepartmentImport({
             keep,
             transfers,
             "pending-drafts",
+            termId,
           )
         : null,
-    [book, mapping, accounts, groups, keep, transfers],
+    [book, mapping, accounts, groups, keep, transfers, termId],
   );
   const reasons = review
     ? [

@@ -4,7 +4,7 @@ module.exports = {
   rootDir: __dirname,
   testMatch: undefined,
   testRegex:
-    "test/(integration/(project-work|project-finance)|unit/(group-errors|project-bom|purchase-ai|purchase-evidence|purchase-transcription|purchase-provider-errors))\\.spec\\.ts$",
+    "test/(integration/(project-work|project-finance)|unit/(department-import-plan|group-errors|project-bom|purchase-ai|purchase-evidence|purchase-transcription|purchase-provider-errors))\\.spec\\.ts$",
   collectCoverage: true,
   collectCoverageFrom: ["src/project-work/**/*.ts", "src/project-finance/**/*.ts"],
   coverageDirectory: "coverage/sprint2",

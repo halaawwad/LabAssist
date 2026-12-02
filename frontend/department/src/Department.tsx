@@ -73,7 +73,7 @@ export default function Department() {
     [confirm, setConfirm] = useState<Account | null>(null);
   const projectGroups = useDepartmentProjectGroups(
     real ? webClient(import.meta.env) : null,
-    real && tab === "groups",
+    real && tab !== "messages",
   );
   const snapshot = useRef<{
     accounts: Account[];
@@ -331,11 +331,27 @@ export default function Department() {
             </button>
           </p>
         )}
-        {!real && tab !== "messages" && (
+        {tab !== "messages" && (
           <DepartmentImport
-            accounts={accounts}
-            groups={groups}
-            onConfirm={(workbook, mapping, keepExisting, transfers) => {
+            accounts={real ? projectGroups.accounts : accounts}
+            groups={real ? projectGroups.groups : groups}
+            termId={real ? projectGroups.openTerms[0]?.id : undefined}
+            onConfirm={async (workbook, mapping, keepExisting, transfers) => {
+              if (real) {
+                const result = await projectGroups.importWorkbook(
+                  workbook,
+                  mapping,
+                  keepExisting,
+                  transfers,
+                );
+                if (!result.errors.length && !result.rows.some((row) => row.errors.length)) {
+                  setNotice(
+                    `${result.summary.groupsCreated} groups added, ${result.summary.groupsReused} existing groups updated.`,
+                  );
+                  setTab("groups");
+                }
+                return result;
+              }
               if (!loaded) throw new Error("Load saved records before importing.");
               const review = planImport(
                 workbook,

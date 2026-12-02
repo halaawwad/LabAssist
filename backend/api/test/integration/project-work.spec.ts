@@ -1,3 +1,6 @@
+import { Client } from "pg";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { overlap, freshQuery } from "../helpers/concurrent";
 import "reflect-metadata";
 import { INestApplication } from "@nestjs/common";
@@ -33,7 +36,7 @@ describe("Sprint 2A project workspace", () => {
       .overrideProvider(Mailer)
       .useValue({ send: async () => undefined })
       .overrideProvider(MailQueue)
-      .useValue({})
+      .useValue({ enqueue: async () => undefined })
       .compile();
     app = configureApp(module.createNestApplication());
     await app.init();
@@ -392,7 +395,7 @@ describe("Sprint 2A project workspace", () => {
     await update(input, "11111111-1111-4111-8111-111111111111").expect(409);
     await create({ ...input, confirmedTransfer: true }).expect(409);
     const db = app.get(Database);
-    await db.$executeRaw`UPDATE labassist_student.academic_terms SET starts_on=(now() AT TIME ZONE 'Asia/Hebron')::date-15 WHERE id=${termId}::uuid`;
+    await db.$executeRaw`UPDATE labassist_student.academic_terms SET starts_on=(now() AT TIME ZONE 'Asia/Hebron')::date+1 WHERE id=${termId}::uuid`;
     try {
       await update(input).expect(400);
     } finally {
@@ -403,6 +406,170 @@ describe("Sprint 2A project workspace", () => {
     await call("get", "/supervised", "member").expect(403);
     const assigned = await call("get", "/supervised", "advisor").expect(200);
     expect(assigned.body.some((p: any) => p.id === projectId)).toBe(true);
+  });
+  it("keeps older active terms and development demo terms open for assignments", async () => {
+    const db = app.get(Database);
+    await db.$executeRaw`UPDATE labassist_student.academic_terms
+      SET starts_on=(now() AT TIME ZONE 'Asia/Hebron')::date-60, is_demo=true
+      WHERE id=${termId}::uuid`;
+    try {
+      const result = await request(app.getHttpServer())
+        .get(groupPath)
+        .set("Authorization", "Bearer " + tokens.head)
+        .expect(200);
+      expect(result.body.openTerms).toContainEqual({ id: termId, name: "Workspace term" });
+      expect(result.body.groups.some((g: ProjectGroupRecord) => g.termId === termId)).toBe(true);
+      // Exercise the DB trigger after day 14, retaining the existing membership.
+      await db.$executeRaw`UPDATE labassist_student.project_students
+        SET joined_at=joined_at + interval '1 microsecond'
+        WHERE project_id=${projectId}::uuid AND left_at IS NULL`;
+    } finally {
+      await db.$executeRaw`UPDATE labassist_student.academic_terms
+        SET starts_on=(now() AT TIME ZONE 'Asia/Hebron')::date, is_demo=false
+        WHERE id=${termId}::uuid`;
+    }
+  });
+  it("previews and atomically imports original Excel rows with activation accounts and safe duplicate handling", async () => {
+    const db = app.get(Database);
+    const path = groupPath + "/import";
+    const headers = [
+      "Project Number",
+      "Project Name",
+      "Supervisor Number",
+      "Supervisor Name",
+      "Supervisor Email",
+      "Student Number",
+      "Student Name",
+      "Student Email",
+    ];
+    const payload = {
+      termId,
+      confirm: false,
+      transfers: false,
+      keepExisting: [],
+      mapping: Object.fromEntries(headers.map((h, i) => [h, i])),
+      workbook: {
+        headers,
+        rows: [
+          {
+            number: 2,
+            formula: false,
+            values: [
+              "IMPORT-1",
+              "Imported project",
+              "3990",
+              "Import advisor",
+              "import-advisor@najah.edu",
+              "20269901",
+              "Import student A",
+              "s20269901@stu.najah.edu",
+            ],
+          },
+          {
+            number: 3,
+            formula: false,
+            values: [
+              "IMPORT-1",
+              "Imported project",
+              "3990",
+              "Import advisor",
+              "import-advisor@najah.edu",
+              "20269902",
+              "Import student B",
+              "s20269902@stu.najah.edu",
+            ],
+          },
+        ],
+      },
+    };
+    const send = (data: any, user = "head") =>
+      request(app.getHttpServer())
+        .post(path)
+        .set("Authorization", "Bearer " + tokens[user])
+        .send(data);
+    await send(payload, "member").expect(403);
+    const preview = await send(payload).expect(201);
+    expect(preview.body.errors).toEqual([]);
+    expect(preview.body.summary.accountsCreated).toBe(3);
+    expect(
+      await db.$queryRaw`SELECT id FROM labassist_student.accounts WHERE university_number='20269901'`,
+    ).toEqual([]);
+    const saved = await send({ ...payload, confirm: true }).expect(201);
+    expect(saved.body.errors).toEqual([]);
+    const people = await db.$queryRaw<
+      any[]
+    >`SELECT id,status FROM labassist_student.accounts WHERE university_number IN ('20269901','20269902')`;
+    expect(people).toHaveLength(2);
+    expect(people.every((p) => p.status === "PENDING_ACTIVATION")).toBe(true);
+    expect(
+      await db.$queryRaw`SELECT id FROM labassist_student.projects WHERE project_number='IMPORT-1' AND term_id=${termId}::uuid`,
+    ).toHaveLength(1);
+    const repeated = await send({ ...payload, confirm: true }).expect(201);
+    expect(repeated.body.errors).toEqual([]);
+    expect(repeated.body.summary.accountsCreated).toBe(0);
+    const bad = JSON.parse(JSON.stringify(payload));
+    bad.confirm = true;
+    bad.workbook.rows[0].values = [
+      "IMPORT-BAD",
+      "Rollback project",
+      "3991",
+      "Second advisor",
+      "second-import@najah.edu",
+      "20269903",
+      "New student",
+      "s20269903@stu.najah.edu",
+    ];
+    bad.workbook.rows[1].values[0] = "IMPORT-BAD";
+    bad.workbook.rows[1].formula = true;
+    const rejected = await send(bad).expect(201);
+    expect(rejected.body.rows.some((r: any) => r.errors.length)).toBe(true);
+    expect(
+      await db.$queryRaw`SELECT id FROM labassist_student.accounts WHERE university_number='20269903'`,
+    ).toEqual([]);
+    await send({
+      ...payload,
+      workbook: { headers, rows: [{ number: 2, formula: false, values: [123] }] },
+    }).expect(400);
+  });
+  it("allows the unchanged PR71 historical supervisor backfill without reopening expired memberships", async () => {
+    const pg = new Client({ connectionString: process.env.DATABASE_URL });
+    await pg.connect();
+    await pg.query("BEGIN");
+    try {
+      await pg.query(
+        "UPDATE labassist_student.academic_terms SET starts_on=current_date-60, ends_on=current_date-1 WHERE id=$1",
+        [termId],
+      );
+      await pg.query(
+        readFileSync(
+          join(__dirname, "../fixtures/individual-supervision-pr71.sql"),
+          "utf8",
+        ).replace(/^\uFEFF/, ""),
+      );
+      const rows = await pg.query(
+        "SELECT supervisor_id FROM labassist_student.project_students WHERE left_at IS NULL AND supervisor_id IS NOT NULL",
+      );
+      expect(rows.rowCount).toBeGreaterThan(0);
+      // Replacing the guard again is also safe after individual supervision is installed.
+      await pg.query(
+        readFileSync(
+          join(
+            __dirname,
+            "../../prisma/migrations/20261201000550_active_term_membership_window/migration.sql",
+          ),
+          "utf8",
+        ),
+      );
+      await expect(
+        pg.query(
+          "UPDATE labassist_student.project_students SET left_at=clock_timestamp() WHERE project_id=$1 AND left_at IS NULL",
+          [projectId],
+        ),
+      ).rejects.toThrow("active term");
+    } finally {
+      await pg.query("ROLLBACK");
+      await pg.end();
+    }
   });
   it("does not transfer a student out of a completed group or commit an invalid team size", async () => {
     const db = app.get(Database),
@@ -446,4 +613,32 @@ describe("Sprint 2A project workspace", () => {
       source.studentIds,
     );
   });
+  it("persists different individual supervisors inside one imported group when PR71 schema is installed",async()=>{
+    const pg=new Client({connectionString:process.env.DATABASE_URL});await pg.connect();
+    const exists=await pg.query("SELECT 1 FROM information_schema.columns WHERE table_schema='labassist_student' AND table_name='project_students' AND column_name='supervisor_id'");
+    const installed=!exists.rowCount;
+    try {
+      if(installed)await pg.query(readFileSync(join(__dirname,"../fixtures/individual-supervision-pr71.sql"),"utf8").replace(/^\uFEFF/,""));
+      const headers=["Project Number","Project Name","Supervisor Number","Supervisor Name","Supervisor Email","Student Number","Student Name","Student Email"];
+      const payload={termId,confirm:true,transfers:false,keepExisting:[],mapping:Object.fromEntries(headers.map((h,i)=>[h,i])),workbook:{headers,rows:[
+        {number:2,formula:false,values:["MULTI-IMPORT","Multi advisor project","3985","Advisor A","advisor-a@najah.edu","20268701","Student A","s20268701@stu.najah.edu"]},
+        {number:3,formula:false,values:["MULTI-IMPORT","Multi advisor project","3986","Advisor B","advisor-b@najah.edu","20268702","Student B","s20268702@stu.najah.edu"]}
+      ]}};
+      const saved=await request(app.getHttpServer()).post(groupPath+"/import").set("Authorization","Bearer "+tokens.head).send(payload).expect(201);
+      expect(saved.body.errors).toEqual([]);expect(saved.body.rows.every((row:any)=>!row.errors.length)).toBe(true);
+      const rows=await pg.query(`SELECT student.university_number, supervisor.employee_number
+        FROM labassist_student.project_students m JOIN labassist_student.projects p ON p.id=m.project_id
+        JOIN labassist_student.accounts student ON student.id=m.student_id JOIN labassist_student.accounts supervisor ON supervisor.id=m.supervisor_id
+        WHERE p.project_number='MULTI-IMPORT' AND m.left_at IS NULL ORDER BY student.university_number`);
+      expect(rows.rows).toEqual([{university_number:"20268701",employee_number:"3985"},{university_number:"20268702",employee_number:"3986"}]);
+    } finally {
+      if(installed)await pg.query(`DROP TRIGGER individual_project_supervisor_guard ON labassist_student.project_supervisors;
+        DROP TRIGGER individual_project_supervisor_check ON labassist_student.project_students;
+        DROP FUNCTION labassist_student.guard_individual_project_supervisor();
+        DROP FUNCTION labassist_student.check_individual_project_supervisor();
+        ALTER TABLE labassist_student.project_students DROP COLUMN supervisor_id;`);
+      await pg.end();
+    }
+  });
+
 });

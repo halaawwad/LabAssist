@@ -405,3 +405,13 @@ test("legacy previews retain identity, disabled/pending state, unknown metadata,
   assert.deepEqual(reloaded.data.messages, messages);
   assert.equal(reloaded.data.groups[0].historicalMetadata, "keep");
 });
+
+test("Excel preserves the selected real term and individual supervisors within one group",()=>{
+  const b=book();
+  b.rows[1].values[2]="0910";b.rows[1].values[3]="Second advisor";b.rows[1].values[4]="second@najah.edu";
+  const result=records.planImport(b,workbook.initialMapping(b.headers),[],[],[],false,"pending-drafts","real-term");
+  assert.deepEqual(result.errors,[]);
+  assert.ok(result.rows.every(row=>!row.errors.length));
+  const group=result.groups[0];assert.equal(group.termId,"real-term");assert.equal(group.supervisorIds.length,2);
+  assert.equal(new Set(Object.values(group.studentSupervisors)).size,2);
+});

@@ -29,6 +29,7 @@ export type DepartmentGroup = ProjectGroup & {
   name?: string;
   groupName?: string;
   termName?: string;
+  studentSupervisors?: Record<string, string>;
   updatedAt?: string;
 };
 export type AccountPolicy = "active" | "pending-drafts";
@@ -41,8 +42,7 @@ export const currentGroup = (g: DepartmentGroup) =>
 export const personDetails = (a: DepartmentAccount) => `${a.name} · ${a.number} · ${a.email}`;
 export const eligibleForGroup = (a: DepartmentAccount, group?: DepartmentGroup) =>
   effectiveAccountStatus(a) === "ACTIVE" ||
-  ((group?.status ?? "DRAFT") === "DRAFT" &&
-    effectiveAccountStatus(a) === "PENDING_ACTIVATION");
+  ((group?.status ?? "DRAFT") === "DRAFT" && effectiveAccountStatus(a) === "PENDING_ACTIVATION");
 
 export function validateDepartmentGroup(
   group: DepartmentGroup,
@@ -168,6 +168,7 @@ export function planImport(
   keepExisting: string[],
   confirmTransfers: boolean,
   policy: AccountPolicy = "pending-drafts",
+  termId: string = demoTerm.id,
 ): ImportReview {
   const review: ImportReview = {
     rows: [],
@@ -278,16 +279,14 @@ export function planImport(
       review.accounts.push(account);
       usedAccounts.add(key);
       review.summary.accountsCreated++;
-      parsed.actions.push(
-        `Create pending ${role.toLowerCase()} ${id}`,
-      );
+      parsed.actions.push(`Create pending ${role.toLowerCase()} ${id}`);
       return account;
     }
     const supervisor = person("Supervisor", supNumber, supName, supEmail);
     const student = person("Student", studentNumber, studentName, studentEmail);
     if (!number || !supervisor || !student) continue;
     const matches = originalGroups.filter(
-      (g) => scopeOf(g) === demoTerm.id && projectNumber(g) === number,
+      (g) => scopeOf(g) === termId && projectNumber(g) === number,
     );
     if (matches.length > 1)
       parsed.errors.push(
@@ -319,7 +318,7 @@ export function planImport(
               id: createLocalId(),
               projectNumber: number,
               title,
-              termId: demoTerm.id,
+              termId,
               status: "DRAFT",
               studentIds: [],
               supervisorIds: [supervisor.id],
@@ -333,8 +332,15 @@ export function planImport(
       else review.summary.groupsCreated++;
     }
     project.rows.push(row.number);
-    if (project.supervisor !== supervisor.id || project.title !== title)
-      parsed.errors.push("Rows for one project must agree on project name and supervisor.");
+    if (project.title !== title)
+      parsed.errors.push("Rows for one project must agree on project name.");
+    if (!project.group.supervisorIds.includes(supervisor.id))
+      project.group.supervisorIds.push(supervisor.id);
+    project.group.studentSupervisors = { ...project.group.studentSupervisors };
+    const previousSupervisor = project.group.studentSupervisors[student.id];
+    if (previousSupervisor && previousSupervisor !== supervisor.id)
+      parsed.errors.push("Student has conflicting individual supervisors in this workbook.");
+    project.group.studentSupervisors[student.id] = supervisor.id;
     if (memberships.has(student.id) && memberships.get(student.id) !== number)
       parsed.errors.push("Student assigned to different projects in this workbook.");
     memberships.set(student.id, number);
@@ -352,7 +358,11 @@ export function planImport(
   for (const [student, number] of memberships) {
     const target = projects.get(number)!.group;
     for (const source of originalGroups.filter(
-      (g) => g.id !== target.id && currentGroup(g) && g.studentIds.includes(student),
+      (g) =>
+        g.id !== target.id &&
+        g.status !== "ARCHIVED" &&
+        scopeOf(g) === termId &&
+        g.studentIds.includes(student),
     )) {
       if (source.status === "COMPLETED")
         review.errors.push(
@@ -367,7 +377,7 @@ export function planImport(
   }
   let next = originalGroups.map((g) => {
     const changed = targets.find((t) => t.group.id === g.id)?.group ?? g;
-    return currentGroup(g)
+    return g.status !== "ARCHIVED" && scopeOf(g) === termId
       ? {
           ...changed,
           studentIds: changed.studentIds.filter((id) => !moved.has(id) || moved.get(id) === g.id),
@@ -380,7 +390,8 @@ export function planImport(
   const affected = next.filter(
     (g) =>
       targets.some((t) => t.group.id === g.id) ||
-      (currentGroup(g) &&
+      (g.status !== "ARCHIVED" &&
+        scopeOf(g) === termId &&
         originalGroups.find((old) => old.id === g.id)?.studentIds.some((id) => moved.has(id))),
   );
   for (const g of affected) {

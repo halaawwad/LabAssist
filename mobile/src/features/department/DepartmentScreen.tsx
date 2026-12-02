@@ -141,11 +141,11 @@ export default function DepartmentScreen() {
   const [page, setPage] = useState(demoMode ? "Overview" : "Accounts");
   const liveGroups = useDepartmentProjectGroups(
     demoMode ? null : authClient,
-    !demoMode && page === "Teams",
+    !demoMode && (page === "Teams" || page === "Accounts"),
   );
   const groups = demoMode ? store.groups : liveGroups.groups;
   const accounts =
-    !demoMode && page === "Teams" ? mobileAccounts(liveGroups.accounts) : store.accounts;
+    !demoMode && (page === "Teams" || page === "Accounts") ? mobileAccounts(liveGroups.accounts) : store.accounts;
   const [notificationReturn, setNotificationReturn] = useState("Overview");
   const subPage = page === "profile" || page === "settings" || page === "notifications";
   const [query, setQuery] = useState(""),
@@ -557,16 +557,24 @@ export default function DepartmentScreen() {
               />
             </>
           )}
-          {demoMode && (page === "Accounts" || page === "Teams") && (
+          {(page === "Accounts" || page === "Teams") && (
             <DepartmentImport
               accounts={accounts}
               groups={groups}
-              ready={ready}
-              saving={saving}
-              storageError={errorText(t, store.error)}
-              onRetry={retryLoading}
+              termId={demoMode ? undefined : liveGroups.openTerms[0]?.id}
+              ready={demoMode ? ready : !liveGroups.loadFailed && !!liveGroups.openTerms.length}
+              saving={demoMode ? saving : liveGroups.saving}
+              storageError={demoMode ? errorText(t, store.error) : liveGroups.loadFailed ? t("Could not load groups.","تعذر تحميل المجموعات.") : ""}
+              onRetry={demoMode ? retryLoading : () => void liveGroups.reload()}
               revision={storageRevision}
               onConfirm={async (book, mapping, keep, move) => {
+                if(!demoMode) {
+                  const result=await liveGroups.importWorkbook(book,mapping,keep,move);
+                  if(!result.errors.length&&!result.rows.some(row=>row.errors.length)) {
+                    setPage("Teams");setNotice(t("Groups added.","تمت إضافة المجموعات."));
+                  }
+                  return result;
+                }
                 const latest = store.current.current;
                 const review = planImport(
                   book,
