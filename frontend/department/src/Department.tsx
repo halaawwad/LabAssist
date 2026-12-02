@@ -1,3 +1,4 @@
+import { useStaffMessages } from "../../../shared/communication/useStaffMessages";
 import { useDepartmentProjectGroups } from "../../../shared/project-work/useDepartmentProjectGroups";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Account as ApiAccount } from "../../../shared/auth/session-client";
@@ -71,9 +72,15 @@ export default function Department() {
     [contact, setContact] = useState(demoSupervisor.id),
     [messages, setMessages] = useState<{ id: string; to: string; body: string; at: string }[]>([]),
     [confirm, setConfirm] = useState<Account | null>(null);
-  const projectGroups = useDepartmentProjectGroups(
+  const projectGroups = useDepartmentProjectGroups(real ? webClient(import.meta.env) : null, real);
+  useEffect(() => {
+    if (real && tab === "messages" && !projectGroups.accounts.some((a) => a.id === contact))
+      setContact(projectGroups.accounts[0]?.id ?? "");
+  }, [real, tab, contact, projectGroups.accounts]);
+  const staffMessages = useStaffMessages(
     real ? webClient(import.meta.env) : null,
-    real && tab !== "messages",
+    contact,
+    real && tab === "messages",
   );
   const snapshot = useRef<{
     accounts: Account[];
@@ -376,7 +383,17 @@ export default function Department() {
           />
         )}
         {tab === "accounts" && real ? (
-          <AccountAdministration onAccounts={showServerAccounts} />
+          <AccountAdministration
+            key={groupListVersion}
+            onDelete={setConfirm}
+            onAccounts={showServerAccounts}
+            groups={projectGroups.groups}
+            termId={projectGroups.openTerms[0]?.id}
+            onMessage={(id) => {
+              setContact(id);
+              setTab("messages");
+            }}
+          />
         ) : tab === "accounts" ? (
           <section className="dept-panel">
             <div className="dept-toolbar">
@@ -548,17 +565,23 @@ export default function Department() {
           </>
         ) : (
           <DepartmentMessages
-            accounts={accounts}
-            messages={messages}
+            currentAccountId={real ? webClient(import.meta.env).account?.id : undefined}
+            accounts={real ? projectGroups.accounts : accounts}
+            messages={real ? staffMessages.messages : messages}
+            saving={staffMessages.saving}
+            error={staffMessages.error}
+            onRetry={() => void staffMessages.reload()}
             contact={contact}
             onSelect={setContact}
             onSend={(body) =>
-              commit({
-                messages: [
-                  ...messages,
-                  { id: crypto.randomUUID(), to: contact, body, at: new Date().toISOString() },
-                ],
-              })
+              real
+                ? staffMessages.send(body)
+                : commit({
+                    messages: [
+                      ...messages,
+                      { id: crypto.randomUUID(), to: contact, body, at: new Date().toISOString() },
+                    ],
+                  })
             }
           />
         )}
@@ -677,8 +700,19 @@ export default function Department() {
                 className={
                   "dept-primary" + (!confirm.linked || confirm.active ? " dept-danger" : "")
                 }
-                onClick={() => {
+                onClick={async () => {
                   try {
+                    if (real) {
+                      await webClient(import.meta.env).authorizedRequest(
+                        `/accounts/${confirm.id}`,
+                        "DELETE",
+                      );
+                      setConfirm(null);
+                      setNotice("Unused account removed.");
+                      setGroupListVersion((v) => v + 1);
+                      await projectGroups.reload();
+                      return;
+                    }
                     const linked =
                       confirm.linked ||
                       accountHasHistory(confirm.id, groups) ||

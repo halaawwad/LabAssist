@@ -1,3 +1,4 @@
+import { projectActivity } from "../../../shared/project-work/presentation";
 import { useProjectFinance } from "../../../shared/project-work/useProjectFinance";
 import { authClient, demoMode } from "@/features/auth/client";
 import { useNativeSession } from "@/state/NativeSession";
@@ -166,7 +167,11 @@ function useWorkspaceState() {
   const liveMode = !demoMode && account?.role === "STUDENT";
   const live = useLiveProject(liveMode ? authClient : null, liveMode ? account.id : undefined);
   const current = live.project;
-  const finance = useProjectFinance(liveMode ? authClient : null, liveMode ? account?.id : undefined, current?.id);
+  const finance = useProjectFinance(
+    liveMode ? authClient : null,
+    liveMode ? account?.id : undefined,
+    current?.id,
+  );
   const members = current?.students ?? [];
   const tasks = current?.tasks ?? [];
   const completed = tasks.filter((task) => task.status === "DONE").map(({ id }) => id);
@@ -237,8 +242,13 @@ function useWorkspaceState() {
     completedCount: completed.length,
     taskCount: tasks.length,
     progress: Math.round((completed.length / Math.max(1, tasks.length)) * 100),
-    teamActivity: [],
-    logTeamActivity: () => undefined,
+    teamActivity: projectActivity(
+      current,
+      members.map((member) => member.id),
+    ),
+    logTeamActivity: () => {
+      void live.reload();
+    },
     openIssues: (current?.issues ?? []).filter((issue) => issue.status !== "RESOLVED"),
     saveDetails: (
       title: string,

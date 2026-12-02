@@ -183,8 +183,8 @@ it("head groups map identity/status and preserve write intent with explicit revi
     ),
   };
   const { result } = renderHook(() => useDepartmentProjectGroups(client as never, true));
-  await waitFor(() => expect(result.current.accounts).toHaveLength(5));
-  expect(result.current.accounts.at(-1)?.role).toBe("Supervisor");
+  await waitFor(() => expect(result.current.accounts).toHaveLength(6));
+  expect(result.current.accounts.at(-1)?.role).toBe("Workshop Manager");
   expect(result.current.accounts[3].status).toBe("DISABLED");
   const group = {
     id: "project",

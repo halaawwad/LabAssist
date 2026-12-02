@@ -1,9 +1,24 @@
+import { DepartmentAccountCard } from "./DepartmentAccountCard";
+import type { DepartmentAccount, DepartmentGroup } from "./DepartmentGroups";
+import { Pencil, MessageCircle, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { webClient } from "../../../../shared/auth/web-session";
 import { useAccountAdmin, type ProvisionInput } from "../../../../shared/auth/useAccountAdmin";
 import type { Account } from "../../../../shared/auth/session-client";
 
-export function AccountAdministration({ onAccounts }: { onAccounts: (rows: Account[]) => void }) {
+export function AccountAdministration({
+  onAccounts,
+  onMessage,
+  onDelete,
+  groups = [],
+  termId,
+}: {
+  onAccounts: (rows: Account[]) => void;
+  onMessage?: (id: string) => void;
+  onDelete?: (account: DepartmentAccount) => void;
+  groups?: DepartmentGroup[];
+  termId?: string;
+}) {
   const admin = useAccountAdmin(webClient(import.meta.env));
   useEffect(() => {
     onAccounts(admin.accounts);
@@ -17,6 +32,24 @@ export function AccountAdministration({ onAccounts }: { onAccounts: (rows: Accou
     SUPERVISOR: "Supervisor",
     WORKSHOP_MANAGER: "Workshop Manager",
   };
+  const people: DepartmentAccount[] = admin.accounts.map((a) => ({
+    id: a.id,
+    name: a.fullName,
+    email: a.email,
+    number: a.universityNumber ?? a.employeeNumber ?? "",
+    role:
+      a.role === "STUDENT"
+        ? "Student"
+        : a.role === "SUPERVISOR"
+          ? "Supervisor"
+          : "Workshop Manager",
+    active: a.status === "ACTIVE",
+    status: ["ACTIVE", "PENDING_ACTIVATION", "REFERENCE_ONLY"].includes(a.status)
+      ? (a.status as DepartmentAccount["status"])
+      : "DISABLED",
+    linked: groups.some((g) => [...g.studentIds, ...g.supervisorIds].includes(a.id)),
+    invited: a.status === "PENDING_ACTIVATION",
+  }));
   const filtered = admin.accounts.filter(
     (a) =>
       (filter === "all" || a.role === filter) &&
@@ -88,41 +121,43 @@ export function AccountAdministration({ onAccounts }: { onAccounts: (rows: Accou
         />
       </label>
       {admin.ready && !filtered.length && <p>No matching accounts.</p>}
-      <div className="dept-accounts">
+      <div className="dept-people">
         {filtered.map((a) => (
-          <article className="dept-panel" key={a.id}>
-            <h3>{a.fullName}</h3>
-            <p>
-              {roles[a.role as keyof typeof roles]} · {a.universityNumber ?? a.employeeNumber}
-            </p>
-            <p>{a.email}</p>
-            <p>
-              {a.status === "ACTIVE"
-                ? "Active"
-                : a.status === "PENDING_ACTIVATION"
-                  ? "Pending activation"
-                  : "Disabled"}
-            </p>
-            <div className="dept-toolbar">
-              <button
-                disabled={!admin.ready || admin.busy}
-                onClick={() => {
-                  setEditing(a);
-                  setDraft({ role: a.role as ProvisionInput["role"], fullName: a.fullName });
-                }}
-              >
-                Edit name
-              </button>
-              {a.status === "PENDING_ACTIVATION" && (
+          <DepartmentAccountCard
+            key={a.id}
+            account={people.find((person) => person.id === a.id)!}
+            accounts={people}
+            groups={groups}
+            termId={termId}
+            actions={
+              <>
                 <button
                   disabled={!admin.ready || admin.busy}
-                  onClick={() => void admin.invite(a.id)}
+                  onClick={() => {
+                    setEditing(a);
+                    setDraft({ role: a.role as ProvisionInput["role"], fullName: a.fullName });
+                  }}
                 >
-                  Resend invitation
+                  <Pencil size={15} /> Edit
                 </button>
-              )}
-            </div>
-          </article>
+                <button onClick={() => onMessage?.(a.id)}>
+                  <MessageCircle size={15} /> Message
+                </button>
+                {a.status === "PENDING_ACTIVATION" && (
+                  <button disabled={admin.busy} onClick={() => void admin.invite(a.id)}>
+                    Resend invitation
+                  </button>
+                )}
+                <button
+                  className="dept-danger"
+                  disabled={admin.busy || people.find((person) => person.id === a.id)?.linked}
+                  onClick={() => onDelete?.(people.find((person) => person.id === a.id)!)}
+                >
+                  <Trash2 size={15} /> Delete
+                </button>
+              </>
+            }
+          />
         ))}
       </div>
       {draft && (

@@ -102,6 +102,11 @@ export function useAccountAdmin(client: SessionClient, ar = false) {
           ? "تم إنشاء الحساب وإضافة دعوة التفعيل إلى طابور البريد."
           : "Account created; activation invitation queued.",
       ),
+    remove: (id: string) =>
+      mutate(
+        () => client.authorizedRequest(`/accounts/${id}`, "DELETE"),
+        ar ? "تم حذف الحساب غير المرتبط." : "Unused account removed.",
+      ),
     rename: (id: string, fullName: string) =>
       mutate(
         () => client.authorizedRequest(`/accounts/${id}`, "PATCH", { fullName }),

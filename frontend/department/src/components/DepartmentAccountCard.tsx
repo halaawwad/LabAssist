@@ -10,17 +10,19 @@ export function DepartmentAccountCard({
   accounts,
   groups,
   actions,
+  termId,
 }: {
   account: DepartmentAccount;
   accounts: DepartmentAccount[];
   groups: DepartmentGroup[];
   actions: ReactNode;
+  termId?: string;
 }) {
   const [expanded, setExpanded] = useState(false);
   const detailsId = useId();
   const assigned = groups.filter(
     (group) =>
-      currentGroup(group) &&
+      (termId ? group.termId === termId && group.status !== "ARCHIVED" : currentGroup(group)) &&
       (account.role === "Student" ? group.studentIds : group.supervisorIds).includes(account.id),
   );
   const studentCount = new Set(assigned.flatMap((group) => group.studentIds)).size;

@@ -1,13 +1,25 @@
+import { AccountRow } from "./DepartmentCards";
+import { mobileAccounts, type Group } from "./departmentData";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { AppText, Button, TextField } from "@/components";
-import { Chips, FormSheet, Panel, SearchField, kit, useCopy } from "@/components/MobileKit";
+import { Chips, FormSheet, SearchField, kit, useCopy } from "@/components/MobileKit";
 import { useLanguage } from "@/i18n";
 import { authClient } from "@/features/auth/client";
 import { useAccountAdmin, type ProvisionInput } from "../../../../shared/auth/useAccountAdmin";
 import type { Account } from "../../../../shared/auth/session-client";
 
-export function AccountAdministration({ onAccounts }: { onAccounts: (rows: Account[]) => void }) {
+export function AccountAdministration({
+  onAccounts,
+  onMessage,
+  groups = [],
+  termId,
+}: {
+  onAccounts: (rows: Account[]) => void;
+  onMessage?: (id: string) => void;
+  groups?: Group[];
+  termId?: string;
+}) {
   const t = useCopy();
   const { language } = useLanguage();
   const admin = useAccountAdmin(authClient, language === "ar");
@@ -19,18 +31,12 @@ export function AccountAdministration({ onAccounts }: { onAccounts: (rows: Accou
   const [draft, setDraft] = useState<ProvisionInput | null>(null);
   const [editing, setEditing] = useState<Account | null>(null);
   const [formError, setFormError] = useState("");
+  const [removing, setRemoving] = useState<Account | null>(null);
   const roles = [
     { id: "STUDENT", label: t("Student", "طالب") },
     { id: "SUPERVISOR", label: t("Supervisor", "مشرف") },
     { id: "WORKSHOP_MANAGER", label: t("Workshop Manager", "مسؤول الورشة") },
   ];
-  const label = (role: string) => roles.find((r) => r.id === role)?.label ?? role;
-  const status = (value: string) =>
-    value === "ACTIVE"
-      ? t("Active", "نشط")
-      : value === "PENDING_ACTIVATION"
-        ? t("Pending activation", "بانتظار التفعيل")
-        : t("Disabled", "معطّل");
   async function save() {
     if (!draft) return;
     if (!draft.fullName.trim()) return setFormError(t("Enter a full name.", "أدخل الاسم الكامل."));
@@ -92,13 +98,37 @@ export function AccountAdministration({ onAccounts }: { onAccounts: (rows: Accou
         <AppText>{t("No matching accounts.", "لا توجد حسابات مطابقة.")}</AppText>
       )}
       {filtered.map((a) => (
-        <Panel key={a.id}>
-          <AppText weight="bold">{a.fullName}</AppText>
-          <AppText>
-            {label(a.role)} · {a.universityNumber ?? a.employeeNumber}
-          </AppText>
-          <AppText>{a.email}</AppText>
-          <AppText tone="primary">{status(a.status)}</AppText>
+        <View key={a.id}>
+          <AccountRow
+            termId={termId}
+            account={
+              mobileAccounts([
+                {
+                  id: a.id,
+                  name: a.fullName,
+                  email: a.email,
+                  number: a.universityNumber ?? a.employeeNumber ?? "",
+                  role:
+                    a.role === "STUDENT"
+                      ? "Student"
+                      : a.role === "SUPERVISOR"
+                        ? "Supervisor"
+                        : "Workshop Manager",
+                  active: a.status === "ACTIVE",
+                  status: ["ACTIVE", "PENDING_ACTIVATION", "REFERENCE_ONLY"].includes(a.status)
+                    ? (a.status as never)
+                    : "DISABLED",
+                  linked: false,
+                  invited: false,
+                },
+              ])[0]
+            }
+            groups={groups}
+            onOpen={() => {
+              setEditing(a);
+              setDraft({ role: a.role as ProvisionInput["role"], fullName: a.fullName });
+            }}
+          />
           <View style={[kit.row, { flexWrap: "wrap" }]}>
             <Button
               title={t("Edit name", "تعديل الاسم")}
@@ -120,8 +150,48 @@ export function AccountAdministration({ onAccounts }: { onAccounts: (rows: Accou
               />
             )}
           </View>
-        </Panel>
+          <Button
+            title={t("Delete", "حذف")}
+            variant="ghost"
+            disabled={admin.busy}
+            onPress={() => setRemoving(a)}
+          />
+          {onMessage && (
+            <Button title={t("Message", "رسالة")} variant="ghost" onPress={() => onMessage(a.id)} />
+          )}
+        </View>
       ))}
+      <FormSheet
+        visible={!!removing}
+        title={t("Delete account?", "حذف الحساب؟")}
+        busy={admin.busy}
+        onClose={() => setRemoving(null)}
+        footer={
+          <Button
+            title={t("Confirm", "تأكيد")}
+            loading={admin.busy}
+            disabled={!admin.ready}
+            onPress={async () => {
+              if (removing && (await admin.remove(removing.id))) setRemoving(null);
+            }}
+          />
+        }
+      >
+        <AppText>
+          {t("Accounts with history cannot be deleted.", "لا يمكن حذف حساب له سجلات.")}
+        </AppText>
+        {!!admin.error && (
+          <AppText tone="danger" accessibilityRole="alert">
+            {admin.error}
+          </AppText>
+        )}
+        {!admin.ready && (
+          <Button
+            title={t("Reload accounts", "تحديث الحسابات")}
+            onPress={() => void admin.reload()}
+          />
+        )}
+      </FormSheet>
       <FormSheet
         visible={!!draft}
         title={editing ? t("Edit name", "تعديل الاسم") : t("Add account", "إضافة حساب")}

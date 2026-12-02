@@ -28,13 +28,18 @@ export function useDepartmentProjectGroups(client: SessionClient | null, active:
       setData(result);
       setAccounts(
         people
-          .filter((person) => person.role === "STUDENT" || person.role === "SUPERVISOR")
+          .filter((person) => person.role !== "DEPARTMENT_HEAD")
           .map<DepartmentAccount>((person) => ({
             id: person.id,
             name: person.fullName,
             email: person.email,
             number: person.universityNumber ?? person.employeeNumber ?? "",
-            role: person.role === "STUDENT" ? "Student" : "Supervisor",
+            role:
+              person.role === "STUDENT"
+                ? "Student"
+                : person.role === "SUPERVISOR"
+                  ? "Supervisor"
+                  : "Workshop Manager",
             active: person.status === "ACTIVE",
             status:
               person.status === "ACTIVE" ||

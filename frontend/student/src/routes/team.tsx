@@ -427,7 +427,10 @@ function TeamPage() {
                     <div key={a.id} className={`member-${a.owner}`}>
                       <span className="team-timeline-marker" />
                       <p>
-                        <strong>{members[a.owner]?.name}</strong>
+                        <strong>
+                          {members[a.owner]?.name ??
+                            ("actorName" in a ? String(a.actorName) : "Former teammate")}
+                        </strong>
                         <span>{a.text}</span>
                       </p>
                       <time>{a.time}</time>
@@ -437,7 +440,9 @@ function TeamPage() {
             </section>
           </div>
           <p className="team-session-note">
-            Local workspace preview · Task changes and activity stay during this session.
+            {workspace.live
+              ? "Project changes and activity are saved to the project database."
+              : "Local workspace preview · Task changes and activity stay during this session."}
           </p>
         </main>
       </div>
