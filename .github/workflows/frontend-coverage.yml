@@ -1,7 +1,7 @@
 name: Frontend coverage
 on:
   push:
-    branches: [main, noor]
+    branches: [main, noor, hala]
     paths:
       [
         "frontend/**",

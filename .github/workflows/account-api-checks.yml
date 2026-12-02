@@ -1,7 +1,7 @@
 name: Account API checks
 on:
   push:
-    branches: [main, noor]
+    branches: [main, noor, hala]
     paths:
       [
         "backend/**",
