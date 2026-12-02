@@ -72,7 +72,6 @@ class UpdateGroupDto extends GroupDto {
 
 const currentWindow = Prisma.sql`
   (now() AT TIME ZONE term.timezone)::date >= term.starts_on
-  AND (now() AT TIME ZONE term.timezone)::date < term.starts_on + 14
   AND (term.ends_on IS NULL OR (now() AT TIME ZONE term.timezone)::date <= term.ends_on)
 `;
 
@@ -92,32 +91,38 @@ export class DepartmentProjectService {
             WHERE m.project_id = p.id ORDER BY m.supervisor_id) AS "supervisorIds"
         FROM labassist_student.projects p
         JOIN labassist_student.academic_terms term ON term.id = p.term_id
-        WHERE NOT term.is_demo
+        WHERE ${process.env.NODE_ENV !== "production"} OR NOT term.is_demo
         ORDER BY term.starts_on DESC, p.created_at DESC, p.id
       `,
       this.db.$queryRaw<ProjectGroupList["openTerms"]>`
         SELECT term.id, term.name FROM labassist_student.academic_terms term
         JOIN labassist_student.term_workshop_capacity capacity ON capacity.term_id = term.id
-        WHERE NOT term.is_demo AND ${currentWindow}
+        WHERE (${process.env.NODE_ENV !== "production"} OR NOT term.is_demo) AND ${currentWindow}
         ORDER BY term.starts_on DESC, term.id
       `,
     ]);
     return { groups, openTerms };
   }
 
-  async save(actor: Actor, input: GroupDto, id?: string, expectedUpdatedAt?: string) {
+  async save(
+    actor: Actor,
+    input: GroupDto,
+    id?: string,
+    expectedUpdatedAt?: string,
+    transaction?: Prisma.TransactionClient,
+  ) {
     const studentIds = input.studentIds.map((value) => value.toLowerCase());
     const supervisorIds = input.supervisorIds.map((value) => value.toLowerCase());
     const students = Prisma.sql`ARRAY[${Prisma.join(studentIds)}]::uuid[]`;
     const supervisors = Prisma.sql`ARRAY[${Prisma.join(supervisorIds)}]::uuid[]`;
     try {
-      return await this.db.$transaction(async (tx) => {
+      const work = async (tx: Prisma.TransactionClient) => {
         // Use the same ordering and lock as the existing allocation triggers.
         await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(25102701)`;
         const [term] = await tx.$queryRaw<{ id: string }[]>`
           SELECT term.id FROM labassist_student.academic_terms term
           JOIN labassist_student.term_workshop_capacity capacity ON capacity.term_id = term.id
-          WHERE NOT term.is_demo AND term.id = ${input.termId}::uuid AND ${currentWindow}
+          WHERE (${process.env.NODE_ENV !== "production"} OR NOT term.is_demo) AND term.id = ${input.termId}::uuid AND ${currentWindow}
         `;
         if (!term) throw new BadRequestException("Select a term open for team assignments.");
 
@@ -198,7 +203,8 @@ export class DepartmentProjectService {
           ON CONFLICT DO NOTHING
         `;
         return project;
-      });
+      };
+      return transaction ? await work(transaction) : await this.db.$transaction(work);
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError) {
         if (error.code === "P2002" || error.meta?.code === "23505") {
