@@ -1,6 +1,6 @@
 import { SupervisedProjects } from "./SupervisedProjects";
 import { LiveStudentsAttendance } from "@/features/supervisor/screens/LiveStudentsAttendance";
-import { LiveAttendanceNotifications } from "@/features/supervisor/screens/LiveAttendanceNotifications";
+import { NotificationCenter } from "@/features/shared/NotificationCenter";
 import { demoMode } from "@/features/auth/client";
 import { useLanguage } from "@/i18n";
 import { useWorkspace, useRole } from "@/state/WorkspaceProvider";
@@ -111,6 +111,8 @@ export function NativeScreen({ role, page }: { role: Role; page: string }) {
         />
       ) : page === "messages" ? (
         <NativeMessages embedded onConversationChange={setConversation} />
+      ) : page === "notifications" ? (
+        <NotificationCenter />
       ) : role === "student" ? (
         <ScrollView
           contentContainerStyle={s.content}
@@ -128,8 +130,6 @@ export function NativeScreen({ role, page }: { role: Role; page: string }) {
           <ScrollView contentContainerStyle={s.content}>
             <SupervisedProjects />
           </ScrollView>
-        ) : page === "notifications" && !demoMode ? (
-          <ScrollView contentContainerStyle={s.content}><LiveAttendanceNotifications /></ScrollView>
         ) : page === "students" && !demoMode ? (
           <ScrollView contentContainerStyle={s.content}><LiveStudentsAttendance /></ScrollView>
         ) : ["projects", "students", "progress", "tasks"].includes(page) ? (

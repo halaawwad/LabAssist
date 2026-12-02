@@ -5,7 +5,7 @@ import { Chips, DateField, Panel, SearchField, useCopy } from "@/components/Mobi
 import { authClient } from "@/features/auth/client";
 import { createLocalId } from "../../../../shared/web/domain";
 import { attendanceCalendar } from "../../../../shared/attendance/calendar";
-import type { AttendanceDay, AttendanceNotice, AttendanceTerm, PersonalAttendanceDay, PersonalAttendanceTerm, WorkshopAttendanceStatus } from "../../../../shared/contracts/workshop-attendance";
+import type { AttendanceDay, AttendanceTerm, PersonalAttendanceDay, PersonalAttendanceTerm, WorkshopAttendanceStatus } from "../../../../shared/contracts/workshop-attendance";
 
 const today = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Hebron", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 
@@ -82,11 +82,11 @@ export function LiveManagerAttendance() {
 
 export function LivePersonalAttendance() {
   const t = useCopy();
-  const [terms, setTerms] = useState<PersonalAttendanceTerm[] | null>(null), [notices, setNotices] = useState<AttendanceNotice[]>([]);
+  const [terms, setTerms] = useState<PersonalAttendanceTerm[] | null>(null);
   const [error, setError] = useState(false), [attempt, setAttempt] = useState(0);
   useEffect(() => { let active = true;
-    Promise.resolve().then(() => { if (active) setError(false); return Promise.all([authClient.authorizedRequest<PersonalAttendanceTerm[]>("/workshop-attendance/mine"), authClient.authorizedRequest<AttendanceNotice[]>("/workshop-attendance/notifications")]); })
-      .then(([a, b]) => { if (active) { setTerms(a); setNotices(b); } }).catch(() => { if (active) setError(true); });
+    Promise.resolve().then(() => { if (active) setError(false); return authClient.authorizedRequest<PersonalAttendanceTerm[]>("/workshop-attendance/mine"); })
+      .then(a => { if (active) setTerms(a); }).catch(() => { if (active) setError(true); });
     return () => { active = false; };
   }, [attempt]);
   return <Panel title={t("Workshop attendance", "حضور الورشة")}>
@@ -94,6 +94,5 @@ export function LivePersonalAttendance() {
       : !terms ? <AppText>{t("Loading…", "جارٍ التحميل…")}</AppText>
       : !terms.length ? <AppText>{t("No active semester.", "لا يوجد فصل حالي.")}</AppText>
       : terms.map(term => <View key={term.termId} style={{ gap: 5 }}><AppText weight="bold">{term.name}</AppText>{attendanceCalendar(term, today()).map(item => <AppText key={item.day}>{item.day} · {item.status === "PRESENT" ? t("Present", "حاضر") : item.status === "ABSENT" ? t("Absent", "غائب") : t("Pending", "قيد الانتظار")}</AppText>)}</View>)}
-    {notices.map(n => <AppText key={n.id}>{n.body.startsWith("Attendance corrected to present on ") ? t("Attendance corrected to present", "تم تصحيح الحضور إلى حاضر") : t("Workshop absence", "غياب الورشة")}: {n.body.slice(-10)}</AppText>)}
   </Panel>;
 }

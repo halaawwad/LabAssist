@@ -20,6 +20,7 @@ import { canSeeProject, projectProgress } from "@/domain/workspace";
 import { colors } from "@/theme";
 import { ShieldCheck } from "lucide-react-native";
 import { useLanguage } from "@/i18n";
+import { NotificationCenter } from "./NotificationCenter";
 
 /** The Department demo only provides an address, so its profile is read-only. */
 export function ProfilePanel({ identity }: { identity?: { email: string } }) {
@@ -226,34 +227,7 @@ export function SettingsPanel() {
   );
 }
 export function NotificationsPanel() {
-  const { state, actorId, act } = useWorkspace();
-  const t = useCopy();
-  const alerts = state.alerts.filter((a) => a.userId === actorId);
-  return (
-    <View style={kit.stack}>
-      {!alerts.length && (
-        <Panel>
-          <AppText>
-            {t(
-              "You’re all caught up. New reviews and invitations will appear here.",
-              "لا توجد إشعارات جديدة. ستظهر هنا المراجعات والدعوات.",
-            )}
-          </AppText>
-        </Panel>
-      )}
-      {alerts.map((a) => (
-        <Panel key={a.id} tint={a.read ? undefined : colors.softBlue}>
-          <AppText>{a.body}</AppText>
-          <Button
-            title={a.read ? t("Read", "مقروء") : t("Mark as read", "تحديد كمقروء")}
-            disabled={a.read}
-            variant="ghost"
-            onPress={async () => await act({ type: "alert.read", id: a.id })}
-          />
-        </Panel>
-      ))}
-    </View>
-  );
+  return <NotificationCenter />;
 }
 export function TeamPanels() {
   const [now] = useState(() => Date.now());

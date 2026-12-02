@@ -2,7 +2,7 @@ import { DepartmentGroupForm } from "./DepartmentGroupForm";
 import { useDepartmentProjectGroups } from "../../../../shared/project-work/useDepartmentProjectGroups";
 import { MobileInput as TextInput } from "@/components/MobileInput";
 import { authClient, demoMode } from "@/features/auth/client";
-import { LiveAttendanceNotifications } from "@/features/supervisor/screens/LiveAttendanceNotifications";
+import { NotificationCenter } from "@/features/shared/NotificationCenter";
 import { AccountAdministration } from "./AccountAdministration";
 import { useNativeSession } from "@/state/NativeSession";
 import type { Account as ApiAccount } from "../../../../shared/auth/session-client";
@@ -467,12 +467,12 @@ export default function DepartmentScreen() {
       {page === "more" ? (
         // Department sections are tabs; More holds the account rows and Log out.
         <MoreMenu role="department" onOpen={setPage} />
+      ) : page === "notifications" ? (
+        <NotificationCenter showUnresolved />
       ) : subPage ? (
         // Profile and Settings for the Department Head only (no workspace account data).
         <ScrollView contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: 28 }}>
-          {page === "notifications" && !demoMode ? (
-            <LiveAttendanceNotifications showUnresolved />
-          ) : page === "notifications" ? (
+          {page === "notifications" ? (
             <Panel>
               <AppText>
                 {t("No Department notifications are available.", "لا توجد إشعارات متاحة للقسم.")}

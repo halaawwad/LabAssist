@@ -73,7 +73,7 @@ export function StudentDestination({ page }: { page: string }) {
     case "settings":
       return <StudentSettings />;
     case "notifications":
-      return <><NotificationsPanel />{!demoMode && <LivePersonalAttendance />}</>;
+      return <NotificationsPanel />;
     case "workshop":
       return <><NoticesPanel />{!demoMode && <LivePersonalAttendance />}</>;
     case "circuits":
