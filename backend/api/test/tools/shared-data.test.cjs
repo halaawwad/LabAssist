@@ -130,3 +130,19 @@ test(
     }
   },
 );
+
+test("shared update checksums survive Windows/Linux checkout without allowing content edits", () => {
+  const { updateChecksums } = require("../../tools/shared-data-updates.cjs");
+  const lf = updateChecksums([Buffer.from("exports.apply=run;\n"), Buffer.from('{"version":1}\n')]);
+  const windows = updateChecksums([
+    Buffer.from("exports.apply=run;\r\n"),
+    Buffer.from('{"version":1}\r\n'),
+  ]);
+  assert.equal(lf.checksum, windows.checksum);
+  assert.ok(windows.accepted.has(lf.checksum));
+  const edited = updateChecksums([
+    Buffer.from("exports.apply=changed;\n"),
+    Buffer.from('{"version":1}\n'),
+  ]);
+  assert.ok(!edited.accepted.has(lf.checksum));
+});

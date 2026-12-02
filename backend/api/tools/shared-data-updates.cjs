@@ -2,6 +2,23 @@ const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
 
+// Text checkout line endings differ on Windows and Linux. Only normalize CRLF;
+// content edits still fail, including edits to adjacent JSON evidence.
+function updateChecksums(parts) {
+  const normalized = parts.map((part) => part.toString("utf8").replace(/\r\n/g, "\n"));
+  const digest = (values) => crypto.createHash("sha256").update(values.join("")).digest("hex");
+  let combinations = [[]];
+  for (const part of normalized)
+    combinations = combinations.flatMap((previous) => [
+      [...previous, part],
+      [...previous, part.replace(/\n/g, "\r\n")],
+    ]);
+  return {
+    checksum: digest(normalized),
+    accepted: new Set([digest(parts), ...combinations.map(digest)]),
+  };
+}
+
 // Updates and their immutable checksums are recorded separately from application data.
 async function applySharedDataUpdates(client, directory) {
   await client.query(`CREATE TABLE IF NOT EXISTS public.labassist_shared_updates (
@@ -17,16 +34,16 @@ async function applySharedDataUpdates(client, directory) {
     );
   for (const file of files) {
     const fullPath = path.join(directory, file);
-    const hash = crypto.createHash("sha256").update(fs.readFileSync(fullPath));
     const evidencePath = fullPath.replace(/\.cjs$/, ".json");
-    if (fs.existsSync(evidencePath)) hash.update(fs.readFileSync(evidencePath));
-    const checksum = hash.digest("hex");
+    const parts = [fs.readFileSync(fullPath)];
+    if (fs.existsSync(evidencePath)) parts.push(fs.readFileSync(evidencePath));
+    const { checksum, accepted } = updateChecksums(parts);
     const prior = await client.query(
       "SELECT checksum FROM public.labassist_shared_updates WHERE version=$1",
       [file],
     );
     if (prior.rowCount) {
-      if (prior.rows[0].checksum !== checksum)
+      if (!accepted.has(prior.rows[0].checksum))
         throw new Error(`Previously applied shared update changed: ${file}`);
       continue;
     }
@@ -60,4 +77,4 @@ async function applySharedDataUpdates(client, directory) {
     }
   }
 }
-module.exports = { applySharedDataUpdates };
+module.exports = { applySharedDataUpdates, updateChecksums };
