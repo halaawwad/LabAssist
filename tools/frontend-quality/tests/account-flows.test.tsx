@@ -471,7 +471,7 @@ it("web head filters accounts, renames, resends and cancels without exposing sta
   fireEvent.change(screen.getByLabelText("Search accounts"), { target: { value: "no-match" } });
   expect(screen.getByText("No matching accounts.")).toBeTruthy();
   fireEvent.change(screen.getByLabelText("Search accounts"), { target: { value: "" } });
-  fireEvent.click(screen.getAllByText("Edit name")[0]);
+  fireEvent.click(screen.getAllByRole("button", { name: "Edit", exact: true })[0]);
   fireEvent.change(screen.getByLabelText("Full name"), { target: { value: "Updated name" } });
   fireEvent.click(screen.getByText("Save"));
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());

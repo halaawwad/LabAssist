@@ -4,6 +4,9 @@ import { AccountAdministration } from "../../../mobile/src/features/department/A
 const state = vi.hoisted(() => ({ language: "en", request: vi.fn() }));
 vi.mock("@/features/auth/client", () => ({ authClient: { authorizedRequest: state.request } }));
 vi.mock("@/i18n", () => ({ useLanguage: () => ({ language: state.language }) }));
+vi.mock("@/components/TouchTarget", () => import("./native-primitives"));
+vi.mock("@/theme", () => import("../../../mobile/src/theme/colors"));
+vi.mock("lucide-react-native", () => ({ Ellipsis: () => null }));
 vi.mock("@/components", () => import("./native-primitives"));
 vi.mock("@/components/MobileKit", async () => {
   const { View, TextField } = await import("./native-primitives");
@@ -128,4 +131,22 @@ it("native head filters and recovers after an uncertain save", async () => {
   await waitFor(() => expect((screen.getByText("Save") as HTMLButtonElement).disabled).toBe(false));
   fireEvent.click(screen.getByText("Cancel"));
   fireEvent.click(screen.getByText("Refresh"));
+});
+it("native account removal requires confirmation and recovers from a linked-record conflict", async () => {
+  render(<AccountAdministration onAccounts={() => {}} />);
+  await screen.findByText("Test student");
+  fireEvent.click(screen.getByText("Delete"));
+  fireEvent.click(screen.getByText("Cancel"));
+  expect(state.request.mock.calls.filter((c) => c[1] === "DELETE")).toHaveLength(0);
+  fireEvent.click(screen.getByText("Delete"));
+  state.request.mockRejectedValueOnce({ status: 409 });
+  fireEvent.click(screen.getByText("Confirm"));
+  await screen.findByText("Reload accounts");
+  fireEvent.click(screen.getByText("Reload accounts"));
+  await waitFor(() =>
+    expect((screen.getByText("Confirm") as HTMLButtonElement).disabled).toBe(false),
+  );
+  fireEvent.click(screen.getByText("Confirm"));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(state.request).toHaveBeenCalledWith("/accounts/student", "DELETE");
 });
