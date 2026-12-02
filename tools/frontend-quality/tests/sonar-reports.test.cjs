@@ -3,6 +3,11 @@ const { test } = require("node:test"),
   path = require("node:path");
 const { normalizeLcov } = require("../prepare-sprint2-sonar.cjs");
 const root = path.resolve(__dirname, "../../..");
+test("Task 4.4 Sonar coverage reports and sources are declared", () => {
+  const fs = require("node:fs");
+  const config = fs.readFileSync(path.join(root, "tools/frontend-quality/sonar-project.properties"), "utf8");
+  for (const value of ["coverage/task44-web/lcov-sonar.info", "coverage/task44-native/lcov-sonar.info", "shared/web/WorkshopMapViewer.tsx", "mobile/src/features/workshop"]) assert.ok(config.includes(value), value);
+});
 test("API report resolves from backend API while web/native reports resolve from the repository", () => {
   assert.equal(
     normalizeLcov("SF:src/project-work/service.ts\nDA:1,1\n", root, "backend/api"),

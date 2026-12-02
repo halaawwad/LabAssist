@@ -10,11 +10,14 @@ import { useLanguage } from "@/i18n";
 import { colors } from "@/theme";
 import { attendanceNoticeText } from "../../../../shared/attendance/notice";
 import { notificationsChanged } from "./notificationInbox";
-import { groupNotifications, type InboxNotification } from "./notificationModel";
+import { groupNotifications, notificationMapTarget, type InboxNotification } from "./notificationModel";
+import { useNativeSession } from "@/state/NativeSession";
+import { router } from "@/native/router";
 
 export function NotificationCenter({ showUnresolved = false }: { showUnresolved?: boolean }) {
   const t = useCopy();
   const { language, isRTL, formatRelative } = useLanguage();
+  const { account } = useNativeSession();
   const [rows, setRows] = useState<InboxNotification[] | null>(null);
   const [filter, setFilter] = useState<"all" | "unread">("all");
   const [error, setError] = useState(false);
@@ -53,7 +56,7 @@ export function NotificationCenter({ showUnresolved = false }: { showUnresolved?
         const Icon = attendance ? CalendarCheck : row.kind === "MESSAGE" ? MessageSquare : row.kind.startsWith("MEETING") ? CalendarCheck : row.kind.startsWith("REPORT") ? FileText : row.kind === "WORKSHOP_UPDATE" ? Megaphone : Bell;
         const title = attendance ? t("Workshop attendance", "حضور الورشة") : row.kind === "MESSAGE" ? t("New message", "رسالة جديدة") : row.kind.startsWith("MEETING") ? t("Meeting update", "تحديث اجتماع") : row.kind.startsWith("REPORT") ? t("Report update", "تحديث تقرير") : t("Workshop update", "تحديث الورشة");
         const body = attendance && row.body ? attendanceNoticeText(row.body, language === "ar") : row.body ?? t("You have an update.", "لديك تحديث جديد.");
-        return <TouchTarget key={row.id} disabled={busy} onPress={() => { if (!row.readAt) void mark(row.id); }} accessibilityLabel={`${title}. ${body}`} style={[styles.row, !row.readAt && styles.unread, isRTL && styles.reverse]}>
+        return <TouchTarget key={row.id} disabled={busy} onPress={() => { if (!row.readAt) void mark(row.id); const target = notificationMapTarget(row.category, account?.role); if (target) router.push(target); }} accessibilityLabel={`${title}. ${body}`} style={[styles.row, !row.readAt && styles.unread, isRTL && styles.reverse]}>
           <View style={styles.icon}><Icon size={21} color={colors.primary} /></View><View style={styles.text}><AppText weight={row.readAt ? "semibold" : "bold"}>{title}</AppText><AppText>{body}</AppText><AppText tone="muted" variant="caption">{formatRelative(row.createdAt)}</AppText></View>{!row.readAt && <View accessibilityLabel={t("Unread", "غير مقروء")} style={styles.dot} />}
         </TouchTarget>;
       })}

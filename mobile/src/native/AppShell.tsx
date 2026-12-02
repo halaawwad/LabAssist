@@ -36,17 +36,20 @@ export function AppHeader({
   brand = false,
   onBack,
   trailing,
+  leading,
 }: {
   title: string;
   /** Show the LabAssist mark instead of a text title (role home screens). */
   brand?: boolean;
   onBack?: () => void;
   trailing?: ReactNode;
+  leading?: ReactNode;
 }) {
   const { language, isRTL } = useLanguage();
   return (
     <View style={s.header}>
       <View style={s.side}>
+        {leading}
         {onBack && (
           <Pressable
             accessibilityRole="button"

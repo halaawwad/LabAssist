@@ -9,6 +9,33 @@ import { DepartmentProjectService } from "../../src/project-work/department-proj
 describe("individual supervision PostgreSQL", () => {
   const db = new PrismaClient();
   afterAll(async () => { await db.$disconnect(); });
+  it('permits group changes throughout active terms and restricts membership changes outside them', async () => {
+    const rollback = new Error('rollback active-term fixture');
+    try {
+      await db.$transaction(async tx => {
+        const f = await attendanceFixture(tx);
+        await tx.$executeRaw`UPDATE labassist_student.academic_terms SET starts_on=(clock_timestamp() AT TIME ZONE 'Asia/Hebron')::date-30 WHERE id=${f.term}::uuid`;
+        const service = new DepartmentProjectService({ $queryRaw: tx.$queryRaw.bind(tx), $transaction: (fn: (client: typeof tx) => unknown) => fn(tx) } as never);
+        expect((await service.list()).openTerms.some(t => t.id === f.term)).toBe(true);
+        const [p] = await tx.$queryRaw<{ updated: string }[]>`SELECT to_jsonb(updated_at) #>> '{}' AS updated FROM labassist_student.projects WHERE id=${f.project}::uuid`;
+        await service.save({ id: f.head, role: Role.DEPARTMENT_HEAD } as never, { title: 'Updated fixture', projectNumber: `TEST-${randomUUID()}`, termId: f.term, studentIds: f.students, supervisorIds: [f.supervisor], confirmedTransfer: false }, f.project, p.updated);
+        await tx.$executeRaw`UPDATE labassist_student.project_students SET left_at=clock_timestamp() WHERE project_id=${f.project}::uuid AND student_id=${f.students[0]}::uuid AND left_at IS NULL`;
+        await tx.$executeRaw`UPDATE labassist_student.academic_terms SET starts_on=(clock_timestamp() AT TIME ZONE 'Asia/Hebron')::date-60,ends_on=(clock_timestamp() AT TIME ZONE 'Asia/Hebron')::date-1 WHERE id=${f.term}::uuid`;
+        const rejected = async () => {
+          await tx.$executeRawUnsafe('SAVEPOINT outside_term');
+          try { await expect(tx.$executeRaw`UPDATE labassist_student.project_students SET left_at=clock_timestamp() WHERE project_id=${f.project}::uuid AND student_id=${f.students[1]}::uuid AND left_at IS NULL`).rejects.toThrow(/active term/); }
+          finally { await tx.$executeRawUnsafe('ROLLBACK TO SAVEPOINT outside_term'); }
+        };
+        await rejected();
+        await tx.$executeRaw`UPDATE labassist_student.project_students SET supervisor_id=NULL WHERE project_id=${f.project}::uuid AND student_id=${f.students[1]}::uuid AND left_at IS NULL`;
+        await tx.$executeRaw`UPDATE labassist_student.academic_terms SET starts_on=(clock_timestamp() AT TIME ZONE 'Asia/Hebron')::date+1,ends_on=(clock_timestamp() AT TIME ZONE 'Asia/Hebron')::date+30 WHERE id=${f.term}::uuid`;
+        await rejected();
+        expect((await service.list()).openTerms.some(t => t.id === f.term)).toBe(false);
+        throw rollback;
+      }, { timeout: 30000 });
+      throw new Error('Fixture must roll back');
+    } catch (error) { if (error !== rollback) throw error; }
+  }, 40000);
   it("persists a project supervisor on an existing membership and rejects a foreign supervisor", async () => {
     const rollback = new Error("rollback fixture");
     try {

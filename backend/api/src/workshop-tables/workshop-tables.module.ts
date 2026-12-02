@@ -1,0 +1,164 @@
+import { BadRequestException, Body, ConflictException, Controller, Delete, ForbiddenException, Get, Injectable, Module, NotFoundException, Param, ParseUUIDPipe, Patch, Post, Query, Req, UseGuards } from "@nestjs/common";
+import { IsArray, IsIn, IsInt, IsString, IsUUID, Max, MaxLength, Min, ValidateNested } from "class-validator";
+import { Type } from "class-transformer";
+import { randomUUID } from "node:crypto";
+import { planTablePlacement, type TableGeometry } from "./table-layout";
+import { AuthModule } from "../auth/auth.module";
+import { SessionGuard } from "../auth/guards/session.guard";
+import { Actor, Role } from "../common/security/identity";
+import { Database } from "../database/database.service";
+
+class AssignmentDto {
+  @IsUUID() projectId!: string;
+  @IsString() @MaxLength(100) tableId!: string;
+  @IsInt() @Min(-1) expectedRevision!: number;
+}
+class ReleaseDto {
+  @IsUUID() projectId!: string;
+  @IsInt() @Min(0) expectedRevision!: number;
+}
+class SwapDto {
+  @IsUUID() firstProjectId!: string;
+  @IsUUID() secondProjectId!: string;
+  @IsInt() @Min(0) firstRevision!: number;
+  @IsInt() @Min(0) secondRevision!: number;
+}
+class ReleaseAllDto {
+  @IsUUID() termId!: string;
+  @IsArray() @ValidateNested({ each: true }) @Type(() => ReleaseDto) assignments!: ReleaseDto[];
+}
+class CapacityDto { @IsInt() @Min(1) @Max(2) capacity!: number; }
+class CreateTableDto extends CapacityDto { @IsIn(["RECT", "ROUND"]) shape!: "RECT" | "ROUND"; }
+
+@Injectable()
+export class WorkshopTablesService {
+  constructor(private readonly db: Database) {}
+  private manager(actor: Actor) { if (actor.role !== Role.WORKSHOP_MANAGER) throw new ForbiddenException("Workshop manager required."); }
+  private reader(actor: Actor) { if (actor.role !== Role.STUDENT && actor.role !== Role.SUPERVISOR && actor.role !== Role.WORKSHOP_MANAGER) throw new ForbiddenException("Workshop access required."); }
+  private fail(error: unknown): never {
+    const message = String((error as { meta?: { message?: string } })?.meta?.message ?? "");
+    if (/Revision conflict|capacity exceeded/i.test(message)) throw new ConflictException("Allocation changed or table is full. Reload and retry.");
+    if (/required|cannot|constraint/i.test(message)) throw new BadRequestException("The table allocation could not be changed.");
+    throw error;
+  }
+  async map(actor: Actor) {
+    this.reader(actor);
+    const tables = await this.db.$queryRaw<{ id: string; shape: string; capacity: number; geometry: unknown }[]>`SELECT id,shape,team_capacity AS capacity,geometry FROM labassist_student.workshop_tables WHERE deleted_at IS NULL ORDER BY id`;
+    const assignments = await this.db.$queryRaw<{ tableId: string; projectId: string | null; name: string | null; termId: string | null; revision: number | null; highlighted: boolean; members: unknown }[]>`
+      SELECT a.table_id AS "tableId",
+        CASE WHEN ${actor.role}='SUPERVISOR' AND NOT EXISTS(SELECT 1 FROM labassist_student.project_students s WHERE s.project_id=p.id AND s.supervisor_id=${actor.id}::uuid AND s.left_at IS NULL) THEN NULL ELSE p.id::text END AS "projectId",
+        CASE WHEN ${actor.role}='SUPERVISOR' AND NOT EXISTS(SELECT 1 FROM labassist_student.project_students s WHERE s.project_id=p.id AND s.supervisor_id=${actor.id}::uuid AND s.left_at IS NULL) THEN NULL ELSE p.name END AS name,
+        CASE WHEN ${actor.role}='SUPERVISOR' AND NOT EXISTS(SELECT 1 FROM labassist_student.project_students s WHERE s.project_id=p.id AND s.supervisor_id=${actor.id}::uuid AND s.left_at IS NULL) THEN NULL ELSE p.project_number END AS "projectNumber",
+        CASE WHEN ${actor.role}='SUPERVISOR' AND NOT EXISTS(SELECT 1 FROM labassist_student.project_students s WHERE s.project_id=p.id AND s.supervisor_id=${actor.id}::uuid AND s.left_at IS NULL) THEN NULL ELSE p.term_id::text END AS "termId",
+        CASE WHEN ${actor.role}='SUPERVISOR' AND NOT EXISTS(SELECT 1 FROM labassist_student.project_students s WHERE s.project_id=p.id AND s.supervisor_id=${actor.id}::uuid AND s.left_at IS NULL) THEN NULL ELSE a.revision END AS revision,
+        EXISTS(SELECT 1 FROM labassist_student.project_students own WHERE own.project_id=p.id AND own.left_at IS NULL AND ((${actor.role}='STUDENT' AND own.student_id=${actor.id}::uuid) OR (${actor.role}='SUPERVISOR' AND own.supervisor_id=${actor.id}::uuid))) AS highlighted,
+        COALESCE((SELECT jsonb_agg(jsonb_build_object('id',m.student_id,'name',u.full_name) ORDER BY u.full_name) FROM labassist_student.project_students m JOIN labassist_student.accounts u ON u.id=m.student_id WHERE m.project_id=p.id AND m.left_at IS NULL AND (${actor.role}<>'SUPERVISOR' OR m.supervisor_id=${actor.id}::uuid)), '[]'::jsonb) AS members
+      FROM labassist_student.workshop_table_assignments a JOIN labassist_student.projects p ON p.id=a.project_id
+      WHERE a.released_at IS NULL ORDER BY a.table_id,p.name,p.id`;
+    return tables.map(table => ({ ...table, assignments: assignments.filter(a => a.tableId === table.id) }));
+  }
+  async projects(actor: Actor, termId: string) {
+    this.manager(actor);
+    return this.db.$queryRaw`SELECT p.id,p.name,p.project_number AS "projectNumber",p.term_id AS "termId",CASE WHEN a.released_at IS NULL THEN a.table_id END AS "tableId",COALESCE(a.revision,-1) AS revision,
+      COALESCE((SELECT jsonb_agg(jsonb_build_object('id',m.student_id,'name',u.full_name) ORDER BY u.full_name) FROM labassist_student.project_students m JOIN labassist_student.accounts u ON u.id=m.student_id WHERE m.project_id=p.id AND m.left_at IS NULL),'[]'::jsonb) AS members
+      FROM labassist_student.projects p LEFT JOIN labassist_student.workshop_table_assignments a ON a.project_id=p.id
+      WHERE p.term_id=${termId}::uuid AND p.status NOT IN ('COMPLETED','ARCHIVED') ORDER BY p.name,p.id`;
+  }
+  async terms(actor: Actor) {
+    this.manager(actor);
+    return this.db.$queryRaw`SELECT t.id,t.name,(t.starts_on <= (clock_timestamp() AT TIME ZONE 'Asia/Hebron')::date AND (t.ends_on IS NULL OR t.ends_on >= (clock_timestamp() AT TIME ZONE 'Asia/Hebron')::date)) AS "isCurrent",
+      (SELECT count(*)::int FROM labassist_student.projects p WHERE p.term_id=t.id AND p.status NOT IN ('COMPLETED','ARCHIVED')) AS "eligibleGroupCount"
+      FROM labassist_student.academic_terms t ORDER BY t.starts_on DESC,t.id`;
+  }
+  async history(actor: Actor, projectId: string) {
+    this.manager(actor);
+    return this.db.$queryRaw`SELECT id,table_id AS "tableId",actor_id AS "actorId",revision,action,created_at AS "createdAt" FROM labassist_student.workshop_table_history WHERE project_id=${projectId}::uuid ORDER BY revision DESC`;
+  }
+  async clearance(actor: Actor, termId: string) {
+    this.manager(actor);
+    return this.db.$queryRaw`SELECT p.id,p.name,a.table_id AS "tableId",a.revision,COALESCE(sum(h.outstanding),0)::int AS outstanding,COALESCE(sum(h.damaged),0)::int AS damaged,COALESCE(sum(h.flagged_missing),0)::int AS missing FROM labassist_student.workshop_table_assignments a JOIN labassist_student.projects p ON p.id=a.project_id LEFT JOIN labassist_student.workshop_handover_summary h ON h.project_id=p.id WHERE a.term_id=${termId}::uuid AND a.released_at IS NULL GROUP BY p.id,p.name,a.table_id,a.revision ORDER BY p.name`;
+  }
+  async assign(actor: Actor, dto: AssignmentDto) {
+    this.manager(actor);
+    try { return await this.db.$queryRaw`SELECT labassist_student.assign_workshop_table(${actor.id}::uuid,${dto.projectId}::uuid,${dto.tableId},${dto.expectedRevision}::int) AS revision`; } catch (error) { this.fail(error); }
+  }
+  async release(actor: Actor, dto: ReleaseDto) {
+    this.manager(actor);
+    try { return await this.db.$queryRaw`SELECT labassist_student.release_workshop_table(${actor.id}::uuid,${dto.projectId}::uuid,${dto.expectedRevision}::int) AS revision`; } catch (error) { this.fail(error); }
+  }
+  async swap(actor: Actor, dto: SwapDto) {
+    this.manager(actor);
+    try {
+      await this.db.$queryRaw`SELECT labassist_student.swap_workshop_tables(${actor.id}::uuid,${dto.firstProjectId}::uuid,${dto.secondProjectId}::uuid,${dto.firstRevision}::int,${dto.secondRevision}::int)::text`;
+      return { swapped: true };
+    } catch (error) { this.fail(error); }
+  }
+  async capacity(actor: Actor, tableId: string, capacity: number) {
+    this.manager(actor);
+    try {
+      const rows = await this.db.$queryRaw<{ id: string }[]>`UPDATE labassist_student.workshop_tables SET team_capacity=${capacity}::int WHERE id=${tableId} AND deleted_at IS NULL RETURNING id`;
+      if (!rows.length) throw new NotFoundException("Table not found.");
+      return rows[0];
+    } catch (error) { if (error instanceof NotFoundException) throw error; this.fail(error); }
+  }
+  async create(actor: Actor, dto: CreateTableDto) {
+    this.manager(actor);
+    return this.db.$transaction(async tx => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(25102702)`;
+      const rows = await tx.$queryRaw<{ id: string; geometry: TableGeometry }[]>`SELECT id,geometry FROM labassist_student.workshop_tables WHERE deleted_at IS NULL ORDER BY id`;
+      let geometry: TableGeometry;
+      try {
+        const plan = planTablePlacement(rows, dto.shape);
+        geometry = plan.geometry;
+        if (plan.moved) await tx.$executeRaw`UPDATE labassist_student.workshop_tables SET geometry=${JSON.stringify(plan.moved.geometry)}::jsonb WHERE id=${rows[plan.moved.index].id}`;
+      } catch (error) {
+        throw new ConflictException(error instanceof Error ? error.message : "Unable to safely place table.");
+      }
+      const id = `T-${randomUUID()}`;
+      await tx.$executeRaw`INSERT INTO labassist_student.workshop_tables(id,shape,team_capacity,geometry) VALUES(${id},${dto.shape},${dto.capacity}::int,${JSON.stringify(geometry)}::jsonb)`;
+      return { id, shape: dto.shape, capacity: dto.capacity, geometry };
+    });
+  }
+  async remove(actor: Actor, tableId: string) {
+    this.manager(actor);
+    try {
+      const rows = await this.db.$queryRaw<{ id: string }[]>`UPDATE labassist_student.workshop_tables SET deleted_at=clock_timestamp() WHERE id=${tableId} AND deleted_at IS NULL RETURNING id`;
+      if (!rows.length) throw new NotFoundException("Table not found.");
+      return rows[0];
+    } catch (error) { if (error instanceof NotFoundException) throw error; this.fail(error); }
+  }
+  async releaseAll(actor: Actor, dto: ReleaseAllDto) {
+    this.manager(actor);
+    try {
+      return await this.db.$transaction(async tx => {
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(25102702)`;
+        const rows = await tx.$queryRaw<{ projectId: string; revision: number }[]>`SELECT project_id AS "projectId",revision FROM labassist_student.workshop_table_assignments WHERE term_id=${dto.termId}::uuid AND released_at IS NULL ORDER BY project_id FOR UPDATE`;
+        const expected = new Map(dto.assignments.map(item => [item.projectId, item.expectedRevision]));
+        if (expected.size !== dto.assignments.length || rows.length !== expected.size || rows.some(row => expected.get(row.projectId) !== row.revision)) throw new ConflictException("Assignments changed. Reload clearance before confirming.");
+        for (const row of rows) await tx.$queryRaw`SELECT labassist_student.release_workshop_table(${actor.id}::uuid,${row.projectId}::uuid,${row.revision}::int)`;
+        return { released: rows.length };
+      });
+    } catch (error) { if (error instanceof ConflictException) throw error; this.fail(error); }
+  }
+}
+
+@Controller("workshop-tables")
+@UseGuards(SessionGuard)
+export class WorkshopTablesController {
+  constructor(private readonly service: WorkshopTablesService) {}
+  @Get() map(@Req() req: { actor: Actor }) { return this.service.map(req.actor); }
+  @Get("terms") terms(@Req() req: { actor: Actor }) { return this.service.terms(req.actor); }
+  @Get("projects") projects(@Req() req: { actor: Actor }, @Query("termId", ParseUUIDPipe) termId: string) { return this.service.projects(req.actor, termId); }
+  @Get("clearance") clearance(@Req() req: { actor: Actor }, @Query("termId", ParseUUIDPipe) termId: string) { return this.service.clearance(req.actor, termId); }
+  @Get("history/:projectId") history(@Req() req: { actor: Actor }, @Param("projectId", ParseUUIDPipe) projectId: string) { return this.service.history(req.actor, projectId); }
+  @Post("assign") assign(@Req() req: { actor: Actor }, @Body() dto: AssignmentDto) { return this.service.assign(req.actor, dto); }
+  @Post("release") release(@Req() req: { actor: Actor }, @Body() dto: ReleaseDto) { return this.service.release(req.actor, dto); }
+  @Post("swap") swap(@Req() req: { actor: Actor }, @Body() dto: SwapDto) { return this.service.swap(req.actor, dto); }
+  @Post("release-all") releaseAll(@Req() req: { actor: Actor }, @Body() dto: ReleaseAllDto) { return this.service.releaseAll(req.actor, dto); }
+  @Post() create(@Req() req: { actor: Actor }, @Body() dto: CreateTableDto) { return this.service.create(req.actor, dto); }
+  @Patch(":tableId/capacity") capacity(@Req() req: { actor: Actor }, @Param("tableId") tableId: string, @Body() dto: CapacityDto) { return this.service.capacity(req.actor, tableId, dto.capacity); }
+  @Delete(":tableId") remove(@Req() req: { actor: Actor }, @Param("tableId") tableId: string) { return this.service.remove(req.actor, tableId); }
+}
+
+@Module({ imports: [AuthModule], controllers: [WorkshopTablesController], providers: [WorkshopTablesService] })
+export class WorkshopTablesModule {}

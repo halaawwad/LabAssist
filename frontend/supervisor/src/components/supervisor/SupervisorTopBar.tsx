@@ -1,4 +1,4 @@
-import { Bell, CalendarDays, ChevronDown, Search } from 'lucide-react'
+import { Bell, CalendarDays, ChevronDown, Map, Search } from 'lucide-react'
 import { apiMode } from '../../../../../shared/auth/web-session'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -14,6 +14,7 @@ import { weeklyTeamReports, reportWeeks } from '../../data/supervisor/weeklyRepo
 import { readStored } from '../../state/storage'
 import { useIssues } from '../../state/supervisor/issuesStore'
 import './interactions.css'
+import { WorkshopMapViewer } from '../../../../../shared/web/WorkshopMapViewer'
 
 export function SupervisorTopBar() {
   const { t, tp, language } = useI18n()
@@ -24,6 +25,7 @@ export function SupervisorTopBar() {
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState<'search' | 'semester' | null>(null)
+  const [mapOpen, setMapOpen] = useState(false)
   const [issues] = useIssues()
   const searchRef = useRef<HTMLInputElement>(null)
   useEffect(() => {
@@ -102,6 +104,7 @@ export function SupervisorTopBar() {
           <kbd>{t('topbar.shortcut')}</kbd>
         </label>
 
+        {apiMode(import.meta.env) && <button className="icon-button" type="button" aria-label={language === 'ar' ? 'خريطة الورشة' : 'Workshop map'} onClick={() => setMapOpen(true)}><Map size={22} /></button>}
         <button
           className="icon-button notification-button"
           type="button"
@@ -139,6 +142,7 @@ export function SupervisorTopBar() {
           <ChevronDown size={18} />
         </button>
       </div>
+      {mapOpen && <WorkshopMapViewer env={import.meta.env} ar={language === 'ar'} onClose={() => setMapOpen(false)} />}
       {open === 'search' && (
         <ActionDialog
           title={l.search}

@@ -62,6 +62,8 @@ jobs:
       - run: npm run prisma:generate
       - run: npm run db:verify-baseline
       - run: npm run build
+      - name: Validate Task 4.4 k6 scenario syntax
+        run: node --check test/load/workshop-tables.k6.js
       - run: npm run test:coverage
       - name: Sprint 1 minimum 90 percent coverage
         run: npm run test:sprint1

@@ -22,6 +22,7 @@
     "test:load": "k6 run test/load/auth.k6.js",
     "test:load:capacity": "k6 run test/load/auth-capacity.k6.js",
     "test:load:abuse": "k6 run test/load/auth-abuse.k6.js",
+    "test:load:workshop": "k6 run test/load/workshop-tables.k6.js",
     "test:load:ui": "node test/load/auth-ui.browser.cjs",
     "prices:dry-run": "tsx tools/collect-shop-prices.ts",
     "prices:sync": "tsx tools/sync-shop-prices.ts",

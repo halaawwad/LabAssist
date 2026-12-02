@@ -1,5 +1,9 @@
 # Sprint 1 authentication checks
 
+## Task 4.4 workshop checks
+
+`npm run test:load:workshop --prefix backend/api` runs bounded map reads and two competing allocations. It requires k6, a separately started API at `http://127.0.0.1:3199/v1`, and `DISPOSABLE_TEST=yes`. Set `WORKSHOP_TABLE_FIXTURE` to a private JSON file containing `manager` (login role, identifier and password), `termId`, `tableId`, and two distinct `projectIds`. Prepare these in an isolated migrated test database: the table must be empty with capacity one and both projects must be eligible, unassigned and at revision -1. The test leaves one assignment in that disposable database. Never point the API at a shared or development database. The fixture preflight cannot independently verify which database the API uses; verify the API process connection before running. Do not use the reset helper below for Task 4.4.
+
 Run from the repository root. Integration tests require an already migrated, disposable PostgreSQL database via `TEST_DATABASE_URL` (name must contain `_test`). They truncate test accounts and must never point at a user database or run concurrently against the same database.
 
 - `npm run test:sprint1 --prefix backend/api`: real PostgreSQL API, repository invariants, concurrent single-use tokens, role permissions, safe errors, mail retry/encryption, rate limiting. Minimum 90% statements, branches, functions and lines over the source listed in `backend/api/jest.sprint1.config.cjs`.

@@ -6,6 +6,7 @@ import { useLanguage } from "@/i18n";
 import { useWorkspace, useRole } from "@/state/WorkspaceProvider";
 import { FinalReviewScreen } from "@/features/supervisor/screens/FinalReviewScreen";
 import { WebWorkshopScreen } from "@/features/workshop/WebWorkshopScreen";
+import { LiveWorkshopMap } from "@/features/workshop/LiveWorkshopMap";
 import { WebSupervisorPanels } from "@/features/supervisor/screens/WebSupervisorPanels";
 import { usePreferences } from "@/state/Preferences";
 import { useState } from "react";
@@ -13,6 +14,8 @@ import { ScrollView, StyleSheet, View } from "react-native";
 import { AppText, Button } from "@/components";
 import { errorText, useCopy } from "@/components/MobileKit";
 import { colors } from "@/theme";
+import { Map } from "lucide-react-native";
+import { TouchTarget } from "@/components/TouchTarget";
 import { StudentDestination } from "./Destinations";
 import { SupervisorScreen } from "@/features/supervisor/screens/SupervisorScreen";
 import { DashboardScreen } from "@/features/supervisor/screens/DashboardScreen";
@@ -67,7 +70,7 @@ export function NativeScreen({ role, page }: { role: Role; page: string }) {
   // An open conversation draws its own header (with Back to the inbox).
   const header =
     page === "messages" && conversation ? null : tab ? (
-      <AppHeader brand title={title} trailing={<NotificationsButton role={role} />} />
+      <AppHeader brand title={title} trailing={<NotificationsButton role={role} />} leading={role === "supervisor" && !demoMode ? <TouchTarget accessibilityRole="button" accessibilityLabel={copy("Workshop map", "خريطة الورشة")} onPress={() => router.push("/native/supervisor/map")}><Map size={21} color={colors.primary} /></TouchTarget> : undefined} />
     ) : (
       <AppHeader title={title} onBack={() => backFromSubPage(role)} />
     );
@@ -113,6 +116,8 @@ export function NativeScreen({ role, page }: { role: Role; page: string }) {
         <NativeMessages embedded onConversationChange={setConversation} />
       ) : page === "notifications" ? (
         <NotificationCenter />
+      ) : page === "map" && !demoMode ? (
+        <LiveWorkshopMap role={role} />
       ) : role === "student" ? (
         <ScrollView
           contentContainerStyle={s.content}
