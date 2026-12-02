@@ -340,7 +340,11 @@ function ProjectPage() {
                   </span>
                   <div>
                     <strong>Latest supervisor feedback</strong>
-                    <p>Dr. Lina Hassan · Oct 03</p>
+                    <p>
+                      {workspace.live
+                        ? "View submitted report feedback."
+                        : "Dr. Lina Hassan · Oct 03"}
+                    </p>
                   </div>
                   <ArrowRight size={15} />
                 </button>
