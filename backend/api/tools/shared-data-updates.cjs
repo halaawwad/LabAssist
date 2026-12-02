@@ -29,8 +29,9 @@ async function applySharedDataUpdates(client, directory) {
     .filter((name) => /^\d{14}_[a-z0-9_]+\.cjs$/.test(name))
     .sort(
       (a, b) =>
-        Number(b.endsWith("_project_workspace.cjs")) -
-          Number(a.endsWith("_project_workspace.cjs")) || a.localeCompare(b),
+        Number(b.endsWith("_project_workspace.cjs") || b.endsWith("_repository_cohorts.cjs")) -
+          Number(a.endsWith("_project_workspace.cjs") || a.endsWith("_repository_cohorts.cjs")) ||
+        a.localeCompare(b),
     );
   for (const file of files) {
     const fullPath = path.join(directory, file);

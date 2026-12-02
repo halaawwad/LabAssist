@@ -30,7 +30,7 @@
     "data:shared:check": "node tools/shared-data.cjs check",
     "data:shared:apply": "node tools/shared-data.cjs apply",
     "data:shared:export": "node tools/shared-data.cjs export-docker",
-    "test:shared-data": "node --test test/tools/shared-data.test.cjs"
+    "test:shared-data": "node --test test/tools/*.test.cjs"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",
