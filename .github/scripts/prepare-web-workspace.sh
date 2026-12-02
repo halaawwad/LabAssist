@@ -12,10 +12,8 @@ target="${RUNNER_TEMP:?RUNNER_TEMP must be set}/labassist-$role"
 app="$target/frontend/$role"
 mkdir -p "$app" "$target/shared"
 cp -a "frontend/$role/." "$app/"
-cp -a shared/web "$target/shared/"
-cp -a shared/auth "$target/shared/"
-cp -a shared/contracts "$target/shared/"
-cp -a shared/project-work "$target/shared/"
+# Copy the complete shared source tree so new API hooks remain available.
+cp -a shared/. "$target/shared/"
 
 # The shared login keeps the student illustration and department preview link.
 if [ "$role" != student ]; then
