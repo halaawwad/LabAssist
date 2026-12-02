@@ -37,3 +37,51 @@ describe("mail recipient restriction", () => {
     expect(close).toHaveBeenCalledTimes(1);
   });
 });
+
+it("supports explicit SMTP credentials and defaults without leaking secrets", async () => {
+  const keys = [
+    "SMTP_HOST",
+    "SMTP_PORT",
+    "SMTP_USER",
+    "SMTP_PASSWORD",
+    "SMTP_FROM",
+    "SMTP_SECURE",
+    "SMTP_RECIPIENT_ALLOWLIST",
+    "NODE_ENV",
+  ];
+  const original = Object.fromEntries(keys.map((k) => [k, process.env[k]]));
+  const sendMail = jest.fn().mockResolvedValue({}),
+    close = jest.fn();
+  (createTransport as jest.Mock).mockReturnValue({ sendMail, close });
+  try {
+    for (const k of keys) delete process.env[k];
+    await new Mailer().send("test@najah.edu", "http://localhost/action");
+    expect(createTransport).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        host: "localhost",
+        port: 1026,
+        auth: undefined,
+        requireTLS: false,
+      }),
+    );
+    process.env.SMTP_HOST = "smtp.example.test";
+    process.env.SMTP_PORT = "465";
+    process.env.SMTP_USER = "test";
+    process.env.SMTP_PASSWORD = "fixture-only";
+    process.env.SMTP_FROM = "test@najah.edu";
+    process.env.SMTP_SECURE = "true";
+    process.env.NODE_ENV = "production";
+    await new Mailer().send("test@najah.edu", "http://localhost/action");
+    expect(createTransport).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        secure: true,
+        requireTLS: true,
+        auth: { user: "test", pass: "fixture-only" },
+      }),
+    );
+  } finally {
+    for (const k of keys)
+      if (original[k] === undefined) delete process.env[k];
+      else process.env[k] = original[k];
+  }
+});

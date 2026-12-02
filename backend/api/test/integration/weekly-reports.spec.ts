@@ -322,4 +322,100 @@ describe("Sprint 3A weekly drafts", () => {
     >`SELECT id FROM labassist_student.report_submissions WHERE document_id=${d.id}::uuid`;
     expect(rows).toHaveLength(1);
   });
+  it("saves an editable copy without replacing the published snapshot, then atomically resubmits", async () => {
+    const { document: d } = await freshDraft(6);
+    const original = (
+      await call("post", `/${d.id}/submissions`, "a", {
+        expectedRevision: d.revision,
+        requestKey: randomUUID(),
+        note: "Original",
+      }).expect(201)
+    ).body;
+    const published = (await call("get", `/${d.id}`).expect(200)).body;
+    const baseRevision = published.revision;
+    const copy = { ...content, work: "Edited work pending confirmation" };
+    const saved = (
+      await call("patch", `/${d.id}`, "a", {
+        expectedRevision: baseRevision,
+        editableDraft: true,
+        expectedEditableRevision: 0,
+        content: copy,
+      }).expect(200)
+    ).body;
+    expect(saved.state).toBe("SUBMITTED");
+    expect(saved.editableDraft.content.work).toBe(copy.work);
+    expect(
+      (await call("get", `/${d.id}/submissions/${original.id}`, "a").expect(200)).body.content.work,
+    ).toBe(content.work);
+    await call("patch", `/${d.id}`, "b", {
+      expectedRevision: baseRevision,
+      editableDraft: true,
+      expectedEditableRevision: 0,
+      content: { ...copy, work: "Stale overwrite" },
+    }).expect(409);
+    const payload = {
+      expectedRevision: baseRevision,
+      useEditableDraft: true,
+      expectedEditableRevision: saved.editableDraft.revision,
+      requestKey: randomUUID(),
+      note: "Confirmed edit",
+    };
+    const submission = (await call("post", `/${d.id}/submissions`, "a", payload).expect(201)).body;
+    expect((await call("post", `/${d.id}/submissions`, "a", payload).expect(201)).body.id).toBe(
+      submission.id,
+    );
+    expect(
+      (await call("get", `/${d.id}/submissions/${submission.id}`, "a").expect(200)).body.content
+        .work,
+    ).toBe(copy.work);
+    const old = (await call("get", `/${d.id}/submissions/${original.id}`, "a").expect(200)).body;
+    expect(old.state).toBe("SUPERSEDED");
+    expect(old.content.work).toBe(content.work);
+  });
+  it("keeps uploaded report files team-private until submitted and validates attachment references", async () => {
+    const file = randomUUID(),
+      path = `/v1/projects/${pid}/report-files`;
+    const payload = {
+      id: file,
+      name: "notes.txt",
+      base64: Buffer.from("Private team notes").toString("base64"),
+    };
+    const upload = (who: string, body: any = payload) =>
+      request(app.getHttpServer())
+        .post(path)
+        .set("Authorization", "Bearer " + tokens[who])
+        .send(body);
+    await upload("c").expect(404);
+    await upload("sup").expect(404);
+    await upload("a").expect(201);
+    await upload("a").expect(201);
+    await upload("a", {
+      ...payload,
+      base64: Buffer.from("Different file").toString("base64"),
+    }).expect(409);
+    const download = (who: string) =>
+      request(app.getHttpServer())
+        .get(path + "/" + file)
+        .set("Authorization", "Bearer " + tokens[who]);
+    expect((await download("b").expect(200)).body.base64).toBe(payload.base64);
+    await download("c").expect(404);
+    await download("sup").expect(404);
+    const { document: d } = await freshDraft(7);
+    await call("patch", `/${d.id}`, "a", {
+      expectedRevision: d.revision,
+      content: { ...content, attachments: [{ file_id: randomUUID() }] },
+    }).expect(404);
+    const saved = (
+      await call("patch", `/${d.id}`, "a", {
+        expectedRevision: d.revision,
+        content: { ...content, attachments: [{ file_id: file }] },
+      }).expect(200)
+    ).body;
+    await call("post", `/${d.id}/submissions`, "a", {
+      expectedRevision: saved.revision,
+      requestKey: randomUUID(),
+      note: "With notes",
+    }).expect(201);
+    await download("sup").expect(200);
+  });
 });

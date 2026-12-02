@@ -1,3 +1,4 @@
+import { StaffMessagesModule } from "./communication/staff-messages.controller";
 import { ReportsModule } from "./reports/reports.module";
 import { ProjectFinanceModule } from "./project-finance/project-finance.module";
 import { Module } from "@nestjs/common";
@@ -18,6 +19,7 @@ import { HealthController } from "./health/health.controller";
     MarketModule,
     ProjectWorkModule,
     ReportsModule,
+    StaffMessagesModule,
     SuggestModule,
     ProjectFinanceModule,
     ThrottlerModule.forRoot([{ ttl: 60000, limit: process.env.NODE_ENV === "test" ? 1000 : 60 }]),

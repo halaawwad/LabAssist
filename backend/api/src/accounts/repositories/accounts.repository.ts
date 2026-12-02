@@ -57,4 +57,9 @@ export class AccountsRepository {
       any[]
     >`SELECT id,role,status,activated_at FROM labassist_student.accounts WHERE id=${accountId}::uuid FOR UPDATE`;
   }
+  removeUnused(id: string, tx: Prisma.TransactionClient) {
+    return tx.$queryRaw<
+      { id: string }[]
+    >`DELETE FROM labassist_student.accounts WHERE id=${id}::uuid AND role<>'DEPARTMENT_HEAD' RETURNING id`;
+  }
 }

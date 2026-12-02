@@ -142,6 +142,8 @@ model accounts {
   workshop_table_assignments_workshop_table_assignments_assigned_byToaccounts workshop_table_assignments[]    @relation("workshop_table_assignments_assigned_byToaccounts")
   workshop_table_assignments_workshop_table_assignments_verified_byToaccounts workshop_table_assignments[]    @relation("workshop_table_assignments_verified_byToaccounts")
   workshop_table_history                                                      workshop_table_history[]
+  weekly_edit_requests                                                        weekly_edit_requests[]
+  weekly_editable_drafts                                                      weekly_editable_drafts[]
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
@@ -1257,6 +1259,8 @@ model report_documents {
   accounts_report_documents_updated_byToaccounts accounts                @relation("report_documents_updated_byToaccounts", fields: [updated_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
   report_submissions                             report_submissions[]
   report_versions                                report_versions[]
+  weekly_edit_requests                           weekly_edit_requests[]
+  weekly_editable_drafts                         weekly_editable_drafts?
 
   @@index([project_id, kind, updated_at(sort: Desc)], map: "reports_project_kind")
 }
@@ -1307,29 +1311,30 @@ model report_submission_windows {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model report_submissions {
-  id                                                    String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  seed_key                                              String?               @unique
-  document_id                                           String                @db.Uuid
-  version_id                                            String                @db.Uuid
-  request_key                                           String                @db.Uuid
+  id                                                    String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  seed_key                                              String?                @unique
+  document_id                                           String                 @db.Uuid
+  version_id                                            String                 @db.Uuid
+  request_key                                           String                 @db.Uuid
   request_payload                                       Json
-  submitted_by                                          String                @db.Uuid
-  submitted_at                                          DateTime              @default(now()) @db.Timestamptz(6)
-  is_late                                               Boolean               @default(false)
-  student_note                                          String                @default("")
-  state                                                 String                @default("SUBMITTED")
-  first_viewed_by                                       String?               @db.Uuid
-  first_viewed_at                                       DateTime?             @db.Timestamptz(6)
-  changed_by                                            String                @db.Uuid
-  changed_at                                            DateTime?             @db.Timestamptz(6)
+  submitted_by                                          String                 @db.Uuid
+  submitted_at                                          DateTime               @default(now()) @db.Timestamptz(6)
+  is_late                                               Boolean                @default(false)
+  student_note                                          String                 @default("")
+  state                                                 String                 @default("SUBMITTED")
+  first_viewed_by                                       String?                @db.Uuid
+  first_viewed_at                                       DateTime?              @db.Timestamptz(6)
+  changed_by                                            String                 @db.Uuid
+  changed_at                                            DateTime?              @db.Timestamptz(6)
   change_reason                                         String?
   notification_events                                   notification_events[]
   report_feedback                                       report_feedback[]
-  accounts_report_submissions_changed_byToaccounts      accounts              @relation("report_submissions_changed_byToaccounts", fields: [changed_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  report_documents                                      report_documents      @relation(fields: [document_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  accounts_report_submissions_first_viewed_byToaccounts accounts?             @relation("report_submissions_first_viewed_byToaccounts", fields: [first_viewed_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  accounts_report_submissions_submitted_byToaccounts    accounts              @relation("report_submissions_submitted_byToaccounts", fields: [submitted_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  report_versions                                       report_versions       @relation(fields: [version_id, document_id], references: [id, document_id], onDelete: NoAction, onUpdate: NoAction)
+  accounts_report_submissions_changed_byToaccounts      accounts               @relation("report_submissions_changed_byToaccounts", fields: [changed_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  report_documents                                      report_documents       @relation(fields: [document_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  accounts_report_submissions_first_viewed_byToaccounts accounts?              @relation("report_submissions_first_viewed_byToaccounts", fields: [first_viewed_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  accounts_report_submissions_submitted_byToaccounts    accounts               @relation("report_submissions_submitted_byToaccounts", fields: [submitted_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  report_versions                                       report_versions        @relation(fields: [version_id, document_id], references: [id, document_id], onDelete: NoAction, onUpdate: NoAction)
+  weekly_edit_requests                                  weekly_edit_requests[]
 
   @@unique([document_id, request_key])
   @@index([document_id, submitted_at(sort: Desc), id], map: "report_submission_history")
@@ -1877,4 +1882,28 @@ model shop_price_outcomes {
 
   @@unique([check_id, shop, external_product_id])
   @@index([variant_id, shop, observed_at(sort: Desc)], map: "shop_price_outcome_variant")
+}
+
+model weekly_edit_requests {
+  document_id        String             @db.Uuid
+  request_key        String             @db.Uuid
+  actor_id           String             @db.Uuid
+  input_payload      Json
+  submission_id      String             @db.Uuid
+  accounts           accounts           @relation(fields: [actor_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  report_documents   report_documents   @relation(fields: [document_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  report_submissions report_submissions @relation(fields: [submission_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([document_id, request_key])
+}
+
+model weekly_editable_drafts {
+  document_id      String           @id @db.Uuid
+  base_revision    Int
+  revision         Int              @default(0)
+  content          Json
+  updated_by       String           @db.Uuid
+  updated_at       DateTime         @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  report_documents report_documents @relation(fields: [document_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  accounts         accounts         @relation(fields: [updated_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
 }

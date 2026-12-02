@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { Client } from "pg";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -150,7 +151,9 @@ describe("Sprint 2A project workspace", () => {
       "member",
       "teammate",
     ]);
-    expect(mine.body.supervisors).toEqual([{ id: expect.any(String), name: "Advisor" }]);
+    expect(mine.body.supervisors).toEqual([
+      { id: expect.any(String), name: "Advisor", employeeNumber: "3010", universityNumber: null },
+    ]);
     for (const user of ["teammate", "advisor"]) {
       const response = await call("get", "/" + projectId, user).expect(200);
       expect(response.body).toEqual(mine.body);
@@ -613,26 +616,89 @@ describe("Sprint 2A project workspace", () => {
       source.studentIds,
     );
   });
-  it("persists different individual supervisors inside one imported group when PR71 schema is installed",async()=>{
-    const pg=new Client({connectionString:process.env.DATABASE_URL});await pg.connect();
-    const exists=await pg.query("SELECT 1 FROM information_schema.columns WHERE table_schema='labassist_student' AND table_name='project_students' AND column_name='supervisor_id'");
-    const installed=!exists.rowCount;
+  it("persists different individual supervisors inside one imported group when PR71 schema is installed", async () => {
+    const pg = new Client({ connectionString: process.env.DATABASE_URL });
+    await pg.connect();
+    const exists = await pg.query(
+      "SELECT 1 FROM information_schema.columns WHERE table_schema='labassist_student' AND table_name='project_students' AND column_name='supervisor_id'",
+    );
+    const installed = !exists.rowCount;
     try {
-      if(installed)await pg.query(readFileSync(join(__dirname,"../fixtures/individual-supervision-pr71.sql"),"utf8").replace(/^\uFEFF/,""));
-      const headers=["Project Number","Project Name","Supervisor Number","Supervisor Name","Supervisor Email","Student Number","Student Name","Student Email"];
-      const payload={termId,confirm:true,transfers:false,keepExisting:[],mapping:Object.fromEntries(headers.map((h,i)=>[h,i])),workbook:{headers,rows:[
-        {number:2,formula:false,values:["MULTI-IMPORT","Multi advisor project","3985","Advisor A","advisor-a@najah.edu","20268701","Student A","s20268701@stu.najah.edu"]},
-        {number:3,formula:false,values:["MULTI-IMPORT","Multi advisor project","3986","Advisor B","advisor-b@najah.edu","20268702","Student B","s20268702@stu.najah.edu"]}
-      ]}};
-      const saved=await request(app.getHttpServer()).post(groupPath+"/import").set("Authorization","Bearer "+tokens.head).send(payload).expect(201);
-      expect(saved.body.errors).toEqual([]);expect(saved.body.rows.every((row:any)=>!row.errors.length)).toBe(true);
-      const rows=await pg.query(`SELECT student.university_number, supervisor.employee_number
+      if (installed)
+        await pg.query(
+          readFileSync(
+            join(__dirname, "../fixtures/individual-supervision-pr71.sql"),
+            "utf8",
+          ).replace(/^\uFEFF/, ""),
+        );
+      const headers = [
+        "Project Number",
+        "Project Name",
+        "Supervisor Number",
+        "Supervisor Name",
+        "Supervisor Email",
+        "Student Number",
+        "Student Name",
+        "Student Email",
+      ];
+      const payload = {
+        termId,
+        confirm: true,
+        transfers: false,
+        keepExisting: [],
+        mapping: Object.fromEntries(headers.map((h, i) => [h, i])),
+        workbook: {
+          headers,
+          rows: [
+            {
+              number: 2,
+              formula: false,
+              values: [
+                "MULTI-IMPORT",
+                "Multi advisor project",
+                "3985",
+                "Advisor A",
+                "advisor-a@najah.edu",
+                "20268701",
+                "Student A",
+                "s20268701@stu.najah.edu",
+              ],
+            },
+            {
+              number: 3,
+              formula: false,
+              values: [
+                "MULTI-IMPORT",
+                "Multi advisor project",
+                "3986",
+                "Advisor B",
+                "advisor-b@najah.edu",
+                "20268702",
+                "Student B",
+                "s20268702@stu.najah.edu",
+              ],
+            },
+          ],
+        },
+      };
+      const saved = await request(app.getHttpServer())
+        .post(groupPath + "/import")
+        .set("Authorization", "Bearer " + tokens.head)
+        .send(payload)
+        .expect(201);
+      expect(saved.body.errors).toEqual([]);
+      expect(saved.body.rows.every((row: any) => !row.errors.length)).toBe(true);
+      const rows = await pg.query(`SELECT student.university_number, supervisor.employee_number
         FROM labassist_student.project_students m JOIN labassist_student.projects p ON p.id=m.project_id
         JOIN labassist_student.accounts student ON student.id=m.student_id JOIN labassist_student.accounts supervisor ON supervisor.id=m.supervisor_id
         WHERE p.project_number='MULTI-IMPORT' AND m.left_at IS NULL ORDER BY student.university_number`);
-      expect(rows.rows).toEqual([{university_number:"20268701",employee_number:"3985"},{university_number:"20268702",employee_number:"3986"}]);
+      expect(rows.rows).toEqual([
+        { university_number: "20268701", employee_number: "3985" },
+        { university_number: "20268702", employee_number: "3986" },
+      ]);
     } finally {
-      if(installed)await pg.query(`DROP TRIGGER individual_project_supervisor_guard ON labassist_student.project_supervisors;
+      if (installed)
+        await pg.query(`DROP TRIGGER individual_project_supervisor_guard ON labassist_student.project_supervisors;
         DROP TRIGGER individual_project_supervisor_check ON labassist_student.project_students;
         DROP FUNCTION labassist_student.guard_individual_project_supervisor();
         DROP FUNCTION labassist_student.check_individual_project_supervisor();
@@ -641,4 +707,69 @@ describe("Sprint 2A project workspace", () => {
     }
   });
 
+  it("persists department messages with private two-way access and idempotent retries", async () => {
+    const db = app.get(Database);
+    const [head] = await db.$queryRaw<
+      { id: string }[]
+    >`SELECT id FROM labassist_student.accounts WHERE role='DEPARTMENT_HEAD'`;
+    const [advisor] = await db.$queryRaw<
+      { id: string }[]
+    >`SELECT id FROM labassist_student.accounts WHERE employee_number='3010'`;
+    const key = randomUUID(),
+      payload = { body: "Department message", requestKey: key };
+    const send = (who: string, peer: string, body: any = payload) =>
+      request(app.getHttpServer())
+        .post("/v1/staff-messages/" + peer)
+        .set("Authorization", "Bearer " + tokens[who])
+        .send(body);
+    const read = (who: string, peer: string) =>
+      request(app.getHttpServer())
+        .get("/v1/staff-messages/" + peer)
+        .set("Authorization", "Bearer " + tokens[who]);
+    const first = (await send("head", advisor.id).expect(201)).body;
+    expect((await send("head", advisor.id).expect(201)).body.id).toBe(first.id);
+    await send("advisor", head.id, { body: "Staff reply", requestKey: randomUUID() }).expect(201);
+    const messages = (await read("head", advisor.id).expect(200)).body;
+    expect(messages.map((m: any) => m.body)).toEqual(["Department message", "Staff reply"]);
+    expect((await read("advisor", head.id).expect(200)).body.map((m: any) => m.id)).toEqual(
+      messages.map((m: any) => m.id),
+    );
+    await read("member", advisor.id).expect(403);
+    await send("head", advisor.id, { ...payload, body: "Different retry payload" }).expect(400);
+  });
+  it("returns real persisted task activity and protects linked accounts from deletion", async () => {
+    const data = (await call("get", "/mine", "member").expect(200)).body;
+    expect(data.activity.length).toBeGreaterThan(0);
+    expect(
+      data.activity.every(
+        (event: any) => typeof event.id === "string" && event.actorId && event.createdAt,
+      ),
+    ).toBe(true);
+    const db = app.get(Database);
+    const [linked] = await db.$queryRaw<
+      { id: string }[]
+    >`SELECT student_id AS id FROM labassist_student.project_students WHERE project_id=${projectId}::uuid AND left_at IS NULL LIMIT 1`;
+    await request(app.getHttpServer())
+      .delete("/v1/accounts/" + linked.id)
+      .set("Authorization", "Bearer " + tokens.head)
+      .expect(409);
+    await request(app.getHttpServer())
+      .delete("/v1/accounts/" + randomUUID())
+      .set("Authorization", "Bearer " + tokens.member)
+      .expect(403);
+    const [head] = await db.$queryRaw<
+      { id: string }[]
+    >`SELECT id FROM labassist_student.accounts WHERE role='DEPARTMENT_HEAD'`;
+    const [unused] = await db.$queryRaw<
+      { id: string }[]
+    >`INSERT INTO labassist_student.accounts(role,full_name,email,employee_number,created_by) VALUES('SUPERVISOR','Unused','unused-delete@najah.edu','3977',${head.id}::uuid) RETURNING id`;
+    await request(app.getHttpServer())
+      .delete("/v1/accounts/" + unused.id)
+      .set("Authorization", "Bearer " + tokens.head)
+      .expect(200);
+    await request(app.getHttpServer())
+      .delete("/v1/accounts/" + unused.id)
+      .set("Authorization", "Bearer " + tokens.head)
+      .expect(404);
+  });
 });

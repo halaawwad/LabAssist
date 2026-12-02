@@ -1,6 +1,8 @@
 export type ProjectMember = {
   id: string;
   name: string;
+  universityNumber?: string | null;
+  employeeNumber?: string | null;
 };
 
 export type ProjectTaskStatus = "TODO" | "IN_PROGRESS" | "DONE";
@@ -39,6 +41,16 @@ export type ProjectWorkspace = {
   term: { id: string; name: string };
   students: ProjectMember[];
   supervisors: ProjectMember[];
+  activity?: {
+    id: string;
+    actorId: string;
+    actorName: string;
+    kind: "TASK" | "ISSUE";
+    action: string;
+    title: string;
+    status: string;
+    createdAt: string;
+  }[];
   tasks: ProjectTask[];
   issues: ProjectIssue[];
 };

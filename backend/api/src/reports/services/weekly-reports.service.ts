@@ -65,6 +65,7 @@ export class WeeklyReportsService {
     await this.access(actor, project, true);
     if (!(await this.reports.periods(project)).some((p) => p.id === input.periodId))
       throw new NotFoundException("Reporting period not found for this project.");
+    await this.reports.attachments(actor, project, input.content);
     const id = await this.change(() =>
       this.reports.create(actor, project, input.periodId, input.content),
     );
@@ -73,8 +74,17 @@ export class WeeklyReportsService {
   async save(actor: Actor, project: string, document: string, input: SaveWeeklyDraftDto) {
     await this.access(actor, project, true);
     await this.read(actor, project, document);
+    await this.reports.attachments(actor, project, input.content);
     await this.change(() =>
-      this.reports.save(actor, project, document, input.expectedRevision, input.content),
+      this.reports.save(
+        actor,
+        project,
+        document,
+        input.expectedRevision,
+        input.content,
+        input.editableDraft,
+        input.expectedEditableRevision,
+      ),
     );
     return this.read(actor, project, document);
   }
@@ -96,6 +106,8 @@ export class WeeklyReportsService {
         input.expectedRevision,
         input.requestKey,
         input.note,
+        input.useEditableDraft,
+        input.expectedEditableRevision,
       ),
     );
   }
