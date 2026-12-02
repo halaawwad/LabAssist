@@ -1,12 +1,30 @@
 import { useEffect, useState } from "react";
 import { CheckCircle2, Clock3, Download, FileText, Paperclip } from "lucide-react";
 import { ProgressRing } from "@/components/ProjectVisuals";
-import { project, teammates } from "@/lib/projectWorkspace";
+import {
+  project as demoProject,
+  teammates as demoTeammates,
+  useProjectWorkspace,
+} from "@/lib/projectWorkspace";
 import { useStudentProfile } from "@/lib/studentProfile";
 import { weekLabel, type WeeklyReport } from "@/lib/reports";
 
 export function WeeklyReportPaper({ report }: { report: WeeklyReport }) {
   const { profile } = useStudentProfile();
+  const workspace = useProjectWorkspace();
+  const project = workspace.live
+    ? { name: workspace.project?.name ?? "Project", subtitle: workspace.project?.subtitle ?? "" }
+    : demoProject;
+  const teammates = workspace.live
+    ? (workspace.project?.students ?? []).map((member) => ({
+        name: member.name,
+        initials: member.name
+          .split(" ")
+          .map((word) => word[0])
+          .slice(0, 2)
+          .join(""),
+      }))
+    : demoTeammates;
   const [animatedProgress, setAnimatedProgress] = useState(0);
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -39,9 +57,13 @@ export function WeeklyReportPaper({ report }: { report: WeeklyReport }) {
             {teammates.map((member, index) => (
               <span key={index}>
                 <i className={`paper-member-${index}`}>
-                  {index === 0 ? <img src={profile.photo} alt="" /> : member.initials}
+                  {!workspace.live && index === 0 ? (
+                    <img src={profile.photo} alt="" />
+                  ) : (
+                    member.initials
+                  )}
                 </i>
-                {index === 0 ? profile.name : member.name}
+                {!workspace.live && index === 0 ? profile.name : member.name}
               </span>
             ))}
           </div>

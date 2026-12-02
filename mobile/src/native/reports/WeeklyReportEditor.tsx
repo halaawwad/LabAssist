@@ -1,8 +1,11 @@
+import type { LiveReportsData } from "./liveWeekly";
+import type { WeeklyVersionHint } from "../../../../shared/reports/useWeeklyReports";
+import type { Action } from "@/domain/workspace";
 import { MobileInput as TextInput } from "@/components/MobileInput";
 import { Disclosure } from "@/components/Disclosure";
 import { TouchTarget as Pressable } from "@/components/TouchTarget";
 import { MobileModal as Modal } from "@/components/MobileModal";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Image, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { CalendarDays, CheckCircle2, Download, FileText, X } from "lucide-react-native";
@@ -20,11 +23,28 @@ import { router } from "../router";
 export function WeeklyReportEditor({
   report,
   onSelect,
+  live,
 }: {
+  live?: Omit<LiveReportsData, "actorId" | "act"> & {
+    act: (action: Action, hint?: WeeklyVersionHint) => Promise<boolean>;
+    upload: (
+      name: string,
+      url: string,
+    ) => Promise<{ id: string; name: string; mime: string; url: string }>;
+    version: () => WeeklyVersionHint;
+  };
   report: Report;
   onSelect: (id: string) => void;
 }) {
-  const { state, act, error: saveError } = useWorkspace();
+  const local = useWorkspace();
+  const state = live ? { ...local.state, ...live.state } : local.state;
+  const saveError = live?.error ?? local.error;
+  const expected = useRef(live?.version());
+  const act = async (action: Action) => {
+    const saved = await (live ? live.act(action, expected.current) : local.act(action));
+    if (saved && live) expected.current = live.version();
+    return saved;
+  };
   const t = useCopy();
   const statusLabel = useStatusLabel();
   const { formatDateTime } = useLanguage();
@@ -216,6 +236,14 @@ export function WeeklyReportEditor({
             "اختر ملف JPG أو PNG أو WebP أو PDF أو نصًا بحجم أقل من 5 MB.",
           ),
         );
+        return;
+      }
+      if (live) {
+        const uploaded = await live.upload(file.name, await attachmentURI(file.uri, mime));
+        setAttachments([
+          ...attachments,
+          { id: uploaded.id, name: uploaded.name, mime: uploaded.mime, uri: uploaded.url },
+        ]);
         return;
       }
       setAttachments([
@@ -433,7 +461,7 @@ export function WeeklyReportEditor({
             title={t("Start next weekly report", "بدء التقرير الأسبوعي التالي")}
             variant="soft"
             onPress={async () => {
-              const week = Math.max(...all.map((r) => r.week)) + 1;
+              const week = live ? report.week + 1 : Math.max(...all.map((r) => r.week)) + 1;
               if (await act({ type: "weekly.create", projectId: project.id, week })) onSelect("");
             }}
           />

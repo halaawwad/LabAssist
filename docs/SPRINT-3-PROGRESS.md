@@ -1,35 +1,31 @@
-# Sprint 3A: weekly reports backend progress
+# Sprint 3A: connected weekly reports
 
-Status: backend increment implemented; Sprint 3A is not closed. The existing weekly report screens have not yet been connected to this API.
+Status: the original student and supervisor weekly screens are connected on web and Expo. Sprint 3A remains open for its remaining frontend coverage, load and final acceptance checks. Final report and presentation integration belongs to Sprint 3B.
 
-The reports module follows the existing modular monolith, with controllers, validated DTOs, services and repositories under `backend/api/src/reports`. It uses the existing report tables and PostgreSQL report functions. No schema rewrite or live database initialization is required.
+The existing modular monolith uses report controllers, DTOs, services and repositories with the original PostgreSQL report functions. Original page layouts, paper previews, sections, dialogs and attachment controls are retained.
 
-Implemented under `/v1/projects/:projectId/weekly-reports`:
+Implemented:
 
-- List reporting periods and visible report metadata.
-- Create one shared team draft per reporting period; repeated creation does not overwrite its content.
-- Read/save drafts with optimistic revisions. Draft content remains student-team private.
-- Submit with a stable request key, immutable versions, deadlines and late flags.
-- Open a particular submitted snapshot and record the supervisor's first view.
-- Withdraw unseen submissions or revise unreviewed weekly submissions while preserving history, using the existing SQL policy.
-- Review the current submission with idempotency. Weekly decisions are `REVIEWED` or `NEEDS_CHANGES`; final approval belongs to Sprint 3B. Superseded snapshots remain readable but cannot receive a new review under the existing database rules.
+- Actual project/team identities, academic reporting periods and shared team drafts.
+- Optimistic revision checks, team-private draft content and immutable submitted snapshots.
+- Private editable copies: saving changes does not replace a published submission; confirmation atomically creates the replacement and preserves history.
+- Stable submission and review request keys for safe retries after ambiguous responses.
+- Current supervisor scope, first-view tracking, review binding, withdrawal and late/closed-window policies.
+- Authenticated private report attachments up to 5 MB, content-signature validation, protected storage and submitted-version access rules.
+- Original web and mobile weekly forms, paper previews, supervisor review and feedback connected to shared API hooks.
 
-Testing:
+Verification:
 
-- Red/green evidence: HTTP integration tests first returned 404 for unimplemented draft and submission endpoints; both scenarios passed after implementation.
-- 23 API/integration and failure-boundary tests passed on a disposable PostgreSQL 17 database.
-- Current reports backend coverage: 100% lines, statements and functions; 96.29% branches. This is the backend increment's scope, not a web/mobile Sprint 3 coverage claim.
-- The complete API regression suite also passed: 254 tests across 28 suites. TypeScript compilation passed.
-- Tests cover team isolation, draft privacy, role restrictions, stale edits, invalid input, unchanged snapshots, review/version binding, late/closed windows, withdrawal after viewing, and concurrent team submissions.
-- `npm --prefix backend/api run test:sprint3:api` enforces at least 90% for all four metrics. The account API workflow runs it alongside existing Sprint 1 and Sprint 2 gates.
-- Tests require a dedicated local `TEST_DATABASE_URL` ending in `_test`; the test harness clears only its selected disposable database. Real account data and passwords are not test fixtures.
+- Reports API: 31 integration/failure-boundary tests passed; scoped coverage was 98.65% statements, 94.79% branches, 100% functions and 98.89% lines.
+- Browser verification on a separate PostgreSQL 17 database: original student form, attachment, save, reload, submission, supervisor review, returned feedback and locked student snapshot.
+- Expo Web at 390x844 displayed the same persisted report, team identities, evidence and feedback. This is laptop acceptance, not a physical iPhone test.
+- Shared hooks test initial loading, account changes, captured revisions, ambiguous submission retries and explicit supervisor opening.
+- File failure tests cover invalid signatures, missing files, disk errors, conflicting retry bytes and database-insert cleanup.
+- Tests use a dedicated local `TEST_DATABASE_URL`; operational credentials and data are preserved.
 
-Remaining for 3A:
+Remaining:
 
-- Shared web/mobile API contracts, report client/hooks and connection of existing student/supervisor weekly screens.
-- Secure attachments and storage integration, retaining version-file history.
-- Complete permission/deadline edge cases and multi-connection race coverage at the API boundary.
-- Web and native component coverage gates, real cross-client UI flows and load checks.
-- Scope-specific analysis and final CI/device acceptance evidence before closing the sprint.
-
-Sprint 3B (final report and presentation editors, exports and checks) follows this weekly-report increment. Issue #38 remains open for report integration.
+- Sprint 3 frontend-specific coverage gates and report load checks.
+- Scope-specific static analysis and final CI acceptance evidence.
+- Physical iPhone follow-up, tracked separately from accepted laptop checks.
+- Sprint 3B final report/presentation persistence, exports and acceptance.
