@@ -26,7 +26,11 @@
     "prices:dry-run": "tsx tools/collect-shop-prices.ts",
     "prices:sync": "tsx tools/sync-shop-prices.ts",
     "test:sprint2": "node tools/test.cjs --config jest.sprint2.config.cjs",
-    "test:sprint3:api": "node tools/test.cjs --config jest.sprint3.config.cjs"
+    "test:sprint3:api": "node tools/test.cjs --config jest.sprint3.config.cjs",
+    "data:shared:check": "node tools/shared-data.cjs check",
+    "data:shared:apply": "node tools/shared-data.cjs apply",
+    "data:shared:export": "node tools/shared-data.cjs export-docker",
+    "test:shared-data": "node --test test/tools/shared-data.test.cjs"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",

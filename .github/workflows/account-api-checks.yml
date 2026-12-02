@@ -61,6 +61,7 @@ jobs:
       - run: npm ci
       - run: npm run prisma:generate
       - run: npm run db:verify-baseline
+      - run: npm run test:shared-data
       - run: npm run build
       - run: npm run test:coverage
       - name: Sprint 1 minimum 90 percent coverage
