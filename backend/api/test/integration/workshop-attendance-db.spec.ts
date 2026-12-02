@@ -2,6 +2,7 @@ import "../../src/config/environment";
 import { PrismaClient } from "@prisma/client";
 import { randomUUID } from "node:crypto";
 import { Client } from "pg";
+import { attendanceFixture, removeAttendanceFixture } from "./attendance-fixture";
 
 describe("workshop attendance PostgreSQL", () => {
   const db = new PrismaClient();
@@ -10,14 +11,9 @@ describe("workshop attendance PostgreSQL", () => {
     const sentinel = new Error("rollback attendance fixture");
     try {
       await db.$transaction(async (tx) => {
-        const managers = await tx.$queryRaw<{ id: string }[]>`SELECT id FROM labassist_student.accounts WHERE role='WORKSHOP_MANAGER' AND status='ACTIVE' LIMIT 1`;
-        const terms = await tx.$queryRaw<{ id: string; day: string }[]>`SELECT id,to_char((clock_timestamp() AT TIME ZONE 'Asia/Hebron')::date,'YYYY-MM-DD') AS day FROM labassist_student.academic_terms WHERE starts_on <= (clock_timestamp() AT TIME ZONE 'Asia/Hebron')::date AND (ends_on IS NULL OR ends_on >= (clock_timestamp() AT TIME ZONE 'Asia/Hebron')::date) LIMIT 1`;
-        const actor = managers[0]?.id; const term = terms[0]?.id; const day = terms[0]?.day;
-        if (!actor || !term || !day) throw new Error("Active manager and semester required for integration test");
-        const students = await tx.$queryRaw<{ student_id: string }[]>`SELECT e.student_id FROM labassist_student.student_enrollments e WHERE e.term_id=${term}::uuid ORDER BY EXISTS (SELECT 1 FROM labassist_student.project_students m JOIN labassist_student.accounts a ON a.id=m.supervisor_id AND a.status='ACTIVE' WHERE m.student_id=e.student_id AND m.term_id=e.term_id AND m.left_at IS NULL) DESC, e.student_id`;
-        if (students.length < 2) throw new Error("At least two enrolled students required for integration test");
-        const existing = await tx.$queryRaw<{ count: bigint }[]>`SELECT count(*) FROM labassist_student.workshop_attendance WHERE term_id=${term}::uuid AND day=${day}::date`;
-        if (Number(existing[0]?.count) !== 0) throw new Error("Integration test needs an unused current working day");
+        const f = await attendanceFixture(tx);
+        const actor = f.manager, term = f.term, day = f.day;
+        const students = f.students.map(student_id => ({ student_id }));
         const rejects = async (operation: () => Promise<unknown>) => {
           await tx.$executeRawUnsafe("SAVEPOINT attendance_expected_error");
           try { await operation(); throw new Error("Expected operation to fail"); }
@@ -75,18 +71,13 @@ describe("workshop attendance PostgreSQL", () => {
     } catch (error) { if (error !== sentinel) throw error; }
   });
   it("serializes simultaneous writes for the same attendance day", async () => {
+    const fixture = await db.$transaction(tx => attendanceFixture(tx), { timeout: 30000 });
     const first = new Client({ connectionString: process.env.DATABASE_URL });
     const second = new Client({ connectionString: process.env.DATABASE_URL });
     await first.connect(); await second.connect();
     try {
       await first.query("BEGIN"); await second.query("BEGIN");
-      const fixture = await first.query<{ manager: string; term: string; day: string; student: string }>(`SELECT
-        (SELECT id FROM labassist_student.accounts WHERE role='WORKSHOP_MANAGER' AND status='ACTIVE' LIMIT 1) AS manager,
-        e.term_id AS term,to_char((clock_timestamp() AT TIME ZONE 'Asia/Hebron')::date,'YYYY-MM-DD') AS day,e.student_id AS student
-        FROM labassist_student.student_enrollments e JOIN labassist_student.academic_terms t ON t.id=e.term_id
-        WHERE t.starts_on <= (clock_timestamp() AT TIME ZONE 'Asia/Hebron')::date
-          AND (t.ends_on IS NULL OR t.ends_on >= (clock_timestamp() AT TIME ZONE 'Asia/Hebron')::date) LIMIT 1`);
-      const f = fixture.rows[0]; if (!f?.manager) throw new Error("Integration fixture unavailable");
+      const f = { manager: fixture.manager, term: fixture.term, day: fixture.day, student: fixture.students[0]! };
       const existing = await first.query("SELECT 1 FROM labassist_student.workshop_attendance WHERE term_id=$1 AND day=$2::date AND student_id=$3", [f.term, f.day, f.student]);
       if (existing.rowCount) throw new Error("Integration test needs an unrecorded current day");
       const sql = "SELECT labassist_student.save_daily_attendance($1::uuid,$2::uuid,$3::date,$4::uuid,-1,'ABSENT')";
@@ -100,6 +91,6 @@ describe("workshop attendance PostgreSQL", () => {
       await concurrent;
       expect(settled).toBe(true);
       await second.query("ROLLBACK");
-    } finally { await first.end(); await second.end(); }
+    } finally { await first.end(); await second.end(); await db.$transaction(tx => removeAttendanceFixture(tx, fixture), { timeout: 30000 }); }
   }, 30000);
 });

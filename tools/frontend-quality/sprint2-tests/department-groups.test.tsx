@@ -181,3 +181,28 @@ it("editing can remove an existing selection and cancellation leaves saved group
   expect(save).not.toHaveBeenCalled();
   expect(groups[0].studentIds).toHaveLength(3);
 });
+
+it("requires individual choices for multiple supervisors and preserves both assignments", async () => {
+  const save = vi.fn().mockResolvedValue(true);
+  const advisors = [...people, { ...people[5], id: "b", name: "Second Advisor", number: "9876" }];
+  render(<DepartmentGroups accounts={advisors as never} groups={[]} onSave={save} onCreateAccount={() => {}} openTerms={[{ id: "term", name: "Term" }]} />);
+  fireEvent.click(screen.getByText("Add group"));
+  const d = within(screen.getByRole("dialog"));
+  fireEvent.change(d.getByLabelText("Project number / code"), { target: { value: "P1" } });
+  fireEvent.click(d.getByRole("checkbox", { name: /Student 1/ }));
+  fireEvent.click(d.getByRole("checkbox", { name: /Student 2/ }));
+  fireEvent.click(d.getByRole("checkbox", { name: /^Advisor/ }));
+  fireEvent.click(d.getByRole("checkbox", { name: /Second Advisor/ }));
+  const first = d.getByLabelText(/Responsible supervisor.*Student 1/) as HTMLSelectElement;
+  const second = d.getByLabelText(/Responsible supervisor.*Student 2/) as HTMLSelectElement;
+  expect(first.checkValidity()).toBe(false);
+  expect(second.checkValidity()).toBe(false);
+  fireEvent.change(first, { target: { value: "a" } });
+  fireEvent.change(second, { target: { value: "b" } });
+  expect(first.checkValidity()).toBe(true);
+  expect(second.checkValidity()).toBe(true);
+  fireEvent.click(d.getByText("Save group"));
+  await waitFor(() => expect(save).toHaveBeenCalledWith(expect.objectContaining({ studentSupervisors: [
+    { studentId: "s1", supervisorId: "a" }, { studentId: "s2", supervisorId: "b" },
+  ] }), false));
+});

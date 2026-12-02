@@ -1,6 +1,7 @@
 import "../../src/config/environment";
 import { PrismaClient } from "@prisma/client";
 import { randomUUID } from "node:crypto";
+import { attendanceFixture } from "./attendance-fixture";
 import { Role } from "../../src/common/security/identity";
 import { SupervisorAttendanceService } from "../../src/workshop-attendance/supervisor-attendance.service";
 import { DepartmentProjectService } from "../../src/project-work/department-project.controller";
@@ -12,15 +13,9 @@ describe("individual supervision PostgreSQL", () => {
     const rollback = new Error("rollback fixture");
     try {
       await db.$transaction(async (tx) => {
-        const rows = await tx.$queryRaw<{ id: string; supervisor_id: string; foreign_id: string }[]>`
-          SELECT m.id, s.supervisor_id, a.id AS foreign_id
-          FROM labassist_student.project_students m
-          JOIN labassist_student.project_supervisors s ON s.project_id=m.project_id
-          JOIN labassist_student.accounts a ON NOT EXISTS (
-            SELECT 1 FROM labassist_student.project_supervisors x WHERE x.project_id=m.project_id AND x.supervisor_id=a.id)
-          WHERE m.left_at IS NULL LIMIT 1`;
-        const f = rows[0];
-        if (!f) throw new Error("An existing project membership and unrelated account are required");
+        const fixture = await attendanceFixture(tx);
+        const memberships = await tx.$queryRaw<{ id: string }[]>`SELECT id FROM labassist_student.project_students WHERE project_id=${fixture.project}::uuid ORDER BY student_id LIMIT 1`;
+        const f = { id: memberships[0]!.id, supervisor_id: fixture.supervisor, foreign_id: fixture.foreign };
         await tx.$executeRaw`UPDATE labassist_student.project_students SET supervisor_id=${f.supervisor_id}::uuid WHERE id=${f.id}::uuid`;
         const saved = await tx.$queryRaw<{ supervisor_id: string }[]>`SELECT supervisor_id FROM labassist_student.project_students WHERE id=${f.id}::uuid`;
         expect(saved[0]?.supervisor_id).toBe(f.supervisor_id);
@@ -36,16 +31,10 @@ describe("individual supervision PostgreSQL", () => {
     const rollback = new Error("rollback multi-supervisor fixture");
     try {
       await db.$transaction(async (tx) => {
-        const projects = await tx.$queryRaw<{ project: string; first: string; head: string; term: string; title: string; updated: string }[]>`SELECT p.id AS project,s.supervisor_id AS first,p.formed_by AS head,p.term_id AS term,p.name AS title,to_jsonb(p.updated_at) #>> '{}' AS updated FROM labassist_student.projects p JOIN labassist_student.project_supervisors s ON s.project_id=p.id WHERE (SELECT count(*) FROM labassist_student.project_students m WHERE m.project_id=p.id AND m.left_at IS NULL)>=2 LIMIT 1`;
-        const f = projects[0]; if (!f) throw new Error("Two-student project fixture required");
-        // The local fixture is a demo term; make it eligible only within this rollback.
-        await tx.$executeRaw`UPDATE labassist_student.academic_terms SET is_demo=false WHERE id=${f.term}::uuid`;
-        const email = `test-${randomUUID()}@najah.edu`;
-        const inserted = await tx.$queryRaw<{ id: string }[]>`INSERT INTO labassist_student.accounts(role,full_name,email,status,password_hash,activated_at,created_by,employee_number)
-          SELECT 'SUPERVISOR','Test supervisor',${email},'ACTIVE',a.password_hash,a.activated_at,${f.head}::uuid,
-            (SELECT n::text FROM generate_series(1000,9999) n WHERE NOT EXISTS(SELECT 1 FROM labassist_student.accounts x WHERE x.employee_number=n::text) LIMIT 1)
-          FROM labassist_student.accounts a WHERE a.id=${f.first}::uuid RETURNING id`;
-        const second = inserted[0]!.id;
+        const fixture = await attendanceFixture(tx);
+        const projects = await tx.$queryRaw<{ updated: string }[]>`SELECT to_jsonb(updated_at) #>> '{}' AS updated FROM labassist_student.projects WHERE id=${fixture.project}::uuid`;
+        const f = { project: fixture.project, first: fixture.supervisor, head: fixture.head, term: fixture.term, title: "Fixture project", updated: projects[0]!.updated };
+        const second = fixture.foreign;
         await tx.$executeRaw`INSERT INTO labassist_student.project_supervisors(project_id,supervisor_id) VALUES(${f.project}::uuid,${second}::uuid)`;
         const members = await tx.$queryRaw<{ student_id: string }[]>`SELECT student_id FROM labassist_student.project_students WHERE project_id=${f.project}::uuid AND left_at IS NULL ORDER BY student_id`;
         const groups = new DepartmentProjectService({ $transaction: (fn: (client: typeof tx) => unknown) => fn(tx) } as never);

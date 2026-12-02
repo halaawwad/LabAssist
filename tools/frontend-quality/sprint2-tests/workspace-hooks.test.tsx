@@ -211,6 +211,22 @@ it("head groups map identity/status and preserve write intent with explicit revi
     expect.objectContaining({ expectedUpdatedAt: "revision" }),
   );
 });
+it("serializes individual assignments and leaves invalid or missing choices unresolved", async () => {
+  const client = fake();
+  const { result } = renderHook(() => useDepartmentProjectGroups(client as never, false));
+  const group = { id: "p", termId: "term", studentIds: ["s1", "s2", "s3"], supervisorIds: ["a", "b"], studentSupervisors: [
+    { studentId: "s1", supervisorId: "a" },
+    { studentId: "s2", supervisorId: "outside" },
+  ] };
+  await act(async () => { await result.current.save(group, false); });
+  expect(client.authorizedRequest).toHaveBeenLastCalledWith("/department/project-groups", "POST", expect.objectContaining({
+    studentSupervisors: [{ studentId: "s1", supervisorId: "a" }, { studentId: "s2", supervisorId: "" }, { studentId: "s3", supervisorId: "" }],
+  }));
+  await act(async () => { await result.current.save({ ...group, supervisorIds: ["b"] }, false); });
+  expect(client.authorizedRequest).toHaveBeenLastCalledWith("/department/project-groups", "POST", expect.objectContaining({
+    studentSupervisors: group.studentIds.map(studentId => ({ studentId, supervisorId: "b" })),
+  }));
+});
 it.each([409, 503])(
   "head group saves surface controlled error and release busy flag (%s)",
   async (status) => {
