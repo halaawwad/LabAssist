@@ -3,6 +3,7 @@ import { NotificationsProvider } from "@/lib/notifications";
 import labAssistIcon from "../../../../shared/web/labassist-mark.svg";
 import { StudentDemoSession } from "@/components/StudentDemoSession";
 import { NotificationsPanel } from "@/components/NotificationsPanel";
+import { StudentWorkshopMap } from "@/components/StudentWorkshopMap";
 import { PartRequestsProvider } from "@/lib/partRequests";
 import { StudentSettingsProvider } from "@/lib/studentSettings";
 import { ReportsProvider } from "@/lib/reports";
@@ -154,6 +155,7 @@ function RootComponent() {
                       <NotificationsProvider>
                         <Outlet />
                         <NotificationsPanel />
+                        <StudentWorkshopMap />
                       </NotificationsProvider>
                     </ProjectImageProvider>
                   </ProjectWorkspaceProvider>

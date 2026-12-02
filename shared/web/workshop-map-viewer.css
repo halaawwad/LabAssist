@@ -1,0 +1,25 @@
+.workshop-viewer-backdrop{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:1rem;background:#11241799}
+.workshop-viewer{width:min(1100px,96vw);max-height:94vh;overflow:auto;background:#f7faf3;color:#273d2b;border-radius:20px;padding:20px;box-shadow:0 20px 60px #0005}
+.workshop-viewer header{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.workshop-viewer header h2{font-size:1.2rem;font-weight:700}
+.workshop-viewer header button{font-size:1.8rem;line-height:1}
+.workshop-viewer .floor-frame{width:100%;display:grid;place-items:center}
+.workshop-viewer .floor{position:relative;width:100%;overflow:visible;background:#c8c1b5;border-radius:14px}
+.workshop-viewer .live-workshop-texture,.workshop-viewer .live-workshop-room{position:absolute;inset:0;width:100%}
+.workshop-viewer .live-workshop-texture{height:100%}
+.workshop-viewer .floor-table{position:absolute;display:grid;place-items:center;padding:0;border:0;background:transparent}
+.workshop-viewer .floor-table img{position:absolute;width:120%;height:150%;object-fit:fill;pointer-events:none}
+.workshop-viewer .floor-table img.portrait{width:240%;height:75%;transform:rotate(90deg)}
+.workshop-viewer .floor-table.is-round img{width:150%;height:150%;object-fit:contain}
+.workshop-viewer .floor-table.is-highlighted{outline:4px solid #40a85d;outline-offset:3px;border-radius:8px;z-index:2}
+.workshop-viewer .floor-table.is-round.is-highlighted{border-radius:50%}
+.workshop-viewer .floor-code{position:relative;z-index:1;display:flex;flex-direction:column;font-weight:700;font-size:clamp(8px,1vw,13px);color:#263b25;overflow-wrap:anywhere}
+.workshop-viewer .floor-marker{position:absolute;left:90%;top:15%;transform:translate(-50%,-50%);width:8px;height:8px;border-radius:50%;background:#9a9fa4}
+.workshop-viewer .floor-marker.status-assigned{background:#32a542}
+.workshop-viewer .floor-marker.status-shared{background:#f5a321}
+.workshop-viewer .live-table-details{display:none;position:absolute;z-index:5;top:100%;left:50%;transform:translateX(-50%);min-width:12rem;padding:.6rem;background:white;border-radius:.7rem;box-shadow:0 8px 24px #24392740;text-align:start}
+.workshop-viewer .floor-table:hover,.workshop-viewer .floor-table:focus-visible{z-index:5}
+.workshop-viewer .floor-table:hover .live-table-details,.workshop-viewer .floor-table:focus-visible .live-table-details{display:block}
+.workshop-viewer .live-table-detail-group,.workshop-viewer .live-table-detail-group>span{display:block}
+.workshop-viewer-details{display:flex;gap:1rem;flex-wrap:wrap;margin-top:1rem}
+.workshop-viewer-details article{background:white;border-radius:12px;padding:.7rem 1rem}

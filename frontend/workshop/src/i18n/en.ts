@@ -286,7 +286,7 @@ export const en = {
   },
   mapPage: {
     title: 'Workshop Map',
-    subtitle: '{total} tables: rectangular tables seat one project group, circular tables seat two.',
+    subtitle: '{total} tables. Capacity is set for each table.',
     filters: {
       all: 'All tables',
       assigned: 'Assigned',

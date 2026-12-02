@@ -1,4 +1,5 @@
 import { LocalStorageNotice } from "../../../../../shared/web/LocalStorageNotice";
+import { apiMode } from '../../../../../shared/auth/web-session'
 import { useEffect, useState, type ReactNode } from 'react'
 import { LabAssistBrand } from '../../../../../shared/web/LabAssistBrand'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
@@ -20,7 +21,8 @@ const targetHighlightMs = 1800
 export function SupervisorLayout({ children }: SupervisorLayoutProps) {
   const location = useLocation()
   const { t, tp } = useI18n()
-  const { unreadCount } = useNotifications()
+  const { unreadCount: demoUnreadCount } = useNotifications()
+  const unreadCount = apiMode(import.meta.env) ? 0 : demoUnreadCount
   const [confirmLogout, setConfirmLogout] = useState(false)
 
   const routeClass = {

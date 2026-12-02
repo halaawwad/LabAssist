@@ -1,4 +1,6 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { apiMode, webClient } from "../../../../shared/auth/web-session";
+import type { AttendanceNotice } from "../../../../shared/contracts/workshop-attendance";
 import { useMessages } from "@/lib/messages";
 import { thisWeek, useReports } from "@/lib/reports";
 import { usePartRequests } from "@/lib/partRequests";
@@ -10,7 +12,7 @@ export type WorkspaceNotification = {
   title: string;
   description: string;
   caption: string;
-  target: "messages" | "reports" | "meetings" | "requests";
+  target: "messages" | "reports" | "meetings" | "requests" | "attendance" | "workshopMap";
   chat?: string;
   sample?: boolean;
   priority?: boolean;
@@ -34,7 +36,67 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   const [read, setRead] = useState<string[]>([]),
     [dismissed, setDismissed] = useState<string[]>([]),
     [open, setOpen] = useState(false);
+  const [attendanceNotices, setAttendanceNotices] = useState<AttendanceNotice[]>([]);
+  const [tableNotices, setTableNotices] = useState<
+    {
+      id: string;
+      body: string | null;
+      category: string | null;
+      createdAt: string;
+      readAt: string | null;
+    }[]
+  >([]);
+  useEffect(() => {
+    if (!apiMode(import.meta.env)) return;
+    let active = true;
+    webClient(import.meta.env)
+      .authorizedRequest<AttendanceNotice[]>("/workshop-attendance/notifications")
+      .then((items) => {
+        if (active) setAttendanceNotices(items);
+      })
+      .catch(() => {
+        /* Attendance panel provides retry and error feedback. */
+      });
+    webClient(import.meta.env)
+      .authorizedRequest<typeof tableNotices>("/notifications")
+      .then((items) => {
+        if (active) {
+          const notices = items.filter((item) => item.category === "table");
+          setTableNotices(notices);
+          setRead((previous) => [
+            ...new Set([
+              ...previous,
+              ...notices.filter((item) => item.readAt).map((item) => `table-${item.id}`),
+            ]),
+          ]);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [open]);
   const items: WorkspaceNotification[] = [];
+  for (const notice of tableNotices)
+    items.push({
+      id: `table-${notice.id}`,
+      category: "Workshop",
+      title: "Workshop table · طاولة الورشة",
+      description: notice.body || "Workshop table updated",
+      caption: notice.createdAt.slice(0, 10),
+      target: "workshopMap",
+    });
+  for (const notice of attendanceNotices)
+    items.push({
+      id: `attendance-${notice.id}`,
+      category: "Workshop",
+      title: notice.body.startsWith("Attendance corrected to present on ")
+        ? "Attendance corrected to present · تم تصحيح الحضور إلى حاضر"
+        : "Workshop absence · غياب الورشة",
+      description: notice.body,
+      caption: notice.createdAt.slice(0, 10),
+      target: "attendance",
+    });
   for (const chat of chats.filter(
     (chat) => chat.unread > 0 && !chat.muted && chat.kind !== "saved",
   )) {
@@ -127,7 +189,13 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
         items: visible,
         read,
         dismissed,
-        markRead: (id) => setRead((values) => (values.includes(id) ? values : [...values, id])),
+        markRead: (id) => {
+          setRead((values) => (values.includes(id) ? values : [...values, id]));
+          if (id.startsWith("table-") && apiMode(import.meta.env))
+            void webClient(import.meta.env)
+              .authorizedRequest(`/notifications/${id.slice(6)}/read`, "POST")
+              .catch(() => {});
+        },
         markAll: () =>
           setRead((values) => [...new Set([...values, ...visible.map((item) => item.id)])]),
         dismiss: (id) => setDismissed((values) => [...values, id]),

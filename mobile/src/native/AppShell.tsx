@@ -3,7 +3,7 @@ import { LabAssistBrand } from "@/components/LabAssistBrand";
 import { SignOutButton } from "@/components/SignOutButton";
 import { AppText, LanguageToggle } from "@/components";
 import { directionStyle, useLanguage } from "@/i18n";
-import { useWorkspace } from "@/state/WorkspaceProvider";
+import { useUnreadNotifications } from "@/features/shared/notificationInbox";
 import { colors } from "@/theme";
 import type { ReactNode } from "react";
 import {
@@ -36,17 +36,20 @@ export function AppHeader({
   brand = false,
   onBack,
   trailing,
+  leading,
 }: {
   title: string;
   /** Show the LabAssist mark instead of a text title (role home screens). */
   brand?: boolean;
   onBack?: () => void;
   trailing?: ReactNode;
+  leading?: ReactNode;
 }) {
   const { language, isRTL } = useLanguage();
   return (
     <View style={s.header}>
       <View style={s.side}>
+        {leading}
         {onBack && (
           <Pressable
             accessibilityRole="button"
@@ -81,17 +84,13 @@ export function AppHeader({
 }
 
 export function NotificationsButton({ role, onPress }: { role: NavRole; onPress?: () => void }) {
-  const { state, actorId } = useWorkspace();
   const { language } = useLanguage();
-  const unread =
-    role === "department"
-      ? 0
-      : state.alerts.filter((alert) => alert.userId === actorId && !alert.read).length;
+  const unread = useUnreadNotifications();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={
-        role === "department"
+        unread === null
           ? language === "ar"
             ? "الإشعارات"
             : "Notifications"
@@ -107,7 +106,7 @@ export function NotificationsButton({ role, onPress }: { role: NavRole; onPress?
       style={s.iconButton}
     >
       <Bell size={21} color={colors.primary} />
-      {unread > 0 && (
+      {unread !== null && unread > 0 && (
         <View style={s.badge}>
           <AppText language="en" style={s.badgeText}>
             {unread > 99 ? "99+" : unread}

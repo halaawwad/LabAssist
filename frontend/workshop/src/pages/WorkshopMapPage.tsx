@@ -9,11 +9,18 @@ import { teamById } from '../data/teams'
 import { tableStatus, type TableStatus } from '../data/workshopTables'
 import { useI18n } from '../i18n/i18nContext'
 import { useDialogs } from '../state/dialogContext'
+import { apiMode } from '../../../../shared/auth/web-session'
+import { LiveWorkshopMapPage } from './LiveWorkshopMapPage'
 
 type Filter = TableStatus | 'all'
 const filters: Filter[] = ['all', 'assigned', 'free', 'shared']
 
 export function WorkshopMapPage() {
+  if (apiMode(import.meta.env)) return <LiveWorkshopMapPage />
+  return <DemoWorkshopMapPage />
+}
+
+function DemoWorkshopMapPage() {
   const { tables: workshopTables } = useWorkshop();
   const { t } = useI18n()
   const { openDialog } = useDialogs()

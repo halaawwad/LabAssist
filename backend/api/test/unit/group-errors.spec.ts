@@ -1,5 +1,5 @@
 import { Prisma } from "@prisma/client";
-import { DepartmentProjectService } from "../../src/project-work/department-project.controller";
+import { DepartmentProjectController, DepartmentProjectService } from "../../src/project-work/department-project.controller";
 import { Role } from "../../src/common/security/identity";
 describe("group transaction failure contracts", () => {
   const input = {
@@ -36,5 +36,23 @@ describe("group transaction failure contracts", () => {
       $transaction: jest.fn().mockRejectedValue(error),
     } as never);
     await expect(service.save({ id: "head" } as never, input)).rejects.toBe(error);
+  });
+  it("returns groups with their individual assignments and available terms", async () => {
+    const groups = [{ id: "p", studentSupervisors: [{ studentId: "s", supervisorId: "a" }] }];
+    const terms = [{ id: "t", name: "Term" }];
+    const query = jest.fn().mockResolvedValueOnce(groups).mockResolvedValueOnce(terms);
+    const service = new DepartmentProjectService({ $queryRaw: query } as never);
+    await expect(service.list()).resolves.toEqual({ groups, openTerms: terms });
+  });
+  it("passes actor and expected revision through the group endpoints", () => {
+    const save = jest.fn(); const list = jest.fn();
+    const controller = new DepartmentProjectController({ save, list } as never);
+    const actor = { id: "head", role: Role.DEPARTMENT_HEAD };
+    controller.list();
+    controller.create({ actor } as never, input);
+    controller.update({ actor } as never, "p", { ...input, expectedUpdatedAt: "2026-01-01T00:00:00Z" });
+    expect(list).toHaveBeenCalledTimes(1);
+    expect(save).toHaveBeenNthCalledWith(1, actor, input);
+    expect(save).toHaveBeenNthCalledWith(2, actor, expect.objectContaining(input), "p", "2026-01-01T00:00:00Z");
   });
 });

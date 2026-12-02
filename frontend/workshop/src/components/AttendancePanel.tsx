@@ -4,13 +4,19 @@ import { useI18n } from '../i18n/i18nContext'
 import { useDialogs } from '../state/dialogContext'
 import { useWorkshop } from '../state/workshopContext'
 import { Panel } from './Panel'
+import type { AttendanceDay } from '../../../../shared/contracts/workshop-attendance'
+import { apiMode } from '../../../../shared/auth/web-session'
 
-export function AttendancePanel() {
-  const { t } = useI18n()
+export function AttendancePanel({ live, error, retry }: { live?: AttendanceDay | null; error?: boolean; retry?: () => void }) {
+  const { t, language } = useI18n()
   const { attendance } = useWorkshop()
   const { openDialog } = useDialogs()
   const statuses = Object.values(attendance)
   const present = statuses.filter((status) => status === 'present').length
+  const real = apiMode(import.meta.env)
+  const livePresent = live?.students.filter(s => s.status === 'PRESENT').length
+  const liveAbsent = live?.students.filter(s => s.status === 'ABSENT').length
+  const livePending = live?.students.filter(s => !s.status).length
 
   return (
     <Panel
@@ -28,12 +34,13 @@ export function AttendancePanel() {
         <div className="attendance-head">
           <p className="inset-label">{t('attendance.today')}</p>
           <p className="attendance-count">
-            <strong className="is-present">{present}</strong> {t('attendance.present')}
+            <strong className="is-present">{real ? livePresent ?? '—' : present}</strong> {t('attendance.present')}
             <span className="count-divider" aria-hidden="true" />
-            <strong className="is-absent">{statuses.length - present}</strong> {t('attendance.absent')}
+            <strong className="is-absent">{real ? liveAbsent ?? '—' : statuses.length - present}</strong> {t('attendance.absent')}
           </p>
         </div>
-        <div className="action-grid">
+        {real && <p>{language === 'ar' ? 'قيد الانتظار' : 'Pending'}: {livePending ?? '—'} {error && <button type="button" onClick={retry}>{language === 'ar' ? 'إعادة المحاولة' : 'Retry'}</button>}</p>}
+        {!real && <div className="action-grid">
           <button className="btn btn-soft" type="button" onClick={() => openDialog({ type: 'markAttendance', mode: 'present' })}>
             <Check size={19} />
             {t('attendance.markPresent')}
@@ -54,7 +61,7 @@ export function AttendancePanel() {
             <Send size={17} className="flip-rtl" />
             {t('attendance.sendNotice')}
           </button>
-        </div>
+        </div>}
       </div>
     </Panel>
   )

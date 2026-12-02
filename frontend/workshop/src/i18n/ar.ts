@@ -288,7 +288,7 @@ export const ar: Dictionary = {
   },
   mapPage: {
     title: 'خريطة الورشة',
-    subtitle: '{total} طاولة: الطاولة المستطيلة لمجموعة مشروع واحدة، والدائرية لمجموعتين.',
+    subtitle: '{total} طاولة. تُحدد سعة كل طاولة بشكل مستقل.',
     filters: {
       all: 'كل الطاولات',
       assigned: 'مخصصة',

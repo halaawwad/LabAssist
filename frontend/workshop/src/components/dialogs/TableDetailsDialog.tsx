@@ -5,6 +5,7 @@ import { capacityOf, tableStatus } from '../../data/workshopTables'
 import { useI18n } from '../../i18n/i18nContext'
 import { useDialogs } from '../../state/dialogContext'
 import { useWorkshop } from '../../state/workshopContext'
+import { apiMode } from '../../../../../shared/auth/web-session'
 import { Modal } from '../Modal'
 import { StatusDot } from '../StatusDot'
 
@@ -76,10 +77,10 @@ export function TableDetailsDialog({ code, onClose }: { code: string; onClose: (
                 {studentsOf(teamId).map((student) => {
                   const present = attendance[student.id] === 'present'
                   return (
-                    <li key={student.id} className={present ? 'is-present' : 'is-absent'}>
-                      <span className="presence-dot" aria-hidden="true" />
+                    <li key={student.id} className={apiMode(import.meta.env) ? '' : present ? 'is-present' : 'is-absent'}>
+                      {!apiMode(import.meta.env) && <span className="presence-dot" aria-hidden="true" />}
                       {student.name}
-                      <span className="visually-hidden">, {t(present ? 'table.present' : 'table.absent')}</span>
+                      {!apiMode(import.meta.env) && <span className="visually-hidden">, {t(present ? 'table.present' : 'table.absent')}</span>}
                     </li>
                   )
                 })}

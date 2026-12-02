@@ -16,6 +16,15 @@ cp -a shared/web "$target/shared/"
 cp -a shared/auth "$target/shared/"
 cp -a shared/contracts "$target/shared/"
 cp -a shared/project-work "$target/shared/"
+cp -a shared/attendance "$target/shared/"
+
+# The shared map viewer imports the realistic Workshop floor and its assets.
+if [ "$role" != workshop ]; then
+  mkdir -p "$target/frontend/workshop/src/"{api,assets,components}
+  cp frontend/workshop/src/api/workshopTables.ts "$target/frontend/workshop/src/api/"
+  cp frontend/workshop/src/components/{LiveWorkshopFloor,LiveTableDetails}.tsx "$target/frontend/workshop/src/components/"
+  cp frontend/workshop/src/assets/{workshop-room-clean,workshop-table-rect,workshop-table-round}.png "$target/frontend/workshop/src/assets/"
+fi
 
 # The shared login keeps the student illustration and department preview link.
 if [ "$role" != student ]; then

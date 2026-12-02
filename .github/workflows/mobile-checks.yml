@@ -1,7 +1,7 @@
 name: Mobile checks
 on:
   push:
-    branches: [main, noor]
+    branches: [main, noor, hala]
     paths: ["mobile/**", "shared/**", ".github/workflows/mobile-checks.yml"]
   pull_request:
     branches: [main, noor]

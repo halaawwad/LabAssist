@@ -4,7 +4,7 @@ name: Market integrity migration checks
 # remaining-data-checks.yml, which runs them on stage SQL before any Prisma migration.
 on:
   push:
-    branches: [main, noor]
+    branches: [main, noor, hala]
     paths: ['backend/database/**', 'backend/api/prisma/**', 'backend/api/tools/**', 'backend/api/package*.json', '.github/workflows/market-integrity-checks.yml']
   pull_request:
     branches: [main, noor]

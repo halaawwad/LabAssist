@@ -392,14 +392,30 @@ describe("Sprint 2A project workspace", () => {
     await update(input, "11111111-1111-4111-8111-111111111111").expect(409);
     await create({ ...input, confirmedTransfer: true }).expect(409);
     const db = app.get(Database);
+    const [available] = await db.$queryRaw<{ id: string }[]>`
+      INSERT INTO labassist_student.accounts(role, full_name, email, university_number, status, password_hash, activated_at, created_by)
+      SELECT 'STUDENT', 'Window test student', 's20263999@stu.najah.edu', '20263999', 'ACTIVE', password_hash, now(), created_by
+      FROM labassist_student.accounts WHERE id=${input.studentIds[0]}::uuid RETURNING id
+    `;
     await db.$executeRaw`UPDATE labassist_student.academic_terms SET starts_on=(now() AT TIME ZONE 'Asia/Hebron')::date-15 WHERE id=${termId}::uuid`;
     try {
-      await update(input).expect(400);
+      await update({ ...input, studentIds: [...input.studentIds, available.id] }).expect(200);
+      const changed = (await get()).groups.find((g: ProjectGroupRecord) => g.id === projectId);
+      expect(changed.studentIds).toContain(available.id);
+      await update({ ...input, expectedUpdatedAt: changed.updatedAt }).expect(200);
+      const restored = (await get()).groups.find((g: ProjectGroupRecord) => g.id === projectId);
+      expect(restored.studentIds).toEqual(input.studentIds);
+      await db.$executeRaw`UPDATE labassist_student.academic_terms SET ends_on=(now() AT TIME ZONE 'Asia/Hebron')::date-1 WHERE id=${termId}::uuid`;
+      await update({ ...input, studentIds: [...input.studentIds, available.id], expectedUpdatedAt: restored.updatedAt }).expect(400);
+      expect((await get()).groups.find((g: ProjectGroupRecord) => g.id === projectId).studentIds).toEqual(input.studentIds);
     } finally {
-      await db.$executeRaw`UPDATE labassist_student.academic_terms SET starts_on=(now() AT TIME ZONE 'Asia/Hebron')::date WHERE id=${termId}::uuid`;
+      await db.$executeRaw`UPDATE labassist_student.academic_terms SET starts_on=(now() AT TIME ZONE 'Asia/Hebron')::date, ends_on=NULL WHERE id=${termId}::uuid`;
     }
     const after = await get();
-    expect(after.groups).toEqual(initial.groups);
+    expect(after.groups.find((g: ProjectGroupRecord) => g.id === projectId).studentIds).toEqual(input.studentIds);
+    expect(after.groups.filter((g: ProjectGroupRecord) => g.id !== projectId)).toEqual(
+      initial.groups.filter((g: ProjectGroupRecord) => g.id !== projectId),
+    );
     await call("get", "/supervised", "member").expect(403);
     const assigned = await call("get", "/supervised", "advisor").expect(200);
     expect(assigned.body.some((p: any) => p.id === projectId)).toBe(true);

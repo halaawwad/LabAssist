@@ -22,6 +22,7 @@ import {
 import { Circle, Svg } from "react-native-svg";
 import { useLanguage } from "@/i18n";
 import { useWorkspace } from "@/state/WorkspaceProvider";
+import { useUnreadNotifications } from "@/features/shared/notificationInbox";
 import { colors } from "@/theme";
 import { AppText } from "./AppText";
 import { LanguageToggle } from "./LanguageToggle";
@@ -164,7 +165,7 @@ export function Page({
   const embedded = usePathname().startsWith("/native/");
   const { error, clearError, storageError, retryLoading, saving, actorId, state } = useWorkspace();
   const role = state.users.find((user) => user.id === actorId)?.role ?? "student";
-  const unread = state.alerts.filter((alert) => alert.userId === actorId && !alert.read).length;
+  const unread = useUnreadNotifications(!embedded);
   const t = useCopy();
   return (
     <ScreenContainer scroll edges={["top"]}>
@@ -214,14 +215,14 @@ export function Page({
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t(
-              `Notifications, ${unread} unread`,
-              `الإشعارات، ${unread} غير مقروءة`,
+              unread === null ? "Notifications" : `Notifications, ${unread} unread`,
+              unread === null ? "الإشعارات" : `الإشعارات، ${unread} غير مقروءة`,
             )}
             onPress={() => router.push(`/${role}/more/notifications` as import("expo-router").Href)}
             style={kit.iconButton}
           >
             <Bell size={21} color={colors.primary} />
-            {unread > 0 && (
+            {unread !== null && unread > 0 && (
               <View
                 style={{
                   position: "absolute",

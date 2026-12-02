@@ -9,46 +9,49 @@ datasource db {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model academic_terms {
-  id                        String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  seed_key                  String?                    @unique
-  name                      String
-  starts_on                 DateTime                   @db.Date
-  ends_on                   DateTime?                  @db.Date
-  is_demo                   Boolean                    @default(false)
-  timezone                  String                     @default("Asia/Hebron")
-  created_at                DateTime                   @default(now()) @db.Timestamptz(6)
-  projects                  projects[]
-  reporting_periods         reporting_periods[]
-  student_enrollments       student_enrollments[]
-  term_workshop_capacity    term_workshop_capacity?
-  workshop_absence_policies workshop_absence_policies?
-  workshop_days             workshop_days[]
-  workshop_records          workshop_records[]
+  id                                          String                                        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  seed_key                                    String?                                       @unique
+  name                                        String
+  starts_on                                   DateTime                                      @db.Date
+  ends_on                                     DateTime?                                     @db.Date
+  is_demo                                     Boolean                                       @default(false)
+  timezone                                    String                                        @default("Asia/Hebron")
+  created_at                                  DateTime                                      @default(now()) @db.Timestamptz(6)
+  projects                                    projects[]
+  reporting_periods                           reporting_periods[]
+  student_enrollments                         student_enrollments[]
+  term_workshop_capacity                      term_workshop_capacity?
+  workshop_absence_policies                   workshop_absence_policies?
+  workshop_attendance_confirmations           workshop_attendance_confirmations[]
+  workshop_attendance_notice_state            workshop_attendance_notice_state[]
+  workshop_days                               workshop_days[]
+  workshop_records                            workshop_records[]
+  workshop_supervisor_attendance_notice_state workshop_supervisor_attendance_notice_state[]
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 /// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
 model accounts {
-  id                                                                          String                          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  seed_key                                                                    String?                         @unique
+  id                                                                          String                                        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  seed_key                                                                    String?                                       @unique
   role                                                                        String
   full_name                                                                   String
-  university_number                                                           String?                         @unique @db.VarChar(8)
-  email                                                                       String                          @unique @db.VarChar(254)
-  account_supervisor_id                                                       String?                         @db.Uuid
-  status                                                                      String                          @default("PENDING_ACTIVATION")
+  university_number                                                           String?                                       @unique @db.VarChar(8)
+  email                                                                       String                                        @unique @db.VarChar(254)
+  account_supervisor_id                                                       String?                                       @db.Uuid
+  status                                                                      String                                        @default("PENDING_ACTIVATION")
   password_hash                                                               String?
-  activated_at                                                                DateTime?                       @db.Timestamptz(6)
-  created_at                                                                  DateTime                        @default(now()) @db.Timestamptz(6)
-  updated_at                                                                  DateTime                        @default(now()) @db.Timestamptz(6)
-  created_by                                                                  String?                         @db.Uuid
-  employee_number                                                             String?                         @unique @db.VarChar(5)
-  accounts_accounts_account_supervisor_idToaccounts                           accounts?                       @relation("accounts_account_supervisor_idToaccounts", fields: [account_supervisor_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  other_accounts_accounts_account_supervisor_idToaccounts                     accounts[]                      @relation("accounts_account_supervisor_idToaccounts")
-  accounts_accounts_created_byToaccounts                                      accounts?                       @relation("accounts_created_byToaccounts", fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  other_accounts_accounts_created_byToaccounts                                accounts[]                      @relation("accounts_created_byToaccounts")
-  activation_invitations_activation_invitations_invited_byToaccounts          activation_invitations[]        @relation("activation_invitations_invited_byToaccounts")
-  activation_invitations_activation_invitations_student_idToaccounts          activation_invitations[]        @relation("activation_invitations_student_idToaccounts")
+  activated_at                                                                DateTime?                                     @db.Timestamptz(6)
+  created_at                                                                  DateTime                                      @default(now()) @db.Timestamptz(6)
+  updated_at                                                                  DateTime                                      @default(now()) @db.Timestamptz(6)
+  created_by                                                                  String?                                       @db.Uuid
+  employee_number                                                             String?                                       @unique @db.VarChar(5)
+  accounts_accounts_account_supervisor_idToaccounts                           accounts?                                     @relation("accounts_account_supervisor_idToaccounts", fields: [account_supervisor_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  other_accounts_accounts_account_supervisor_idToaccounts                     accounts[]                                    @relation("accounts_account_supervisor_idToaccounts")
+  accounts_accounts_created_byToaccounts                                      accounts?                                     @relation("accounts_created_byToaccounts", fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  other_accounts_accounts_created_byToaccounts                                accounts[]                                    @relation("accounts_created_byToaccounts")
+  activation_invitations_activation_invitations_invited_byToaccounts          activation_invitations[]                      @relation("activation_invitations_invited_byToaccounts")
+  activation_invitations_activation_invitations_student_idToaccounts          activation_invitations[]                      @relation("activation_invitations_student_idToaccounts")
   ai_conversations                                                            ai_conversations[]
   audit_events                                                                audit_events[]
   auth_mail_outbox                                                            auth_mail_outbox[]
@@ -56,18 +59,18 @@ model accounts {
   catalog_part_variants                                                       catalog_part_variants[]
   chat_message_stars                                                          chat_message_stars[]
   chat_messages                                                               chat_messages[]
-  circuit_copy_requests_circuit_copy_requests_decided_byToaccounts            circuit_copy_requests[]         @relation("circuit_copy_requests_decided_byToaccounts")
-  circuit_copy_requests_circuit_copy_requests_student_idToaccounts            circuit_copy_requests[]         @relation("circuit_copy_requests_student_idToaccounts")
-  circuit_documents_circuit_documents_owner_idToaccounts                      circuit_documents[]             @relation("circuit_documents_owner_idToaccounts")
-  circuit_documents_circuit_documents_updated_byToaccounts                    circuit_documents[]             @relation("circuit_documents_updated_byToaccounts")
+  circuit_copy_requests_circuit_copy_requests_decided_byToaccounts            circuit_copy_requests[]                       @relation("circuit_copy_requests_decided_byToaccounts")
+  circuit_copy_requests_circuit_copy_requests_student_idToaccounts            circuit_copy_requests[]                       @relation("circuit_copy_requests_student_idToaccounts")
+  circuit_documents_circuit_documents_owner_idToaccounts                      circuit_documents[]                           @relation("circuit_documents_owner_idToaccounts")
+  circuit_documents_circuit_documents_updated_byToaccounts                    circuit_documents[]                           @relation("circuit_documents_updated_byToaccounts")
   circuit_forks                                                               circuit_forks[]
   circuit_publications                                                        circuit_publications[]
   circuit_versions                                                            circuit_versions[]
   conversation_members                                                        conversation_members[]
-  conversations_conversations_created_byToaccounts                            conversations[]                 @relation("conversations_created_byToaccounts")
-  conversations_conversations_owner_idToaccounts                              conversations?                  @relation("conversations_owner_idToaccounts")
-  conversations_conversations_peer_highToaccounts                             conversations[]                 @relation("conversations_peer_highToaccounts")
-  conversations_conversations_peer_lowToaccounts                              conversations[]                 @relation("conversations_peer_lowToaccounts")
+  conversations_conversations_created_byToaccounts                            conversations[]                               @relation("conversations_created_byToaccounts")
+  conversations_conversations_owner_idToaccounts                              conversations?                                @relation("conversations_owner_idToaccounts")
+  conversations_conversations_peer_highToaccounts                             conversations[]                               @relation("conversations_peer_highToaccounts")
+  conversations_conversations_peer_lowToaccounts                              conversations[]                               @relation("conversations_peer_lowToaccounts")
   files                                                                       files[]
   global_price_references                                                     global_price_references[]
   learning_ai_snapshots                                                       learning_ai_snapshots[]
@@ -77,51 +80,52 @@ model accounts {
   market_offers                                                               market_offers[]
   market_price_observations                                                   market_price_observations[]
   market_sellers                                                              market_sellers[]
-  meeting_participants_meeting_participants_account_idToaccounts              meeting_participants[]          @relation("meeting_participants_account_idToaccounts")
-  meeting_participants_meeting_participants_invited_byToaccounts              meeting_participants[]          @relation("meeting_participants_invited_byToaccounts")
-  meetings_meetings_organizer_idToaccounts                                    meetings[]                      @relation("meetings_organizer_idToaccounts")
-  meetings_meetings_updated_byToaccounts                                      meetings[]                      @relation("meetings_updated_byToaccounts")
+  meeting_participants_meeting_participants_account_idToaccounts              meeting_participants[]                        @relation("meeting_participants_account_idToaccounts")
+  meeting_participants_meeting_participants_invited_byToaccounts              meeting_participants[]                        @relation("meeting_participants_invited_byToaccounts")
+  meetings_meetings_organizer_idToaccounts                                    meetings[]                                    @relation("meetings_organizer_idToaccounts")
+  meetings_meetings_updated_byToaccounts                                      meetings[]                                    @relation("meetings_updated_byToaccounts")
   notification_events                                                         notification_events[]
   notification_inbox                                                          notification_inbox[]
   password_reset_tokens                                                       password_reset_tokens[]
   personal_notes                                                              personal_notes?
   personal_reminders                                                          personal_reminders[]
   personal_tasks                                                              personal_tasks[]
-  project_bom_items_project_bom_items_created_byToaccounts                    project_bom_items[]             @relation("project_bom_items_created_byToaccounts")
-  project_bom_items_project_bom_items_updated_byToaccounts                    project_bom_items[]             @relation("project_bom_items_updated_byToaccounts")
-  project_budgets_project_budgets_created_byToaccounts                        project_budgets[]               @relation("project_budgets_created_byToaccounts")
-  project_budgets_project_budgets_updated_byToaccounts                        project_budgets[]               @relation("project_budgets_updated_byToaccounts")
-  project_expenses_project_expenses_created_byToaccounts                      project_expenses[]              @relation("project_expenses_created_byToaccounts")
-  project_expenses_project_expenses_updated_byToaccounts                      project_expenses[]              @relation("project_expenses_updated_byToaccounts")
-  project_expenses_project_expenses_voided_byToaccounts                       project_expenses[]              @relation("project_expenses_voided_byToaccounts")
-  project_issues_project_issues_created_byToaccounts                          project_issues[]                @relation("project_issues_created_byToaccounts")
-  project_issues_project_issues_resolved_byToaccounts                         project_issues[]                @relation("project_issues_resolved_byToaccounts")
-  project_issues_project_issues_updated_byToaccounts                          project_issues[]                @relation("project_issues_updated_byToaccounts")
+  project_bom_items_project_bom_items_created_byToaccounts                    project_bom_items[]                           @relation("project_bom_items_created_byToaccounts")
+  project_bom_items_project_bom_items_updated_byToaccounts                    project_bom_items[]                           @relation("project_bom_items_updated_byToaccounts")
+  project_budgets_project_budgets_created_byToaccounts                        project_budgets[]                             @relation("project_budgets_created_byToaccounts")
+  project_budgets_project_budgets_updated_byToaccounts                        project_budgets[]                             @relation("project_budgets_updated_byToaccounts")
+  project_expenses_project_expenses_created_byToaccounts                      project_expenses[]                            @relation("project_expenses_created_byToaccounts")
+  project_expenses_project_expenses_updated_byToaccounts                      project_expenses[]                            @relation("project_expenses_updated_byToaccounts")
+  project_expenses_project_expenses_voided_byToaccounts                       project_expenses[]                            @relation("project_expenses_voided_byToaccounts")
+  project_issues_project_issues_created_byToaccounts                          project_issues[]                              @relation("project_issues_created_byToaccounts")
+  project_issues_project_issues_resolved_byToaccounts                         project_issues[]                              @relation("project_issues_resolved_byToaccounts")
+  project_issues_project_issues_updated_byToaccounts                          project_issues[]                              @relation("project_issues_updated_byToaccounts")
+  project_students                                                            project_students[]
   project_supervisors                                                         project_supervisors[]
-  project_tasks_project_tasks_assigned_toToaccounts                           project_tasks[]                 @relation("project_tasks_assigned_toToaccounts")
-  project_tasks_project_tasks_created_byToaccounts                            project_tasks[]                 @relation("project_tasks_created_byToaccounts")
-  project_tasks_project_tasks_updated_byToaccounts                            project_tasks[]                 @relation("project_tasks_updated_byToaccounts")
+  project_tasks_project_tasks_assigned_toToaccounts                           project_tasks[]                               @relation("project_tasks_assigned_toToaccounts")
+  project_tasks_project_tasks_created_byToaccounts                            project_tasks[]                               @relation("project_tasks_created_byToaccounts")
+  project_tasks_project_tasks_updated_byToaccounts                            project_tasks[]                               @relation("project_tasks_updated_byToaccounts")
   project_work_events                                                         project_work_events[]
   projects                                                                    projects[]
   report_check_runs                                                           report_check_runs[]
-  report_documents_report_documents_created_byToaccounts                      report_documents[]              @relation("report_documents_created_byToaccounts")
-  report_documents_report_documents_updated_byToaccounts                      report_documents[]              @relation("report_documents_updated_byToaccounts")
-  report_feedback_report_feedback_created_byToaccounts                        report_feedback[]               @relation("report_feedback_created_byToaccounts")
-  report_feedback_report_feedback_seen_by_student_idToaccounts                report_feedback[]               @relation("report_feedback_seen_by_student_idToaccounts")
-  report_feedback_report_feedback_updated_byToaccounts                        report_feedback[]               @relation("report_feedback_updated_byToaccounts")
+  report_documents_report_documents_created_byToaccounts                      report_documents[]                            @relation("report_documents_created_byToaccounts")
+  report_documents_report_documents_updated_byToaccounts                      report_documents[]                            @relation("report_documents_updated_byToaccounts")
+  report_feedback_report_feedback_created_byToaccounts                        report_feedback[]                             @relation("report_feedback_created_byToaccounts")
+  report_feedback_report_feedback_seen_by_student_idToaccounts                report_feedback[]                             @relation("report_feedback_seen_by_student_idToaccounts")
+  report_feedback_report_feedback_updated_byToaccounts                        report_feedback[]                             @relation("report_feedback_updated_byToaccounts")
   report_submission_windows                                                   report_submission_windows[]
-  report_submissions_report_submissions_changed_byToaccounts                  report_submissions[]            @relation("report_submissions_changed_byToaccounts")
-  report_submissions_report_submissions_first_viewed_byToaccounts             report_submissions[]            @relation("report_submissions_first_viewed_byToaccounts")
-  report_submissions_report_submissions_submitted_byToaccounts                report_submissions[]            @relation("report_submissions_submitted_byToaccounts")
+  report_submissions_report_submissions_changed_byToaccounts                  report_submissions[]                          @relation("report_submissions_changed_byToaccounts")
+  report_submissions_report_submissions_first_viewed_byToaccounts             report_submissions[]                          @relation("report_submissions_first_viewed_byToaccounts")
+  report_submissions_report_submissions_submitted_byToaccounts                report_submissions[]                          @relation("report_submissions_submitted_byToaccounts")
   report_version_files                                                        report_version_files[]
   report_versions                                                             report_versions[]
   resale_sources                                                              resale_sources[]
-  resale_sources_resale_sources_revoked_byToaccounts                          resale_sources[]                @relation("resale_sources_revoked_byToaccounts")
-  resale_sources_resale_sources_submitted_byToaccounts                        resale_sources[]                @relation("resale_sources_submitted_byToaccounts")
+  resale_sources_resale_sources_revoked_byToaccounts                          resale_sources[]                              @relation("resale_sources_revoked_byToaccounts")
+  resale_sources_resale_sources_submitted_byToaccounts                        resale_sources[]                              @relation("resale_sources_submitted_byToaccounts")
   shop_price_feeds                                                            shop_price_feeds[]
   shop_price_mappings                                                         shop_price_mappings[]
-  student_enrollments_student_enrollments_extended_byToaccounts               student_enrollments[]           @relation("student_enrollments_extended_byToaccounts")
-  student_enrollments_student_enrollments_student_idToaccounts                student_enrollments[]           @relation("student_enrollments_student_idToaccounts")
+  student_enrollments_student_enrollments_extended_byToaccounts               student_enrollments[]                         @relation("student_enrollments_extended_byToaccounts")
+  student_enrollments_student_enrollments_student_idToaccounts                student_enrollments[]                         @relation("student_enrollments_student_idToaccounts")
   student_profiles                                                            student_profiles?
   student_settings                                                            student_settings?
   supervisor_notification_reads                                               supervisor_notification_reads[]
@@ -129,6 +133,9 @@ model accounts {
   supervisor_settings                                                         supervisor_settings?
   workshop_absence_policies                                                   workshop_absence_policies[]
   workshop_attendance                                                         workshop_attendance[]
+  workshop_attendance_confirmation_requests                                   workshop_attendance_confirmation_requests[]
+  workshop_attendance_confirmations                                           workshop_attendance_confirmations[]
+  workshop_attendance_notice_state                                            workshop_attendance_notice_state[]
   workshop_availability                                                       workshop_availability[]
   workshop_days                                                               workshop_days[]
   workshop_handovers                                                          workshop_handovers[]
@@ -136,11 +143,12 @@ model accounts {
   workshop_manager_settings                                                   workshop_manager_settings?
   workshop_notification_reads                                                 workshop_notification_reads[]
   workshop_record_recipients                                                  workshop_record_recipients[]
-  workshop_records_workshop_records_created_byToaccounts                      workshop_records[]              @relation("workshop_records_created_byToaccounts")
-  workshop_records_workshop_records_updated_byToaccounts                      workshop_records[]              @relation("workshop_records_updated_byToaccounts")
+  workshop_records_workshop_records_created_byToaccounts                      workshop_records[]                            @relation("workshop_records_created_byToaccounts")
+  workshop_records_workshop_records_updated_byToaccounts                      workshop_records[]                            @relation("workshop_records_updated_byToaccounts")
   workshop_return_updates                                                     workshop_return_updates[]
-  workshop_table_assignments_workshop_table_assignments_assigned_byToaccounts workshop_table_assignments[]    @relation("workshop_table_assignments_assigned_byToaccounts")
-  workshop_table_assignments_workshop_table_assignments_verified_byToaccounts workshop_table_assignments[]    @relation("workshop_table_assignments_verified_byToaccounts")
+  workshop_supervisor_attendance_notice_state                                 workshop_supervisor_attendance_notice_state[]
+  workshop_table_assignments_workshop_table_assignments_assigned_byToaccounts workshop_table_assignments[]                  @relation("workshop_table_assignments_assigned_byToaccounts")
+  workshop_table_assignments_workshop_table_assignments_verified_byToaccounts workshop_table_assignments[]                  @relation("workshop_table_assignments_verified_byToaccounts")
   workshop_table_history                                                      workshop_table_history[]
 }
 
@@ -1112,8 +1120,10 @@ model project_students {
   student_id          String              @db.Uuid
   joined_at           DateTime            @default(now()) @db.Timestamptz(6)
   left_at             DateTime?           @db.Timestamptz(6)
+  supervisor_id       String?             @db.Uuid
   projects            projects            @relation(fields: [project_id, term_id], references: [id, term_id], onDelete: NoAction, onUpdate: NoAction)
   student_enrollments student_enrollments @relation(fields: [student_id, term_id], references: [student_id, term_id], onDelete: NoAction, onUpdate: NoAction)
+  accounts            accounts?           @relation(fields: [supervisor_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
 }
 
 model project_supervisors {
@@ -1698,6 +1708,7 @@ model workshop_table_assignments {
   verified_at                                               DateTime?       @db.Timestamptz(6)
   revision                                                  Int             @default(0)
   updated_at                                                DateTime        @default(now()) @db.Timestamptz(6)
+  released_at                                               DateTime?       @db.Timestamptz(6)
   accounts_workshop_table_assignments_assigned_byToaccounts accounts        @relation("workshop_table_assignments_assigned_byToaccounts", fields: [assigned_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
   projects                                                  projects        @relation(fields: [project_id, term_id], references: [id, term_id], onDelete: NoAction, onUpdate: NoAction)
   workshop_tables                                           workshop_tables @relation(fields: [table_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
@@ -1713,6 +1724,7 @@ model workshop_table_history {
   actor_id        String          @db.Uuid
   revision        Int
   created_at      DateTime        @default(now()) @db.Timestamptz(6)
+  action          String          @default("ASSIGNED")
   accounts        accounts        @relation(fields: [actor_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   projects        projects        @relation(fields: [project_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   workshop_tables workshop_tables @relation(fields: [table_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
@@ -1726,6 +1738,7 @@ model workshop_tables {
   shape                      String
   team_capacity              Int
   geometry                   Json                         @default("{}")
+  deleted_at                 DateTime?                    @db.Timestamptz(6)
   workshop_table_assignments workshop_table_assignments[]
   workshop_table_history     workshop_table_history[]
 }
@@ -1877,4 +1890,54 @@ model shop_price_outcomes {
 
   @@unique([check_id, shop, external_product_id])
   @@index([variant_id, shop, observed_at(sort: Desc)], map: "shop_price_outcome_variant")
+}
+
+model workshop_attendance_confirmation_requests {
+  term_id                           String                            @db.Uuid
+  day                               DateTime                          @db.Date
+  request_id                        String                            @db.Uuid
+  expected_revision                 Int
+  result_revision                   Int
+  actor_id                          String                            @db.Uuid
+  accounts                          accounts                          @relation(fields: [actor_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  workshop_attendance_confirmations workshop_attendance_confirmations @relation(fields: [term_id, day], references: [term_id, day], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([term_id, day, request_id])
+}
+
+model workshop_attendance_confirmations {
+  term_id                                   String                                      @db.Uuid
+  day                                       DateTime                                    @db.Date
+  revision                                  Int                                         @default(0)
+  confirmed                                 Boolean                                     @default(false)
+  confirmed_by                              String?                                     @db.Uuid
+  confirmed_at                              DateTime?                                   @db.Timestamptz(6)
+  workshop_attendance_confirmation_requests workshop_attendance_confirmation_requests[]
+  accounts                                  accounts?                                   @relation(fields: [confirmed_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  academic_terms                            academic_terms                              @relation(fields: [term_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([term_id, day])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model workshop_attendance_notice_state {
+  term_id        String         @db.Uuid
+  day            DateTime       @db.Date
+  student_id     String         @db.Uuid
+  status         String
+  accounts       accounts       @relation(fields: [student_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  academic_terms academic_terms @relation(fields: [term_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([term_id, day, student_id])
+}
+
+model workshop_supervisor_attendance_notice_state {
+  term_id        String         @db.Uuid
+  day            DateTime       @db.Date
+  supervisor_id  String         @db.Uuid
+  student_ids    String[]       @db.Uuid
+  accounts       accounts       @relation(fields: [supervisor_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  academic_terms academic_terms @relation(fields: [term_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([term_id, day, supervisor_id])
 }
