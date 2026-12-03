@@ -12,10 +12,19 @@ export type WorkspaceNotification = {
   title: string;
   description: string;
   caption: string;
-  target: "messages" | "reports" | "meetings" | "requests" | "attendance" | "workshopMap";
+  target:
+    | "messages"
+    | "reports"
+    | "meetings"
+    | "requests"
+    | "attendance"
+    | "workshopMap"
+    | "announcement";
   chat?: string;
   sample?: boolean;
   priority?: boolean;
+  announcementPriority?: "URGENT" | "IMPORTANT" | "NORMAL";
+  createdAt?: string;
 };
 type NotificationState = {
   items: WorkspaceNotification[];
@@ -42,6 +51,8 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
       id: string;
       body: string | null;
       category: string | null;
+      title?: string | null;
+      priority?: "URGENT" | "IMPORTANT" | "NORMAL" | null;
       createdAt: string;
       readAt: string | null;
     }[]
@@ -61,12 +72,16 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
       .authorizedRequest<typeof tableNotices>("/notifications")
       .then((items) => {
         if (active) {
-          const notices = items.filter((item) => item.category === "table");
+          const notices = items.filter(
+            (item) => item.category === "table" || item.category === "announcement",
+          );
           setTableNotices(notices);
           setRead((previous) => [
             ...new Set([
-              ...previous,
-              ...notices.filter((item) => item.readAt).map((item) => `table-${item.id}`),
+              ...previous.filter(
+                (id) => !id.startsWith("table-") && !id.startsWith("announcement-"),
+              ),
+              ...notices.filter((item) => item.readAt).map((item) => `${item.category}-${item.id}`),
             ]),
           ]);
         }
@@ -79,12 +94,17 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   const items: WorkspaceNotification[] = [];
   for (const notice of tableNotices)
     items.push({
-      id: `table-${notice.id}`,
+      id: `${notice.category}-${notice.id}`,
       category: "Workshop",
-      title: "Workshop table · طاولة الورشة",
+      title:
+        notice.category === "announcement"
+          ? notice.title || "Workshop announcement"
+          : "Workshop table · طاولة الورشة",
       description: notice.body || "Workshop table updated",
       caption: notice.createdAt.slice(0, 10),
-      target: "workshopMap",
+      target: notice.category === "announcement" ? "announcement" : "workshopMap",
+      ...(notice.priority ? { announcementPriority: notice.priority } : {}),
+      createdAt: notice.createdAt,
     });
   for (const notice of attendanceNotices)
     items.push({
@@ -95,6 +115,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
         : "Workshop absence · غياب الورشة",
       description: notice.body,
       caption: notice.createdAt.slice(0, 10),
+      createdAt: notice.createdAt,
       target: "attendance",
     });
   for (const chat of chats.filter(
@@ -182,7 +203,9 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
       priority: request.status === "Ready for Pickup",
     });
   }
-  const visible = items.filter((item) => !dismissed.includes(item.id));
+  const visible = items
+    .filter((item) => !dismissed.includes(item.id))
+    .sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? ""));
   return (
     <Context.Provider
       value={{
@@ -190,14 +213,27 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
         read,
         dismissed,
         markRead: (id) => {
-          setRead((values) => (values.includes(id) ? values : [...values, id]));
-          if (id.startsWith("table-") && apiMode(import.meta.env))
+          const apply = () => setRead((values) => (values.includes(id) ? values : [...values, id]));
+          if (
+            (id.startsWith("table-") || id.startsWith("announcement-")) &&
+            apiMode(import.meta.env)
+          )
             void webClient(import.meta.env)
-              .authorizedRequest(`/notifications/${id.slice(6)}/read`, "POST")
+              .authorizedRequest(`/notifications/${id.slice(id.indexOf("-") + 1)}/read`, "POST")
+              .then(apply)
               .catch(() => {});
+          else apply();
         },
-        markAll: () =>
-          setRead((values) => [...new Set([...values, ...visible.map((item) => item.id)])]),
+        markAll: () => {
+          const apply = () =>
+            setRead((values) => [...new Set([...values, ...visible.map((item) => item.id)])]);
+          if (apiMode(import.meta.env))
+            void webClient(import.meta.env)
+              .authorizedRequest("/notifications/read-all", "POST")
+              .then(apply)
+              .catch(() => {});
+          else apply();
+        },
         dismiss: (id) => setDismissed((values) => [...values, id]),
         open,
         setOpen,

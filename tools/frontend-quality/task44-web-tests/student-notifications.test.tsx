@@ -89,3 +89,28 @@ it('does not call the inbox API when real API mode is disabled', async () => {
   expect(state.request).not.toHaveBeenCalled()
   await act(async () => root.unmount()); host.remove(); state.api = true
 })
+
+it('shows real announcements newest first and synchronizes individual and bulk read state', async () => {
+  Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true }); state.api = true; state.request.mockReset()
+  let marked = false
+  state.request.mockImplementation(async (path: string) => path === '/notifications' ? [
+    { id: 'one', body: 'First', title: 'Safety', priority: 'URGENT', category: 'announcement', createdAt: '2026-01-03', readAt: marked ? '2026-01-04' : null },
+    { id: 'two', body: null, title: null, priority: null, category: 'announcement', createdAt: '2026-01-02', readAt: null },
+    { id: 'three', body: 'Table', category: 'table', createdAt: '2026-01-01', readAt: null },
+  ] : path.endsWith('/read') ? (marked = true, {}) : [])
+  let snapshot: ReturnType<typeof useNotifications>
+  function Probe() { snapshot = useNotifications(); return <span /> }
+  const host = document.createElement('div'); document.body.appendChild(host); const root = createRoot(host)
+  await act(async () => root.render(<NotificationsProvider><Probe /></NotificationsProvider>))
+  await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)) })
+  expect(snapshot!.items.slice(0, 3).map(item => item.id)).toEqual(['announcement-one', 'announcement-two', 'table-three'])
+  expect(snapshot!.items[0]).toMatchObject({ title: 'Safety', announcementPriority: 'URGENT', target: 'announcement' })
+  expect(snapshot!.items[1].title).toBe('Workshop announcement')
+  await act(async () => snapshot!.markRead('announcement-one'))
+  expect(state.request).toHaveBeenCalledWith('/notifications/one/read', 'POST')
+  await act(async () => { snapshot!.setOpen(true); await new Promise(resolve => setTimeout(resolve, 0)) })
+  expect(snapshot!.read).toContain('announcement-one')
+  await act(async () => snapshot!.markAll())
+  expect(state.request).toHaveBeenCalledWith('/notifications/read-all', 'POST')
+  await act(async () => root.unmount()); host.remove()
+})

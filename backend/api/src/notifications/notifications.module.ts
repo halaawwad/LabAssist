@@ -9,8 +9,8 @@ export class NotificationsService {
   constructor(private readonly db: Database) {}
 
   list(actor: Actor) {
-    return this.db.$queryRaw<{ id: string; kind: string; body: string | null; category: string | null; createdAt: Date; readAt: Date | null }[]>`
-      SELECT e.id,e.kind,COALESCE(r.body,NULLIF(m.body,''),meeting.title) AS body,r.category,e.created_at AS "createdAt",i.read_at AS "readAt"
+    return this.db.$queryRaw<{ id: string; kind: string; body: string | null; category: string | null; title: string | null; priority: string | null; createdAt: Date; readAt: Date | null }[]>`
+      SELECT e.id,e.kind,COALESCE(r.body,NULLIF(m.body,''),meeting.title) AS body,r.category,r.title,r.priority,e.created_at AS "createdAt",i.read_at AS "readAt"
       FROM labassist_student.notification_inbox i
       JOIN labassist_student.notification_events e ON e.id=i.event_id
       LEFT JOIN labassist_student.workshop_records r ON r.id=e.workshop_record_id

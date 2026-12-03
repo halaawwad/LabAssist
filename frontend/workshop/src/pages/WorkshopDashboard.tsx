@@ -16,6 +16,7 @@ import { useI18n } from '../i18n/i18nContext'
 import { useDialogs } from '../state/dialogContext'
 import { workshopTablesApi, type LiveTable } from '../api/workshopTables'
 import { LiveWorkshopFloor } from '../components/LiveWorkshopFloor'
+import { AnnouncementAction } from '../components/AnnouncementAction'
 
 
 export function WorkshopDashboard() {
@@ -43,6 +44,7 @@ export function WorkshopDashboard() {
   return (
     <div className="dashboard">
       <PageHeader title={t('dashboard.title')} subtitle={t('dashboard.subtitle')} search={{ value: query, onChange: setQuery }} />
+      {real && <AnnouncementAction />}
       <SummaryStrip live={attendance.data} liveTables={liveTables} />
 
       <div className="dashboard-grid">

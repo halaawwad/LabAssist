@@ -1,4 +1,4 @@
-export type InboxNotification = { id: string; kind: string; body: string | null; category: string | null; createdAt: string; readAt: string | null };
+export type InboxNotification = { id: string; kind: string; body: string | null; category: string | null; title?: string | null; priority?: "URGENT" | "IMPORTANT" | "NORMAL" | null; createdAt: string; readAt: string | null };
 
 export function notificationMapTarget(category: string | null, role: string | undefined) {
   return category === "table" && role === "STUDENT" ? "/native/student/map" : null;
