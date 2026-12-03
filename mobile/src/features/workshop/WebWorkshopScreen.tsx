@@ -36,6 +36,7 @@ import {
   type Observation,
 } from "@/domain/webWorkshop/activity";
 import { AttendancePanel } from "./WorkshopScreen";
+import { AnnouncementAction } from "./AnnouncementAction";
 import { authClient, demoMode } from "@/features/auth/client";
 import type { AttendanceDay, AttendanceTerm } from "../../../../shared/contracts/workshop-attendance";
 import { router } from "@/native/router";
@@ -444,6 +445,7 @@ export function WebWorkshopScreen({ page }: { page: string }) {
       {page === "dashboard" && (
         <>
           <Greeting name={userName} />
+          {!demoMode && <AnnouncementAction />}
           {summary}
           <Panel title={tr("Workshop map", "خريطة الورشة")}>
               {!demoMode && <AppText tone="muted">{tr("Local preview", "معاينة محلية")}</AppText>}

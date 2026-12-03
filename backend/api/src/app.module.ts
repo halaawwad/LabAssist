@@ -12,6 +12,7 @@ import { HealthController } from "./health/health.controller";
 import { WorkshopAttendanceModule } from "./workshop-attendance/workshop-attendance.module";
 import { NotificationsModule } from "./notifications/notifications.module";
 import { WorkshopTablesModule } from "./workshop-tables/workshop-tables.module";
+import { WorkshopAnnouncementsModule } from "./notifications/workshop-announcements";
 @Module({
   imports: [
     DatabaseModule,
@@ -24,6 +25,7 @@ import { WorkshopTablesModule } from "./workshop-tables/workshop-tables.module";
     WorkshopAttendanceModule,
     NotificationsModule,
     WorkshopTablesModule,
+    WorkshopAnnouncementsModule,
     ThrottlerModule.forRoot([{ ttl: 60000, limit: process.env.NODE_ENV === "test" ? 1000 : 60 }]),
   ],
   controllers: [HealthController],

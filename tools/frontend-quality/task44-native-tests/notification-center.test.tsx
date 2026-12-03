@@ -65,6 +65,19 @@ describe('notification map navigation', () => {
     expect(state.request).toHaveBeenCalledWith('/notifications/read-all', 'POST')
     expect(state.changed).toHaveBeenCalled()
   })
+  it('shows announcement titles and priority separately from unread state', async () => {
+    state.request.mockImplementation(async (path: string) => path === '/notifications' ? [
+      { ...row('urgent', null), category: 'announcement', title: 'Safety', priority: 'URGENT', body: 'Wear goggles' },
+      { ...row('important', '2026-01-02'), category: 'announcement', title: 'Tools', priority: 'IMPORTANT', body: 'Return tools' },
+      { ...row('normal', null), category: 'announcement', title: 'Hours', priority: 'NORMAL', body: 'Opening hours' },
+      { ...row('no-title', null), category: 'announcement', title: null, priority: null },
+    ] : {})
+    await act(async () => root.render(<NotificationCenter />)); await flush()
+    for (const text of ['Safety', 'Urgent', 'Tools', 'Important', 'Hours', 'Normal', 'Workshop update']) expect(host.textContent).toContain(text)
+    await click('Safety. Wear goggles')
+    expect(state.request).toHaveBeenCalledWith('/notifications/urgent/read', 'POST')
+    expect(state.push).not.toHaveBeenCalled()
+  })
   it('renders attendance, meeting, message and report notices and unresolved supervisor assignments', async () => {
     state.rtl = true
     state.request.mockImplementation(async (path: string) => path.endsWith('/unresolved') ? [{ studentId: 's', termId: 't', name: 'Sara' }] : path === '/notifications' ? [
