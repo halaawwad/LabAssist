@@ -1,0 +1,536 @@
+{
+  "version": 1,
+  "verified": [
+    {
+      "accountId": "78bafed3-edcd-550f-aa4c-6c8a6710c28a",
+      "name": "Mohammad Jamal Abu Kamla",
+      "previousDemoNumber": "99000008",
+      "universityNumber": "12027944",
+      "email": "s12027944@stu.najah.edu",
+      "emailBasis": "Derived from the application university-login convention; mailbox ownership not verified",
+      "projectId": "733bcaaf-34f6-57ac-a0cb-9290612b8cc4",
+      "projectTitle": "Automated Physical Chessboard Using DE1-SoC HPS, Arduino Mega, CoreXY Motion, Electromagnetic Piece Movement, and Web-Based Chess Control",
+      "sourceFile": "1_Automatic_Chessboard_Report.pdf",
+      "sourceUrl": "https://repository.najah.edu/server/api/core/bitstreams/e6002cef-9cd8-4fb8-936c-5c8d0afd919b/content",
+      "sourceSha256": "46116ca1d5d10af5ca91d72fc043a4876d7e8af8579c24a0e731dfd7e491a359",
+      "evidence": "Mohammad Jamal Abu Kamla (12027944)"
+    },
+    {
+      "accountId": "9b2f4b20-2a8d-5e67-ad9e-9078de49180f",
+      "name": "Maen Haseeb Omar Thaher",
+      "previousDemoNumber": "99000009",
+      "universityNumber": "12116012",
+      "email": "s12116012@stu.najah.edu",
+      "emailBasis": "Derived from the application university-login convention; mailbox ownership not verified",
+      "projectId": "733bcaaf-34f6-57ac-a0cb-9290612b8cc4",
+      "projectTitle": "Automated Physical Chessboard Using DE1-SoC HPS, Arduino Mega, CoreXY Motion, Electromagnetic Piece Movement, and Web-Based Chess Control",
+      "sourceFile": "1_Automatic_Chessboard_Report.pdf",
+      "sourceUrl": "https://repository.najah.edu/server/api/core/bitstreams/e6002cef-9cd8-4fb8-936c-5c8d0afd919b/content",
+      "sourceSha256": "46116ca1d5d10af5ca91d72fc043a4876d7e8af8579c24a0e731dfd7e491a359",
+      "evidence": "Maen Haseeb Omar Thaher (12116012)"
+    },
+    {
+      "accountId": "d24eeb32-2ac0-5163-acfa-70eff71bb696",
+      "name": "Nora Qanazea Saifi",
+      "previousDemoNumber": "99000017",
+      "universityNumber": "11923689",
+      "email": "s11923689@stu.najah.edu",
+      "emailBasis": "Derived from the application university-login convention; mailbox ownership not verified",
+      "projectId": "0572e8b3-808d-5a95-ada8-beabf6cd883e",
+      "projectTitle": "Robotic Nurse System",
+      "sourceFile": "Robotic_Nurse__Copy__2-1.pdf",
+      "sourceUrl": "https://repository.najah.edu/server/api/core/bitstreams/45a1e2f1-cf10-4774-9bb8-b221af5875a3/content",
+      "sourceSha256": "1380e91d92794989e4dfc28532f46b1c7b5144be59f7b64d06ff2bc9fcfbd84c",
+      "evidence": "NoraQanazeaSaifi(ID:11923689)"
+    },
+    {
+      "accountId": "8b4fbc9f-8601-568c-aafe-56373f16aaf6",
+      "name": "Ghada Qanazea",
+      "previousDemoNumber": "99000018",
+      "universityNumber": "11924838",
+      "email": "s11924838@stu.najah.edu",
+      "emailBasis": "Derived from the application university-login convention; mailbox ownership not verified",
+      "projectId": "0572e8b3-808d-5a95-ada8-beabf6cd883e",
+      "projectTitle": "Robotic Nurse System",
+      "sourceFile": "Robotic_Nurse__Copy__2-1.pdf",
+      "sourceUrl": "https://repository.najah.edu/server/api/core/bitstreams/45a1e2f1-cf10-4774-9bb8-b221af5875a3/content",
+      "sourceSha256": "1380e91d92794989e4dfc28532f46b1c7b5144be59f7b64d06ff2bc9fcfbd84c",
+      "evidence": "GhadaQanazea(ID:11924838)"
+    },
+    {
+      "accountId": "2a558b3f-61c3-5de3-a341-8c7d1fa04537",
+      "name": "Ahmad Dardook",
+      "previousDemoNumber": "99000028",
+      "universityNumber": "12112172",
+      "email": "s12112172@stu.najah.edu",
+      "emailBasis": "Derived from the application university-login convention; mailbox ownership not verified",
+      "projectId": "eec15a45-563b-505d-a825-349cadf6ab0a",
+      "projectTitle": "Choco Matic",
+      "sourceFile": "Graduation project II Ahmad, Sayed.pdf",
+      "sourceUrl": "https://repository.najah.edu/server/api/core/bitstreams/5400c279-9956-42eb-8563-fa7a1e83836d/content",
+      "sourceSha256": "b5edceab649577e5226900ba200e510d7981a60bdd03c4a4a1f393144b469bde",
+      "evidence": "Ahmad Dardook (ID: 12112172)"
+    },
+    {
+      "accountId": "e682b482-b27f-557b-a1af-07807fa989fb",
+      "name": "Sayed Qutob",
+      "previousDemoNumber": "99000029",
+      "universityNumber": "12111977",
+      "email": "s12111977@stu.najah.edu",
+      "emailBasis": "Derived from the application university-login convention; mailbox ownership not verified",
+      "projectId": "eec15a45-563b-505d-a825-349cadf6ab0a",
+      "projectTitle": "Choco Matic",
+      "sourceFile": "Graduation project II Ahmad, Sayed.pdf",
+      "sourceUrl": "https://repository.najah.edu/server/api/core/bitstreams/5400c279-9956-42eb-8563-fa7a1e83836d/content",
+      "sourceSha256": "b5edceab649577e5226900ba200e510d7981a60bdd03c4a4a1f393144b469bde",
+      "evidence": "Sayed Qutob (ID: 12111977)"
+    },
+    {
+      "accountId": "c8bedf42-b5a5-5199-aabd-543c4cb772c4",
+      "name": "Fatina altaher",
+      "previousDemoNumber": "99000030",
+      "universityNumber": "12112757",
+      "email": "s12112757@stu.najah.edu",
+      "emailBasis": "Derived from the application university-login convention; mailbox ownership not verified",
+      "projectId": "53a084fd-a76d-558b-abdc-b9720321fec3",
+      "projectTitle": "Multi-Floor Automated Parking System",
+      "sourceFile": "HWGPR.pdf",
+      "sourceUrl": "https://repository.najah.edu/server/api/core/bitstreams/339113e3-c2b0-428b-a6ad-82c24bc14ed3/content",
+      "sourceSha256": "7d0e6c5a3d6d92ca25861d40800b0e190f40ed5b3d4057e309e4fab40ec95db7",
+      "evidence": "Fatina-Al-Taher - 12112757"
+    },
+    {
+      "accountId": "07d93d5b-cc09-5e80-a2fa-76349b432f7a",
+      "name": "zaid abu samra",
+      "previousDemoNumber": "99000031",
+      "universityNumber": "12113004",
+      "email": "s12113004@stu.najah.edu",
+      "emailBasis": "Derived from the application university-login convention; mailbox ownership not verified",
+      "projectId": "53a084fd-a76d-558b-abdc-b9720321fec3",
+      "projectTitle": "Multi-Floor Automated Parking System",
+      "sourceFile": "HWGPR.pdf",
+      "sourceUrl": "https://repository.najah.edu/server/api/core/bitstreams/339113e3-c2b0-428b-a6ad-82c24bc14ed3/content",
+      "sourceSha256": "7d0e6c5a3d6d92ca25861d40800b0e190f40ed5b3d4057e309e4fab40ec95db7",
+      "evidence": "Zaid Abu Samrah - 12113004"
+    },
+    {
+      "accountId": "f46a38e9-569d-5964-a41e-62f3b4dafdb2",
+      "name": "Asmaa Hassoneh",
+      "previousDemoNumber": "99000070",
+      "universityNumber": "12112458",
+      "email": "s12112458@stu.najah.edu",
+      "emailBasis": "Derived from the application university-login convention; mailbox ownership not verified",
+      "projectId": "ad94576a-6e14-57ad-aad7-126f54d0bac4",
+      "projectTitle": "String Art Machine",
+      "sourceFile": "String Art Abstract Arabic.pdf",
+      "sourceUrl": "https://repository.najah.edu/server/api/core/bitstreams/f608a5d5-530c-4144-ad10-60e9d6ec8fa5/content",
+      "sourceSha256": "54e4a155f2e3db8ceb138cd843e23e602da7989506cf1bd6281b2fef669b80f3",
+      "evidence": "Group Members: Asmaa Hassoneh (12112458) Department Name: Computer Engineering"
+    },
+    {
+      "accountId": "1e1971bd-0066-5d98-accc-8048725034ab",
+      "name": "Shahd Yaseen",
+      "previousDemoNumber": "99000071",
+      "universityNumber": "12113539",
+      "email": "s12113539@stu.najah.edu",
+      "emailBasis": "Derived from the application university-login convention; mailbox ownership not verified",
+      "projectId": "ad94576a-6e14-57ad-aad7-126f54d0bac4",
+      "projectTitle": "String Art Machine",
+      "sourceFile": "String Art Abstract Arabic.pdf",
+      "sourceUrl": "https://repository.najah.edu/server/api/core/bitstreams/f608a5d5-530c-4144-ad10-60e9d6ec8fa5/content",
+      "sourceSha256": "54e4a155f2e3db8ceb138cd843e23e602da7989506cf1bd6281b2fef669b80f3",
+      "evidence": "Shahd Yaseen (12113539)"
+    },
+    {
+      "accountId": "b2e3d887-475a-5bb9-aaf9-346c737b30d0",
+      "name": "Raghad Salhab",
+      "previousDemoNumber": "99000072",
+      "universityNumber": "12112320",
+      "email": "s12112320@stu.najah.edu",
+      "emailBasis": "Derived from the application university-login convention; mailbox ownership not verified",
+      "projectId": "ab974f87-0a0b-5451-a5a9-ba253bf11cd4",
+      "projectTitle": "BallanceIt",
+      "sourceFile": "Abstract_Eng.docx",
+      "sourceUrl": "https://repository.najah.edu/server/api/core/bitstreams/e26ff1f5-2b5a-425b-a546-5257ebc5e134/content",
+      "sourceSha256": "69ccc8bbda9e52dfef79274f4353fabc3c0136e137787273a0cb390b7fe0648c",
+      "evidence": "Group Members: Raghad Salhab 12112320              Program Name: Computer Engineering"
+    },
+    {
+      "accountId": "887823d3-e6bd-5115-ac1f-4efaa8d1e68e",
+      "name": "Jana Droubi",
+      "previousDemoNumber": "99000073",
+      "universityNumber": "12218279",
+      "email": "s12218279@stu.najah.edu",
+      "emailBasis": "Derived from the application university-login convention; mailbox ownership not verified",
+      "projectId": "ab974f87-0a0b-5451-a5a9-ba253bf11cd4",
+      "projectTitle": "BallanceIt",
+      "sourceFile": "Abstract_Eng.docx",
+      "sourceUrl": "https://repository.najah.edu/server/api/core/bitstreams/e26ff1f5-2b5a-425b-a546-5257ebc5e134/content",
+      "sourceSha256": "69ccc8bbda9e52dfef79274f4353fabc3c0136e137787273a0cb390b7fe0648c",
+      "evidence": "                             Jana Droubi 12218279"
+    }
+  ],
+  "unresolvedPolicy": "Keep unresolved demo identifiers and include them in UI and Excel as explicitly authorized for project development; they remain synthetic identifiers rather than source-verified university numbers.",
+  "conflicts": [
+    {
+      "project": "Midibot",
+      "reason": "English report and English summary assign Adam Qobbaj 12116274 and Eyas Hanoun 1212234 (seven digits); Arabic summary reverses the association. Neither identity is accepted without clarification."
+    }
+  ],
+  "unresolved": [
+    {
+      "accountId": "80779d4b-3dca-5b0d-a8d1-d128233e23bc",
+      "name": "Eyas Abu saeed",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "8472f0c4-3454-5d5a-a744-194deb8728f8",
+      "name": "Mohammed Dawabshieh",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "3cc50121-7034-5656-ac3f-e0f360d66acd",
+      "name": "Ahmed Taher Gharib",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "2a8d013a-9eae-5f53-af79-891d40c64a6a",
+      "name": "Mohie Aldeen Amjad Halawa",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "b8c6a4b1-650f-5ad5-a5e8-60aca2cf8fce",
+      "name": "Khalil Mahmoud Qanabita",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "f29f5dd7-5394-5b6a-a6a4-dc47c546224e",
+      "name": "Noor Nofal",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "61c2336a-5c39-59a8-a914-ee4d4645c2b8",
+      "name": "Rema Abu Alnasser",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "459a6d24-e0bd-5423-a779-2cc8811246b5",
+      "name": "Ali Odeh",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "7c8fe0dd-99c8-50ad-a72c-51c282e0311c",
+      "name": "Izzeddin Asmar",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "9ac6b942-0e83-5383-a323-14cfa6daa35f",
+      "name": "Rashed Ammouri",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "bf1b8948-25cd-52ea-a10e-6cc56de401e3",
+      "name": "Ibrahim Tayeh",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "57bb5953-f0fa-5598-ae35-316e1fa023c5",
+      "name": "Yousef Salman",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "b702dbf7-61ea-5659-aed0-a6f59b89d043",
+      "name": "Sewar Asaad",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "d1065cb9-2229-59dd-aa36-cdd11970cf9b",
+      "name": "Siwar Diab",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "91509847-a2ad-5fbc-af5e-ae0657e681e7",
+      "name": "Hala Maree",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "fcf94f76-e120-541e-a905-e51241a00502",
+      "name": "Wafa Namroti",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "1e996bde-57e9-5334-aff1-638799dfd98f",
+      "name": "Nagham Fraij",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "b4c6ec0b-f3b7-53e0-a53e-128c06f9c317",
+      "name": "Akram Abu Aisheh",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "fa8561ec-45e5-5085-a359-1c529f8a830e",
+      "name": "Ameer Sawafta",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "4010894c-6ac6-5be2-a5be-60f31db4ae98",
+      "name": "Ahmad Maali",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "97a7fac2-5709-5683-a034-aabea8b641eb",
+      "name": "Amro Joma’a",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "bc8d88eb-a35b-541f-a72d-c631b28de43c",
+      "name": "Amr Yaish",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "f7ea97a6-3126-52b6-a784-efcacba6c21a",
+      "name": "Hamza Younes",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "f4b9c14f-7b67-5a31-a91f-a8cd69e0b894",
+      "name": "Raghad Ayman Yameen",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "0c12950b-ab9b-5f9c-a36e-07a48eb16f4c",
+      "name": "Yumna Eyad Abu Hanish",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "3354b7f9-f6e9-52b0-a463-6e5865f67219",
+      "name": "Lama Enad Hag",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "7a08b10e-62bf-5198-a583-594d29cfcb49",
+      "name": "Omar Alaa Jarbou",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "075a906b-db32-595d-acb7-193105760d9a",
+      "name": "fatima zaghlol",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "f422c7a7-664e-50cf-a62a-d4ca0e35a944",
+      "name": "hiba hamadneh",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "557363c7-48f2-5809-a4dc-29f184a8cba0",
+      "name": "Raghad Eid",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "6ab0867f-9499-5f68-ae06-702a9dcb9c51",
+      "name": "Bayan Futyan",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "23327034-2573-51dc-a03d-1a3e11aaac97",
+      "name": "Mohammad Murad Esawi",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "97e69aa0-9d40-5b8a-a81d-0a27ed866b83",
+      "name": "Jawad Nimer Hamdan",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "c18a539a-0c80-5dba-acc5-44eb31b0b7de",
+      "name": "Tasneem Ratrout",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "222d9729-070d-517f-afe3-e05847e94f11",
+      "name": "Nareman Joma",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "5170cc22-dadc-58e5-a32f-79c59beb6f47",
+      "name": "Shahd Mansour Rawajbeh",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "3ff6954e-49e0-5110-afdc-7a60f85e7f39",
+      "name": "Nuha Mahmoud Hammad",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "5f21b543-42ae-5100-a133-41cceea9bada",
+      "name": "Manal Batta",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "19ab325d-1429-5104-aba7-9e4809e7de23",
+      "name": "Ruba Ahmed",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "3cf366cc-41ea-5265-ae94-7ffb378afa06",
+      "name": "Karam Zaidan",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "8ee5525a-bd7c-520a-a582-668a4389ca8d",
+      "name": "Ameed Salameh",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "0fdcd0c2-d54a-55c0-a471-c293b63c3cdf",
+      "name": "Hala Koni",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "714449d9-edd0-5b9e-a2d2-8e2f28a995e2",
+      "name": "Nasser Aker",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "a3cf70f8-a92f-523e-a8a0-489dfa56e1cf",
+      "name": "Eyas Hanoun",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "96f633f9-b13c-55ec-ad67-5470c29ae5f5",
+      "name": "Adam Qobbaj",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "d45551b6-c8be-55e2-a1d0-18b20de50a3e",
+      "name": "loay suwwan",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "49e01fcc-3add-5607-adf5-f39a6b5966b4",
+      "name": "waleed rabi",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "ddc6ded2-d43a-5562-a4c2-116ebacf6172",
+      "name": "Dania Shashtare",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "64d53f43-272d-5a2f-a17c-e58547ef6e0c",
+      "name": "Rama AbuGhdeeb",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "55710c67-8dfc-5e74-a41e-c34471921c5b",
+      "name": "Mohammed Alhasoun",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "94d1d660-f862-5555-a002-5d279326829f",
+      "name": "Obada Hussien",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "3f5ff452-b66f-51f4-a26b-cf8f3d545dc8",
+      "name": "Waleed Omar Zetawi",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "018c3274-e486-55ff-a849-bc2a9fcf892f",
+      "name": "Abdulrhman Sawalmeh",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "4e0af3ed-1358-555f-adbc-a61ccabdd8fa",
+      "name": "Haneen Alhajali",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "9fba61f8-956f-5087-a117-65e96d69372a",
+      "name": "Deeema Daraghmeh",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "803fe355-624c-57b6-a717-b336325c7667",
+      "name": "Rasmiya Thaher",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "1bcc855f-c192-5ba0-a9fd-2938b0e5db8e",
+      "name": "Wafaa abo samra",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "138b5dba-3a73-5575-a302-48632b79a2e4",
+      "name": "Ahmad Abu Shams",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "240d20d8-1af6-5386-abd4-96320d7b3ef9",
+      "name": "Abdul Rahman Yahya",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "91afd8be-92d9-57a2-a1f9-7ef4245f9ea6",
+      "name": "Mohammad Maradwi",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "5e91cfc7-04ef-5ce1-af2b-699e2f346351",
+      "name": "Ahmad Yassin",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "491721b0-3a94-5f61-a2fd-66756eaf535f",
+      "name": "Shahd Mallah",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "ca2e97f0-6b8a-595d-a3a0-0e6705270f1d",
+      "name": "Zaina Hanini",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c",
+      "name": "Eman Wasfy Ishtawi",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "ea3e22e7-6186-50c4-ab08-695259e76593",
+      "name": "Toqa Omar AbdAlDayem",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "214560cd-3c10-5f9f-a35d-2ae479316069",
+      "name": "Haya Hindya",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "446e9982-9f56-5f18-a2ce-7e4b267f05e7",
+      "name": "Layan Barq",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "a6325e0a-2116-5956-aa74-40fc64035cf7",
+      "name": "Ali Turabi",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    },
+    {
+      "accountId": "f5c5fa25-8fa7-5ff5-a1c6-eabbfb57349b",
+      "name": "Anas Ismael",
+      "reason": "No unambiguous eight-digit student number associated with this author in the reviewed source covers, abstracts or presentation introductions."
+    }
+  ],
+  "review": {
+    "projects": 39,
+    "files": 148,
+    "pdfPagesReviewed": 1685,
+    "presentations": "All slide text in downloaded PPTX files",
+    "wordDocuments": "Document text including headers and footers",
+    "includesAllSourceFileBodies": true,
+    "limitations": "Text extraction does not verify image-only or handwritten identifiers; ambiguous or malformed numbers are not accepted."
+  }
+}

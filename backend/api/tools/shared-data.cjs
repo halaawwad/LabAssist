@@ -59,6 +59,10 @@ const tables = [
   "project_expenses",
   "project_expense_lines",
   "reporting_periods",
+  "report_documents",
+  "report_versions",
+  "report_submissions",
+  "report_feedback",
 ];
 const accountFields = [
   "id",
@@ -102,7 +106,7 @@ function publicRow(table, row) {
     );
   const copy = { ...row };
   if (table === "project_expense_lines") delete copy.total;
-  for (const key of ["cover_file_id", "receipt_file_id"]) if (key in copy) copy[key] = null;
+  for (const key of ["cover_file_id", "receipt_file_id", "imported_file_id"]) if (key in copy) copy[key] = null;
   return copy;
 }
 function comparable(table, row) {

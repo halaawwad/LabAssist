@@ -30,3 +30,5 @@ npm --prefix backend/api run test:shared-data
 ```
 
 Tests verify exact counts, membership identities, supervisor relationships, source/file domains, original-group separation, protected report scope and synthetic-content labels. Fresh-database and operational replay checks also verify account/finance preservation.
+
+University identities are corrected only from the author-and-number evidence in student-identities.json. Unresolved repository students retain technical demo login identifiers for authentication constraints; these identifiers remain synthetic and, per the user’s development preference, are displayed and exported as stored. Email addresses derived from a confirmed number follow the app login convention and do not prove mailbox ownership. Existing account IDs, passwords, activation status and project history are preserved. Midibot contains a seven-digit number and conflicting author-number associations and is intentionally unresolved.
