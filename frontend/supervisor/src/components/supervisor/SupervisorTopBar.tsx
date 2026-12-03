@@ -1,6 +1,7 @@
+import { WorkshopMapViewer } from "../../../../../shared/web/WorkshopMapViewer";
 import { apiMode, webClient } from "../../../../../shared/auth/web-session";
 import { useSupervisedProjects } from "../../../../../shared/project-work/useSupervisedProjects";
-import { Bell, CalendarDays, ChevronDown, Search } from "lucide-react";
+import { Bell, CalendarDays, ChevronDown, Map, Search } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useI18n } from "../../i18n/i18nContext";
@@ -40,12 +41,15 @@ export function SupervisorTopBar({
   });
   const l = interactionLabels[language];
   const { profile } = useAccount();
-  const { unreadCount } = useNotifications();
+  const { unreadCount: demoUnreadCount } = useNotifications();
+  const unreadCount = real ? 0 : demoUnreadCount;
+  const [mapOpen,setMapOpen] = useState(false);
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState<"search" | "semester" | null>(null);
   const [issues] = useIssues();
   const searchRef = useRef<HTMLInputElement>(null);
+
   useEffect(() => {
     const shortcut = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
@@ -131,6 +135,7 @@ export function SupervisorTopBar({
           <kbd>{t("topbar.shortcut")}</kbd>
         </label>
 
+        {apiMode(import.meta.env) && <button className="icon-button" type="button" aria-label={language === 'ar' ? 'خريطة الورشة' : 'Workshop map'} onClick={() => setMapOpen(true)}><Map size={22} /></button>}
         <button
           className="icon-button notification-button"
           type="button"
@@ -174,7 +179,9 @@ export function SupervisorTopBar({
           <ChevronDown size={18} />
         </button>
       </div>
-      {open === "search" && (
+      {mapOpen && <WorkshopMapViewer env={import.meta.env} ar={language === 'ar'} onClose={() => setMapOpen(false)} />}
+      {open === 'search' && (
+
         <ActionDialog
           title={l.search}
           description={l.searchHint}

@@ -29,6 +29,7 @@ import {
 } from "../../../shared/web/domain";
 import { LabAssistBrand } from "../../../shared/web/LabAssistBrand";
 import { DepartmentMessages } from "./components/DepartmentMessages";
+import { AttendanceNotifications } from "./components/AttendanceNotifications";
 import { loginUrl } from "./loginUrl";
 import { endDemoSession } from "../../../shared/web/demoSession";
 import {
@@ -260,6 +261,7 @@ export default function Department() {
           <MessageCircle size={18} />
           Communication
         </button>
+        {real && <button className={tab === "notifications" ? "selected" : ""} onClick={() => setTab("notifications")}>Notifications · الإشعارات</button>}
         <a
           href={loginUrl()}
           onClick={(e) => {
@@ -571,6 +573,8 @@ export default function Department() {
               }}
             />
           </>
+        ) : tab === "notifications" && real ? (
+          <AttendanceNotifications />
         ) : (
           <DepartmentMessages
             currentAccountId={real ? webClient(import.meta.env).account?.id : undefined}

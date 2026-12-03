@@ -54,10 +54,13 @@ export function NotificationsPanel() {
   const openItem = (item: WorkspaceNotification) => {
     state.markRead(item.id);
     state.setOpen(false);
-    if (item.target === "messages")
+    if (item.target === "workshopMap") window.dispatchEvent(new Event("labassist:workshop-map"));
+    else if (item.target === "announcement") return;
+    else if (item.target === "messages")
       navigate({ to: "/messages", search: item.chat ? { chat: item.chat } : {} });
     else if (item.target === "reports") navigate({ to: "/reports", search: { type: "weekly" } });
     else if (item.target === "meetings") navigate({ to: "/meetings" });
+    else if (item.target === "attendance") navigate({ to: "/" });
     else navigate({ to: "/inventory", search: { tab: "requests" } });
   };
   return (
@@ -120,6 +123,20 @@ export function NotificationsPanel() {
                       <small>{item.category}</small>
                       {item.sample && <em>Example</em>}
                       {item.priority && <em>Ready to collect</em>}
+                      {item.announcementPriority && (
+                        <em
+                          style={{
+                            color:
+                              item.announcementPriority === "URGENT"
+                                ? "#b42318"
+                                : item.announcementPriority === "IMPORTANT"
+                                  ? "#b54708"
+                                  : "#386640",
+                          }}
+                        >
+                          {item.announcementPriority}
+                        </em>
+                      )}
                     </span>
                     <strong>{item.title}</strong>
                     <span className="notification-item-description">{item.description}</span>
@@ -140,13 +157,15 @@ export function NotificationsPanel() {
                       <CheckCheck size={13} />
                     </button>
                   )}
-                  <button
-                    aria-label={`Dismiss ${item.title}`}
-                    title="Dismiss"
-                    onClick={() => state.dismiss(item.id)}
-                  >
-                    <X size={13} />
-                  </button>
+                  {item.target !== "announcement" && (
+                    <button
+                      aria-label={`Dismiss ${item.title}`}
+                      title="Dismiss"
+                      onClick={() => state.dismiss(item.id)}
+                    >
+                      <X size={13} />
+                    </button>
+                  )}
                 </div>
               </article>
             );

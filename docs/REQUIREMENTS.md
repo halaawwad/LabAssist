@@ -60,6 +60,7 @@ Workshop Managers can:
 - Manage part requests.
 - Record attendance.
 - Manage workshop tables.
+- Workshop boundaries are fixed. Automatically place new tables only in available interior space. If needed, one neighboring table may move by a small relative step only when its adjusted position preserves clearance and stays inside the usable room; otherwise the existing layout is retained. When no valid space remains, report “No available space in the workshop.” Automatic room expansion is not supported.
 - Manage workshop spaces.
 - Add student/group observations.
 - Send alerts to supervisors.

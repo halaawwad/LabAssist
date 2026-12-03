@@ -2,7 +2,7 @@ name: Student static analysis
 
 on:
   push:
-    branches: [main, noor]
+    branches: [main, noor, hala]
   pull_request:
     branches: [main, noor]
   workflow_dispatch:

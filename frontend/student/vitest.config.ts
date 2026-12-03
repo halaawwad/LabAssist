@@ -13,6 +13,7 @@ export default defineConfig({
     include: ["src/**/*.{test,spec}.{ts,tsx}"],
   },
   resolve: {
+    dedupe: ["react", "react-dom", "@tanstack/react-router"],
     alias: {
       "@": path.resolve(__dirname, "./src"),
       "pdf-buffer": require.resolve("buffer/"),

@@ -65,6 +65,7 @@ export type ProjectGroupRecord = {
   updatedAt: string;
   studentIds: string[];
   supervisorIds: string[];
+  studentSupervisors: { studentId: string; supervisorId: string | null }[];
 };
 
 export type ProjectGroupList = {
@@ -80,6 +81,7 @@ export type ProjectGroupInput = {
   termId: string;
   studentIds: string[];
   supervisorIds: string[];
+  studentSupervisors: { studentId: string; supervisorId: string }[];
   confirmedTransfer: boolean;
   expectedUpdatedAt?: string;
 };

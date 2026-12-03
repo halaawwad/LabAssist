@@ -1,7 +1,7 @@
 name: Frontend coverage
 on:
   push:
-    branches: [main, noor]
+    branches: [main, noor, hala]
     paths:
       [
         "frontend/**",
@@ -9,6 +9,8 @@ on:
         "shared/project-work/**",
         "shared/reports/**",
         "shared/communication/**",
+        "shared/web/WorkshopMapViewer.tsx",
+        "shared/web/workshop-map-viewer.css",
         "shared/web/AccessLogin.tsx",
         "mobile/src/**",
         "tools/frontend-quality/**",
@@ -23,6 +25,8 @@ on:
         "shared/project-work/**",
         "shared/reports/**",
         "shared/communication/**",
+        "shared/web/WorkshopMapViewer.tsx",
+        "shared/web/workshop-map-viewer.css",
         "shared/web/AccessLogin.tsx",
         "mobile/src/**",
         "tools/frontend-quality/**",
@@ -77,6 +81,22 @@ jobs:
         run: npm run test:sprint2:native --prefix tools/frontend-quality
       - name: Existing role suite coverage baselines
         run: node tools/frontend-quality/run-role-coverage.cjs
+      - name: Install locked mobile dependencies for native coverage
+        run: npm ci --prefix mobile --ignore-scripts
+      - name: Task 4.4 Web and Mobile coverage gates
+        working-directory: tools/frontend-quality
+        run: |
+          set +e
+          npx vitest run --config vitest.task44-web.config.ts --coverage
+          web_status=$?
+          npx vitest run --config vitest.task44-native.config.ts --coverage
+          mobile_status=$?
+          if [ "$web_status" -ne 0 ] || [ "$mobile_status" -ne 0 ]; then exit 1; fi
+      - name: Task 4.3 announcement Web and Mobile coverage gates
+        working-directory: tools/frontend-quality
+        run: |
+          npx vitest run --config vitest.task43-web.config.ts --coverage
+          npx vitest run --config vitest.task43-native.config.ts --coverage
       - name: Normalize source paths for Sonar
         run: node tools/frontend-quality/normalize-coverage.cjs
       - name: Check account-flow coverage and nonempty role reports

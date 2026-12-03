@@ -87,6 +87,7 @@ export function useDepartmentProjectGroups(client: SessionClient | null, active:
       termId: group.termId,
       studentIds: group.studentIds,
       supervisorIds: group.supervisorIds,
+      studentSupervisors: group.studentIds.map((studentId) => ({ studentId, supervisorId: group.studentSupervisors?.find((a) => a.studentId === studentId && group.supervisorIds.includes(a.supervisorId ?? ""))?.supervisorId ?? (group.supervisorIds.length === 1 ? group.supervisorIds[0]! : "") })),
       confirmedTransfer,
       expectedUpdatedAt: group.updatedAt,
     };

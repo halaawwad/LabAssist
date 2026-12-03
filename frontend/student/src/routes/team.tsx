@@ -535,7 +535,10 @@ function TeamPage() {
                 <Button type="button" variant="secondary" onClick={() => setModal(null)}>
                   Cancel
                 </Button>
-                <Button type="submit" disabled={workspace.saving || !title.trim() || !validTaskDeadline(due)}>
+                <Button
+                  type="submit"
+                  disabled={workspace.saving || !title.trim() || !validTaskDeadline(due)}
+                >
                   Add Task
                 </Button>
               </div>

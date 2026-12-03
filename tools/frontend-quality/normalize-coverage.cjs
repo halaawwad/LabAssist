@@ -9,6 +9,8 @@ const reports = [
   ["tools/frontend-quality/coverage/sprint1", ""],
   ["tools/frontend-quality/coverage/sprint2-web", ""],
   ["tools/frontend-quality/coverage/sprint2-native", ""],
+  ["tools/frontend-quality/coverage/task44-web", ""],
+  ["tools/frontend-quality/coverage/task44-native", ""],
 ];
 for (const [folder, sourceBase] of reports) {
   const file = path.join(root, folder, "lcov.info");

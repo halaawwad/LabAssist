@@ -507,3 +507,40 @@ it("web head preserves a failed creation and reconciles before retry", async () 
   fireEvent.click(screen.getByText("Reload accounts"));
   await waitFor(() => expect((screen.getByText("Save") as HTMLButtonElement).disabled).toBe(false));
 });
+it('keeps previous semester account management read only even for pending accounts',async()=>{
+ client.authorizedRequest.mockResolvedValue([{...row,status:'PENDING_ACTIVATION'}]);
+ render(<AccountAdministration onAccounts={()=>{}} termId="old" accountIds={['student']} readOnly onRemoveFromTerm={vi.fn()}/>);
+ await screen.findByText('Test student');
+ expect((screen.getByRole('button',{name:'Add account'}) as HTMLButtonElement).disabled).toBe(true);
+ expect((screen.getByRole('button',{name:'Edit',exact:true}) as HTMLButtonElement).disabled).toBe(true);
+ expect((screen.getByRole('button',{name:'Resend invitation'}) as HTMLButtonElement).disabled).toBe(true);
+ expect((screen.getByRole('button',{name:'Remove from semester'}) as HTMLButtonElement).disabled).toBe(true);
+});
+it('adds existing accounts to the selected semester with recoverable membership errors',async()=>{
+ const add=vi.fn().mockRejectedValueOnce(new Error('Membership failed')).mockRejectedValueOnce({}).mockResolvedValue(undefined);
+ render(<AccountAdministration onAccounts={()=>{}} termId="current" accountIds={[]} onAddToTerm={add}/>);
+ const select=screen.getByLabelText('Existing account for semester') as HTMLSelectElement;
+ await waitFor(()=>expect(select.options.length).toBe(2));
+ fireEvent.change(select,{target:{value:'student'}});fireEvent.click(screen.getByRole('button',{name:'Add to semester'}));
+ await screen.findByText('Membership failed');fireEvent.click(screen.getByRole('button',{name:'Add to semester'}));
+ await screen.findByText('Could not add account to semester.');fireEvent.click(screen.getByRole('button',{name:'Add to semester'}));
+ await waitFor(()=>expect(select.value).toBe(''));expect(add).toHaveBeenCalledWith('student');expect(add).toHaveBeenCalledTimes(3);
+});
+it('removes only semester membership and supports retry after errors',async()=>{
+ const remove=vi.fn().mockRejectedValueOnce(new Error('Reassign group first')).mockRejectedValueOnce({}).mockResolvedValue(undefined);
+ render(<AccountAdministration onAccounts={()=>{}} termId="current" accountIds={['student']} onRemoveFromTerm={remove}/>);
+ await screen.findByText('Test student');fireEvent.click(screen.getByRole('button',{name:'Remove from semester'}));
+ await screen.findByText('Reassign group first');fireEvent.click(screen.getByRole('button',{name:'Remove from semester'}));
+ await screen.findByText('Could not remove semester membership.');fireEvent.click(screen.getByRole('button',{name:'Remove from semester'}));
+ await waitFor(()=>expect(remove).toHaveBeenCalledTimes(3));expect(remove).toHaveBeenCalledWith('student');
+ expect(client.authorizedRequest.mock.calls.some(([path,method])=>path==='/accounts/student'&&method==='DELETE')).toBe(false);
+});
+it('provisions an account into the selected semester and refreshes the semester roster',async()=>{
+ const changed=vi.fn();render(<AccountAdministration onAccounts={()=>{}} termId="current-term" onChanged={changed}/>);
+ await screen.findByText('Test student');fireEvent.click(screen.getByRole('button',{name:'Add account'}));
+ fireEvent.change(screen.getByLabelText('Full name'),{target:{value:'Semester student'}});
+ fireEvent.change(screen.getByLabelText('University number'),{target:{value:'12345679'}});
+ fireEvent.submit(document.querySelector('form')!);
+ await waitFor(()=>expect(changed).toHaveBeenCalled());
+ expect(client.authorizedRequest).toHaveBeenCalledWith('/accounts','POST',expect.objectContaining({termId:'current-term',universityNumber:'12345679'}));
+});

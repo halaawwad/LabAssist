@@ -131,6 +131,7 @@ export const moreSections: Record<NavRole, NavSection[]> = {
     {
       id: "workshop",
       items: [
+        { id: "map", en: "Workshop Map", ar: "خريطة الورشة", icon: Map },
         { id: "lab", en: "3D Lab", ar: "المختبر ثلاثي الأبعاد", icon: Box },
         { id: "circuits", en: "My Circuits", ar: "دوائري", icon: CircuitBoard },
         { id: "catalog", en: "Component Catalog", ar: "دليل المكونات", icon: LayoutGrid },
@@ -146,6 +147,7 @@ export const moreSections: Record<NavRole, NavSection[]> = {
     {
       id: "project",
       items: [
+        { id: "map", en: "Workshop Map", ar: "خريطة الورشة", icon: Map },
         { id: "students", en: "Students", ar: "الطلاب", icon: Users },
         { id: "progress", en: "Progress", ar: "التقدم", icon: ChartColumn },
         { id: "tasks", en: "Tasks", ar: "المهام", icon: ClipboardList },

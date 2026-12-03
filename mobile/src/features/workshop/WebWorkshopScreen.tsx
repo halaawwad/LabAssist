@@ -1,6 +1,6 @@
 import { recordHandover } from "../../../../shared/web/handover";
 import { assignWorkshopTeam, removeWorkshopTeam } from "@/domain/workshopAllocation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ScrollView, View, StyleSheet } from "react-native";
 import { ArrowLeftRight, LayoutGrid, UserCheck, UserX } from "lucide-react-native";
 import { useLanguage } from "@/i18n";
@@ -21,6 +21,7 @@ import {
 import { WorkshopMap } from "./WorkshopMap";
 import { useLocalPreview } from "@/lib/useLocalPreview";
 import { useWorkspace } from "@/state/WorkspaceProvider";
+import { useNativeSession } from "@/state/NativeSession";
 import { calendarDay } from "@/domain/workspace";
 import { workshopTables, tableStatus } from "@/domain/webWorkshop/workshopTables";
 import { teams, students, supervisors, teamById } from "@/domain/webWorkshop/teams";
@@ -35,6 +36,9 @@ import {
   type Observation,
 } from "@/domain/webWorkshop/activity";
 import { AttendancePanel } from "./WorkshopScreen";
+import { AnnouncementAction } from "./AnnouncementAction";
+import { authClient, demoMode } from "@/features/auth/client";
+import type { AttendanceDay, AttendanceTerm } from "../../../../shared/contracts/workshop-attendance";
 import { router } from "@/native/router";
 type Duty = { status: "onDuty" | "away" | "absent"; from: string; until: string; reason: string };
 type Copy = (en: string, ar: string) => string;
@@ -105,7 +109,8 @@ export function WebWorkshopScreen({ page }: { page: string }) {
   const label = (map: Record<string, [string, string]>, value: string) =>
     map[value] ? tr(map[value][0], map[value][1]) : value;
   const { state: workspaceState, actorId } = useWorkspace();
-  const userName = workspaceState.users.find((user) => user.id === actorId)?.name ?? "";
+  const { account } = useNativeSession();
+  const userName = demoMode ? workspaceState.users.find((user) => user.id === actorId)?.name ?? "" : account?.fullName ?? "";
   const { state, act, error: saveError } = useWorkspace();
   const {
     value: tables,
@@ -146,6 +151,16 @@ export function WebWorkshopScreen({ page }: { page: string }) {
   );
   // One submission at a time from the form sheet.
   const [submitting, setSubmitting] = useState(false);
+  const [liveAttendance, setLiveAttendance] = useState<AttendanceDay | null>(null);
+  const [attendanceError, setAttendanceError] = useState(false);
+  const [attendanceAttempt, setAttendanceAttempt] = useState(0);
+  useEffect(() => {
+    if (demoMode || page !== "dashboard") return;
+    let active = true;
+    const day = new Intl.DateTimeFormat("sv-SE", {timeZone:"Asia/Hebron", year:"numeric", month:"2-digit", day:"2-digit"}).format(new Date());
+    authClient.authorizedRequest<AttendanceTerm[]>("/workshop-attendance/terms").then(terms => terms.length ? authClient.authorizedRequest<AttendanceDay>(`/workshop-attendance/day?termId=${encodeURIComponent(terms[0].id)}&day=${day}`) : null).then(result => {if(active){setLiveAttendance(result);setAttendanceError(false)}}).catch(() => {if(active)setAttendanceError(true)});
+    return () => { active = false; };
+  }, [page, attendanceAttempt]);
   const once = async (save: () => Promise<unknown>) => {
     if (submitting) return;
     setSubmitting(true);
@@ -167,8 +182,8 @@ export function WebWorkshopScreen({ page }: { page: string }) {
     [feedback, setFeedback] = useState("");
   const activeTable = tables.find((t) => t.code === selected),
     activeHandover = handover.find((h) => h.teamId === selected),
-    present = Object.values(state.attendance[calendarDay()] ?? {}).filter(Boolean).length,
-    absent = Object.values(state.attendance[calendarDay()] ?? {}).filter((v) => !v).length;
+    present = demoMode ? Object.values(state.attendance[calendarDay()] ?? {}).filter(Boolean).length : liveAttendance?.students.filter(s => s.status === "PRESENT").length ?? "—",
+    absent = demoMode ? Object.values(state.attendance[calendarDay()] ?? {}).filter((v) => !v).length : liveAttendance?.students.filter(s => s.status === "ABSENT").length ?? "—";
   const checked = handover.filter((h) => h.checked).length;
   const matchingTables = tables.filter(
     (t) =>
@@ -235,7 +250,7 @@ export function WebWorkshopScreen({ page }: { page: string }) {
           id: "tables",
           icon: LayoutGrid,
           tone: "blue",
-          value: ltr(`${tables.filter((t) => tableStatus(t) !== "free").length}/${tables.length}`),
+          value: demoMode ? ltr(`${tables.filter((t) => tableStatus(t) !== "free").length}/${tables.length}`) : "—",
           label: tr("Occupied tables", "الطاولات المشغولة"),
           onPress: () => route("map"),
         },
@@ -243,7 +258,7 @@ export function WebWorkshopScreen({ page }: { page: string }) {
           id: "handovers",
           icon: ArrowLeftRight,
           tone: "violet",
-          value: handover.length - checked,
+          value: demoMode ? handover.length - checked : "—",
           label: tr("Pending handovers", "تسليمات معلقة"),
           onPress: () => route("handover"),
         },
@@ -430,8 +445,10 @@ export function WebWorkshopScreen({ page }: { page: string }) {
       {page === "dashboard" && (
         <>
           <Greeting name={userName} />
+          {!demoMode && <AnnouncementAction />}
           {summary}
           <Panel title={tr("Workshop map", "خريطة الورشة")}>
+              {!demoMode && <AppText tone="muted">{tr("Local preview", "معاينة محلية")}</AppText>}
             {tables.slice(0, 3).map((table) => (
               <MenuRow
                 key={table.code}
@@ -459,6 +476,8 @@ export function WebWorkshopScreen({ page }: { page: string }) {
               {present} {tr("present", "حاضر")} · {absent} {tr("absent", "غائب")} ·{" "}
               {tr("Actual working days only", "أيام الدوام الفعلية فقط")}
             </AppText>
+            {!demoMode && <AppText>{tr("Pending", "قيد الانتظار")}: {liveAttendance?.students.filter(s => !s.status).length ?? "—"}</AppText>}
+            {attendanceError && <Button title={tr("Retry", "إعادة المحاولة")} variant="secondary" onPress={() => setAttendanceAttempt(value => value + 1)} />}
             <Button
               title={tr("Record attendance", "تسجيل الحضور")}
               variant="soft"

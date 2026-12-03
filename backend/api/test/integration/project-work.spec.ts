@@ -443,14 +443,31 @@ describe("Sprint 2A project workspace", () => {
     await update(input, "11111111-1111-4111-8111-111111111111").expect(409);
     await create({ ...input, confirmedTransfer: true }).expect(409);
     const db = app.get(Database);
-    await db.$executeRaw`UPDATE labassist_student.academic_terms SET starts_on=(now() AT TIME ZONE 'Asia/Hebron')::date+1 WHERE id=${termId}::uuid`;
+    const [available] = await db.$queryRaw<{ id: string }[]>`
+      INSERT INTO labassist_student.accounts(role, full_name, email, university_number, status, password_hash, activated_at, created_by)
+      SELECT 'STUDENT', 'Window test student', 's20263999@stu.najah.edu', '20263999', 'ACTIVE', password_hash, now(), created_by
+      FROM labassist_student.accounts WHERE id=${input.studentIds[0]}::uuid RETURNING id
+    `;
+    await db.$executeRaw`UPDATE labassist_student.academic_terms SET starts_on=(now() AT TIME ZONE 'Asia/Hebron')::date-15 WHERE id=${termId}::uuid`;
+
     try {
-      await update(input).expect(400);
+      await update({ ...input, studentIds: [...input.studentIds, available.id] }).expect(200);
+      const changed = (await get()).groups.find((g: ProjectGroupRecord) => g.id === projectId);
+      expect(changed.studentIds).toContain(available.id);
+      await update({ ...input, expectedUpdatedAt: changed.updatedAt }).expect(200);
+      const restored = (await get()).groups.find((g: ProjectGroupRecord) => g.id === projectId);
+      expect(restored.studentIds).toEqual(input.studentIds);
+      await db.$executeRaw`UPDATE labassist_student.academic_terms SET ends_on=(now() AT TIME ZONE 'Asia/Hebron')::date-1 WHERE id=${termId}::uuid`;
+      await update({ ...input, studentIds: [...input.studentIds, available.id], expectedUpdatedAt: restored.updatedAt }).expect(400);
+      expect((await get()).groups.find((g: ProjectGroupRecord) => g.id === projectId).studentIds).toEqual(input.studentIds);
     } finally {
-      await db.$executeRaw`UPDATE labassist_student.academic_terms SET starts_on=(now() AT TIME ZONE 'Asia/Hebron')::date WHERE id=${termId}::uuid`;
+      await db.$executeRaw`UPDATE labassist_student.academic_terms SET starts_on=(now() AT TIME ZONE 'Asia/Hebron')::date, ends_on=NULL WHERE id=${termId}::uuid`;
     }
     const after = await get();
-    expect(after.groups).toEqual(initial.groups);
+    expect(after.groups.find((g: ProjectGroupRecord) => g.id === projectId).studentIds).toEqual(input.studentIds);
+    expect(after.groups.filter((g: ProjectGroupRecord) => g.id !== projectId)).toEqual(
+      initial.groups.filter((g: ProjectGroupRecord) => g.id !== projectId),
+    );
     await call("get", "/supervised", "member").expect(403);
     const assigned = await call("get", "/supervised", "advisor").expect(200);
     expect(assigned.body.some((p: any) => p.id === projectId)).toBe(true);
@@ -588,12 +605,10 @@ describe("Sprint 2A project workspace", () => {
         "UPDATE labassist_student.academic_terms SET starts_on=current_date-60, ends_on=current_date-1 WHERE id=$1",
         [termId],
       );
-      await pg.query(
-        readFileSync(
-          join(__dirname, "../fixtures/individual-supervision-pr71.sql"),
-          "utf8",
-        ).replace(/^\uFEFF/, ""),
-      );
+      const fixture = readFileSync(join(__dirname, "../fixtures/individual-supervision-pr71.sql"),"utf8").replace(/^\uFEFF/, "");
+      const installed = await pg.query("SELECT 1 FROM information_schema.columns WHERE table_schema='labassist_student' AND table_name='project_students' AND column_name='supervisor_id'");
+      // Main already owns this migration. Exercise its original backfill without recreating published DDL.
+      await pg.query(installed.rowCount ? fixture.match(/UPDATE labassist_student\.project_students[\s\S]*?;/)![0] : fixture);
       const rows = await pg.query(
         "SELECT supervisor_id FROM labassist_student.project_students WHERE left_at IS NULL AND supervisor_id IS NOT NULL",
       );

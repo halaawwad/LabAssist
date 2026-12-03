@@ -1,0 +1,73 @@
+// @vitest-environment jsdom
+import React, { act } from 'react'
+import { createRoot } from 'react-dom/client'
+import { expect, it, vi } from 'vitest'
+
+const state = vi.hoisted(() => ({ navigate: vi.fn(), api: true, photo: null as string | null, language: 'en' }))
+vi.mock('../../../shared/auth/web-session', () => ({ apiMode: () => state.api }))
+vi.mock('react-router-dom', () => ({ useNavigate: () => state.navigate }))
+vi.mock('../../../frontend/supervisor/src/i18n/i18nContext', () => ({ useI18n: () => ({ t: (k: string) => k, tp: (k: string) => k, language: state.language }) }))
+vi.mock('../../../frontend/supervisor/src/state/supervisor/accountContext', () => ({ useAccount: () => ({ profile: { name: 'Supervisor', photo: state.photo } }), profileInitial: () => 'S' }))
+vi.mock('../../../frontend/supervisor/src/state/supervisor/notificationsContext', () => ({ useNotifications: () => ({ unreadCount: 2 }) }))
+vi.mock('../../../frontend/supervisor/src/state/supervisor/issuesStore', () => ({ useIssues: () => [[{ id: 'i1', title: 'Sensor issue' }]] }))
+vi.mock('../../../frontend/supervisor/src/state/storage', () => ({ readStored: (_key: string, fallback: unknown) => fallback }))
+vi.mock('../../../frontend/supervisor/src/data/supervisor/progressMockData', () => ({ progressProjects: [{ code: 'P1', name: 'Progress' }] }))
+vi.mock('../../../frontend/supervisor/src/data/supervisor/weeklyReportsMockData', () => ({ weeklyTeamReports: [{ id: 'r1', weekId: 'w1', team: { name: 'Team', projectName: 'Project' } }], reportWeeks: [{ id: 'w1', number: 1 }] }))
+vi.mock('../../../frontend/supervisor/src/data/supervisor/projectsMockData', () => ({ supervisedProjects: [{ name: 'Project', code: 'P1', team: 'Team' }] }))
+vi.mock('../../../frontend/supervisor/src/data/supervisor/studentsMockData', () => ({ supervisedStudents: [{ name: 'Sara', universityId: '100', project: 'Project' }] }))
+vi.mock('../../../shared/web/WorkshopMapViewer', () => ({ WorkshopMapViewer: ({ onClose }: { onClose: () => void }) => <button onClick={onClose}>Close map</button> }))
+vi.mock('../../../frontend/supervisor/src/components/supervisor/tasks/ActionDialog', () => ({ ActionDialog: ({ children, onClose }: { children: React.ReactNode; onClose: () => void }) => <div role="dialog"><button onClick={onClose}>Close dialog</button>{children}</div> }))
+import { SupervisorTopBar } from '../../../frontend/supervisor/src/components/supervisor/SupervisorTopBar'
+
+it('opens the authorized map and preserves existing supervisor navigation', async () => {
+  Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true }); state.api = true; state.navigate.mockClear()
+  const host = document.createElement('div'); document.body.appendChild(host); const root = createRoot(host)
+  await act(async () => root.render(<SupervisorTopBar />))
+  const click = async (selector: string) => { await act(async () => (host.querySelector(selector) as HTMLButtonElement).click()) }
+  await click('button[aria-label="Workshop map"]')
+  expect(host.textContent).toContain('Close map')
+  await act(async () => [...host.querySelectorAll('button')].find(b => b.textContent === 'Close map')!.click())
+  expect(host.textContent).not.toContain('Close map')
+  await click('button[aria-label="topbar.notifications"]')
+  expect(state.navigate).toHaveBeenCalledWith('/supervisor/notifications')
+  await click('button[aria-label="topbar.openProfile"]')
+  expect(state.navigate).toHaveBeenCalledWith('/supervisor/profile')
+  await click('.semester-pill')
+  await act(async () => host.querySelector<HTMLButtonElement>('.dialog-primary-button')!.click())
+  expect(state.navigate).toHaveBeenCalledWith('/supervisor/reports')
+  await act(async () => root.unmount()); host.remove()
+})
+
+it('supports search, an empty result and demo-mode notification access', async () => {
+  Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true }); state.api = false; state.navigate.mockClear()
+  const host = document.createElement('div'); document.body.appendChild(host); const root = createRoot(host)
+  await act(async () => root.render(<SupervisorTopBar />))
+  expect(host.querySelector('button[aria-label="Workshop map"]')).toBeNull()
+  expect(host.querySelector('button[aria-label="topbar.notificationsUnread"]')).toBeTruthy()
+  await act(async () => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true })))
+  expect(host.querySelector('[role="dialog"]')).toBeTruthy()
+  const inputs = host.querySelectorAll<HTMLInputElement>('input[type="search"]')
+  await act(async () => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(inputs[1], 'no-such-item'); inputs[1].dispatchEvent(new Event('input', { bubbles: true })) })
+  expect(host.querySelector('[role="status"]')).toBeTruthy()
+  await act(async () => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(inputs[1], 'projects'); inputs[1].dispatchEvent(new Event('input', { bubbles: true })) })
+  await act(async () => [...host.querySelectorAll('button')].find(b => b.textContent === 'nav.projects')!.click())
+  expect(state.navigate).toHaveBeenCalledWith('/supervisor/projects')
+  await act(async () => root.unmount()); host.remove()
+})
+
+it('supports keyboard search, photo avatars, and respects existing dialogs', async () => {
+  Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true }); state.api = true; state.photo = '/avatar.png'
+  const host = document.createElement('div'); document.body.appendChild(host); const root = createRoot(host)
+  await act(async () => root.render(<SupervisorTopBar />))
+  expect(host.querySelector('.avatar img')).toBeTruthy()
+  const openDialog = document.createElement('dialog'); openDialog.setAttribute('open', ''); document.body.appendChild(openDialog)
+  await act(async () => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', metaKey: true })))
+  expect(host.querySelector('[role="dialog"]')).toBeNull()
+  openDialog.remove()
+  const search = host.querySelector<HTMLInputElement>('input[type="search"]')!
+  await act(async () => search.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })))
+  expect(host.querySelector('[role="dialog"]')).toBeTruthy()
+  await act(async () => [...host.querySelectorAll('button')].find(button => button.textContent === 'Close dialog')!.click())
+  expect(host.querySelector('[role="dialog"]')).toBeNull()
+  await act(async () => root.unmount()); host.remove(); state.photo = null
+})

@@ -178,7 +178,7 @@ export class DepartmentImportService {
             ? await tx.$queryRaw<{ updatedAt: string }[]>`
             SELECT to_jsonb(updated_at)#>>'{}' AS "updatedAt" FROM labassist_student.projects WHERE id=${existing.id}::uuid`
             : [];
-          const saved = await this.groups.save(
+          await this.groups.save(
             head,
             {
               title: group.title ?? "",
@@ -186,17 +186,14 @@ export class DepartmentImportService {
               termId: input.termId,
               studentIds: group.studentIds.map(remap),
               supervisorIds: group.supervisorIds.map(remap),
+              studentSupervisors: Object.entries(group.studentSupervisors ?? {}).map(([studentId, supervisorId]) => ({studentId: remap(studentId), supervisorId: remap(supervisorId)})),
               confirmedTransfer: input.transfers,
             },
             existing?.id,
             latest?.updatedAt,
             tx,
           );
-          if (schema.ready)
-            for (const [student, supervisor] of Object.entries(group.studentSupervisors ?? {})) {
-              await tx.$executeRaw`UPDATE labassist_student.project_students SET supervisor_id=${remap(supervisor)}::uuid
-            WHERE project_id=${saved.id}::uuid AND student_id=${remap(student)}::uuid AND left_at IS NULL`;
-            }
+
         }
         return review;
       },

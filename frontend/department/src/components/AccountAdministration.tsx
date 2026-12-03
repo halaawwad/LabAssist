@@ -141,7 +141,7 @@ export function AccountAdministration({
             actions={
               <>
                 <button
-                  disabled={!admin.ready || admin.busy}
+                  disabled={readOnly || !admin.ready || admin.busy}
                   onClick={() => {
                     setEditing(a);
                     setDraft({ role: a.role as ProvisionInput["role"], fullName: a.fullName });

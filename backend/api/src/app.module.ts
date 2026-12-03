@@ -11,6 +11,10 @@ import { MarketModule } from "./market.controllers";
 import { ProjectWorkModule } from "./project-work/project-work.module";
 import { SuggestModule } from "./suggest/suggest.module";
 import { HealthController } from "./health/health.controller";
+import { WorkshopAttendanceModule } from "./workshop-attendance/workshop-attendance.module";
+import { NotificationsModule } from "./notifications/notifications.module";
+import { WorkshopTablesModule } from "./workshop-tables/workshop-tables.module";
+import { WorkshopAnnouncementsModule } from "./notifications/workshop-announcements";
 @Module({
   imports: [
     DatabaseModule,
@@ -22,6 +26,10 @@ import { HealthController } from "./health/health.controller";
     StaffMessagesModule,
     SuggestModule,
     ProjectFinanceModule,
+    WorkshopAttendanceModule,
+    NotificationsModule,
+    WorkshopTablesModule,
+    WorkshopAnnouncementsModule,
     ThrottlerModule.forRoot([{ ttl: 60000, limit: process.env.NODE_ENV === "test" ? 1000 : 60 }]),
   ],
   controllers: [HealthController],

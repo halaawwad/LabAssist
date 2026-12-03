@@ -12,8 +12,16 @@ target="${RUNNER_TEMP:?RUNNER_TEMP must be set}/labassist-$role"
 app="$target/frontend/$role"
 mkdir -p "$app" "$target/shared"
 cp -a "frontend/$role/." "$app/"
-# Copy the complete shared source tree so new API hooks remain available.
+# Copy all shared hooks and contracts, plus the workshop viewer's concrete dependencies.
 cp -a shared/. "$target/shared/"
+
+# The shared map viewer imports the realistic Workshop floor and its assets.
+if [ "$role" != workshop ]; then
+  mkdir -p "$target/frontend/workshop/src/"{api,assets,components}
+  cp frontend/workshop/src/api/workshopTables.ts "$target/frontend/workshop/src/api/"
+  cp frontend/workshop/src/components/{LiveWorkshopFloor,LiveTableDetails}.tsx "$target/frontend/workshop/src/components/"
+  cp frontend/workshop/src/assets/{workshop-room-clean,workshop-table-rect,workshop-table-round}.png "$target/frontend/workshop/src/assets/"
+fi
 
 # The shared login keeps the student illustration and department preview link.
 if [ "$role" != student ]; then

@@ -4,6 +4,7 @@ import floorPlan from '../assets/workshop-floor-plan.webp'
 import { floorSize, tableStatus, type TableStatus } from '../data/workshopTables'
 import { useI18n } from '../i18n/i18nContext'
 import { tableMatches } from './tableSearch'
+import { studentsOf, teamById } from '../data/teams'
 
 type WorkshopFloorProps = {
   query?: string
@@ -44,7 +45,10 @@ export function WorkshopFloor({ query = '', filter = 'all', onSelect }: Workshop
               onClick={() => onSelect(table.code)}
               aria-label={t('map.tableAria', { code: table.code, status: t(`map.status.${status}`) })}
             >
-              <span className="floor-code">{table.code}</span>
+              {table.teamIds.length > 0 && <>
+                <span className="floor-code live-group-labels">{table.teamIds.map(id => <span key={id}>{id}</span>)}</span>
+                <span className="live-table-details" role="tooltip">{table.teamIds.map(id => <span className="live-table-detail-group" key={id}><strong>{id} · {teamById.get(id)?.project}</strong>{studentsOf(id).map(student => <span key={student.id}>{student.name}</span>)}</span>)}</span>
+              </>}
               <span className={`floor-marker status-${status}`} aria-hidden="true" />
             </button>
           )

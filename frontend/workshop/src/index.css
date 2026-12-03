@@ -865,6 +865,101 @@ a {
   user-select: none;
 }
 
+.live-workshop-floor {
+  background: #c8c1b5;
+}
+
+.live-workshop-texture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.live-workshop-room {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+}
+
+.live-workshop-table img {
+  position: absolute;
+  width: 120%;
+  height: 150%;
+  object-fit: fill;
+  pointer-events: none;
+}
+
+.live-workshop-table img.portrait {
+  width: 240%;
+  height: 75%;
+  transform: rotate(90deg);
+}
+
+.live-workshop-table.is-round img {
+  width: 150%;
+  height: 150%;
+  object-fit: contain;
+}
+
+.live-workshop-table .floor-code,
+.live-workshop-table .floor-marker {
+  z-index: 1;
+}
+
+.live-workshop-table .floor-marker {
+  left: 90%;
+  top: 15%;
+  transform: translate(-50%, -50%);
+}
+
+.live-group-labels {
+  display: flex;
+  flex-direction: column;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.floor-table:hover,
+.floor-table:focus-visible {
+  z-index: 5;
+}
+
+.live-table-details {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  min-width: 12rem;
+  max-width: 18rem;
+  padding: .6rem .75rem;
+  border-radius: .65rem;
+  background: #fff;
+  color: #263a29;
+  box-shadow: 0 8px 24px #24392740;
+  text-align: start;
+  white-space: normal;
+  pointer-events: none;
+}
+
+.floor:has(.floor-table:hover),
+.floor:has(.floor-table:focus-visible) {
+  overflow: visible;
+}
+
+.floor-table:hover .live-table-details,
+.floor-table:focus-visible .live-table-details {
+  display: block;
+}
+
+.live-table-detail-group,
+.live-table-detail-group > span {
+  display: block;
+}
+
 .floor-table {
   position: absolute;
   display: grid;

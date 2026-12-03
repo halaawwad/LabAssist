@@ -24,13 +24,13 @@ export type DepartmentAccount = {
   profilePhotoUrl?: string;
 };
 export type DepartmentGroup = ProjectGroup & {
+  studentSupervisors?: { studentId: string; supervisorId: string | null }[];
   projectNumber?: string;
   code?: string;
   label?: string;
   name?: string;
   groupName?: string;
   termName?: string;
-  studentSupervisors?: Record<string, string>;
   updatedAt?: string;
 };
 export type AccountPolicy = "active" | "pending-drafts";
@@ -337,11 +337,12 @@ export function planImport(
       parsed.errors.push("Rows for one project must agree on project name.");
     if (!project.group.supervisorIds.includes(supervisor.id))
       project.group.supervisorIds.push(supervisor.id);
-    project.group.studentSupervisors = { ...project.group.studentSupervisors };
-    const previousSupervisor = project.group.studentSupervisors[student.id];
-    if (previousSupervisor && previousSupervisor !== supervisor.id)
+    const assignments = [...(project.group.studentSupervisors ?? [])];
+    const previousSupervisor = assignments.find((a) => a.studentId === student.id);
+    if (previousSupervisor && previousSupervisor.supervisorId !== supervisor.id)
       parsed.errors.push("Student has conflicting individual supervisors in this workbook.");
-    project.group.studentSupervisors[student.id] = supervisor.id;
+    if (!previousSupervisor) assignments.push({studentId: student.id, supervisorId: supervisor.id});
+    project.group.studentSupervisors = assignments;
     if (memberships.has(student.id) && memberships.get(student.id) !== number)
       parsed.errors.push("Student assigned to different projects in this workbook.");
     memberships.set(student.id, number);
