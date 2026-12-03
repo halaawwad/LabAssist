@@ -1,3 +1,4 @@
+import { displayPercent } from "../../../shared/project-work/percent";
 import { LiveBudgetSummary, LiveFinancePanel } from "./ProjectFinance";
 import { LiveTaskForm, NativeProjectIssue } from "./ProjectWorkForms";
 import { LiveProjectAnalysis } from "./ProjectAnalysis";
@@ -84,7 +85,7 @@ export function ReferenceProject({ initial = "Overview" }: { initial?: string })
             · {workspace.members.length} {copy("teammates", "زملاء")}
           </AppText>
           <AppText weight="bold">
-            {ltr(`${workspace.progress}%`)} {copy("overall progress", "التقدم الكلي")}
+            {ltr(`${displayPercent(workspace.progress)}%`)} {copy("overall progress", "التقدم الكلي")}
           </AppText>
           <AppText variant="caption" tone="muted">
             {workspace.completedCount} {copy("of", "من")} {workspace.taskCount}{" "}
@@ -94,7 +95,7 @@ export function ReferenceProject({ initial = "Overview" }: { initial?: string })
             <View
               style={{
                 height: 5,
-                width: `${workspace.progress}%`,
+                width: `${displayPercent(workspace.progress)}%`,
                 backgroundColor: "#8ba56d",
                 borderRadius: 4,
               }}

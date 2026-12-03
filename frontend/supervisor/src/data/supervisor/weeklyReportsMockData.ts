@@ -55,6 +55,7 @@ export type ReportTeam = {
 
 export type WeeklyTeamReport = {
   live?: boolean;
+  readOnly?: boolean;
   id: string;
   weekId: string;
   team: ReportTeam;

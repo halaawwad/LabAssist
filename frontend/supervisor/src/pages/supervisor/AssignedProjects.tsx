@@ -1,6 +1,12 @@
+import {
+  currentProjectTerm,
+  projectReadOnly,
+  semesterProjects,
+  supervisedTerms,
+} from "../../../../../shared/project-work/semesters";
 import projectIllustration from "../../assets/supervisor-project-robot.png";
 import { useState } from "react";
-import { Folder, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import { webClient } from "../../../../../shared/auth/web-session";
 import { useSupervisedProjects } from "../../../../../shared/project-work/useSupervisedProjects";
@@ -10,13 +16,13 @@ import { FeaturedProject } from "../../components/supervisor/projects/FeaturedPr
 import { OtherProjectsList } from "../../components/supervisor/projects/OtherProjectsList";
 import { ProjectOverviewCard } from "../../components/supervisor/projects/ProjectOverviewCard";
 import { UpcomingReviews } from "../../components/supervisor/projects/UpcomingReviews";
-import { ActionDialog } from "../../components/supervisor/tasks/ActionDialog";
+import { ProjectDetailsDialog } from "../../components/supervisor/projects/ProjectDetailsDialog";
 import type { SupervisedProject } from "../../data/supervisor/projectsMockData";
 
 export function AssignedProjects() {
   const client = webClient(import.meta.env);
   const {
-    projects: workspaces,
+    projects: allWorkspaces,
     loading,
     failed,
     reload,
@@ -26,6 +32,33 @@ export function AssignedProjects() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [selectedId, setSelectedId] = useState<string>();
   const [details, setDetails] = useState(false);
+  const linked = allWorkspaces.find((project) => project.id === searchParams.get("project"));
+  const selectedTerm = searchParams.get("term") ?? linked?.term.id ?? "current";
+  const workspaces = semesterProjects(allWorkspaces, selectedTerm);
+  const terms = supervisedTerms(allWorkspaces);
+  const currentName = terms
+    .filter((term) =>
+      allWorkspaces.some((project) => project.term.id === term.id && currentProjectTerm(project)),
+    )
+    .map((term) => term.name)
+    .join(" · ");
+  const termOptions = [
+    {
+      id: "current",
+      label: currentName || copy("Current semester", "الفصل الحالي"),
+      detail: copy("Current semester", "الفصل الحالي"),
+    },
+    ...terms.filter(term => !allWorkspaces.some(project => project.term.id===term.id && currentProjectTerm(project))).map((term) => ({
+      id: term.id,
+      label: term.name,
+      detail: allWorkspaces.some(
+        (project) => project.term.id === term.id && currentProjectTerm(project),
+      )
+        ? copy("Current semester", "الفصل الحالي")
+        : copy("Previous semester · Read only", "فصل سابق · للقراءة فقط"),
+    })),
+  ];
+
   // Only values derivable from the server are displayed. Unavailable historical
   // deltas, project photos and review schedules never fall back to demo records.
   const projects: SupervisedProject[] = workspaces.map((project) => {
@@ -57,12 +90,23 @@ export function AssignedProjects() {
     };
   });
   const featured =
-    projects.find((project) => (project.id ?? project.code) === (searchParams.get("project") ?? selectedId)) ??
-    projects[0];
+    projects.find(
+      (project) => (project.id ?? project.code) === (searchParams.get("project") ?? selectedId),
+    ) ?? projects[0];
   const workspace = featured ? workspaces[projects.indexOf(featured)] : undefined;
   return (
     <>
-      <SupervisorTopBar />
+      <SupervisorTopBar
+        semesterFilter={{
+          value: termOptions.some(option=>option.id===selectedTerm) ? selectedTerm : "current",
+          options: termOptions,
+          onChange: (id) => {
+            setSearchParams({ term: id }, { replace: true });
+            setSelectedId(undefined);
+            setDetails(false);
+          },
+        }}
+      />
       <div className="mp-layout">
         <section className="mp-main" aria-labelledby="my-projects-title">
           <header className="mp-heading">
@@ -93,14 +137,29 @@ export function AssignedProjects() {
             </p>
           )}
           {!loading && !failed && !featured && (
-            <p>{copy("No assigned projects this term.", "لا توجد مشاريع معيّنة لهذا الفصل.")}</p>
+            <p>
+              {copy(
+                "No assigned projects in the selected semester.",
+                "لا توجد مشاريع معيّنة في الفصل المحدد.",
+              )}
+            </p>
+          )}
+          {workspaces.length > 0 && workspaces.every((project) => projectReadOnly(project)) && (
+            <p className="mp-archive-notice" role="status">
+              {copy(
+                "Previous or completed projects · Read only. All records remain available.",
+                "مشاريع سابقة أو مكتملة · للقراءة فقط. جميع السجلات محفوظة.",
+              )}
+            </p>
           )}
           {featured && <FeaturedProject project={featured} onOpen={() => setDetails(true)} />}
           <OtherProjectsList
             projects={projects.filter((project) => project !== featured)}
             onSelect={(name, id) => {
               setSelectedId(id ?? projects.find((project) => project.name === name)?.id);
-              setSearchParams({}, { replace: true });
+              setSearchParams(selectedTerm === "current" ? {} : { term: selectedTerm }, {
+                replace: true,
+              });
             }}
           />
         </section>
@@ -110,41 +169,13 @@ export function AssignedProjects() {
         </aside>
       </div>
       {details && featured && workspace && (
-        <ActionDialog
-          title={featured.name}
-          description={`${featured.code} · ${featured.team ?? ""}`}
-          icon={Folder}
+        <ProjectDetailsDialog
+          project={workspace}
+          progress={featured.progress}
+          milestone={featured.nextMilestone}
+          dueOn={featured.milestoneDate}
           onClose={() => setDetails(false)}
-        >
-          <p>
-            {featured.progress}% · {workspace.status}
-          </p>
-          <p>{workspace.abstract}</p>
-          <p>
-            {copy("Next milestone", "المرحلة التالية")}: {featured.nextMilestone}
-          </p>
-          <p>
-            {copy("Due date", "تاريخ الاستحقاق")}: {featured.milestoneDate || "—"}
-          </p>
-          <p>
-            {copy("Students", "الطلاب")}:{" "}
-            {workspace.students.map((member) => member.name).join(" · ")}
-          </p>
-          <p>
-            {copy("Supervisors", "المشرفون")}:{" "}
-            {workspace.supervisors.map((member) => member.name).join(" · ")}
-          </p>
-          <p>
-            {t("dashboard.stats.issues.label")}: {featured.openIssues}
-          </p>
-          <ul>
-            {workspace.tasks.map((task) => (
-              <li key={task.id}>
-                {task.title} · {task.status}
-              </li>
-            ))}
-          </ul>
-        </ActionDialog>
+        />
       )}
     </>
   );

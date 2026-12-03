@@ -18,8 +18,8 @@ export class WeeklyReportsRepository {
   constructor(private readonly db: Database) {}
   async scope(actor: Actor, project: string) {
     const [row] = await this.db.$queryRaw<
-      { writable: boolean }[]
-    >`SELECT labassist_student.report_student_can_write(${actor.id}::uuid,p.id) AS writable FROM labassist_student.projects p WHERE p.id=${project}::uuid AND ((${actor.role}='STUDENT' AND labassist_student.team_member(${actor.id}::uuid,p.id)) OR (${actor.role}='SUPERVISOR' AND labassist_student.project_supervisor(${actor.id}::uuid,p.id)))`;
+      { writable: boolean; reviewable: boolean }[]
+    >`SELECT labassist_student.report_student_can_write(${actor.id}::uuid,p.id) AS writable, (p.status NOT IN ('COMPLETED','ARCHIVED') AND term.starts_on<=(now() AT TIME ZONE 'Asia/Hebron')::date AND (term.ends_on IS NULL OR term.ends_on>=(now() AT TIME ZONE 'Asia/Hebron')::date)) AS reviewable FROM labassist_student.projects p JOIN labassist_student.academic_terms term ON term.id=p.term_id WHERE p.id=${project}::uuid AND ((${actor.role}='STUDENT' AND labassist_student.team_member(${actor.id}::uuid,p.id)) OR (${actor.role}='SUPERVISOR' AND labassist_student.project_supervisor(${actor.id}::uuid,p.id)))`;
     return row;
   }
   periods(project: string) {
@@ -206,9 +206,21 @@ export class WeeklyReportsRepository {
     });
   }
   async review(actor: Actor, submission: string, key: string, body: string, decision: string) {
-    const [row] = await this.db.$queryRaw<
-      { id: string }[]
-    >`SELECT labassist_student.add_report_feedback(${actor.id}::uuid,${submission}::uuid,${key}::uuid,'REVIEW',${body},${decision}) AS id`;
-    return row;
+    return this.db.$transaction(async tx => {
+      const allowed = await tx.$queryRaw<{id:string}[]>`
+        SELECT p.id FROM labassist_student.report_submissions s
+        JOIN labassist_student.report_documents d ON d.id=s.document_id
+        JOIN labassist_student.projects p ON p.id=d.project_id
+        JOIN labassist_student.academic_terms term ON term.id=p.term_id
+        JOIN labassist_student.project_supervisors ps ON ps.project_id=p.id AND ps.supervisor_id=${actor.id}::uuid
+        WHERE s.id=${submission}::uuid AND p.status NOT IN ('COMPLETED','ARCHIVED')
+          AND term.starts_on<=(now() AT TIME ZONE 'Asia/Hebron')::date
+          AND (term.ends_on IS NULL OR term.ends_on>=(now() AT TIME ZONE 'Asia/Hebron')::date)
+        FOR SHARE OF p,term,ps
+      `;
+      if (!allowed.length) throw new ConflictException('Project reports are read-only or supervision changed.');
+      const [row] = await tx.$queryRaw<{id:string}[]>`SELECT labassist_student.add_report_feedback(${actor.id}::uuid,${submission}::uuid,${key}::uuid,'REVIEW',${body},${decision}) AS id`;
+      return row;
+    });
   }
 }

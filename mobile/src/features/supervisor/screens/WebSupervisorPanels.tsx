@@ -1,3 +1,4 @@
+import { displayPercent, displayPercentChange } from "../../../../../shared/project-work/percent";
 import { Disclosure } from "@/components/Disclosure";
 import { TouchTarget as Pressable } from "@/components/TouchTarget";
 import { useState } from "react";
@@ -178,6 +179,7 @@ export function WebSupervisorPanels({
           </AppText>
           <Panel>
             <Image source={p.image as unknown as number} style={s.heroImage} />
+            <AppText variant="heading">{p.name}</AppText>
             <Badge text={p.status} />
             <AppText tone="muted">
               {p.code} · {p.team} · {p.students} {tx("students", "طلاب")}
@@ -185,7 +187,7 @@ export function WebSupervisorPanels({
             <Ring value={p.progress} />
             <View style={kit.wrap}>
               <Badge
-                text={`${p.weeklyChange === null ? "—" : ltr(`${p.weeklyChange >= 0 ? "+" : ""}${p.weeklyChange}%`)} ${tx("this week", "هذا الأسبوع")}`}
+                text={`${p.weeklyChange === null ? "—" : ltr(`${p.weeklyChange >= 0 ? "+" : ""}${displayPercentChange(p.weeklyChange)}%`)} ${tx("this week", "هذا الأسبوع")}`}
               />
               <Badge text={`${p.openIssues} ${tx("open issues", "مشكلات مفتوحة")}`} />
             </View>
@@ -213,7 +215,7 @@ export function WebSupervisorPanels({
                       </AppText>
                       <Badge text={item.status} />
                     </View>
-                    <AppText weight="bold">{item.progress}%</AppText>
+                    <AppText weight="bold">{displayPercent(item.progress)}%</AppText>
                   </Pressable>
                 ),
             )}
@@ -323,10 +325,10 @@ export function WebSupervisorPanels({
               </View>
               <AppText weight="semibold">{u.project}</AppText>
               <View style={s.progressTrack}>
-                <View style={[s.progressFill, { width: `${u.progress}%` }]} />
+                <View style={[s.progressFill, { width: `${displayPercent(u.progress)}%` }]} />
               </View>
               <AppText>
-                {ltr(`${u.progress}%`)} {tx("progress", "تقدم")}
+                {ltr(`${displayPercent(u.progress)}%`)} {tx("progress", "تقدم")}
               </AppText>
               <View style={kit.wrap}>
                 <Badge text={u.attendance === "present" ? "Present" : "Absent"} />
@@ -371,7 +373,7 @@ export function WebSupervisorPanels({
             </AppText>
             <Ring value={overall} />
             <AppText tone="primary">
-              {ltr(`${change >= 0 ? "+" : ""}${change}%`)} {tx("this week", "هذا الأسبوع")}
+              {ltr(`${change >= 0 ? "+" : ""}${displayPercentChange(change)}%`)} {tx("this week", "هذا الأسبوع")}
             </AppText>
           </Panel>
           <Panel title={tx("Progress overview", "نظرة عامة على التقدم")}>

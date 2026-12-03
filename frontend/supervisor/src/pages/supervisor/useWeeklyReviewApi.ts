@@ -1,3 +1,4 @@
+import { projectReadOnly } from "../../../../../shared/project-work/semesters";
 import { webClient } from "../../../../../shared/auth/web-session";
 import { useSupervisedWeekly } from "../../../../../shared/reports/useSupervisedWeekly";
 import type {
@@ -77,6 +78,7 @@ export function useWeeklyReviewApi(active: boolean) {
       })),
       detectedIssues: [],
       live: true,
+      readOnly: projectReadOnly(entry.project),
     };
   });
   const today = new Date().toISOString().slice(0, 10);

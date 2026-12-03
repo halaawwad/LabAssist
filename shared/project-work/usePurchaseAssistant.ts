@@ -28,13 +28,15 @@ export function usePurchaseAssistant(finance: FinanceClient) {
     } catch (e) {
       if (epoch.current !== version) return;
       setError(
-        path === "transcribe" && e instanceof ApiError && e.status !== 429
+        path === "transcribe" && e instanceof ApiError && e.status === 400
           ? "Could not understand the recording. Check Arabic/English selection, record again or type. / لم نفهم التسجيل؛ تأكدي من اختيار اللغة أو اكتبي النص."
           : e instanceof ApiError && e.status === 429
             ? "AI rate/quota limit reached. Wait briefly, then retry or enter manually. / وصلنا حد الطلبات؛ انتظري قليلًا ثم أعيدي المحاولة."
-            : e instanceof ApiError && e.status === 503
+            : e instanceof ApiError && (e.status === 503 || e.status === 502)
               ? "AI temporarily unavailable. Retry later or enter manually. / خدمة الذكاء الاصطناعي غير متاحة مؤقتًا."
-              : "Could not analyse the purchase. Edit the text or enter manually. / تعذّر التحليل؛ عدّل النص أو أدخل يدويًا.",
+              : e instanceof ApiError && e.status === 0
+                ? "Connection unavailable. Check the connection and retry. / تعذّر الاتصال؛ تأكدي من الاتصال ثم أعيدي المحاولة."
+                : "Could not analyse the purchase. Edit the text or enter manually. / تعذّر التحليل؛ عدّل النص أو أدخل يدويًا.",
       );
     } finally {
       active.current = false;

@@ -1,3 +1,4 @@
+import { WeeklyReportsRepository } from "../../src/reports/repositories/weekly-reports.repository";
 import { Prisma } from "@prisma/client";
 import { WeeklyReportsService } from "../../src/reports/services/weekly-reports.service";
 import { Actor } from "../../src/common/security/identity";
@@ -91,8 +92,13 @@ describe("Weekly API failure boundaries", () => {
       service.save(student, "p", "doc", { expectedRevision: 0, content: {} as any }),
     ).rejects.toBe(failure);
   });
+  it('blocks archived review writes before invoking feedback storage',async()=>{
+    repository.scope.mockResolvedValue({writable:false,reviewable:false});
+    await expect(service.review(sup,'p','doc','submission',{requestKey:'key',body:'Review',decision:'REVIEWED'})).rejects.toMatchObject({status:409});
+    expect(repository.review).not.toHaveBeenCalled();
+  });
 });
-import { WeeklyReportsRepository } from "../../src/reports/repositories/weekly-reports.repository";
+
 it("losing membership before the write lock fails closed without running the mutation", async () => {
   const tx = { $queryRaw: jest.fn().mockResolvedValue([]) };
   const database = { $transaction: async (action: any) => action(tx) };
@@ -218,4 +224,12 @@ describe("Report attachment validation and storage failures", () => {
       mime: "text/plain",
     });
   });
+
+});
+
+it('rechecks read-only state atomically before storing supervisor feedback',async()=>{
+ const query=jest.fn().mockResolvedValue([]);
+ const repository=new WeeklyReportsRepository({$transaction:(fn:any)=>fn({$queryRaw:query})} as any);
+ await expect(repository.review(sup,'submission','key','Review','REVIEWED')).rejects.toMatchObject({status:409});
+ expect(query).toHaveBeenCalledTimes(1);
 });

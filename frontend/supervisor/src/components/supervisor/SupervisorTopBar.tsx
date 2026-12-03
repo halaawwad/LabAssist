@@ -16,7 +16,15 @@ import { readStored } from "../../state/storage";
 import { useIssues } from "../../state/supervisor/issuesStore";
 import "./interactions.css";
 
-export function SupervisorTopBar() {
+export function SupervisorTopBar({
+  semesterFilter,
+}: {
+  semesterFilter?: {
+    value: string;
+    options: { id: string; label: string; detail?: string }[];
+    onChange: (id: string) => void;
+  };
+} = {}) {
   const { t, tp, language } = useI18n();
   const real = apiMode(import.meta.env);
   const client = webClient(import.meta.env);
@@ -156,7 +164,13 @@ export function SupervisorTopBar() {
           onClick={() => setOpen("semester")}
         >
           <CalendarDays size={21} />
-          <span>{real ? (live.projects[0]?.term.name ?? "—") : t("topbar.semester")}</span>
+          <span>
+            {semesterFilter
+              ? semesterFilter.options.find((option) => option.id === semesterFilter.value)?.label
+              : real
+                ? (live.projects[0]?.term.name ?? "—")
+                : t("topbar.semester")}
+          </span>
           <ChevronDown size={18} />
         </button>
       </div>
@@ -200,21 +214,49 @@ export function SupervisorTopBar() {
       )}
       {open === "semester" && (
         <ActionDialog
-          title={l.semester}
-          description={l.semesterInfo}
+          title={semesterFilter ? (language === "ar" ? "الفصل الدراسي" : "Semester") : l.semester}
+          description={
+            semesterFilter
+              ? language === "ar"
+                ? "اختاري الفصل لعرض مشاريعه. الفصول السابقة للقراءة فقط."
+                : "Choose a semester to view its projects. Previous semesters are read only."
+              : l.semesterInfo
+          }
           icon={CalendarDays}
           onClose={() => setOpen(null)}
         >
-          <button
-            className="dialog-primary-button"
-            type="button"
-            onClick={() => {
-              setOpen(null);
-              navigate("/supervisor/reports");
-            }}
-          >
-            {l.reports}
-          </button>
+          {semesterFilter ? (
+            <div className="mp-semester-options">
+              {semesterFilter.options.map((option) => (
+                <button
+                  key={option.id}
+                  className="mp-semester-option"
+                  type="button"
+                  aria-pressed={option.id === semesterFilter.value}
+                  onClick={() => {
+                    semesterFilter.onChange(option.id);
+                    setOpen(null);
+                  }}
+                >
+                  <strong>{option.label}</strong>
+                  {option.detail && <small>{option.detail}</small>}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <>
+              <button
+                className="dialog-primary-button"
+                type="button"
+                onClick={() => {
+                  setOpen(null);
+                  navigate("/supervisor/reports");
+                }}
+              >
+                {l.reports}
+              </button>
+            </>
+          )}
         </ActionDialog>
       )}
     </>

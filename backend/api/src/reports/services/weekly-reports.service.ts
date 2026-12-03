@@ -138,6 +138,9 @@ export class WeeklyReportsService {
   ) {
     if (actor.role !== Role.SUPERVISOR)
       throw new ForbiddenException("Only an assigned supervisor may review reports.");
+    const scope = await this.reports.scope(actor, project);
+    if (!scope) throw new NotFoundException('Project reports not found.');
+    if (scope.reviewable === false) throw new ConflictException('Project reports are read-only.');
     await this.submission(actor, project, document, id);
     return this.change(() =>
       this.reports.review(actor, id, input.requestKey, input.body, input.decision),

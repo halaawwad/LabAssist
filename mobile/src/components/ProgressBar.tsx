@@ -1,3 +1,4 @@
+import { displayPercent } from "../../../shared/project-work/percent";
 import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 
 import { useLanguage } from "@/i18n";
@@ -12,7 +13,7 @@ export type ProgressBarProps = {
 /** The web .bar-track: fills from the start edge, so it grows right-to-left in Arabic. */
 export function ProgressBar({ value, style }: ProgressBarProps) {
   const { isRTL } = useLanguage();
-  const percent = Math.min(100, Math.max(0, value));
+  const percent = displayPercent(value);
 
   return (
     <View

@@ -1,3 +1,11 @@
+import { useState } from "react";
+import {
+  currentProjectTerm,
+  projectReadOnly,
+  semesterProjects,
+  supervisedTerms,
+} from "../../../shared/project-work/semesters";
+import { Panel, SelectField } from "@/components/MobileKit";
 import { AppText, Button } from "@/components";
 import { kit, useCopy } from "@/components/MobileKit";
 import { authClient } from "@/features/auth/client";
@@ -9,7 +17,38 @@ import type { SupervisedProject } from "@/domain/webSupervisor/projectsMockData"
 export function SupervisedProjects() {
   const copy = useCopy();
   const { account } = useNativeSession();
-  const { projects, loading, failed, reload } = useSupervisedProjects(authClient, account?.id);
+  const {
+    projects: allProjects,
+    loading,
+    failed,
+    reload,
+  } = useSupervisedProjects(authClient, account?.id);
+  const [selection, setSelection] = useState({ owner: account?.id, term: "current" });
+  const selectedTerm = selection.owner === account?.id ? selection.term : "current";
+  const projects = semesterProjects(allProjects, selectedTerm);
+  const terms = supervisedTerms(allProjects);
+  const options = [
+    { id: "current", label: copy("Current semester", "الفصل الحالي") },
+    ...terms.filter(term=>!allProjects.some(project=>project.term.id===term.id && currentProjectTerm(project))).map((term) => ({
+      id: term.id,
+      label: term.name,
+      detail: allProjects.some(
+        (project) => project.term.id === term.id && currentProjectTerm(project),
+      )
+        ? copy("Current semester", "الفصل الحالي")
+        : copy("Previous semester · Read only", "فصل سابق · للقراءة فقط"),
+    })),
+  ];
+  const selector = (
+    <Panel>
+      <SelectField
+        label={copy("Semester", "الفصل الدراسي")}
+        value={selectedTerm}
+        options={options}
+        onChange={(term) => setSelection({ owner: account?.id, term })}
+      />
+    </Panel>
+  );
   if (loading) return <AppText>{copy("Loading projects…", "جارٍ تحميل المشاريع…")}</AppText>;
   if (failed)
     return (
@@ -22,9 +61,15 @@ export function SupervisedProjects() {
     );
   if (!projects.length)
     return (
-      <AppText>
-        {copy("No assigned projects this term.", "لا توجد مشاريع معيّنة لهذا الفصل.")}
-      </AppText>
+      <View style={kit.stack}>
+        {selector}
+        <AppText>
+          {copy(
+            "No assigned projects in the selected semester.",
+            "لا توجد مشاريع معيّنة في الفصل المحدد.",
+          )}
+        </AppText>
+      </View>
     );
   const cards: SupervisedProject[] = projects.map((project) => {
     const pending = project.tasks.filter((task) => task.status !== "DONE");
@@ -52,5 +97,18 @@ export function SupervisedProjects() {
       image: require("../../assets/web/supervisor-project-robot.png"),
     };
   });
-  return <WebSupervisorPanels page="projects" liveProjects={cards} />;
+  return (
+    <View style={kit.stack}>
+      {selector}
+      {projects.every((project) => projectReadOnly(project)) && (
+        <AppText accessibilityRole="status">
+          {copy(
+            "Previous or completed projects · Read only.",
+            "مشاريع سابقة أو مكتملة · للقراءة فقط.",
+          )}
+        </AppText>
+      )}
+      <WebSupervisorPanels key={selectedTerm} page="projects" liveProjects={cards} />
+    </View>
+  );
 }

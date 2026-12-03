@@ -1,3 +1,4 @@
+import { matchCatalogItem } from "./catalog-match";
 import {
   BadRequestException,
   ConflictException,
@@ -46,7 +47,7 @@ export class ProjectWorkService {
 
     const rows = await this.db.$queryRaw<{ workspace: ProjectWorkspace }[]>`
       WITH visible_project AS (
-        SELECT p.*, term.name AS term_name
+        SELECT p.*, term.name AS term_name, term.starts_on AS term_starts_on, term.ends_on AS term_ends_on
         FROM labassist_student.projects p
         JOIN labassist_student.academic_terms term ON term.id = p.term_id
         WHERE (
@@ -56,7 +57,7 @@ export class ProjectWorkService {
           p.id = ${projectId}::uuid
           OR (
             ${projectId}::uuid IS NULL AND (${actor.role} = 'STUDENT' OR ${allAssigned})
-            AND p.status <> 'ARCHIVED'
+            AND (${allAssigned} OR p.status <> 'ARCHIVED')
             AND (${allAssigned} OR (
               term.starts_on <= (now() AT TIME ZONE 'Asia/Hebron')::date
               AND (term.ends_on IS NULL OR term.ends_on >= (now() AT TIME ZONE 'Asia/Hebron')::date)
@@ -69,7 +70,8 @@ export class ProjectWorkService {
       SELECT jsonb_build_object(
         'id', p.id, 'projectNumber', p.project_number, 'name', p.name, 'subtitle', p.subtitle, 'abstract', p.abstract,
         'status', p.status, 'updatedAt', p.updated_at,
-        'term', jsonb_build_object('id', p.term_id, 'name', p.term_name),
+        'term', jsonb_build_object('id', p.term_id, 'name', p.term_name, 'startsOn', p.term_starts_on, 'endsOn', p.term_ends_on),
+        'readOnly', (p.status IN ('COMPLETED','ARCHIVED') OR p.term_starts_on>(now() AT TIME ZONE 'Asia/Hebron')::date OR (p.term_ends_on IS NOT NULL AND p.term_ends_on<(now() AT TIME ZONE 'Asia/Hebron')::date)),
         'students', COALESCE((
           SELECT jsonb_agg(jsonb_build_object('id', a.id, 'name', a.full_name,'universityNumber',a.university_number,'employeeNumber',a.employee_number) ORDER BY a.full_name, a.id)
           FROM labassist_student.project_students m
@@ -146,13 +148,12 @@ export class ProjectWorkService {
   }
 
   bom(actor: Actor, id: string) {
-    return this.bomAccess(
-      actor,
-      id,
-      false,
-      async (tx) =>
-        tx.$queryRaw`SELECT id, catalog_key AS "catalogKey", name, quantity_required AS quantity, revision, notes FROM labassist_student.project_bom_items WHERE project_id = ${id}::uuid AND is_needed ORDER BY created_at, id`,
-    );
+    return this.bomAccess(actor, id, false, async tx => {
+      const rows = await tx.$queryRaw<{ id: string; catalogKey: string | null; name: string; quantity: number; revision: number; notes: string }[]>`SELECT b.id, COALESCE(b.catalog_key, (SELECT min(c.key) FROM labassist_student.catalog_parts c WHERE c.active AND (lower(btrim(c.name_en))=lower(btrim(b.name)) OR lower(btrim(c.name_ar))=lower(btrim(b.name)) OR lower(c.key)=lower(btrim(b.name))) HAVING count(*)=1)) AS "catalogKey", b.name, b.quantity_required AS quantity, b.revision, b.notes FROM labassist_student.project_bom_items b WHERE b.project_id = ${id}::uuid AND b.is_needed ORDER BY b.created_at, b.id`;
+      if (rows.every(row => row.catalogKey)) return rows;
+      const candidates = await tx.catalog_parts.findMany({ where: { active: true }, select: { key: true, name_en: true, name_ar: true } });
+      return rows.map(row => ({ ...row, catalogKey: row.catalogKey ?? matchCatalogItem(row.name, candidates) }));
+    });
   }
   updateBomItem(actor: Actor, id: string, itemId: string, input: UpdateBomItemDto) {
     if ((input.quantity === undefined) === (input.remove !== true))
@@ -222,6 +223,12 @@ export class ProjectWorkService {
 
   createTask(actor: Actor, id: string, input: CreateProjectTaskDto) {
     return this.write(actor, id, async (tx) => {
+      if (input.dueOn) {
+        const [deadline] = await tx.$queryRaw<{ valid: boolean }[]>`
+          SELECT ${input.dueOn}::date >= (now() AT TIME ZONE 'Asia/Hebron')::date AS valid
+        `;
+        if (!deadline.valid) throw new BadRequestException("Choose today or a future task deadline.");
+      }
       if (!(await this.lockMember(tx, id, input.assignedTo))) {
         throw new BadRequestException("Choose a student on your team.");
       }

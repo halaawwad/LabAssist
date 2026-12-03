@@ -418,4 +418,24 @@ describe("Sprint 3A weekly drafts", () => {
     }).expect(201);
     await download("sup").expect(200);
   });
+  it('keeps completed and past-semester reports readable but rejects new feedback and draft changes', async () => {
+    const {document:d}=await freshDraft(8);
+    const submission=(await call('post','/'+d.id+'/submissions','a',{expectedRevision:d.revision,requestKey:randomUUID(),note:'Archive check'}).expect(201)).body;
+    const [term]=await db.$queryRaw<{id:string}[]>`SELECT term_id AS id FROM labassist_student.projects WHERE id=${pid}::uuid`;
+    for(const ended of [false,true]) {
+      if(ended) await db.$executeRaw`UPDATE labassist_student.academic_terms SET starts_on=current_date-90,ends_on=current_date-1 WHERE id=${term.id}::uuid`;
+      else await db.$executeRaw`UPDATE labassist_student.projects SET status='COMPLETED' WHERE id=${pid}::uuid`;
+      try {
+        await call('get','/'+d.id,'sup').expect(200);
+        await call('get','/'+d.id+'/submissions/'+submission.id,'sup').expect(200);
+        await call('post','/'+d.id+'/submissions/'+submission.id+'/feedback','sup',{requestKey:randomUUID(),body:'Must not save',decision:'REVIEWED'}).expect(409);
+        await call('patch','/'+d.id,'a',{expectedRevision:d.revision,content}).expect(409);
+      } finally {
+        await db.$executeRaw`UPDATE labassist_student.projects SET status='IN_PROGRESS' WHERE id=${pid}::uuid`;
+        await db.$executeRaw`UPDATE labassist_student.academic_terms SET starts_on=current_date,ends_on=NULL WHERE id=${term.id}::uuid`;
+      }
+    }
+    const [count]=await db.$queryRaw<{n:number}[]>`SELECT count(*)::int n FROM labassist_student.report_feedback WHERE submission_id=${submission.id}::uuid`;
+    expect(count.n).toBe(0);
+  });
 });

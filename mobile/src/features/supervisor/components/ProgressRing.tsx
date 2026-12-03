@@ -1,3 +1,4 @@
+import { displayPercent } from "../../../../../shared/project-work/percent";
 import { StyleSheet, View } from "react-native";
 import Svg, { Circle, Defs, LinearGradient, Stop } from "react-native-svg";
 
@@ -19,7 +20,7 @@ type ProgressRingProps = {
 /** The web dashboard ring. It fills clockwise, or counter-clockwise in Arabic. */
 export function ProgressRing({ value, size = 112 }: ProgressRingProps) {
   const { t, isRTL } = useLanguage();
-  const percent = Math.min(100, Math.max(0, value));
+  const percent = displayPercent(value);
 
   return (
     <View
@@ -65,7 +66,7 @@ export function ProgressRing({ value, size = 112 }: ProgressRingProps) {
         ) : null}
       </Svg>
       <View style={styles.center} pointerEvents="none">
-        <AppText language="en" variant="heading" weight="bold" align="center">
+        <AppText language="en" variant="heading" weight="bold" align="center" numberOfLines={1} adjustsFontSizeToFit style={{ maxWidth: size * 0.7 }}>
           {`${percent}%`}
         </AppText>
       </View>

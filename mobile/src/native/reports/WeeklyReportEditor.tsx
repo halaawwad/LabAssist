@@ -1,3 +1,4 @@
+import { displayPercent, displayPercentChange } from "../../../../shared/project-work/percent";
 import type { LiveReportsData } from "./liveWeekly";
 import type { WeeklyVersionHint } from "../../../../shared/reports/useWeeklyReports";
 import type { Action } from "@/domain/workspace";
@@ -534,14 +535,14 @@ export function WeeklyReportEditor({
             ))}
         </View>
         <AppText weight="bold">
-          {Number.isFinite(percent) ? percent : 0}% ·{" "}
+          {displayPercent(percent)}% ·{" "}
           {t("Reported project progress", "تقدم المشروع المذكور")}
         </AppText>
         <AppText tone="muted">
           {previousPercent !== null
             ? t(
-                `${percent - previousPercent >= 0 ? "+" : ""}${percent - previousPercent} points since the previous submitted report.`,
-                `${percent - previousPercent >= 0 ? "+" : ""}${percent - previousPercent} نقطة منذ التقرير السابق المسلّم.`,
+                `${percent - previousPercent >= 0 ? "+" : ""}${displayPercentChange(percent - previousPercent)} points since the previous submitted report.`,
+                `${percent - previousPercent >= 0 ? "+" : ""}${displayPercentChange(percent - previousPercent)} نقطة منذ التقرير السابق المسلّم.`,
               )
             : t(
                 "A weekly change will appear once a previous report is submitted.",

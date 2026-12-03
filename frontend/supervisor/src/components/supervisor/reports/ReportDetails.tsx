@@ -53,6 +53,7 @@ export function ReportDetailsModal({
 
   const submitFeedback = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (report.readOnly) return;
     const text = draft.trim();
     if (!text) return;
     if ((await onSendFeedback(text)) !== false) setDraft("");
@@ -243,6 +244,7 @@ export function ReportDetailsModal({
           <form onSubmit={submitFeedback}>
             <textarea
               rows={2}
+              disabled={report.readOnly}
               value={draft}
               maxLength={600}
               placeholder={t("reports.details.feedbackPlaceholder")}
@@ -252,7 +254,7 @@ export function ReportDetailsModal({
             <button
               className="reports-primary-button is-small"
               type="submit"
-              disabled={!draft.trim()}
+              disabled={report.readOnly || !draft.trim()}
             >
               <Send size={16} aria-hidden="true" />
               {t("reports.details.sendFeedback")}
@@ -264,7 +266,7 @@ export function ReportDetailsModal({
           <button
             className="reports-primary-button"
             type="button"
-            disabled={report.status === "reviewed"}
+            disabled={report.readOnly || report.status === "reviewed"}
             onClick={() => onSetStatus("reviewed")}
           >
             <CircleCheck size={18} aria-hidden="true" />
@@ -275,7 +277,7 @@ export function ReportDetailsModal({
           <button
             className="reports-secondary-button"
             type="button"
-            disabled={report.status === "revision"}
+            disabled={report.readOnly || report.status === "revision"}
             title={report.status === "revision" ? t("reports.status.revision") : undefined}
             onClick={() => onSetStatus("revision")}
           >

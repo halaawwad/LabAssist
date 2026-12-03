@@ -175,7 +175,7 @@ it("supervisor listing does not mark reports viewed; explicit open and feedback 
   const client = {
     account: { id: "sup" },
     authorizedRequest: vi.fn(async (path: string, method?: string) => {
-      if (path === "/projects/supervised") return [{ id: "p" }];
+      if (path === "/projects/supervised") return [{ id: "p", status: "IN_PROGRESS", term: { id:"term",name:"Current" } }];
       if (path.endsWith("/weekly-reports"))
         return { periods: [period], documents: [{ ...doc, submissions: [submission] }] };
       if (method === "POST") return { id: "feedback" };
@@ -207,4 +207,16 @@ it("renders safely before project/session loading completes without requesting p
     expect(await result.current.save("2026-11-30", content)).toBe(false);
   });
   expect(client.authorizedRequest).not.toHaveBeenCalled();
+});
+
+it('archived supervisor reports remain readable but cannot post feedback',async()=>{
+ const client={authorizedRequest:vi.fn(async(path:string)=>{
+   if(path==='/projects/supervised')return [{id:'p',status:'COMPLETED',readOnly:true,term:{id:'old',name:'Old'}}];
+   return {periods:[period],documents:[{...doc,submissions:[{id:'archive-sub',versionId:'v',state:'SUBMITTED',submittedAt:'now',isLate:false,firstViewedAt:null}]}]};
+ })};
+ const {result}=renderHook(()=>useSupervisedWeekly(client as never,'sup'));
+ await waitFor(()=>expect(result.current.entries).toHaveLength(1));
+ await act(async()=>expect(await result.current.review('archive-sub','Cannot save','REVIEWED')).toBe(false));
+ expect(client.authorizedRequest).toHaveBeenCalledTimes(2);
+ expect(result.current.error).toContain('read only');
 });

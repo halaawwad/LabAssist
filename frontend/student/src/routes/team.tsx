@@ -1,3 +1,4 @@
+import { projectToday, validTaskDeadline } from "../../../../shared/project-work/task-dates";
 import { ProjectWorkspaceStatus } from "@/components/ProjectWorkspaceStatus";
 import { TeamPersonalProgress } from "@/components/TeamPersonalProgress";
 import { TeamConnectionVisual } from "@/components/TeamConnectionVisual";
@@ -523,6 +524,7 @@ function TeamPage() {
                   <input
                     id="team-task-due"
                     type="date"
+                    min={projectToday()}
                     value={due}
                     onChange={(e) => setDue(e.target.value)}
                     required
@@ -533,7 +535,7 @@ function TeamPage() {
                 <Button type="button" variant="secondary" onClick={() => setModal(null)}>
                   Cancel
                 </Button>
-                <Button type="submit" disabled={workspace.saving || !title.trim()}>
+                <Button type="submit" disabled={workspace.saving || !title.trim() || !validTaskDeadline(due)}>
                   Add Task
                 </Button>
               </div>

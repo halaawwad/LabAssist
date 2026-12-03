@@ -38,7 +38,8 @@ export type ProjectWorkspace = {
   abstract: string;
   status: "DRAFT" | "IN_PROGRESS" | "ON_HOLD" | "COMPLETED" | "ARCHIVED";
   updatedAt: string;
-  term: { id: string; name: string };
+  term: { id: string; name: string; startsOn?: string; endsOn?: string | null };
+  readOnly?: boolean;
   students: ProjectMember[];
   supervisors: ProjectMember[];
   activity?: {
@@ -67,6 +68,8 @@ export type ProjectGroupRecord = {
 };
 
 export type ProjectGroupList = {
+  terms?: {id:string;name:string;startsOn:string;endsOn:string|null;readOnly:boolean}[];
+  roster?: {termId:string;accountId:string;leftAt:string|null}[];
   groups: ProjectGroupRecord[];
   openTerms: { id: string; name: string }[];
 };

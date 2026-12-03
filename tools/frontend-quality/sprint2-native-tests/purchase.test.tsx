@@ -281,3 +281,20 @@ it("unmount while preparation is pending restores the audio mode", async () => {
   expect(audio.recorder.record).not.toHaveBeenCalled();
   expect(audio.mode).toHaveBeenLastCalledWith({ allowsRecording: false });
 });
+
+it.each(['audio/mp4', 'audio/ogg'])('Expo Web preserves %s recording format and can record again after service failure', async (mime) => {
+  Platform.OS = 'web';
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ blob: async () => new Blob(['audio'], { type: mime }) }));
+  vi.stubGlobal('URL', Object.assign(class {}, { revokeObjectURL: vi.fn() }));
+  const { ApiError } = await import('../../../shared/auth/session-client');
+  finance.assistantRequest.mockRejectedValueOnce(new ApiError(503)).mockResolvedValue({ transcript: 'Bought two resistors' });
+  mount();
+  for (let attempt = 0; attempt < 2; attempt++) {
+    fireEvent.click(screen.getByText('Record purchase'));
+    await screen.findByText('Stop recording');
+    fireEvent.click(screen.getByText('Stop recording'));
+    await waitFor(() => expect(screen.getByText('Record purchase')).toBeEnabled());
+  }
+  expect(finance.assistantRequest).toHaveBeenLastCalledWith('transcribe', { content: expect.any(String), format: mime.split('/')[1], language: 'ar' });
+  await waitFor(() => expect(screen.getByLabelText('Purchase speech text')).toHaveValue('Bought two resistors'));
+});

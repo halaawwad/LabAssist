@@ -32,7 +32,7 @@ export class ProjectFinanceService {
         if (write) await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${"finance:" + id}))`;
         const [member] = await tx.$queryRaw<
           { read_only: boolean }[]
-        >`SELECT (p.status='ARCHIVED' OR t.starts_on>(now() AT TIME ZONE 'Asia/Hebron')::date OR (t.ends_on<(now() AT TIME ZONE 'Asia/Hebron')::date AND (e.incomplete_until IS NULL OR e.incomplete_until<now()))) AS read_only FROM labassist_student.project_students m JOIN labassist_student.projects p ON p.id=m.project_id JOIN labassist_student.academic_terms t ON t.id=p.term_id JOIN labassist_student.student_enrollments e ON e.student_id=m.student_id AND e.term_id=m.term_id WHERE m.project_id=${id}::uuid AND m.student_id=${actor.id}::uuid AND m.left_at IS NULL FOR SHARE OF m`;
+        >`SELECT (p.status IN ('COMPLETED','ARCHIVED') OR t.starts_on>(now() AT TIME ZONE 'Asia/Hebron')::date OR (t.ends_on<(now() AT TIME ZONE 'Asia/Hebron')::date AND (e.incomplete_until IS NULL OR e.incomplete_until<now()))) AS read_only FROM labassist_student.project_students m JOIN labassist_student.projects p ON p.id=m.project_id JOIN labassist_student.academic_terms t ON t.id=p.term_id JOIN labassist_student.student_enrollments e ON e.student_id=m.student_id AND e.term_id=m.term_id WHERE m.project_id=${id}::uuid AND m.student_id=${actor.id}::uuid AND m.left_at IS NULL FOR SHARE OF m`;
         if (!member) throw new NotFoundException("Project finances not found.");
         if (write && member.read_only) throw new ForbiddenException("This project is read-only.");
         return action(tx, !!member.read_only);

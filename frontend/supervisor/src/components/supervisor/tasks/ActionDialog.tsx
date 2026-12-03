@@ -5,6 +5,7 @@ import { useI18n } from '../../../i18n/i18nContext'
 import { interactionLabels } from '../interactionLabels'
 
 type ActionDialogProps = {
+  className?: string
   title: string
   description: string
   icon: LucideIcon
@@ -17,6 +18,7 @@ type ActionDialogProps = {
 
 /** Modal window used by the Quick Actions. Closes with Esc, the X button or a click outside. */
 export function ActionDialog({
+  className,
   title,
   description,
   icon: Icon,
@@ -86,7 +88,7 @@ export function ActionDialog({
 
   return (
     <dialog
-      className="action-dialog"
+      className={["action-dialog", className].filter(Boolean).join(" ")}
       ref={dialogRef}
       aria-labelledby={titleId}
       onClose={onClose}

@@ -1,3 +1,4 @@
+import { projectReadOnly } from "../project-work/semesters";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { type SessionClient, ApiError } from "../auth/session-client";
 import type { ProjectWorkspace } from "../contracts/project-work";
@@ -119,6 +120,7 @@ export function useSupervisedWeekly(client: SessionClient | null, accountId: str
   async function review(id: string, body: string, decision: "REVIEWED" | "NEEDS_CHANGES") {
     const entry = current?.entries.find((e) => e.id === id);
     if (!entry || !client || lock.current || !body.trim()) return false;
+    if (projectReadOnly(entry.project)) { setError("Previous or completed project: read only."); return false; }
     lock.current = true;
     setBusy(true);
     const identity = JSON.stringify({ id, body, decision });
