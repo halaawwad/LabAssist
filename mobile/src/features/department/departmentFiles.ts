@@ -43,7 +43,9 @@ export async function pickDepartmentWorkbook() {
   return { name: asset.name, workbook };
 }
 export async function shareDepartmentTemplate() {
-  const bytes = createTemplateBytes();
+  return shareDepartmentWorkbook(createTemplateBytes(), "labassist-blank-import-template.xlsx");
+}
+export async function shareDepartmentWorkbook(bytes:Uint8Array,filename:string) {
   if (Platform.OS === "web") {
     const url = URL.createObjectURL(
       new Blob([new Uint8Array(bytes)], {
@@ -52,14 +54,14 @@ export async function shareDepartmentTemplate() {
     );
     const link = document.createElement("a");
     link.href = url;
-    link.download = "labassist-department-template.xlsx";
+    link.download = filename;
     document.body.append(link);
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     return;
   }
-  const file = new File(Paths.cache, "labassist-department-template.xlsx");
+  const file = new File(Paths.cache, filename);
   file.create({ overwrite: true });
   file.write(bytes);
   if (!(await Sharing.isAvailableAsync()))

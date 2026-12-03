@@ -14,12 +14,14 @@ export function DepartmentGroups({
   onCreateAccount,
   openTerms,
   saving = false,
+  availableIds,
 }: {
   accounts: DepartmentAccount[];
   groups: DepartmentGroup[];
   onSave: (group: DepartmentGroup, confirmedTransfer: boolean) => boolean | Promise<boolean>;
   openTerms?: { id: string; name: string }[];
   saving?: boolean;
+  availableIds?:string[];
   onCreateAccount: (role: "Student" | "Supervisor") => void;
 }) {
   const [draft, setDraft] = useState<DepartmentGroup | null>(null);
@@ -259,7 +261,7 @@ export function DepartmentGroups({
                   {accounts
                     .filter(
                       (a) =>
-                        a.role === role &&
+                        a.role === role && (availableIds===undefined || availableIds.includes(a.id) || draft[role === "Student" ? "studentIds" : "supervisorIds"].includes(a.id)) &&
                         (eligibleForGroup(a, draft) ||
                           draft[role === "Student" ? "studentIds" : "supervisorIds"].includes(
                             a.id,

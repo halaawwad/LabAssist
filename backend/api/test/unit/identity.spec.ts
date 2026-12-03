@@ -54,3 +54,6 @@ describe("Account identity rules", () => {
       identity({ role: Role.DEPARTMENT_HEAD, fullName: "Other", email: "head@najah.edu" }),
     ).toThrow());
 });
+
+import {AccountResponseDto} from '../../src/common/dto/account-response.dto';
+describe('account identity provenance response',()=>{it.each([true,false])('preserves explicit demo identity flag %s without leaking private fields',demo_identity=>{const result=AccountResponseDto.from({id:'id',role:'STUDENT',full_name:'Student',email:'student@example.test',university_number:'12345678',status:'ACTIVE',demo_identity,password_hash:'private',seed_key:'private'});expect(result.demoIdentity).toBe(demo_identity);expect(result).not.toHaveProperty('password_hash');expect(result).not.toHaveProperty('seed_key');});it('keeps old authentication responses compatible when provenance is not selected',()=>{expect(JSON.parse(JSON.stringify(AccountResponseDto.from({id:'id'})))).not.toHaveProperty('demoIdentity');});});

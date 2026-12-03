@@ -12,12 +12,14 @@ export function AccountAdministration({
   onDelete,
   groups = [],
   termId,
+  accountIds,readOnly=false,onChanged,onAddToTerm,onRemoveFromTerm,
 }: {
   onAccounts: (rows: Account[]) => void;
   onMessage?: (id: string) => void;
   onDelete?: (account: DepartmentAccount) => void;
   groups?: DepartmentGroup[];
   termId?: string;
+  accountIds?: string[]; readOnly?: boolean; onChanged?:()=>void|Promise<void>; onAddToTerm?:(id:string)=>Promise<void>; onRemoveFromTerm?:(id:string)=>Promise<void>;
 }) {
   const admin = useAccountAdmin(webClient(import.meta.env));
   useEffect(() => {
@@ -26,6 +28,8 @@ export function AccountAdministration({
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("all");
   const [draft, setDraft] = useState<ProvisionInput | null>(null);
+  const [existing,setExisting]=useState("");
+  const [membershipError,setMembershipError]=useState("");
   const [editing, setEditing] = useState<Account | null>(null);
   const roles = {
     STUDENT: "Student",
@@ -37,6 +41,7 @@ export function AccountAdministration({
     name: a.fullName,
     email: a.email,
     number: a.universityNumber ?? a.employeeNumber ?? "",
+    demoIdentity: a.demoIdentity,
     role:
       a.role === "STUDENT"
         ? "Student"
@@ -52,31 +57,32 @@ export function AccountAdministration({
   }));
   const filtered = admin.accounts.filter(
     (a) =>
-      (filter === "all" || a.role === filter) &&
+      (!accountIds || accountIds.includes(a.id)) && (filter === "all" || a.role === filter) &&
       `${a.fullName} ${a.email} ${a.universityNumber ?? a.employeeNumber}`
         .toLowerCase()
         .includes(query.toLowerCase()),
   );
   async function save(event: React.FormEvent) {
     event.preventDefault();
-    if (!draft) return;
+    if (!draft || readOnly) return;
     const ok = editing
       ? await admin.rename(editing.id, draft.fullName.trim())
-      : await admin.create(draft);
+      : await admin.create({...draft,termId});
     if (ok) {
+      await onChanged?.();
       setDraft(null);
       setEditing(null);
     }
   }
   return (
-    <section className="dept-panel">
+    <section className="dept-panel dept-account-administration">
       <div className="dept-toolbar">
         <h2>
           Manage accounts <small>{admin.accounts.length}</small>
         </h2>
         <button
           className="dept-primary"
-          disabled={!admin.ready || admin.busy}
+          disabled={readOnly || !admin.ready || admin.busy}
           onClick={() => {
             setEditing(null);
             setDraft({ role: "STUDENT", fullName: "" });
@@ -88,6 +94,9 @@ export function AccountAdministration({
           Refresh accounts
         </button>
       </div>
+      {readOnly && <p className="dept-notice">Previous semester · Read only. Accounts and group history are preserved.</p>}
+      {!readOnly && onAddToTerm && <div className="dept-toolbar"><label>Existing account<select aria-label="Existing account for semester" value={existing} onChange={e=>setExisting(e.target.value)}><option value="">Select an existing account</option>{admin.accounts.filter(a=>!accountIds?.includes(a.id)).map(a=><option key={a.id} value={a.id}>{a.fullName} · {a.universityNumber??a.employeeNumber}</option>)}</select></label><button className="dept-secondary" disabled={!existing||admin.busy} onClick={async()=>{try{setMembershipError('');await onAddToTerm(existing);setExisting('');}catch(error){setMembershipError(error instanceof Error?error.message:'Could not add account to semester.')}}}>Add to semester</button></div>}
+      {membershipError && <p role="alert" className="dept-error">{membershipError}</p>}
       {admin.error && (
         <p role="alert" className="dept-error">
           {admin.error}
@@ -111,7 +120,7 @@ export function AccountAdministration({
           </button>
         ))}
       </div>
-      <label>
+      <label className="dept-account-search">
         Search accounts
         <input
           aria-label="Search accounts"
@@ -144,16 +153,16 @@ export function AccountAdministration({
                   <MessageCircle size={15} /> Message
                 </button>
                 {a.status === "PENDING_ACTIVATION" && (
-                  <button disabled={admin.busy} onClick={() => void admin.invite(a.id)}>
+                  <button disabled={readOnly || admin.busy} onClick={() => void admin.invite(a.id)}>
                     Resend invitation
                   </button>
                 )}
                 <button
                   className="dept-danger"
-                  disabled={admin.busy || people.find((person) => person.id === a.id)?.linked}
-                  onClick={() => onDelete?.(people.find((person) => person.id === a.id)!)}
+                  disabled={readOnly || admin.busy || (!onRemoveFromTerm && people.find((person) => person.id === a.id)?.linked)}
+                  onClick={async()=>{if(onRemoveFromTerm){try{setMembershipError("");await onRemoveFromTerm(a.id);}catch(error){setMembershipError(error instanceof Error?error.message:"Could not remove semester membership.")}}else onDelete?.(people.find((person) => person.id === a.id)!);}}
                 >
-                  <Trash2 size={15} /> Delete
+                  <Trash2 size={15} /> {onRemoveFromTerm?"Remove from semester":"Delete"}
                 </button>
               </>
             }

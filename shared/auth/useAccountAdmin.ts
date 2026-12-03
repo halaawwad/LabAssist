@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { SessionClient, type Account, type ApiRole } from "./session-client";
 
 export type ProvisionInput = {
+  termId?: string;
   role: Exclude<ApiRole, "DEPARTMENT_HEAD">;
   fullName: string;
   email?: string;

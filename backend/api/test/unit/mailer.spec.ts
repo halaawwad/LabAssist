@@ -8,6 +8,7 @@ describe("mail recipient restriction", () => {
     else process.env.SMTP_RECIPIENT_ALLOWLIST = previous;
     jest.resetAllMocks();
   });
+  it.each(['student@stu.najah.edu','doctor@najah.edu'])('blocks every recipient when delivery allowlist is empty: %s',async email=>{process.env.SMTP_RECIPIENT_ALLOWLIST='';await expect(new Mailer().send(email,'http://localhost/activate')).rejects.toThrow('Recipient not enabled');expect(createTransport).not.toHaveBeenCalled();});
   it("blocks a recipient outside the configured list before opening SMTP", async () => {
     process.env.SMTP_RECIPIENT_ALLOWLIST = "allowed@stu.najah.edu";
     await expect(

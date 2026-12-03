@@ -4,6 +4,7 @@ import { effectiveAccountStatus, type AccountStatus } from "../../../../shared/w
 export type DepartmentPerson = {
   name: string;
   number?: string;
+  demoIdentity?: boolean;
   email?: string;
   active?: boolean;
   invited?: boolean;
@@ -43,12 +44,13 @@ export function DepartmentAccountStatus({ person }: { person: DepartmentPerson }
       : undefined);
   const labels = {
     ACTIVE: "Active",
-    PENDING_ACTIVATION: "Pending",
+    PENDING_ACTIVATION: "Login not activated",
     DISABLED: "Disabled",
     REFERENCE_ONLY: "Reference only",
   };
   return (
     <span
+      title={status === "PENDING_ACTIVATION" ? "Account login has not been activated. Semester editing permissions are separate." : undefined}
       className={`dept-status ${status === "DISABLED" ? "off" : status !== "ACTIVE" ? "reference" : ""}`}
     >
       {status ? labels[status] : "Status unavailable"}

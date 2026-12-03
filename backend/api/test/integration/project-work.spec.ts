@@ -143,6 +143,34 @@ describe("Sprint 2A project workspace", () => {
     if (app) await app.close();
   });
 
+  it("manages semester membership without deleting accounts or historical enrollment", async () => {
+    const route=groupPath+'/terms/'+termId+'/people/'+spareId;
+    const head=()=>({Authorization:'Bearer '+tokens.head});
+    await request(app.getHttpServer()).post(route).expect(401);
+    await request(app.getHttpServer()).post(route).set('Authorization','Bearer '+tokens.member).expect(403);
+    await request(app.getHttpServer()).post(route).set(head()).expect(201);
+    await request(app.getHttpServer()).post(route).set(head()).expect(201);
+    const db=app.get(Database);
+    const enrollment=await db.$queryRawUnsafe('SELECT student_id FROM labassist_student.student_enrollments WHERE student_id=$1::uuid AND term_id=$2::uuid',spareId,termId);
+    expect(enrollment).toHaveLength(1);
+    await request(app.getHttpServer()).delete(route).set(head()).expect(200);
+    await request(app.getHttpServer()).delete(route).set(head()).expect(200);
+    const roster=await request(app.getHttpServer()).get(groupPath).set(head()).expect(200);
+    expect(roster.body.roster).toContainEqual(expect.objectContaining({termId,accountId:spareId,leftAt:expect.any(String)}));
+    expect(roster.body.terms).toContainEqual(expect.objectContaining({id:termId,readOnly:false}));
+    await request(app.getHttpServer()).post(route).set(head()).expect(201);
+    await request(app.getHttpServer()).delete(groupPath+'/terms/'+termId+'/people/'+teammateId).set(head()).expect(409);
+    await request(app.getHttpServer()).post(groupPath+'/terms/'+termId+'/people/'+randomUUID()).set(head()).expect(400);
+    await request(app.getHttpServer()).delete(groupPath+'/terms/'+termId+'/people/'+randomUUID()).set(head()).expect(404);
+    await db.$executeRawUnsafe('UPDATE labassist_student.academic_terms SET starts_on=current_date-60,ends_on=current_date-1 WHERE id=$1::uuid',termId);
+    try {
+      await request(app.getHttpServer()).post(route).set(head()).expect(400);
+      await request(app.getHttpServer()).delete(route).set(head()).expect(400);
+    } finally {
+      await db.$executeRawUnsafe('UPDATE labassist_student.academic_terms SET starts_on=current_date,ends_on=NULL WHERE id=$1::uuid',termId);
+    }
+  });
+
   it("keeps assigned historical projects visible to supervisors without selecting them as a current student project", async () => {
     const db = app.get(Database);
     await db.$executeRaw`UPDATE labassist_student.academic_terms SET starts_on=current_date-90,ends_on=current_date-30 WHERE id=${termId}::uuid`;
@@ -150,6 +178,8 @@ describe("Sprint 2A project workspace", () => {
       const assigned=await call("get","/supervised","advisor").expect(200);
       expect(assigned.body.map((p:{id:string})=>p.id)).toContain(projectId);
       expect(assigned.body).toHaveLength(1);
+      expect(assigned.body[0].readOnly).toBe(true);
+      expect(assigned.body[0].term.startsOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       await call("get","/mine","member").expect(404);
       await call("get","/"+projectId,"outsider").expect(404);
       await call("get","/supervised","member").expect(403);
@@ -206,7 +236,7 @@ describe("Sprint 2A project workspace", () => {
       assignedTo: teammateId,
       title: "Prototype",
       description: "",
-      dueOn: "2026-12-01",
+      dueOn: new Date(Date.now() + 86400000).toISOString().slice(0, 10),
     };
     await call("post", path, "member")
       .send({ ...task, assignedTo: outsiderId })
@@ -787,4 +817,27 @@ describe("Sprint 2A project workspace", () => {
       .set("Authorization", "Bearer " + tokens.head)
       .expect(404);
   });
+  it("rejects past or impossible task deadlines without persisting a task", async () => {
+    const path = "/" + projectId + "/tasks";
+    const db = app.get(Database);
+    const [{ today, yesterday, tomorrow }] = await db.$queryRaw<{ today: string; yesterday: string; tomorrow: string }[]>`
+      SELECT ((now() AT TIME ZONE 'Asia/Hebron')::date)::text AS today,
+             ((now() AT TIME ZONE 'Asia/Hebron')::date - 1)::text AS yesterday,
+             ((now() AT TIME ZONE 'Asia/Hebron')::date + 1)::text AS tomorrow
+    `;
+    const task = { assignedTo: teammateId, title: "Deadline validation", description: "" };
+      for (const dueOn of ["2004-01-05", yesterday, "2026-02-30"]) {
+        await call("post", path, "member").send({ ...task, dueOn }).expect(400);
+      }
+      const [count] = await db.$queryRaw<{ n: number }[]>`
+        SELECT count(*)::int n FROM labassist_student.project_tasks
+        WHERE project_id=${projectId}::uuid AND title='Deadline validation'
+      `;
+      expect(count.n).toBe(0);
+      for (const dueOn of [today, tomorrow, null]) {
+        const response = await call("post", path, "member").send({ ...task, dueOn }).expect(201);
+        expect(response.body.id).toBeTruthy();
+      }
+  });
+
 });

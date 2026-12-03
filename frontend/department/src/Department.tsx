@@ -56,7 +56,7 @@ export default function Department() {
   const showServerAccounts = useCallback((rows: ApiAccount[]) => setServerAccounts(rows), []);
   const serverCount = (role: ApiAccount["role"], includePending = false) =>
     serverAccounts.filter(
-      (a) => a.role === role && (includePending ? a.status !== "DISABLED" : a.status === "ACTIVE"),
+      (a) => (!projectGroups.memberIds || projectGroups.memberIds.includes(a.id)) && a.role === role && (projectGroups.readOnly || (includePending ? a.status !== "DISABLED" : a.status === "ACTIVE")),
     ).length;
   const [navOpen, setNavOpen] = useState(true);
   const [groupListVersion, setGroupListVersion] = useState(0);
@@ -291,13 +291,14 @@ export default function Department() {
                   : "Keep your department connected."}
             </h1>
             <p>Department workspace - People, groups & communication</p>
+            {real && <label className="dept-semester-select">Semester<select aria-label="Department semester" value={projectGroups.selectedTermId??''} disabled={projectGroups.saving} onChange={e=>projectGroups.setSelectedTermId(e.target.value)}>{projectGroups.terms.map(term=><option value={term.id} key={term.id}>{term.name}{term.readOnly?' · Read only':''}</option>)}</select></label>}
           </div>
           <span className="dept-avatar">DH</span>
         </header>
         <div className="dept-stats">
           {[
             [
-              "Active supervisors",
+              real && projectGroups.readOnly ? "Semester supervisors" : "Active supervisors",
               real
                 ? serverCount("SUPERVISOR")
                 : accounts.filter(
@@ -314,7 +315,7 @@ export default function Department() {
                   ).length,
             ],
             [
-              "Active students",
+              real && projectGroups.readOnly ? "Semester students" : "Active students",
               real
                 ? serverCount("STUDENT")
                 : accounts.filter(
@@ -338,11 +339,12 @@ export default function Department() {
             </button>
           </p>
         )}
-        {tab !== "messages" && (
+        {tab !== "messages" && (!real || !projectGroups.readOnly) && (
           <DepartmentImport
-            accounts={real ? projectGroups.accounts : accounts}
+            accounts={real ? projectGroups.allAccounts : accounts}
             groups={real ? projectGroups.groups : groups}
-            termId={real ? projectGroups.openTerms[0]?.id : undefined}
+            termId={real ? projectGroups.selectedTermId : undefined}
+            termName={real ? projectGroups.selectedTerm?.name : undefined}
             onConfirm={async (workbook, mapping, keepExisting, transfers) => {
               if (real) {
                 const result = await projectGroups.importWorkbook(
@@ -388,7 +390,12 @@ export default function Department() {
             onDelete={setConfirm}
             onAccounts={showServerAccounts}
             groups={projectGroups.groups}
-            termId={projectGroups.openTerms[0]?.id}
+            termId={projectGroups.selectedTermId}
+            accountIds={projectGroups.memberIds}
+            readOnly={projectGroups.readOnly}
+            onChanged={projectGroups.reload}
+            onAddToTerm={projectGroups.addToTerm}
+            onRemoveFromTerm={projectGroups.removeFromTerm}
             onMessage={(id) => {
               setContact(id);
               setTab("messages");
@@ -516,7 +523,7 @@ export default function Department() {
               <div className="dept-toolbar">
                 {projectGroups.loadFailed && <p role="alert">Could not load project groups.</p>}
                 {!projectGroups.loadFailed && !projectGroups.openTerms.length && (
-                  <p>No academic term is open for team assignments.</p>
+                  <p>{projectGroups.readOnly ? "Semester archive · Read only. Saved groups and memberships are preserved." : "No academic term is open for team assignments."}</p>
                 )}
                 <button
                   className="dept-secondary"
@@ -529,9 +536,10 @@ export default function Department() {
             )}
             <DepartmentGroups
               key={groupListVersion}
-              accounts={real ? projectGroups.accounts : accounts}
+              accounts={real ? projectGroups.allAccounts : accounts}
               groups={real ? projectGroups.groups : groups}
               openTerms={real ? projectGroups.openTerms : undefined}
+              availableIds={real ? projectGroups.memberIds : undefined}
               saving={projectGroups.saving}
               onCreateAccount={(accountRole) => {
                 if (real) {

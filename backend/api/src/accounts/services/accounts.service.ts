@@ -1,3 +1,4 @@
+import { registerTermAccount } from "../../project-work/term-roster";
 import {
   BadRequestException,
   ConflictException,
@@ -40,6 +41,7 @@ export class AccountsService {
       head.id,
       tx,
     );
+    if(input.termId) await registerTermAccount(tx,input.termId,rows[0].id,head.id);
     await this.invitation(tx, rows[0].id, head.id);
     await this.repository.recordProvision(head.id, rows[0].id, tx);
     return actor(rows[0]);

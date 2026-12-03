@@ -1,3 +1,5 @@
+import {semesterExport} from "../../../../shared/department/export";
+import {downloadWorkbook} from "../departmentWorkbook";
 import { useMemo, useRef, useState } from "react";
 import { X } from "lucide-react";
 import {
@@ -17,8 +19,10 @@ export function DepartmentImport({
   groups,
   onConfirm,
   termId,
+  termName,
 }: {
   termId?: string;
+  termName?:string;
   accounts: DepartmentAccount[];
   groups: DepartmentGroup[];
   onConfirm: (
@@ -98,8 +102,9 @@ export function DepartmentImport({
             }
           }}
         >
-          Download Excel template
+          Blank import template
         </button>
+      <button className="dept-secondary" disabled={!termId || !groups.length} onClick={()=>{try{const exported=semesterExport(groups,accounts,termId!,termName||"Selected semester");downloadWorkbook(exported.bytes,"labassist-semester-"+termId+".xlsx");}catch(cause){setError(cause instanceof Error?cause.message:"Could not export semester data.");setOpen(true);}}}>Download semester data</button>
       </div>
       {open && (
         <div
@@ -115,6 +120,7 @@ export function DepartmentImport({
                 <X />
               </button>
             </div>
+            <div className="dept-notice"><strong>Bulk setup for {termName || 'the selected semester'}</strong><p>Each row is one student. Repeat the same Project Number for the 2–3 students in a group. Enter the supervisor’s 4-digit number, name and email. Existing accounts are reused; new accounts receive an activation invitation.</p><p>1. Download the template. 2. Fill the rows. 3. Upload and review the preview. 4. Confirm import. Nothing is saved before confirmation.</p></div>
             <label>
               Choose Excel file
               <input

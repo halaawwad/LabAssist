@@ -1,3 +1,5 @@
+import {semesterExport} from "../../../../shared/department/export";
+import {shareDepartmentWorkbook} from "./departmentFiles";
 import { useMemo, useRef, useState } from "react";
 import { View } from "react-native";
 import { AppText, Button } from "@/components";
@@ -15,6 +17,7 @@ import { pickDepartmentWorkbook, shareDepartmentTemplate } from "./departmentFil
 export function DepartmentImport({
   accounts,
   termId,
+  termName,
   groups,
   ready,
   saving,
@@ -24,6 +27,7 @@ export function DepartmentImport({
   revision,
 }: {
   termId?: string;
+  termName?:string;
   accounts: Account[];
   groups: Group[];
   ready: boolean;
@@ -113,6 +117,7 @@ export function DepartmentImport({
   return (
     <>
       <View style={kit.wrap}>
+      <AppText>{t('Excel imports into the selected semester: ','ملف Excel يُضاف إلى الفصل المحدد: ')}{termName||t('Current semester','الفصل الحالي')}</AppText><AppText tone="muted">{t('One row per student. Repeat the project number for the group members. Download the template, upload it, review validation, then confirm. Nothing is saved before confirmation.','كل صف لطالب. كرّري رقم المشروع لأعضاء المجموعة. حمّلي القالب، ارفعي الملف، راجعي التحقق ثم أكّدي. لا يُحفظ شيء قبل التأكيد.')}</AppText>
         <Button
           title={t("Import Excel", "استيراد Excel")}
           variant="soft"
@@ -123,7 +128,7 @@ export function DepartmentImport({
           }}
         />
         <Button
-          title={t("Excel template", "قالب Excel")}
+          title={t("Blank import template", "قالب استيراد فارغ")}
           variant="ghost"
           onPress={async () => {
             try {
@@ -139,6 +144,7 @@ export function DepartmentImport({
           }}
         />
       </View>
+      <Button title={t("Download semester data","تنزيل بيانات الفصل")} variant="soft" disabled={!ready||!termId||!groups.length} onPress={async()=>{try{const exported=semesterExport(groups,webAccounts(accounts),termId!,termName||"Selected semester");await shareDepartmentWorkbook(exported.bytes,"labassist-semester-"+termId+".xlsx");}catch(cause){setOpen(true);setError(cause instanceof Error?cause.message:"Could not export semester data.");}}}/>
       {/* Shared full-screen form: close X (blocked while reading or saving), one scroll. */}
       <FormSheet
         visible={open}

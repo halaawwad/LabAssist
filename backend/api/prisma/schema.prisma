@@ -9,6 +9,7 @@ datasource db {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model academic_terms {
+  term_memberships term_account_memberships[]
   id                        String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   seed_key                  String?                    @unique
   name                      String
@@ -29,6 +30,8 @@ model academic_terms {
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 /// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
 model accounts {
+  term_memberships term_account_memberships[] @relation("term_member")
+  term_memberships_created term_account_memberships[] @relation("term_member_creator")
   id                                                                          String                          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   seed_key                                                                    String?                         @unique
   role                                                                        String
@@ -1906,4 +1909,16 @@ model weekly_editable_drafts {
   updated_at       DateTime         @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
   report_documents report_documents @relation(fields: [document_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   accounts         accounts         @relation(fields: [updated_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model term_account_memberships {
+ term_id String @db.Uuid
+ account_id String @db.Uuid
+ registered_at DateTime @default(now()) @db.Timestamptz(6)
+ left_at DateTime? @db.Timestamptz(6)
+ created_by String? @db.Uuid
+ academic_terms academic_terms @relation(fields:[term_id],references:[id],onDelete:NoAction,onUpdate:NoAction)
+ accounts accounts @relation("term_member",fields:[account_id],references:[id],onDelete:NoAction,onUpdate:NoAction)
+ creator accounts? @relation("term_member_creator",fields:[created_by],references:[id],onDelete:NoAction,onUpdate:NoAction)
+ @@id([term_id,account_id])
 }

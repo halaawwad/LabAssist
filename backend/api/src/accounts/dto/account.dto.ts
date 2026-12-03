@@ -1,7 +1,8 @@
-﻿import { IsEmail, IsIn, IsOptional, IsString, Length, Matches, MaxLength } from "class-validator";
+﻿import { IsUUID, IsEmail, IsIn, IsOptional, IsString, Length, Matches, MaxLength } from "class-validator";
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import { Role } from "../../common/security/identity";
 export class AccountDto {
+  @ApiPropertyOptional() @IsOptional() @IsUUID() termId?: string;
   @ApiProperty({ enum: [Role.STUDENT, Role.SUPERVISOR, Role.WORKSHOP_MANAGER] })
   @IsIn([Role.STUDENT, Role.SUPERVISOR, Role.WORKSHOP_MANAGER])
   role!: Role;

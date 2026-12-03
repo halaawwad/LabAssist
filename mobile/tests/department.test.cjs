@@ -85,15 +85,18 @@ const plan = (b, accounts = [], groups = [], transfers = false) =>
     "pending-drafts",
   );
 test("actual XLSX template parses using the native XML adapter; formulas are rejected without executing", async () => {
-  const bytes = workbook.createTemplateBytes();
+  const blank = await workbook.readWorkbook(file(workbook.createTemplateBytes()), parseXml);
+  assert.equal(blank.rows.length, 0);
+  assert.deepEqual(blank.headers, [...workbook.columns]);
+  const bytes = workbook.createWorkbookBytes(workbook.columns, book().rows.map(row=>row.values));
   const parsed = await workbook.readWorkbook(file(bytes), parseXml);
   assert.equal(parsed.rows.length, 2);
   assert.equal(plan(parsed).errors.length, 0);
   const files = unzipSync(bytes);
   files["xl/worksheets/sheet1.xml"] = strToU8(
     strFromU8(files["xl/worksheets/sheet1.xml"]).replace(
-      '<c r="A2" t="inlineStr">',
-      '<c r="A2" t="inlineStr"><f>HYPERLINK("https://example.invalid")</f>',
+      '<c r="A2" s="0" t="inlineStr">',
+      '<c r="A2" s="0" t="inlineStr"><f>HYPERLINK("https://example.invalid")</f>',
     ),
   );
   const invalid = await workbook.readWorkbook(file(zipSync(files)), parseXml);

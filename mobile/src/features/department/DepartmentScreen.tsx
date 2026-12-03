@@ -1,3 +1,4 @@
+import { SelectField as SemesterSelectField } from "@/components/MobileKit";
 import { useStaffMessages } from "../../../../shared/communication/useStaffMessages";
 import { DepartmentGroupForm } from "./DepartmentGroupForm";
 import { useDepartmentProjectGroups } from "../../../../shared/project-work/useDepartmentProjectGroups";
@@ -142,7 +143,7 @@ export default function DepartmentScreen() {
   const [page, setPage] = useState(demoMode ? "Overview" : "Accounts");
   const liveGroups = useDepartmentProjectGroups(demoMode ? null : authClient, !demoMode);
   const groups = demoMode ? store.groups : liveGroups.groups;
-  const accounts = !demoMode ? mobileAccounts(liveGroups.accounts) : store.accounts;
+  const accounts = !demoMode ? mobileAccounts(liveGroups.allAccounts) : store.accounts;
   const [notificationReturn, setNotificationReturn] = useState("Overview");
   const subPage = page === "profile" || page === "settings" || page === "notifications";
   const [query, setQuery] = useState(""),
@@ -472,6 +473,7 @@ export default function DepartmentScreen() {
         />
       }
     >
+      {!demoMode && <Panel><SemesterSelectField label={t('Semester','الفصل الدراسي')} value={liveGroups.selectedTermId??''} options={liveGroups.terms.map(term=>({id:term.id,label:term.name,detail:term.readOnly?t('Previous semester · Read only','فصل سابق · للقراءة فقط'):t('Current semester','الفصل الحالي')}))} onChange={liveGroups.setSelectedTermId}/>{liveGroups.readOnly&&<AppText>{t('Archive · Read only. All semester records are preserved.','أرشيف · للقراءة فقط. جميع سجلات الفصل محفوظة.')}</AppText>}</Panel>}
       {page === "more" ? (
         // Department sections are tabs; More holds the account rows and Log out.
         <MoreMenu role="department" onOpen={setPage} />
@@ -535,7 +537,7 @@ export default function DepartmentScreen() {
                     label: t("Students", "الطلاب"),
                     value: demoMode
                       ? accounts.filter((a) => a.role === "student").length
-                      : serverAccounts.filter((a) => a.role === "STUDENT").length,
+                      : serverAccounts.filter((a) => a.role === "STUDENT" && (!liveGroups.memberIds||liveGroups.memberIds.includes(a.id))).length,
                     onPress: () => {
                       setFilter("student");
                       setPage("Accounts");
@@ -548,7 +550,7 @@ export default function DepartmentScreen() {
                     label: t("Supervisors", "المشرفون"),
                     value: demoMode
                       ? accounts.filter((a) => a.role === "supervisor").length
-                      : serverAccounts.filter((a) => a.role === "SUPERVISOR").length,
+                      : serverAccounts.filter((a) => a.role === "SUPERVISOR" && (!liveGroups.memberIds||liveGroups.memberIds.includes(a.id))).length,
                     onPress: () => {
                       setFilter("supervisor");
                       setPage("Accounts");
@@ -570,7 +572,8 @@ export default function DepartmentScreen() {
             <DepartmentImport
               accounts={accounts}
               groups={groups}
-              termId={demoMode ? undefined : liveGroups.openTerms[0]?.id}
+              termId={demoMode ? undefined : liveGroups.selectedTermId}
+              termName={demoMode ? undefined : liveGroups.selectedTerm?.name}
               ready={demoMode ? ready : !liveGroups.loadFailed && !!liveGroups.openTerms.length}
               saving={demoMode ? saving : liveGroups.saving}
               storageError={
@@ -618,7 +621,12 @@ export default function DepartmentScreen() {
           )}
           {page === "Accounts" && !demoMode && (
             <AccountAdministration
-              termId={liveGroups.openTerms[0]?.id}
+              termId={liveGroups.selectedTermId}
+              accountIds={liveGroups.memberIds}
+              readOnly={liveGroups.readOnly}
+              onChanged={liveGroups.reload}
+              onAddToTerm={liveGroups.addToTerm}
+              onRemoveFromTerm={liveGroups.removeFromTerm}
               onAccounts={setServerAccounts}
               groups={groups}
               onMessage={(id) => {
@@ -1221,7 +1229,7 @@ export default function DepartmentScreen() {
         setPeopleQuery={setPeopleQuery}
         transfers={transfers}
         setTransfers={setTransfers}
-        accounts={accounts}
+        accounts={demoMode?accounts:accounts.filter(account=>liveGroups.memberIds?.includes(account.id)||groupDraft?.studentIds.includes(account.id)||groupDraft?.supervisorIds.includes(account.id))}
         sources={sources}
         error={error}
         store={store}

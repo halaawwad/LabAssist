@@ -11,6 +11,7 @@ export type DepartmentAccount = {
   id: string;
   name: string;
   number: string;
+  demoIdentity?: boolean;
   email: string;
   role: "Supervisor" | "Workshop Manager" | "Student";
   active: boolean;
