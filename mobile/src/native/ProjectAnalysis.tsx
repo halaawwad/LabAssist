@@ -673,7 +673,7 @@ export function LiveProjectAnalysis() {
                   <AppText weight="semibold">{item.name}</AppText>
                   {!item.catalogKey && (
                     <AppText variant="caption" tone="muted">
-                      {t("Not in catalog", "غير موجود في الكتالوج")}
+                      {t("Not linked to a catalog item", "غير مربوط بقطعة من الكتالوج")}
                     </AppText>
                   )}
                 </View>

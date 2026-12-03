@@ -1,0 +1,5080 @@
+{
+  "formatVersion": 1,
+  "exportedAt": "2026-12-02T12:41:29.240Z",
+  "tables": [
+    {
+      "name": "academic_terms",
+      "pk": [
+        "id"
+      ],
+      "rows": [
+        {
+          "id": "b7e0ba40-b60c-4470-80b7-1784826db6bb",
+          "name": "Sprint 2 preview semester",
+          "ends_on": "2027-03-16",
+          "is_demo": true,
+          "seed_key": "SPRINT2_PHONE_PREVIEW",
+          "timezone": "Asia/Hebron",
+          "starts_on": "2026-11-19",
+          "created_at": "2026-11-26T21:18:36.054222+02:00"
+        }
+      ]
+    },
+    {
+      "name": "term_workshop_capacity",
+      "pk": [
+        "term_id"
+      ],
+      "rows": [
+        {
+          "term_id": "b7e0ba40-b60c-4470-80b7-1784826db6bb",
+          "updated_at": "2026-11-26T21:18:36.054222+02:00",
+          "team_capacity": 25
+        }
+      ]
+    },
+    {
+      "name": "accounts",
+      "pk": [
+        "id"
+      ],
+      "rows": [
+        {
+          "id": "117a36d0-a2f9-4c19-946c-68619d4c6076",
+          "seed_key": null,
+          "role": "DEPARTMENT_HEAD",
+          "full_name": "Sprint 1 Test Head",
+          "university_number": null,
+          "email": "sprint1.head@najah.edu",
+          "account_supervisor_id": null,
+          "status": "PENDING_ACTIVATION",
+          "created_at": "2026-11-15T22:45:35.084239+02:00",
+          "updated_at": "2026-12-01T23:41:45.877257+02:00",
+          "created_by": null,
+          "employee_number": "0"
+        },
+        {
+          "id": "6e90deec-0ec1-4171-b295-c738e2332a6f",
+          "seed_key": null,
+          "role": "SUPERVISOR",
+          "full_name": "Load Supervisor 6",
+          "university_number": null,
+          "email": "load.supervisor6@najah.edu",
+          "account_supervisor_id": null,
+          "status": "PENDING_ACTIVATION",
+          "created_at": "2026-11-15T23:20:05.621019+02:00",
+          "updated_at": "2026-11-15T23:20:05.621019+02:00",
+          "created_by": "117a36d0-a2f9-4c19-946c-68619d4c6076",
+          "employee_number": "9106"
+        },
+        {
+          "id": "7355d131-238c-4e4e-8a92-0f8b873a4f58",
+          "seed_key": null,
+          "role": "SUPERVISOR",
+          "full_name": "Sprint 1 Test Supervisor",
+          "university_number": null,
+          "email": "sprint1.supervisor@najah.edu",
+          "account_supervisor_id": null,
+          "status": "PENDING_ACTIVATION",
+          "created_at": "2026-11-15T22:47:09.451559+02:00",
+          "updated_at": "2026-12-01T23:41:45.882936+02:00",
+          "created_by": "117a36d0-a2f9-4c19-946c-68619d4c6076",
+          "employee_number": "9101"
+        },
+        {
+          "id": "7b4a1f3c-9f69-40f2-b4e5-1f10caa6a02d",
+          "seed_key": null,
+          "role": "SUPERVISOR",
+          "full_name": "Load Supervisor 4",
+          "university_number": null,
+          "email": "load.supervisor4@najah.edu",
+          "account_supervisor_id": null,
+          "status": "PENDING_ACTIVATION",
+          "created_at": "2026-11-15T23:20:05.616879+02:00",
+          "updated_at": "2026-11-15T23:20:05.616879+02:00",
+          "created_by": "117a36d0-a2f9-4c19-946c-68619d4c6076",
+          "employee_number": "9104"
+        },
+        {
+          "id": "c8ce56f2-d35a-4aff-a3ca-737948c9d484",
+          "seed_key": null,
+          "role": "SUPERVISOR",
+          "full_name": "Load Supervisor 5",
+          "university_number": null,
+          "email": "load.supervisor5@najah.edu",
+          "account_supervisor_id": null,
+          "status": "PENDING_ACTIVATION",
+          "created_at": "2026-11-15T23:20:05.61895+02:00",
+          "updated_at": "2026-11-15T23:20:05.61895+02:00",
+          "created_by": "117a36d0-a2f9-4c19-946c-68619d4c6076",
+          "employee_number": "9105"
+        },
+        {
+          "id": "cf9c8e1a-6c41-445b-968c-5425f466912d",
+          "seed_key": null,
+          "role": "SUPERVISOR",
+          "full_name": "Load Supervisor 3",
+          "university_number": null,
+          "email": "load.supervisor3@najah.edu",
+          "account_supervisor_id": null,
+          "status": "PENDING_ACTIVATION",
+          "created_at": "2026-11-15T23:20:05.61476+02:00",
+          "updated_at": "2026-11-15T23:20:05.61476+02:00",
+          "created_by": "117a36d0-a2f9-4c19-946c-68619d4c6076",
+          "employee_number": "9103"
+        },
+        {
+          "id": "f2d74aec-200f-4f91-9303-4de12c72fdef",
+          "seed_key": null,
+          "role": "SUPERVISOR",
+          "full_name": "Load Supervisor 2",
+          "university_number": null,
+          "email": "load.supervisor2@najah.edu",
+          "account_supervisor_id": null,
+          "status": "PENDING_ACTIVATION",
+          "created_at": "2026-11-15T23:20:05.611996+02:00",
+          "updated_at": "2026-11-15T23:20:05.611996+02:00",
+          "created_by": "117a36d0-a2f9-4c19-946c-68619d4c6076",
+          "employee_number": "9102"
+        },
+        {
+          "id": "11322a14-133f-47c1-8119-79c56d748682",
+          "seed_key": null,
+          "role": "WORKSHOP_MANAGER",
+          "full_name": "Sprint 1 Test Manager",
+          "university_number": null,
+          "email": "sprint1.manager@najah.edu",
+          "account_supervisor_id": null,
+          "status": "PENDING_ACTIVATION",
+          "created_at": "2026-11-15T22:47:09.493515+02:00",
+          "updated_at": "2026-12-01T23:41:45.880027+02:00",
+          "created_by": "117a36d0-a2f9-4c19-946c-68619d4c6076",
+          "employee_number": "91001"
+        },
+        {
+          "id": "02c3aa45-d5b0-4144-8327-7da40b962651",
+          "seed_key": null,
+          "role": "STUDENT",
+          "full_name": "Load Student 2",
+          "university_number": "87650002",
+          "email": "s87650002@stu.najah.edu",
+          "account_supervisor_id": null,
+          "status": "PENDING_ACTIVATION",
+          "created_at": "2026-11-15T23:20:05.535692+02:00",
+          "updated_at": "2026-11-15T23:20:05.535692+02:00",
+          "created_by": "117a36d0-a2f9-4c19-946c-68619d4c6076",
+          "employee_number": null
+        },
+        {
+          "id": "17f02c3a-685f-4f46-8e94-fa438c3e4ba0",
+          "seed_key": "SPRINT2_PHONE_TEAMMATE",
+          "role": "STUDENT",
+          "full_name": "حلا عواد",
+          "university_number": "20260002",
+          "email": "s20260002@stu.najah.edu",
+          "account_supervisor_id": null,
+          "status": "PENDING_ACTIVATION",
+          "created_at": "2026-11-26T21:18:36.054222+02:00",
+          "updated_at": "2026-11-26T21:27:28.969579+02:00",
+          "created_by": "117a36d0-a2f9-4c19-946c-68619d4c6076",
+          "employee_number": null
+        },
+        {
+          "id": "193bb901-1c4d-45da-b96b-6668b01e3066",
+          "seed_key": null,
+          "role": "STUDENT",
+          "full_name": "Load Student 7",
+          "university_number": "87650007",
+          "email": "s87650007@stu.najah.edu",
+          "account_supervisor_id": null,
+          "status": "PENDING_ACTIVATION",
+          "created_at": "2026-11-15T23:20:05.549321+02:00",
+          "updated_at": "2026-11-15T23:20:05.549321+02:00",
+          "created_by": "117a36d0-a2f9-4c19-946c-68619d4c6076",
+          "employee_number": null
+        },
+        {
+          "id": "1ad92e1f-04ed-4093-a844-37daa85099c5",
+          "seed_key": null,
+          "role": "STUDENT",
+          "full_name": "Presentation Activation Student",
+          "university_number": "88990001",
+          "email": "s88990001@stu.najah.edu",
+          "account_supervisor_id": null,
+          "status": "PENDING_ACTIVATION",
+          "created_at": "2026-11-21T23:37:12.768309+02:00",
+          "updated_at": "2026-11-23T16:06:23.870847+02:00",
+          "created_by": "117a36d0-a2f9-4c19-946c-68619d4c6076",
+          "employee_number": null
+        },
+        {
+          "id": "3609c8dd-ad31-4615-98d7-700a86c7506e",
+          "seed_key": null,
+          "role": "STUDENT",
+          "full_name": "Load Student 25",
+          "university_number": "87650025",
+          "email": "s87650025@stu.najah.edu",
+          "account_supervisor_id": null,
+          "status": "PENDING_ACTIVATION",
+          "created_at": "2026-11-15T23:20:05.596117+02:00",
+          "updated_at": "2026-11-15T23:20:05.596117+02:00",
+          "created_by": "117a36d0-a2f9-4c19-946c-68619d4c6076",
+          "employee_number": null
+        },
+        {
+          "id": "384cd7ee-25cf-469f-97e8-27e56c7f5c04",
+          "seed_key": null,
+          "role": "STUDENT",
+          "full_name": "Noor - university email trial",
+          "university_number": "12217844",
+          "email": "s12217844@stu.najah.edu",
+          "account_supervisor_id": null,
+          "status": "PENDING_ACTIVATION",
+          "created_at": "2026-11-23T16:07:54.893285+02:00",
+          "updated_at": "2026-12-01T23:37:54.293636+02:00",
+          "created_by": "117a36d0-a2f9-4c19-946c-68619d4c6076",
+          "employee_number": null
+        },
+        {
+          "id": "3a12454d-2406-41f5-bcc0-8eceac9008bf",
+          "seed_key": null,
+          "role": "STUDENT",
+          "full_name": "Load Student 9",
+          "university_number": "87650009",
+          "email": "s87650009@stu.najah.edu",
+          "account_supervisor_id": null,
+          "status": "PENDING_ACTIVATION",
+          "created_at": "2026-11-15T23:20:05.554992+02:00",
+          "updated_at": "2026-11-15T23:20:05.554992+02:00",
+          "created_by": "117a36d0-a2f9-4c19-946c-68619d4c6076",
+          "employee_number": null
+        },
+        {
+          "id": "405fbfe8-6cfc-4f67-8e78-a7fcce877179",
+          "seed_key": null,
+          "role": "STUDENT",
+          "full_name": "Load Student 12",
+          "university_number": "87650012",
+          "email": "s87650012@stu.najah.edu",
+          "account_supervisor_id": null,
+          "status": "PENDING_ACTIVATION",
+          "created_at": "2026-11-15T23:20:05.56259+02:00",
+          "updated_at": "2026-11-15T23:20:05.56259+02:00",
+          "created_by": "117a36d0-a2f9-4c19-946c-68619d4c6076",
+          "employee_number": null
+        },
+        {
+          "id": "6385e3aa-70bc-43ba-b31a-0a2687a93a2b",
+          "seed_key": null,
+          "role": "STUDENT",
+          "full_name": "Load Student 17",
+          "university_number": "87650017",
+          "email": "s87650017@stu.najah.edu",
+          "account_supervisor_id": null,
+          "status": "PENDING_ACTIVATION",
+          "created_at": "2026-11-15T23:20:05.575686+02:00",
+          "updated_at": "2026-11-15T23:20:05.575686+02:00",
+          "created_by": "117a36d0-a2f9-4c19-946c-68619d4c6076",
+          "employee_number": null
+        },
+        {
+          "id": "63f896bf-9850-4ba2-86f3-7ac8221d4830",
+          "seed_key": null,
+          "role": "STUDENT",
+          "full_name": "Load Student 24",
+          "university_number": "87650024",
+          "email": "s87650024@stu.najah.edu",
+          "account_supervisor_id": null,
+          "status": "PENDING_ACTIVATION",
+          "created_at": "2026-11-15T23:20:05.593767+02:00",
+          "updated_at": "2026-11-15T23:20:05.593767+02:00",
+          "created_by": "117a36d0-a2f9-4c19-946c-68619d4c6076",
+          "employee_number": null
+        },
+        {
+          "id": "65ed207e-5c6e-4263-ba9d-05bbe59d4743",
+          "seed_key": null,
+          "role": "STUDENT",
+          "full_name": "Load Student 8",
+          "university_number": "87650008",
+          "email": "s87650008@stu.najah.edu",
+          "account_supervisor_id": null,
+          "status": "PENDING_ACTIVATION",
+          "created_at": "2026-11-15T23:20:05.552023+02:00",
+          "updated_at": "2026-11-15T23:20:05.552023+02:00",
+          "created_by": "117a36d0-a2f9-4c19-946c-68619d4c6076",
+          "employee_number": null
+        },
+        {
+          "id": "6648ac39-0d44-4d99-94a6-e60a711e3de7",
+          "seed_key": null,
+          "role": "STUDENT",
+          "full_name": "Load Student 20",
+          "university_number": "87650020",
+          "email": "s87650020@stu.najah.edu",
+          "account_supervisor_id": null,
+          "status": "PENDING_ACTIVATION",
+          "created_at": "2026-11-15T23:20:05.584384+02:00",
+          "updated_at": "2026-11-15T23:20:05.584384+02:00",
+          "created_by": "117a36d0-a2f9-4c19-946c-68619d4c6076",
+          "employee_number": null
+        },
+        {
+          "id": "6cac114b-0552-4174-8830-31df92aa48e2",
+          "seed_key": null,
+          "role": "STUDENT",
+          "full_name": "Head UI 96443032 Updated",
+          "university_number": "96443032",
+          "email": "s96443032@stu.najah.edu",
+          "account_supervisor_id": null,
+          "status": "PENDING_ACTIVATION",
+          "created_at": "2026-11-21T23:27:23.149154+02:00",
+          "updated_at": "2026-11-21T23:27:23.792698+02:00",
+          "created_by": "117a36d0-a2f9-4c19-946c-68619d4c6076",
+          "employee_number": null
+        },
+        {
+          "id": "73e0c199-5f41-47dd-8321-494d0a4f14a0",
+          "seed_key": null,
+          "role": "STUDENT",
+          "full_name": "Load Student 30",
+          "university_number": "87650030",
+          "email": "s87650030@stu.najah.edu",
+          "account_supervisor_id": null,
+          "status": "PENDING_ACTIVATION",
+          "created_at": "2026-11-15T23:20:05.609923+02:00",
+          "updated_at": "2026-11-15T23:20:05.609923+02:00",
+          "created_by": "117a36d0-a2f9-4c19-946c-68619d4c6076",
+          "employee_number": null
+        },
+        {
+          "id": "797932ff-86f5-4264-b7ac-ef3cc0bf7d65",
+          "seed_key": null,
+          "role": "STUDENT",
+          "full_name": "Load Student 16",
+          "university_number": "87650016",
+          "email": "s87650016@stu.najah.edu",
+          "account_supervisor_id": null,
+          "status": "PENDING_ACTIVATION",
+          "created_at": "2026-11-15T23:20:05.572872+02:00",
+          "updated_at": "2026-11-15T23:20:05.572872+02:00",
+          "created_by": "117a36d0-a2f9-4c19-946c-68619d4c6076",
+          "employee_number": null
+        },
+        {
+          "id": "7b860eb7-893a-45ba-97f8-c12ae8fcea35",
+          "seed_key": null,
+          "role": "STUDENT",
+          "full_name": "Load Student 5",
+          "university_number": "87650005",
+          "email": "s87650005@stu.najah.edu",
+          "account_supervisor_id": null,
+          "status": "PENDING_ACTIVATION",
+          "created_at": "2026-11-15T23:20:05.544117+02:00",
+          "updated_at": "2026-11-15T23:20:05.544117+02:00",
+          "created_by": "117a36d0-a2f9-4c19-946c-68619d4c6076",
+          "employee_number": null
+        },
+        {
+          "id": "8a284b3e-4273-4f42-a6ed-191bad6bf531",
+          "seed_key": null,
+          "role": "STUDENT",
+          "full_name": "Load Student 6",
+          "university_number": "87650006",
+          "email": "s87650006@stu.najah.edu",
+          "account_supervisor_id": null,
+          "status": "PENDING_ACTIVATION",
+          "created_at": "2026-11-15T23:20:05.546695+02:00",
+          "updated_at": "2026-11-15T23:20:05.546695+02:00",
+          "created_by": "117a36d0-a2f9-4c19-946c-68619d4c6076",
+          "employee_number": null
+        },
+        {
+          "id": "90f9ee5b-c365-430c-a8ce-cd7c0c3bfea0",
+          "seed_key": null,
+          "role": "STUDENT",
+          "full_name": "Load Student 19",
+          "university_number": "87650019",
+          "email": "s87650019@stu.najah.edu",
+          "account_supervisor_id": null,
+          "status": "PENDING_ACTIVATION",
+          "created_at": "2026-11-15T23:20:05.581795+02:00",
+          "updated_at": "2026-11-15T23:20:05.581795+02:00",
+          "created_by": "117a36d0-a2f9-4c19-946c-68619d4c6076",
+          "employee_number": null
+        },
+        {
+          "id": "97ed7e18-5e31-423f-9cfd-36ad8b84ae51",
+          "seed_key": null,
+          "role": "STUDENT",
+          "full_name": "Load Student 22",
+          "university_number": "87650022",
+          "email": "s87650022@stu.najah.edu",
+          "account_supervisor_id": null,
+          "status": "PENDING_ACTIVATION",
+          "created_at": "2026-11-15T23:20:05.589005+02:00",
+          "updated_at": "2026-11-15T23:20:05.589005+02:00",
+          "created_by": "117a36d0-a2f9-4c19-946c-68619d4c6076",
+          "employee_number": null
+        },
+        {
+          "id": "98aabc65-476e-4d79-91c1-81d4f182ca02",
+          "seed_key": null,
+          "role": "STUDENT",
+          "full_name": "Load Student 26",
+          "university_number": "87650026",
+          "email": "s87650026@stu.najah.edu",
+          "account_supervisor_id": null,
+          "status": "PENDING_ACTIVATION",
+          "created_at": "2026-11-15T23:20:05.598269+02:00",
+          "updated_at": "2026-11-15T23:20:05.598269+02:00",
+          "created_by": "117a36d0-a2f9-4c19-946c-68619d4c6076",
+          "employee_number": null
+        },
+        {
+          "id": "9b375d4a-dbe5-4c92-8cad-f8f86856a071",
+          "seed_key": null,
+          "role": "STUDENT",
+          "full_name": "Load Student 10",
+          "university_number": "87650010",
+          "email": "s87650010@stu.najah.edu",
+          "account_supervisor_id": null,
+          "status": "PENDING_ACTIVATION",
+          "created_at": "2026-11-15T23:20:05.557979+02:00",
+          "updated_at": "2026-11-15T23:20:05.557979+02:00",
+          "created_by": "117a36d0-a2f9-4c19-946c-68619d4c6076",
+          "employee_number": null
+        },
+        {
+          "id": "ab31de8e-982f-455a-8107-09dd9fa73ff3",
+          "seed_key": null,
+          "role": "STUDENT",
+          "full_name": "Load Student 13",
+          "university_number": "87650013",
+          "email": "s87650013@stu.najah.edu",
+          "account_supervisor_id": null,
+          "status": "PENDING_ACTIVATION",
+          "created_at": "2026-11-15T23:20:05.565026+02:00",
+          "updated_at": "2026-11-15T23:20:05.565026+02:00",
+          "created_by": "117a36d0-a2f9-4c19-946c-68619d4c6076",
+          "employee_number": null
+        },
+        {
+          "id": "acdb3093-54ee-4d4a-ad50-e9ca8213c05e",
+          "seed_key": null,
+          "role": "STUDENT",
+          "full_name": "Load Student 28",
+          "university_number": "87650028",
+          "email": "s87650028@stu.najah.edu",
+          "account_supervisor_id": null,
+          "status": "PENDING_ACTIVATION",
+          "created_at": "2026-11-15T23:20:05.603103+02:00",
+          "updated_at": "2026-11-15T23:20:05.603103+02:00",
+          "created_by": "117a36d0-a2f9-4c19-946c-68619d4c6076",
+          "employee_number": null
+        },
+        {
+          "id": "b1c6deb4-4a5c-417f-93fb-525592c94c78",
+          "seed_key": null,
+          "role": "STUDENT",
+          "full_name": "Load Student 29",
+          "university_number": "87650029",
+          "email": "s87650029@stu.najah.edu",
+          "account_supervisor_id": null,
+          "status": "PENDING_ACTIVATION",
+          "created_at": "2026-11-15T23:20:05.607828+02:00",
+          "updated_at": "2026-11-15T23:20:05.607828+02:00",
+          "created_by": "117a36d0-a2f9-4c19-946c-68619d4c6076",
+          "employee_number": null
+        },
+        {
+          "id": "b7d612e9-c023-413c-9023-897e265a20ef",
+          "seed_key": null,
+          "role": "STUDENT",
+          "full_name": "Load Student 1",
+          "university_number": "87650001",
+          "email": "s87650001@stu.najah.edu",
+          "account_supervisor_id": null,
+          "status": "PENDING_ACTIVATION",
+          "created_at": "2026-11-15T23:20:05.519243+02:00",
+          "updated_at": "2026-11-15T23:20:05.519243+02:00",
+          "created_by": "117a36d0-a2f9-4c19-946c-68619d4c6076",
+          "employee_number": null
+        },
+        {
+          "id": "bc8e0b13-8dc9-4804-86fc-829886c46804",
+          "seed_key": null,
+          "role": "STUDENT",
+          "full_name": "Load Student 14",
+          "university_number": "87650014",
+          "email": "s87650014@stu.najah.edu",
+          "account_supervisor_id": null,
+          "status": "PENDING_ACTIVATION",
+          "created_at": "2026-11-15T23:20:05.567208+02:00",
+          "updated_at": "2026-11-15T23:20:05.567208+02:00",
+          "created_by": "117a36d0-a2f9-4c19-946c-68619d4c6076",
+          "employee_number": null
+        },
+        {
+          "id": "c8d0e0b5-c8fe-48b3-adcd-fb970090e572",
+          "seed_key": null,
+          "role": "STUDENT",
+          "full_name": "Load Student 23",
+          "university_number": "87650023",
+          "email": "s87650023@stu.najah.edu",
+          "account_supervisor_id": null,
+          "status": "PENDING_ACTIVATION",
+          "created_at": "2026-11-15T23:20:05.591124+02:00",
+          "updated_at": "2026-11-15T23:20:05.591124+02:00",
+          "created_by": "117a36d0-a2f9-4c19-946c-68619d4c6076",
+          "employee_number": null
+        },
+        {
+          "id": "c995b77d-f4cc-4b1e-8613-62ad73e7ff03",
+          "seed_key": null,
+          "role": "STUDENT",
+          "full_name": "Head UI 96548266 Updated",
+          "university_number": "96548266",
+          "email": "s96548266@stu.najah.edu",
+          "account_supervisor_id": null,
+          "status": "PENDING_ACTIVATION",
+          "created_at": "2026-11-21T23:29:08.457511+02:00",
+          "updated_at": "2026-11-21T23:29:09.218066+02:00",
+          "created_by": "117a36d0-a2f9-4c19-946c-68619d4c6076",
+          "employee_number": null
+        },
+        {
+          "id": "cb40e951-c51d-4097-a82c-95a40877ab86",
+          "seed_key": null,
+          "role": "STUDENT",
+          "full_name": "Load Student 3",
+          "university_number": "87650003",
+          "email": "s87650003@stu.najah.edu",
+          "account_supervisor_id": null,
+          "status": "PENDING_ACTIVATION",
+          "created_at": "2026-11-15T23:20:05.539036+02:00",
+          "updated_at": "2026-11-15T23:20:05.539036+02:00",
+          "created_by": "117a36d0-a2f9-4c19-946c-68619d4c6076",
+          "employee_number": null
+        },
+        {
+          "id": "d05570bf-32f3-4677-9010-5d9d8a1cc1db",
+          "seed_key": null,
+          "role": "STUDENT",
+          "full_name": "Load Student 21",
+          "university_number": "87650021",
+          "email": "s87650021@stu.najah.edu",
+          "account_supervisor_id": null,
+          "status": "PENDING_ACTIVATION",
+          "created_at": "2026-11-15T23:20:05.586817+02:00",
+          "updated_at": "2026-11-15T23:20:05.586817+02:00",
+          "created_by": "117a36d0-a2f9-4c19-946c-68619d4c6076",
+          "employee_number": null
+        },
+        {
+          "id": "d86c5bbd-82be-4b70-a11c-85836211b395",
+          "seed_key": null,
+          "role": "STUDENT",
+          "full_name": "Load Student 27",
+          "university_number": "87650027",
+          "email": "s87650027@stu.najah.edu",
+          "account_supervisor_id": null,
+          "status": "PENDING_ACTIVATION",
+          "created_at": "2026-11-15T23:20:05.600421+02:00",
+          "updated_at": "2026-11-15T23:20:05.600421+02:00",
+          "created_by": "117a36d0-a2f9-4c19-946c-68619d4c6076",
+          "employee_number": null
+        },
+        {
+          "id": "d984650a-658f-44db-a78f-73e850589acc",
+          "seed_key": null,
+          "role": "STUDENT",
+          "full_name": "Load Student 18",
+          "university_number": "87650018",
+          "email": "s87650018@stu.najah.edu",
+          "account_supervisor_id": null,
+          "status": "PENDING_ACTIVATION",
+          "created_at": "2026-11-15T23:20:05.578702+02:00",
+          "updated_at": "2026-11-15T23:20:05.578702+02:00",
+          "created_by": "117a36d0-a2f9-4c19-946c-68619d4c6076",
+          "employee_number": null
+        },
+        {
+          "id": "dc6b3d28-6744-4e69-aaf1-5fda60c6852e",
+          "seed_key": null,
+          "role": "STUDENT",
+          "full_name": "Load Student 15",
+          "university_number": "87650015",
+          "email": "s87650015@stu.najah.edu",
+          "account_supervisor_id": null,
+          "status": "PENDING_ACTIVATION",
+          "created_at": "2026-11-15T23:20:05.569735+02:00",
+          "updated_at": "2026-11-15T23:20:05.569735+02:00",
+          "created_by": "117a36d0-a2f9-4c19-946c-68619d4c6076",
+          "employee_number": null
+        },
+        {
+          "id": "eafe9bcb-7bc9-4eb4-b623-77fc710670f3",
+          "seed_key": null,
+          "role": "STUDENT",
+          "full_name": "Sprint 1 Test Student",
+          "university_number": "87654321",
+          "email": "s87654321@stu.najah.edu",
+          "account_supervisor_id": null,
+          "status": "PENDING_ACTIVATION",
+          "created_at": "2026-11-15T22:47:09.247954+02:00",
+          "updated_at": "2026-11-23T22:00:23.29663+02:00",
+          "created_by": "117a36d0-a2f9-4c19-946c-68619d4c6076",
+          "employee_number": null
+        },
+        {
+          "id": "f38a3b31-820c-4ae2-860d-757f5296915f",
+          "seed_key": null,
+          "role": "STUDENT",
+          "full_name": "Load Student 11",
+          "university_number": "87650011",
+          "email": "s87650011@stu.najah.edu",
+          "account_supervisor_id": null,
+          "status": "PENDING_ACTIVATION",
+          "created_at": "2026-11-15T23:20:05.560378+02:00",
+          "updated_at": "2026-11-15T23:20:05.560378+02:00",
+          "created_by": "117a36d0-a2f9-4c19-946c-68619d4c6076",
+          "employee_number": null
+        },
+        {
+          "id": "fec66198-b719-4cec-885d-9f2935e09999",
+          "seed_key": null,
+          "role": "STUDENT",
+          "full_name": "Load Student 4",
+          "university_number": "87650004",
+          "email": "s87650004@stu.najah.edu",
+          "account_supervisor_id": null,
+          "status": "PENDING_ACTIVATION",
+          "created_at": "2026-11-15T23:20:05.541518+02:00",
+          "updated_at": "2026-11-15T23:20:05.541518+02:00",
+          "created_by": "117a36d0-a2f9-4c19-946c-68619d4c6076",
+          "employee_number": null
+        }
+      ]
+    },
+    {
+      "name": "student_enrollments",
+      "pk": [
+        "student_id",
+        "term_id"
+      ],
+      "rows": [
+        {
+          "term_id": "b7e0ba40-b60c-4470-80b7-1784826db6bb",
+          "student_id": "17f02c3a-685f-4f46-8e94-fa438c3e4ba0",
+          "extended_by": null,
+          "incomplete_until": null
+        },
+        {
+          "term_id": "b7e0ba40-b60c-4470-80b7-1784826db6bb",
+          "student_id": "384cd7ee-25cf-469f-97e8-27e56c7f5c04",
+          "extended_by": null,
+          "incomplete_until": null
+        }
+      ]
+    },
+    {
+      "name": "projects",
+      "pk": [
+        "id"
+      ],
+      "rows": [
+        {
+          "id": "1000598e-774d-4988-ba83-6439058e33ee",
+          "name": "Echo Visoin",
+          "status": "IN_PROGRESS",
+          "term_id": "b7e0ba40-b60c-4470-80b7-1784826db6bb",
+          "abstract": "Build a camera-assisted waste sorter that separates paper, cardboard and plastic into collection bins.c",
+          "seed_key": "SPRINT2_PHONE_PROJECT",
+          "subtitle": "Repository-inspired demo",
+          "formed_by": "117a36d0-a2f9-4c19-946c-68619d4c6076",
+          "created_at": "2026-11-26T21:18:36.054222+02:00",
+          "updated_at": "2026-11-26T21:29:12.598816+02:00",
+          "cover_file_id": null
+        }
+      ]
+    },
+    {
+      "name": "project_supervisors",
+      "pk": [
+        "project_id",
+        "supervisor_id"
+      ],
+      "rows": [
+        {
+          "created_at": "2026-11-26T21:18:36.054222+02:00",
+          "project_id": "1000598e-774d-4988-ba83-6439058e33ee",
+          "supervisor_id": "7355d131-238c-4e4e-8a92-0f8b873a4f58"
+        }
+      ]
+    },
+    {
+      "name": "project_students",
+      "pk": [
+        "id"
+      ],
+      "rows": [
+        {
+          "id": "2ef7fe08-5a02-4094-9573-7723d68044ee",
+          "left_at": null,
+          "term_id": "b7e0ba40-b60c-4470-80b7-1784826db6bb",
+          "joined_at": "2026-11-26T21:18:36.054222+02:00",
+          "project_id": "1000598e-774d-4988-ba83-6439058e33ee",
+          "student_id": "384cd7ee-25cf-469f-97e8-27e56c7f5c04"
+        },
+        {
+          "id": "f58b6aaa-97ae-4f3e-9cf2-8793f4a70eef",
+          "left_at": null,
+          "term_id": "b7e0ba40-b60c-4470-80b7-1784826db6bb",
+          "joined_at": "2026-11-26T21:18:36.054222+02:00",
+          "project_id": "1000598e-774d-4988-ba83-6439058e33ee",
+          "student_id": "17f02c3a-685f-4f46-8e94-fa438c3e4ba0"
+        }
+      ]
+    },
+    {
+      "name": "catalog_categories",
+      "pk": [
+        "id"
+      ],
+      "rows": [
+        {
+          "id": "actuators",
+          "name_ar": "محركات ومشغلات",
+          "name_en": "Motors & Actuators",
+          "sort_order": 2
+        },
+        {
+          "id": "boards",
+          "name_ar": "لوحات تحكم",
+          "name_en": "Control Boards",
+          "sort_order": 0
+        },
+        {
+          "id": "displays",
+          "name_ar": "شاشات",
+          "name_en": "Displays",
+          "sort_order": 3
+        },
+        {
+          "id": "drivers",
+          "name_ar": "مشغلات طاقة",
+          "name_en": "Power Drivers",
+          "sort_order": 5
+        },
+        {
+          "id": "modules",
+          "name_ar": "وحدات",
+          "name_en": "Modules",
+          "sort_order": 7
+        },
+        {
+          "id": "parts",
+          "name_ar": "قطع إلكترونية",
+          "name_en": "Electronic Parts",
+          "sort_order": 4
+        },
+        {
+          "id": "sensors",
+          "name_ar": "حساسات",
+          "name_en": "Sensors",
+          "sort_order": 1
+        },
+        {
+          "id": "wireless",
+          "name_ar": "اتصال لاسلكي",
+          "name_en": "Wireless",
+          "sort_order": 6
+        }
+      ]
+    },
+    {
+      "name": "catalog_models",
+      "pk": [
+        "id",
+        "version"
+      ],
+      "rows": [
+        {
+          "id": "arduino-nano",
+          "name": "Arduino Nano",
+          "sealed": true,
+          "version": 1,
+          "definition": {
+            "d": 2.25,
+            "h": 0.3,
+            "w": 0.9,
+            "id": "arduino-nano",
+            "draw": 50,
+            "name": "Arduino Nano",
+            "pins": [
+              {
+                "dir": "in",
+                "kind": "rx",
+                "name": "D0",
+                "label": "D0",
+                "voltage": 5,
+                "functions": "UART RX",
+                "headerRow": 13,
+                "headerSide": "right",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "out",
+                "kind": "tx",
+                "name": "D1",
+                "label": "D1",
+                "voltage": 5,
+                "functions": "UART TX",
+                "headerRow": 14,
+                "headerSide": "right",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "D2",
+                "label": "D2",
+                "voltage": 5,
+                "functions": "D2",
+                "headerRow": 10,
+                "headerSide": "right",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "io",
+                "kind": "pwm",
+                "name": "D3",
+                "label": "D3",
+                "voltage": 5,
+                "functions": "GPIO / PWM",
+                "headerRow": 9,
+                "headerSide": "right",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "D4",
+                "label": "D4",
+                "voltage": 5,
+                "functions": "D4",
+                "headerRow": 8,
+                "headerSide": "right",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "io",
+                "kind": "pwm",
+                "name": "D5",
+                "label": "D5",
+                "voltage": 5,
+                "functions": "GPIO / PWM",
+                "headerRow": 7,
+                "headerSide": "right",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "io",
+                "kind": "pwm",
+                "name": "D6",
+                "label": "D6",
+                "voltage": 5,
+                "functions": "GPIO / PWM",
+                "headerRow": 6,
+                "headerSide": "right",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "D7",
+                "label": "D7",
+                "voltage": 5,
+                "functions": "D7",
+                "headerRow": 5,
+                "headerSide": "right",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "D8",
+                "label": "D8",
+                "voltage": 5,
+                "functions": "D8",
+                "headerRow": 4,
+                "headerSide": "right",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "io",
+                "kind": "pwm",
+                "name": "D9",
+                "label": "D9",
+                "voltage": 5,
+                "functions": "GPIO / PWM",
+                "headerRow": 3,
+                "headerSide": "right",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "io",
+                "kind": "pwm",
+                "name": "D10",
+                "label": "D10",
+                "voltage": 5,
+                "functions": "GPIO / SS / PWM",
+                "headerRow": 2,
+                "headerSide": "right",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "io",
+                "kind": "pwm",
+                "name": "D11",
+                "label": "D11",
+                "voltage": 5,
+                "functions": "GPIO / MOSI / PWM",
+                "headerRow": 1,
+                "headerSide": "right",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "D12",
+                "label": "D12",
+                "voltage": 5,
+                "functions": "GPIO / MISO",
+                "headerRow": 0,
+                "headerSide": "right",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "D13",
+                "label": "D13",
+                "voltage": 5,
+                "functions": "GPIO / SCK",
+                "headerRow": 0,
+                "headerSide": "left",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "io",
+                "kind": "analog",
+                "name": "A0",
+                "label": "A0",
+                "voltage": 5,
+                "functions": "ADC A0",
+                "headerRow": 3,
+                "headerSide": "left",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "io",
+                "kind": "analog",
+                "name": "A1",
+                "label": "A1",
+                "voltage": 5,
+                "functions": "ADC A1",
+                "headerRow": 4,
+                "headerSide": "left",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "io",
+                "kind": "analog",
+                "name": "A2",
+                "label": "A2",
+                "voltage": 5,
+                "functions": "ADC A2",
+                "headerRow": 5,
+                "headerSide": "left",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "io",
+                "kind": "analog",
+                "name": "A3",
+                "label": "A3",
+                "voltage": 5,
+                "functions": "ADC A3",
+                "headerRow": 6,
+                "headerSide": "left",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "io",
+                "kind": "analog",
+                "name": "A4",
+                "label": "A4",
+                "voltage": 5,
+                "functions": "ADC4 / SDA",
+                "headerRow": 7,
+                "headerSide": "left",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "io",
+                "kind": "analog",
+                "name": "A5",
+                "label": "A5",
+                "voltage": 5,
+                "functions": "ADC5 / SCL",
+                "headerRow": 8,
+                "headerSide": "left",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "out",
+                "kind": "power",
+                "name": "5V",
+                "label": "5V",
+                "voltage": 5,
+                "functions": "5V",
+                "headerRow": 11,
+                "headerSide": "left",
+                "maxCurrent": 500
+              },
+              {
+                "dir": "out",
+                "kind": "power",
+                "name": "3V3",
+                "label": "3V3",
+                "voltage": 3.3,
+                "functions": "3V3",
+                "headerRow": 1,
+                "headerSide": "left",
+                "maxCurrent": 500
+              },
+              {
+                "dir": "in",
+                "kind": "ground",
+                "name": "GND1",
+                "label": "GND",
+                "voltage": 0,
+                "functions": "GND1",
+                "headerRow": 13,
+                "headerSide": "left"
+              },
+              {
+                "dir": "in",
+                "kind": "ground",
+                "name": "GND2",
+                "label": "GND",
+                "voltage": 0,
+                "functions": "GND2",
+                "headerRow": 11,
+                "headerSide": "right"
+              },
+              {
+                "dir": "in",
+                "kind": "power",
+                "name": "VIN",
+                "label": "VIN",
+                "voltage": 12,
+                "functions": "VIN",
+                "headerRow": 14,
+                "headerSide": "left",
+                "maxCurrent": 500
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "AREF",
+                "label": "AREF",
+                "voltage": 5,
+                "functions": "AREF",
+                "headerRow": 2,
+                "headerSide": "left",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "in",
+                "kind": "analog",
+                "name": "A6",
+                "label": "A6",
+                "voltage": 5,
+                "functions": "ADC A6",
+                "headerRow": 9,
+                "headerSide": "left",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "in",
+                "kind": "analog",
+                "name": "A7",
+                "label": "A7",
+                "voltage": 5,
+                "functions": "ADC A7",
+                "headerRow": 10,
+                "headerSide": "left",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "RESET",
+                "label": "RESET",
+                "voltage": 5,
+                "functions": "Reset",
+                "headerRow": 12,
+                "headerSide": "left",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "RESET2",
+                "label": "RESET",
+                "voltage": 5,
+                "functions": "Reset",
+                "headerRow": 12,
+                "headerSide": "right",
+                "maxCurrent": 12
+              }
+            ],
+            "vMax": 12,
+            "color": "#147c96",
+            "logic": 5,
+            "category": "Microcontrollers"
+          },
+          "render_units": "MODEL_UNITS",
+          "physical_dimensions_mm": null
+        },
+        {
+          "id": "arduino-uno",
+          "name": "Arduino Uno",
+          "sealed": true,
+          "version": 1,
+          "definition": {
+            "d": 3,
+            "h": 0.25,
+            "w": 4.2,
+            "id": "arduino-uno",
+            "draw": 50,
+            "name": "Arduino Uno",
+            "pins": [
+              {
+                "dir": "in",
+                "kind": "rx",
+                "name": "D0",
+                "voltage": 5
+              },
+              {
+                "dir": "out",
+                "kind": "tx",
+                "name": "D1",
+                "voltage": 5
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "D2",
+                "voltage": 5
+              },
+              {
+                "dir": "io",
+                "kind": "pwm",
+                "name": "D3",
+                "voltage": 5
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "D4",
+                "voltage": 5
+              },
+              {
+                "dir": "io",
+                "kind": "pwm",
+                "name": "D5",
+                "voltage": 5
+              },
+              {
+                "dir": "io",
+                "kind": "pwm",
+                "name": "D6",
+                "voltage": 5
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "D7",
+                "voltage": 5
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "D8",
+                "voltage": 5
+              },
+              {
+                "dir": "io",
+                "kind": "pwm",
+                "name": "D9",
+                "voltage": 5
+              },
+              {
+                "dir": "io",
+                "kind": "pwm",
+                "name": "D10",
+                "voltage": 5
+              },
+              {
+                "dir": "io",
+                "kind": "pwm",
+                "name": "D11",
+                "voltage": 5
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "D12",
+                "voltage": 5
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "D13",
+                "voltage": 5
+              },
+              {
+                "dir": "io",
+                "kind": "analog",
+                "name": "A0",
+                "voltage": 5
+              },
+              {
+                "dir": "io",
+                "kind": "analog",
+                "name": "A1",
+                "voltage": 5
+              },
+              {
+                "dir": "io",
+                "kind": "analog",
+                "name": "A2",
+                "voltage": 5
+              },
+              {
+                "dir": "io",
+                "kind": "analog",
+                "name": "A3",
+                "voltage": 5
+              },
+              {
+                "dir": "io",
+                "kind": "analog",
+                "name": "A4",
+                "voltage": 5
+              },
+              {
+                "dir": "io",
+                "kind": "analog",
+                "name": "A5",
+                "voltage": 5
+              },
+              {
+                "dir": "out",
+                "kind": "power",
+                "name": "5V",
+                "voltage": 5,
+                "maxCurrent": 500
+              },
+              {
+                "dir": "out",
+                "kind": "power",
+                "name": "3V3",
+                "voltage": 3.3,
+                "maxCurrent": 500
+              },
+              {
+                "dir": "in",
+                "kind": "ground",
+                "name": "GND1"
+              },
+              {
+                "dir": "in",
+                "kind": "ground",
+                "name": "GND2"
+              },
+              {
+                "dir": "in",
+                "kind": "power",
+                "name": "VIN",
+                "voltage": 5,
+                "maxCurrent": 500
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "RESET",
+                "voltage": 5
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "AREF",
+                "voltage": 5
+              }
+            ],
+            "vMax": 12,
+            "color": "#19517d",
+            "logic": 5,
+            "category": "Microcontrollers"
+          },
+          "render_units": "MODEL_UNITS",
+          "physical_dimensions_mm": null
+        },
+        {
+          "id": "bmp280",
+          "name": "BMP280 Pressure Sensor",
+          "sealed": true,
+          "version": 1,
+          "definition": {
+            "d": 1.05,
+            "h": 0.4,
+            "w": 1.05,
+            "id": "bmp280",
+            "draw": 10,
+            "name": "BMP280 Pressure Sensor",
+            "pins": [
+              {
+                "dir": "in",
+                "kind": "power",
+                "name": "VCC",
+                "voltage": 5,
+                "maxCurrent": 500
+              },
+              {
+                "dir": "in",
+                "kind": "ground",
+                "name": "GND"
+              },
+              {
+                "dir": "io",
+                "kind": "sda",
+                "name": "SDA",
+                "voltage": 3.3
+              },
+              {
+                "dir": "io",
+                "kind": "scl",
+                "name": "SCL",
+                "voltage": 3.3
+              },
+              {
+                "dir": "io",
+                "kind": "spi",
+                "name": "CSB",
+                "voltage": 3.3
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "SDO",
+                "voltage": 3.3
+              }
+            ],
+            "vMax": 3.6,
+            "color": "#6a4c93",
+            "logic": 3.3,
+            "category": "Sensors"
+          },
+          "render_units": "MODEL_UNITS",
+          "physical_dimensions_mm": null
+        },
+        {
+          "id": "buzzer",
+          "name": "Active Buzzer",
+          "sealed": true,
+          "version": 1,
+          "definition": {
+            "d": 1,
+            "h": 0.4,
+            "w": 1.1,
+            "id": "buzzer",
+            "draw": 30,
+            "name": "Active Buzzer",
+            "pins": [
+              {
+                "dir": "in",
+                "kind": "power",
+                "name": "PLUS",
+                "voltage": 5,
+                "maxCurrent": 500
+              },
+              {
+                "dir": "in",
+                "kind": "ground",
+                "name": "MINUS"
+              }
+            ],
+            "vMax": 5.5,
+            "color": "#212529",
+            "logic": 5,
+            "category": "Actuators"
+          },
+          "render_units": "MODEL_UNITS",
+          "physical_dimensions_mm": null
+        },
+        {
+          "id": "dc-motor",
+          "name": "DC Motor",
+          "sealed": true,
+          "version": 1,
+          "definition": {
+            "d": 0.9,
+            "h": 0.4,
+            "w": 1.2,
+            "id": "dc-motor",
+            "draw": 400,
+            "name": "DC Motor",
+            "pins": [
+              {
+                "dir": "io",
+                "kind": "motor",
+                "name": "M1"
+              },
+              {
+                "dir": "io",
+                "kind": "motor",
+                "name": "M2"
+              }
+            ],
+            "vMax": 0,
+            "color": "#adb5bd",
+            "logic": 5,
+            "category": "Actuators"
+          },
+          "render_units": "MODEL_UNITS",
+          "physical_dimensions_mm": null
+        },
+        {
+          "id": "dht11",
+          "name": "DHT11 Temperature / Humidity",
+          "sealed": true,
+          "version": 1,
+          "definition": {
+            "d": 1.65,
+            "h": 0.4,
+            "w": 0.9,
+            "id": "dht11",
+            "draw": 15,
+            "name": "DHT11 Temperature / Humidity",
+            "pins": [
+              {
+                "dir": "in",
+                "kind": "power",
+                "name": "VCC",
+                "voltage": 5,
+                "maxCurrent": 500
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "DATA",
+                "voltage": 5
+              },
+              {
+                "dir": "in",
+                "kind": "ground",
+                "name": "GND"
+              }
+            ],
+            "vMax": 5.5,
+            "color": "#2b8fd6",
+            "logic": 5,
+            "category": "Sensors"
+          },
+          "render_units": "MODEL_UNITS",
+          "physical_dimensions_mm": null
+        },
+        {
+          "id": "dht22",
+          "name": "DHT22 / AM2302",
+          "sealed": true,
+          "version": 1,
+          "definition": {
+            "d": 1.9,
+            "h": 0.4,
+            "w": 1,
+            "id": "dht22",
+            "draw": 15,
+            "name": "DHT22 / AM2302",
+            "pins": [
+              {
+                "dir": "in",
+                "kind": "power",
+                "name": "VCC",
+                "voltage": 5,
+                "maxCurrent": 500
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "DATA",
+                "voltage": 5
+              },
+              {
+                "dir": "in",
+                "kind": "ground",
+                "name": "GND"
+              }
+            ],
+            "vMax": 5.5,
+            "color": "#eeeeee",
+            "logic": 5,
+            "category": "Sensors"
+          },
+          "render_units": "MODEL_UNITS",
+          "physical_dimensions_mm": null
+        },
+        {
+          "id": "esp32",
+          "name": "ESP32 DevKit (38 pins)",
+          "sealed": true,
+          "version": 1,
+          "definition": {
+            "d": 3.4,
+            "h": 0.4,
+            "w": 1.6,
+            "id": "esp32",
+            "draw": 100,
+            "name": "ESP32 DevKit (38 pins)",
+            "pins": [
+              {
+                "dir": "out",
+                "kind": "power",
+                "name": "3V3",
+                "label": "3V3",
+                "voltage": 3.3,
+                "functions": "3.3V",
+                "headerRow": 0,
+                "headerSide": "left",
+                "maxCurrent": 500
+              },
+              {
+                "dir": "out",
+                "kind": "power",
+                "name": "5V",
+                "label": "5V",
+                "voltage": 5,
+                "functions": "5V supply",
+                "headerRow": 18,
+                "headerSide": "left",
+                "maxCurrent": 500
+              },
+              {
+                "dir": "in",
+                "kind": "ground",
+                "name": "GND",
+                "label": "GND",
+                "voltage": 0,
+                "functions": "Ground",
+                "headerRow": 13,
+                "headerSide": "left"
+              },
+              {
+                "dir": "io",
+                "kind": "sda",
+                "name": "GPIO21",
+                "label": "21",
+                "voltage": 3.3,
+                "functions": "I2C SDA",
+                "headerRow": 5,
+                "headerSide": "right",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "io",
+                "kind": "scl",
+                "name": "GPIO22",
+                "label": "22",
+                "voltage": 3.3,
+                "functions": "I2C SCL",
+                "headerRow": 2,
+                "headerSide": "right",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "in",
+                "kind": "analog",
+                "name": "GPIO34",
+                "label": "34",
+                "voltage": 3.3,
+                "functions": "ADC1_CH6 / input only",
+                "headerRow": 4,
+                "headerSide": "left",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "in",
+                "kind": "analog",
+                "name": "GPIO35",
+                "label": "35",
+                "voltage": 3.3,
+                "functions": "ADC1_CH7 / input only",
+                "headerRow": 5,
+                "headerSide": "left",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "io",
+                "kind": "spi",
+                "name": "GPIO18",
+                "label": "18",
+                "voltage": 3.3,
+                "functions": "VSPI_CLK",
+                "headerRow": 8,
+                "headerSide": "right",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "io",
+                "kind": "spi",
+                "name": "GPIO19",
+                "label": "19",
+                "voltage": 3.3,
+                "functions": "VSPI_MISO",
+                "headerRow": 7,
+                "headerSide": "right",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "io",
+                "kind": "spi",
+                "name": "GPIO23",
+                "label": "23",
+                "voltage": 3.3,
+                "functions": "VSPI_MOSI",
+                "headerRow": 1,
+                "headerSide": "right",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "io",
+                "kind": "analog",
+                "name": "GPIO25",
+                "label": "25",
+                "voltage": 3.3,
+                "functions": "DAC1 / ADC2_CH8",
+                "headerRow": 8,
+                "headerSide": "left",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "io",
+                "kind": "analog",
+                "name": "GPIO26",
+                "label": "26",
+                "voltage": 3.3,
+                "functions": "DAC2 / ADC2_CH9",
+                "headerRow": 9,
+                "headerSide": "left",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "io",
+                "kind": "analog",
+                "name": "GPIO27",
+                "label": "27",
+                "voltage": 3.3,
+                "functions": "ADC2_CH7 / TOUCH7",
+                "headerRow": 10,
+                "headerSide": "left",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "io",
+                "kind": "analog",
+                "name": "GPIO32",
+                "label": "32",
+                "voltage": 3.3,
+                "functions": "ADC1_CH4 / TOUCH9 / 32K_XP",
+                "headerRow": 6,
+                "headerSide": "left",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "io",
+                "kind": "analog",
+                "name": "GPIO33",
+                "label": "33",
+                "voltage": 3.3,
+                "functions": "ADC1_CH5 / TOUCH8 / 32K_XN",
+                "headerRow": 7,
+                "headerSide": "left",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "io",
+                "kind": "spi",
+                "name": "GPIO5",
+                "label": "5",
+                "voltage": 3.3,
+                "functions": "VSPI_CS",
+                "headerRow": 9,
+                "headerSide": "right",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "GPIO16",
+                "label": "16",
+                "voltage": 3.3,
+                "functions": "UART2 RX",
+                "headerRow": 11,
+                "headerSide": "right",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "GPIO17",
+                "label": "17",
+                "voltage": 3.3,
+                "functions": "UART2 TX",
+                "headerRow": 10,
+                "headerSide": "right",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "io",
+                "kind": "analog",
+                "name": "GPIO4",
+                "label": "4",
+                "voltage": 3.3,
+                "functions": "ADC2_CH0 / TOUCH0",
+                "headerRow": 12,
+                "headerSide": "right",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "in",
+                "kind": "digital",
+                "name": "EN",
+                "label": "EN",
+                "voltage": 3.3,
+                "functions": "Chip enable / reset",
+                "headerRow": 1,
+                "headerSide": "left",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "in",
+                "kind": "analog",
+                "name": "GPIO36",
+                "label": "VP",
+                "voltage": 3.3,
+                "functions": "ADC1_CH0 / SENSOR_VP",
+                "headerRow": 2,
+                "headerSide": "left",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "in",
+                "kind": "analog",
+                "name": "GPIO39",
+                "label": "VN",
+                "voltage": 3.3,
+                "functions": "ADC1_CH3 / SENSOR_VN",
+                "headerRow": 3,
+                "headerSide": "left",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "io",
+                "kind": "spi",
+                "name": "GPIO14",
+                "label": "14",
+                "voltage": 3.3,
+                "functions": "HSPI_CLK / ADC2_CH6 / TOUCH6",
+                "headerRow": 11,
+                "headerSide": "left",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "io",
+                "kind": "spi",
+                "name": "GPIO12",
+                "label": "12",
+                "voltage": 3.3,
+                "functions": "HSPI_MISO / ADC2_CH5 / TOUCH5",
+                "headerRow": 12,
+                "headerSide": "left",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "io",
+                "kind": "spi",
+                "name": "GPIO13",
+                "label": "13",
+                "voltage": 3.3,
+                "functions": "HSPI_MOSI / ADC2_CH4 / TOUCH4",
+                "headerRow": 14,
+                "headerSide": "left",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "io",
+                "kind": "spi",
+                "name": "GPIO9",
+                "label": "SD2",
+                "voltage": 3.3,
+                "functions": "D2 / SPI flash",
+                "headerRow": 15,
+                "headerSide": "left",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "io",
+                "kind": "spi",
+                "name": "GPIO10",
+                "label": "SD3",
+                "voltage": 3.3,
+                "functions": "D3 / SPI flash",
+                "headerRow": 16,
+                "headerSide": "left",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "io",
+                "kind": "spi",
+                "name": "GPIO11",
+                "label": "CMD",
+                "voltage": 3.3,
+                "functions": "CMD / SPI flash",
+                "headerRow": 17,
+                "headerSide": "left",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "in",
+                "kind": "ground",
+                "name": "GND_R1",
+                "label": "GND",
+                "voltage": 0,
+                "functions": "Ground",
+                "headerRow": 0,
+                "headerSide": "right"
+              },
+              {
+                "dir": "out",
+                "kind": "tx",
+                "name": "GPIO1",
+                "label": "TX",
+                "voltage": 3.3,
+                "functions": "UART0 TX",
+                "headerRow": 3,
+                "headerSide": "right",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "in",
+                "kind": "rx",
+                "name": "GPIO3",
+                "label": "RX",
+                "voltage": 3.3,
+                "functions": "UART0 RX",
+                "headerRow": 4,
+                "headerSide": "right",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "in",
+                "kind": "ground",
+                "name": "GND_R7",
+                "label": "GND",
+                "voltage": 0,
+                "functions": "Ground",
+                "headerRow": 6,
+                "headerSide": "right"
+              },
+              {
+                "dir": "io",
+                "kind": "analog",
+                "name": "GPIO0",
+                "label": "0",
+                "voltage": 3.3,
+                "functions": "BOOT / ADC2_CH1 / TOUCH1",
+                "headerRow": 13,
+                "headerSide": "right",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "io",
+                "kind": "analog",
+                "name": "GPIO2",
+                "label": "2",
+                "voltage": 3.3,
+                "functions": "ADC2_CH2 / TOUCH2",
+                "headerRow": 14,
+                "headerSide": "right",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "io",
+                "kind": "spi",
+                "name": "GPIO15",
+                "label": "15",
+                "voltage": 3.3,
+                "functions": "HSPI_CS / ADC2_CH3 / TOUCH3",
+                "headerRow": 15,
+                "headerSide": "right",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "io",
+                "kind": "spi",
+                "name": "GPIO8",
+                "label": "SD1",
+                "voltage": 3.3,
+                "functions": "D1 / SPI flash",
+                "headerRow": 16,
+                "headerSide": "right",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "io",
+                "kind": "spi",
+                "name": "GPIO7",
+                "label": "SD0",
+                "voltage": 3.3,
+                "functions": "D0 / SPI flash",
+                "headerRow": 17,
+                "headerSide": "right",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "io",
+                "kind": "spi",
+                "name": "GPIO6",
+                "label": "CLK",
+                "voltage": 3.3,
+                "functions": "SCK / SPI flash",
+                "headerRow": 18,
+                "headerSide": "right",
+                "maxCurrent": 12
+              }
+            ],
+            "vMax": 5.5,
+            "color": "#252a2e",
+            "logic": 3.3,
+            "category": "Microcontrollers"
+          },
+          "render_units": "MODEL_UNITS",
+          "physical_dimensions_mm": null
+        },
+        {
+          "id": "esp8266-module",
+          "name": "ESP8266 Wi-Fi Module",
+          "sealed": true,
+          "version": 1,
+          "definition": {
+            "d": 0.9,
+            "h": 0.4,
+            "w": 1.5,
+            "id": "esp8266-module",
+            "draw": 100,
+            "name": "ESP8266 Wi-Fi Module",
+            "pins": [
+              {
+                "dir": "in",
+                "kind": "power",
+                "name": "VCC",
+                "voltage": 5,
+                "maxCurrent": 500
+              },
+              {
+                "dir": "in",
+                "kind": "ground",
+                "name": "GND"
+              },
+              {
+                "dir": "out",
+                "kind": "tx",
+                "name": "TX",
+                "voltage": 3.3
+              },
+              {
+                "dir": "in",
+                "kind": "rx",
+                "name": "RX",
+                "voltage": 3.3
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "GPIO0",
+                "voltage": 3.3
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "GPIO2",
+                "voltage": 3.3
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "CH_EN",
+                "voltage": 3.3
+              },
+              {
+                "dir": "io",
+                "kind": "spi",
+                "name": "RST",
+                "voltage": 3.3
+              }
+            ],
+            "vMax": 3.6,
+            "color": "#173767",
+            "logic": 3.3,
+            "category": "Wireless"
+          },
+          "render_units": "MODEL_UNITS",
+          "physical_dimensions_mm": null
+        },
+        {
+          "id": "esp8266",
+          "name": "ESP8266 NodeMCU LoLin V3",
+          "sealed": true,
+          "version": 1,
+          "definition": {
+            "d": 3.5,
+            "h": 0.4,
+            "w": 1.65,
+            "id": "esp8266",
+            "draw": 80,
+            "name": "ESP8266 NodeMCU LoLin V3",
+            "pins": [
+              {
+                "dir": "out",
+                "kind": "power",
+                "name": "3V3",
+                "label": "3V",
+                "voltage": 3.3,
+                "functions": "3.3V",
+                "headerRow": 10,
+                "headerSide": "left",
+                "maxCurrent": 500
+              },
+              {
+                "dir": "in",
+                "kind": "power",
+                "name": "VIN",
+                "label": "VIN",
+                "voltage": 5,
+                "functions": "5V input",
+                "headerRow": 14,
+                "headerSide": "left",
+                "maxCurrent": 500
+              },
+              {
+                "dir": "in",
+                "kind": "ground",
+                "name": "GND",
+                "label": "G",
+                "voltage": 0,
+                "functions": "Ground",
+                "headerRow": 1,
+                "headerSide": "left"
+              },
+              {
+                "dir": "in",
+                "kind": "analog",
+                "name": "A0",
+                "label": "A0",
+                "voltage": 3.3,
+                "functions": "ADC0 / TOUT",
+                "headerRow": 0,
+                "headerSide": "left",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "io",
+                "kind": "scl",
+                "name": "D1",
+                "label": "D1",
+                "voltage": 3.3,
+                "functions": "GPIO5 / I2C SCL",
+                "headerRow": 1,
+                "headerSide": "right",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "io",
+                "kind": "sda",
+                "name": "D2",
+                "label": "D2",
+                "voltage": 3.3,
+                "functions": "GPIO4 / I2C SDA",
+                "headerRow": 2,
+                "headerSide": "right",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "io",
+                "kind": "spi",
+                "name": "D5",
+                "label": "D5",
+                "voltage": 3.3,
+                "functions": "GPIO14 / HSCLK",
+                "headerRow": 7,
+                "headerSide": "right",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "io",
+                "kind": "spi",
+                "name": "D6",
+                "label": "D6",
+                "voltage": 3.3,
+                "functions": "GPIO12 / HMISO",
+                "headerRow": 8,
+                "headerSide": "right",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "io",
+                "kind": "spi",
+                "name": "D7",
+                "label": "D7",
+                "voltage": 3.3,
+                "functions": "GPIO13 / HMOSI / RXD2",
+                "headerRow": 9,
+                "headerSide": "right",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "D0",
+                "label": "D0",
+                "voltage": 3.3,
+                "functions": "GPIO16 / WAKE",
+                "headerRow": 0,
+                "headerSide": "right",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "out",
+                "kind": "power",
+                "name": "VUSB",
+                "label": "VU",
+                "voltage": 5,
+                "functions": "USB 5V",
+                "headerRow": 2,
+                "headerSide": "left",
+                "maxCurrent": 500
+              },
+              {
+                "dir": "io",
+                "kind": "spi",
+                "name": "GPIO10",
+                "label": "S3",
+                "voltage": 3.3,
+                "functions": "SD3 / flash",
+                "headerRow": 3,
+                "headerSide": "left",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "io",
+                "kind": "spi",
+                "name": "GPIO9",
+                "label": "S2",
+                "voltage": 3.3,
+                "functions": "SD2 / flash",
+                "headerRow": 4,
+                "headerSide": "left",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "io",
+                "kind": "spi",
+                "name": "GPIO8",
+                "label": "S1",
+                "voltage": 3.3,
+                "functions": "SD1 / MOSI / flash",
+                "headerRow": 5,
+                "headerSide": "left",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "io",
+                "kind": "spi",
+                "name": "GPIO11",
+                "label": "SC",
+                "voltage": 3.3,
+                "functions": "SDCMD / CS / flash",
+                "headerRow": 6,
+                "headerSide": "left",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "io",
+                "kind": "spi",
+                "name": "GPIO7",
+                "label": "S0",
+                "voltage": 3.3,
+                "functions": "SD0 / MISO / flash",
+                "headerRow": 7,
+                "headerSide": "left",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "io",
+                "kind": "spi",
+                "name": "GPIO6",
+                "label": "SK",
+                "voltage": 3.3,
+                "functions": "SDCLK / SCLK / flash",
+                "headerRow": 8,
+                "headerSide": "left",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "in",
+                "kind": "ground",
+                "name": "GND_L10",
+                "label": "G",
+                "voltage": 0,
+                "functions": "Ground",
+                "headerRow": 9,
+                "headerSide": "left"
+              },
+              {
+                "dir": "in",
+                "kind": "digital",
+                "name": "EN",
+                "label": "EN",
+                "voltage": 3.3,
+                "functions": "Chip enable",
+                "headerRow": 11,
+                "headerSide": "left",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "in",
+                "kind": "digital",
+                "name": "RST",
+                "label": "RST",
+                "voltage": 3.3,
+                "functions": "Reset",
+                "headerRow": 12,
+                "headerSide": "left",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "in",
+                "kind": "ground",
+                "name": "GND_L14",
+                "label": "G",
+                "voltage": 0,
+                "functions": "Ground",
+                "headerRow": 13,
+                "headerSide": "left"
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "D3",
+                "label": "D3",
+                "voltage": 3.3,
+                "functions": "GPIO0 / FLASH",
+                "headerRow": 3,
+                "headerSide": "right",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "D4",
+                "label": "D4",
+                "voltage": 3.3,
+                "functions": "GPIO2 / TXD1",
+                "headerRow": 4,
+                "headerSide": "right",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "out",
+                "kind": "power",
+                "name": "3V3_R6",
+                "label": "3V",
+                "voltage": 3.3,
+                "functions": "3.3V",
+                "headerRow": 5,
+                "headerSide": "right",
+                "maxCurrent": 500
+              },
+              {
+                "dir": "in",
+                "kind": "ground",
+                "name": "GND_R7",
+                "label": "G",
+                "voltage": 0,
+                "functions": "Ground",
+                "headerRow": 6,
+                "headerSide": "right"
+              },
+              {
+                "dir": "io",
+                "kind": "spi",
+                "name": "D8",
+                "label": "D8",
+                "voltage": 3.3,
+                "functions": "GPIO15 / HCS / TXD2",
+                "headerRow": 10,
+                "headerSide": "right",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "in",
+                "kind": "rx",
+                "name": "RX",
+                "label": "RX",
+                "voltage": 3.3,
+                "functions": "GPIO3 / RXD0",
+                "headerRow": 11,
+                "headerSide": "right",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "out",
+                "kind": "tx",
+                "name": "TX",
+                "label": "TX",
+                "voltage": 3.3,
+                "functions": "GPIO1 / TXD0",
+                "headerRow": 12,
+                "headerSide": "right",
+                "maxCurrent": 12
+              },
+              {
+                "dir": "in",
+                "kind": "ground",
+                "name": "GND_R14",
+                "label": "G",
+                "voltage": 0,
+                "functions": "Ground",
+                "headerRow": 13,
+                "headerSide": "right"
+              },
+              {
+                "dir": "out",
+                "kind": "power",
+                "name": "3V3_R15",
+                "label": "3V",
+                "voltage": 3.3,
+                "functions": "3.3V",
+                "headerRow": 14,
+                "headerSide": "right",
+                "maxCurrent": 500
+              }
+            ],
+            "vMax": 5.5,
+            "color": "#22282e",
+            "logic": 3.3,
+            "category": "Microcontrollers"
+          },
+          "render_units": "MODEL_UNITS",
+          "physical_dimensions_mm": null
+        },
+        {
+          "id": "flame",
+          "name": "Flame Sensor Module",
+          "sealed": true,
+          "version": 1,
+          "definition": {
+            "d": 0.85,
+            "h": 0.4,
+            "w": 1.9,
+            "id": "flame",
+            "draw": 15,
+            "name": "Flame Sensor Module",
+            "pins": [
+              {
+                "dir": "in",
+                "kind": "power",
+                "name": "VCC",
+                "voltage": 5,
+                "maxCurrent": 500
+              },
+              {
+                "dir": "in",
+                "kind": "ground",
+                "name": "GND"
+              },
+              {
+                "dir": "io",
+                "kind": "analog",
+                "name": "AO",
+                "voltage": 5
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "DO",
+                "voltage": 5
+              }
+            ],
+            "vMax": 5.5,
+            "color": "#148d9d",
+            "logic": 5,
+            "category": "Sensors"
+          },
+          "render_units": "MODEL_UNITS",
+          "physical_dimensions_mm": null
+        },
+        {
+          "id": "hc-sr04",
+          "name": "HC-SR04 Ultrasonic Sensor",
+          "sealed": true,
+          "version": 1,
+          "definition": {
+            "d": 1,
+            "h": 0.4,
+            "w": 2.25,
+            "id": "hc-sr04",
+            "draw": 15,
+            "name": "HC-SR04 Ultrasonic Sensor",
+            "pins": [
+              {
+                "dir": "in",
+                "kind": "power",
+                "name": "VCC",
+                "voltage": 5,
+                "maxCurrent": 500
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "TRIG",
+                "voltage": 5
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "ECHO",
+                "voltage": 5
+              },
+              {
+                "dir": "in",
+                "kind": "ground",
+                "name": "GND"
+              }
+            ],
+            "vMax": 5.5,
+            "color": "#1f4fa3",
+            "logic": 5,
+            "category": "Sensors"
+          },
+          "render_units": "MODEL_UNITS",
+          "physical_dimensions_mm": null
+        },
+        {
+          "id": "ir-obstacle",
+          "name": "IR Obstacle Sensor",
+          "sealed": true,
+          "version": 1,
+          "definition": {
+            "d": 0.85,
+            "h": 0.4,
+            "w": 1.9,
+            "id": "ir-obstacle",
+            "draw": 15,
+            "name": "IR Obstacle Sensor",
+            "pins": [
+              {
+                "dir": "in",
+                "kind": "power",
+                "name": "VCC",
+                "voltage": 5,
+                "maxCurrent": 500
+              },
+              {
+                "dir": "in",
+                "kind": "ground",
+                "name": "GND"
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "OUT",
+                "voltage": 5
+              }
+            ],
+            "vMax": 5.5,
+            "color": "#148d9d",
+            "logic": 5,
+            "category": "Sensors"
+          },
+          "render_units": "MODEL_UNITS",
+          "physical_dimensions_mm": null
+        },
+        {
+          "id": "lcd-i2c",
+          "name": "LCD 16×2 I2C",
+          "sealed": true,
+          "version": 1,
+          "definition": {
+            "d": 1.4,
+            "h": 0.4,
+            "w": 3.2,
+            "id": "lcd-i2c",
+            "draw": 15,
+            "name": "LCD 16×2 I2C",
+            "pins": [
+              {
+                "dir": "in",
+                "kind": "power",
+                "name": "VCC",
+                "voltage": 5,
+                "maxCurrent": 500
+              },
+              {
+                "dir": "in",
+                "kind": "ground",
+                "name": "GND"
+              },
+              {
+                "dir": "io",
+                "kind": "sda",
+                "name": "SDA",
+                "voltage": 5
+              },
+              {
+                "dir": "io",
+                "kind": "scl",
+                "name": "SCL",
+                "voltage": 5
+              }
+            ],
+            "vMax": 5.5,
+            "color": "#2d6a4f",
+            "logic": 5,
+            "category": "Displays & LEDs"
+          },
+          "render_units": "MODEL_UNITS",
+          "physical_dimensions_mm": null
+        },
+        {
+          "id": "ldr-bare",
+          "name": "Photoresistor / LDR",
+          "sealed": true,
+          "version": 1,
+          "definition": {
+            "d": 0.6,
+            "h": 0.4,
+            "w": 0.7,
+            "id": "ldr-bare",
+            "draw": 0,
+            "name": "Photoresistor / LDR",
+            "pins": [
+              {
+                "dir": "io",
+                "kind": "passive",
+                "name": "P1"
+              },
+              {
+                "dir": "io",
+                "kind": "passive",
+                "name": "P2"
+              }
+            ],
+            "vMax": 0,
+            "color": "#b98448",
+            "logic": 5,
+            "category": "Sensors"
+          },
+          "render_units": "MODEL_UNITS",
+          "physical_dimensions_mm": null
+        },
+        {
+          "id": "ldr",
+          "name": "LDR Sensor Module",
+          "sealed": true,
+          "version": 1,
+          "definition": {
+            "d": 0.85,
+            "h": 0.4,
+            "w": 1.8,
+            "id": "ldr",
+            "draw": 15,
+            "name": "LDR Sensor Module",
+            "pins": [
+              {
+                "dir": "in",
+                "kind": "power",
+                "name": "VCC",
+                "voltage": 5,
+                "maxCurrent": 500
+              },
+              {
+                "dir": "in",
+                "kind": "ground",
+                "name": "GND"
+              },
+              {
+                "dir": "io",
+                "kind": "analog",
+                "name": "AO",
+                "voltage": 5
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "DO",
+                "voltage": 5
+              }
+            ],
+            "vMax": 5.5,
+            "color": "#088e9d",
+            "logic": 5,
+            "category": "Sensors"
+          },
+          "render_units": "MODEL_UNITS",
+          "physical_dimensions_mm": null
+        },
+        {
+          "id": "led-green",
+          "name": "Green LED 5 mm",
+          "sealed": true,
+          "version": 1,
+          "definition": {
+            "d": 0.5,
+            "h": 0.4,
+            "w": 0.5,
+            "id": "led-green",
+            "draw": 20,
+            "name": "Green LED 5 mm",
+            "pins": [
+              {
+                "dir": "io",
+                "kind": "passive",
+                "name": "ANODE"
+              },
+              {
+                "dir": "io",
+                "kind": "passive",
+                "name": "CATHODE"
+              }
+            ],
+            "vMax": 2.4,
+            "color": "#2a9d8f",
+            "logic": 5,
+            "category": "Displays & LEDs"
+          },
+          "render_units": "MODEL_UNITS",
+          "physical_dimensions_mm": null
+        },
+        {
+          "id": "led-red",
+          "name": "Red LED 5 mm",
+          "sealed": true,
+          "version": 1,
+          "definition": {
+            "d": 0.5,
+            "h": 0.4,
+            "w": 0.5,
+            "id": "led-red",
+            "draw": 20,
+            "name": "Red LED 5 mm",
+            "pins": [
+              {
+                "dir": "io",
+                "kind": "passive",
+                "name": "ANODE"
+              },
+              {
+                "dir": "io",
+                "kind": "passive",
+                "name": "CATHODE"
+              }
+            ],
+            "vMax": 2.2,
+            "color": "#e63946",
+            "logic": 5,
+            "category": "Displays & LEDs"
+          },
+          "render_units": "MODEL_UNITS",
+          "physical_dimensions_mm": null
+        },
+        {
+          "id": "led-rgb",
+          "name": "RGB LED",
+          "sealed": true,
+          "version": 1,
+          "definition": {
+            "d": 0.6,
+            "h": 0.4,
+            "w": 0.7,
+            "id": "led-rgb",
+            "draw": 60,
+            "name": "RGB LED",
+            "pins": [
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "R",
+                "voltage": 5
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "G",
+                "voltage": 5
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "B",
+                "voltage": 5
+              },
+              {
+                "dir": "io",
+                "kind": "passive",
+                "name": "COMMON"
+              }
+            ],
+            "vMax": 3.4,
+            "color": "#e9ecef",
+            "logic": 5,
+            "category": "Displays & LEDs"
+          },
+          "render_units": "MODEL_UNITS",
+          "physical_dimensions_mm": null
+        },
+        {
+          "id": "lm35",
+          "name": "LM35 Temperature Sensor",
+          "sealed": true,
+          "version": 1,
+          "definition": {
+            "d": 0.6,
+            "h": 0.4,
+            "w": 0.7,
+            "id": "lm35",
+            "draw": 15,
+            "name": "LM35 Temperature Sensor",
+            "pins": [
+              {
+                "dir": "in",
+                "kind": "power",
+                "name": "VS",
+                "voltage": 5,
+                "maxCurrent": 500
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "OUT",
+                "voltage": 5
+              },
+              {
+                "dir": "in",
+                "kind": "ground",
+                "name": "GND"
+              }
+            ],
+            "vMax": 30,
+            "color": "#282d30",
+            "logic": 5,
+            "category": "Sensors"
+          },
+          "render_units": "MODEL_UNITS",
+          "physical_dimensions_mm": null
+        },
+        {
+          "id": "mg995",
+          "name": "MG995 Servo",
+          "sealed": true,
+          "version": 1,
+          "definition": {
+            "d": 1.1,
+            "h": 0.4,
+            "w": 1.7,
+            "id": "mg995",
+            "draw": 900,
+            "name": "MG995 Servo",
+            "pins": [
+              {
+                "dir": "in",
+                "kind": "power",
+                "name": "VCC",
+                "voltage": 5,
+                "maxCurrent": 500
+              },
+              {
+                "dir": "in",
+                "kind": "ground",
+                "name": "GND"
+              },
+              {
+                "dir": "io",
+                "kind": "pwm",
+                "name": "SIGNAL",
+                "voltage": 5
+              }
+            ],
+            "vMax": 7.2,
+            "color": "#333b42",
+            "logic": 5,
+            "category": "Actuators"
+          },
+          "render_units": "MODEL_UNITS",
+          "physical_dimensions_mm": null
+        },
+        {
+          "id": "mpu6050",
+          "name": "MPU-6050 IMU Module",
+          "sealed": true,
+          "version": 1,
+          "definition": {
+            "d": 1.55,
+            "h": 0.4,
+            "w": 1.1,
+            "id": "mpu6050",
+            "draw": 10,
+            "name": "MPU-6050 IMU Module",
+            "pins": [
+              {
+                "dir": "in",
+                "kind": "power",
+                "name": "VCC",
+                "voltage": 5,
+                "maxCurrent": 500
+              },
+              {
+                "dir": "in",
+                "kind": "ground",
+                "name": "GND"
+              },
+              {
+                "dir": "io",
+                "kind": "sda",
+                "name": "SDA",
+                "voltage": 3.3
+              },
+              {
+                "dir": "io",
+                "kind": "scl",
+                "name": "SCL",
+                "voltage": 3.3
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "INT",
+                "voltage": 3.3
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "XDA",
+                "voltage": 3.3
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "XCL",
+                "voltage": 3.3
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "AD0",
+                "voltage": 3.3
+              }
+            ],
+            "vMax": 3.6,
+            "color": "#277da1",
+            "logic": 3.3,
+            "category": "Sensors"
+          },
+          "render_units": "MODEL_UNITS",
+          "physical_dimensions_mm": null
+        },
+        {
+          "id": "mq2",
+          "name": "MQ-2 Gas Sensor",
+          "sealed": true,
+          "version": 1,
+          "definition": {
+            "d": 1,
+            "h": 0.4,
+            "w": 1.65,
+            "id": "mq2",
+            "draw": 150,
+            "name": "MQ-2 Gas Sensor",
+            "pins": [
+              {
+                "dir": "in",
+                "kind": "power",
+                "name": "VCC",
+                "voltage": 5,
+                "maxCurrent": 500
+              },
+              {
+                "dir": "in",
+                "kind": "ground",
+                "name": "GND"
+              },
+              {
+                "dir": "io",
+                "kind": "analog",
+                "name": "AO",
+                "voltage": 5
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "DO",
+                "voltage": 5
+              }
+            ],
+            "vMax": 5.2,
+            "color": "#167fa4",
+            "logic": 5,
+            "category": "Sensors"
+          },
+          "render_units": "MODEL_UNITS",
+          "physical_dimensions_mm": null
+        },
+        {
+          "id": "nrf24l01",
+          "name": "nRF24L01+ Radio Module",
+          "sealed": true,
+          "version": 1,
+          "definition": {
+            "d": 0.85,
+            "h": 0.4,
+            "w": 1.8,
+            "id": "nrf24l01",
+            "draw": 15,
+            "name": "nRF24L01+ Radio Module",
+            "pins": [
+              {
+                "dir": "in",
+                "kind": "power",
+                "name": "VCC",
+                "voltage": 5,
+                "maxCurrent": 500
+              },
+              {
+                "dir": "in",
+                "kind": "ground",
+                "name": "GND"
+              },
+              {
+                "dir": "io",
+                "kind": "spi",
+                "name": "CE",
+                "voltage": 3.3
+              },
+              {
+                "dir": "io",
+                "kind": "spi",
+                "name": "CSN",
+                "voltage": 3.3
+              },
+              {
+                "dir": "io",
+                "kind": "spi",
+                "name": "SCK",
+                "voltage": 3.3
+              },
+              {
+                "dir": "io",
+                "kind": "spi",
+                "name": "MOSI",
+                "voltage": 3.3
+              },
+              {
+                "dir": "io",
+                "kind": "spi",
+                "name": "MISO",
+                "voltage": 3.3
+              },
+              {
+                "dir": "io",
+                "kind": "spi",
+                "name": "IRQ",
+                "voltage": 3.3
+              }
+            ],
+            "vMax": 3.6,
+            "color": "#171d21",
+            "logic": 3.3,
+            "category": "Wireless"
+          },
+          "render_units": "MODEL_UNITS",
+          "physical_dimensions_mm": null
+        },
+        {
+          "id": "oled",
+          "name": "0.96 inch OLED SSD1306",
+          "sealed": true,
+          "version": 1,
+          "definition": {
+            "d": 1.1,
+            "h": 0.4,
+            "w": 1.1,
+            "id": "oled",
+            "draw": 15,
+            "name": "0.96 inch OLED SSD1306",
+            "pins": [
+              {
+                "dir": "in",
+                "kind": "power",
+                "name": "VCC",
+                "voltage": 5,
+                "maxCurrent": 500
+              },
+              {
+                "dir": "in",
+                "kind": "ground",
+                "name": "GND"
+              },
+              {
+                "dir": "io",
+                "kind": "sda",
+                "name": "SDA",
+                "voltage": 5
+              },
+              {
+                "dir": "io",
+                "kind": "scl",
+                "name": "SCL",
+                "voltage": 5
+              }
+            ],
+            "vMax": 5,
+            "color": "#14213d",
+            "logic": 5,
+            "category": "Displays & LEDs"
+          },
+          "render_units": "MODEL_UNITS",
+          "physical_dimensions_mm": null
+        },
+        {
+          "id": "pir",
+          "name": "HC-SR501 PIR Motion Sensor",
+          "sealed": true,
+          "version": 1,
+          "definition": {
+            "d": 1.2,
+            "h": 0.4,
+            "w": 1.3,
+            "id": "pir",
+            "draw": 15,
+            "name": "HC-SR501 PIR Motion Sensor",
+            "pins": [
+              {
+                "dir": "in",
+                "kind": "power",
+                "name": "VCC",
+                "voltage": 5,
+                "maxCurrent": 500
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "OUT",
+                "voltage": 5
+              },
+              {
+                "dir": "in",
+                "kind": "ground",
+                "name": "GND"
+              }
+            ],
+            "vMax": 20,
+            "color": "#2a7d45",
+            "logic": 5,
+            "category": "Sensors"
+          },
+          "render_units": "MODEL_UNITS",
+          "physical_dimensions_mm": null
+        },
+        {
+          "id": "potentiometer",
+          "name": "10 kohm Potentiometer",
+          "sealed": true,
+          "version": 1,
+          "definition": {
+            "d": 0.9,
+            "h": 0.4,
+            "w": 0.9,
+            "id": "potentiometer",
+            "draw": 0,
+            "name": "10 kohm Potentiometer",
+            "pins": [
+              {
+                "dir": "io",
+                "kind": "passive",
+                "name": "END1"
+              },
+              {
+                "dir": "io",
+                "kind": "passive",
+                "name": "WIPER"
+              },
+              {
+                "dir": "io",
+                "kind": "passive",
+                "name": "END2"
+              }
+            ],
+            "vMax": 5,
+            "color": "#577590",
+            "logic": 5,
+            "category": "Passive & Input"
+          },
+          "render_units": "MODEL_UNITS",
+          "physical_dimensions_mm": null
+        },
+        {
+          "id": "push-button",
+          "name": "Push Button",
+          "sealed": true,
+          "version": 1,
+          "definition": {
+            "d": 0.7,
+            "h": 0.4,
+            "w": 0.7,
+            "id": "push-button",
+            "draw": 0,
+            "name": "Push Button",
+            "pins": [
+              {
+                "dir": "io",
+                "kind": "passive",
+                "name": "P1"
+              },
+              {
+                "dir": "io",
+                "kind": "passive",
+                "name": "P2"
+              }
+            ],
+            "vMax": 0,
+            "color": "#495057",
+            "logic": 5,
+            "category": "Passive & Input"
+          },
+          "render_units": "MODEL_UNITS",
+          "physical_dimensions_mm": null
+        },
+        {
+          "id": "raspberry-pi-4",
+          "name": "Raspberry Pi 3 Model B+",
+          "sealed": true,
+          "version": 1,
+          "definition": {
+            "d": 4.25,
+            "h": 0.7,
+            "w": 2.8,
+            "id": "raspberry-pi-4",
+            "draw": 600,
+            "name": "Raspberry Pi 3 Model B+",
+            "pins": [
+              {
+                "dir": "out",
+                "kind": "power",
+                "name": "3V3",
+                "voltage": 3.3,
+                "maxCurrent": 500,
+                "physicalNumber": 1
+              },
+              {
+                "dir": "out",
+                "kind": "power",
+                "name": "5V",
+                "voltage": 5,
+                "maxCurrent": 500,
+                "physicalNumber": 2
+              },
+              {
+                "dir": "in",
+                "kind": "ground",
+                "name": "GND",
+                "voltage": 0,
+                "physicalNumber": 6
+              },
+              {
+                "dir": "io",
+                "kind": "sda",
+                "name": "GPIO2_SDA",
+                "voltage": 3.3,
+                "maxCurrent": 16,
+                "physicalNumber": 3
+              },
+              {
+                "dir": "io",
+                "kind": "scl",
+                "name": "GPIO3_SCL",
+                "voltage": 3.3,
+                "maxCurrent": 16,
+                "physicalNumber": 5
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "GPIO17",
+                "voltage": 3.3,
+                "maxCurrent": 16,
+                "physicalNumber": 11
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "GPIO27",
+                "voltage": 3.3,
+                "maxCurrent": 16,
+                "physicalNumber": 13
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "GPIO22",
+                "voltage": 3.3,
+                "maxCurrent": 16,
+                "physicalNumber": 15
+              },
+              {
+                "dir": "io",
+                "kind": "spi",
+                "name": "GPIO10_MOSI",
+                "voltage": 3.3,
+                "maxCurrent": 16,
+                "physicalNumber": 19
+              },
+              {
+                "dir": "io",
+                "kind": "spi",
+                "name": "GPIO9_MISO",
+                "voltage": 3.3,
+                "maxCurrent": 16,
+                "physicalNumber": 21
+              },
+              {
+                "dir": "io",
+                "kind": "scl",
+                "name": "GPIO11_SCLK",
+                "voltage": 3.3,
+                "maxCurrent": 16,
+                "physicalNumber": 23
+              },
+              {
+                "dir": "out",
+                "kind": "power",
+                "name": "5V_2",
+                "voltage": 5,
+                "maxCurrent": 500,
+                "physicalNumber": 4
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "GPIO4",
+                "voltage": 3.3,
+                "maxCurrent": 16,
+                "physicalNumber": 7
+              },
+              {
+                "dir": "out",
+                "kind": "tx",
+                "name": "GPIO14_TX",
+                "voltage": 3.3,
+                "maxCurrent": 16,
+                "physicalNumber": 8
+              },
+              {
+                "dir": "in",
+                "kind": "ground",
+                "name": "GND9",
+                "voltage": 0,
+                "physicalNumber": 9
+              },
+              {
+                "dir": "in",
+                "kind": "rx",
+                "name": "GPIO15_RX",
+                "voltage": 3.3,
+                "maxCurrent": 16,
+                "physicalNumber": 10
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "GPIO18",
+                "voltage": 3.3,
+                "maxCurrent": 16,
+                "physicalNumber": 12
+              },
+              {
+                "dir": "in",
+                "kind": "ground",
+                "name": "GND14",
+                "voltage": 0,
+                "physicalNumber": 14
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "GPIO23",
+                "voltage": 3.3,
+                "maxCurrent": 16,
+                "physicalNumber": 16
+              },
+              {
+                "dir": "out",
+                "kind": "power",
+                "name": "3V3_17",
+                "voltage": 3.3,
+                "maxCurrent": 500,
+                "physicalNumber": 17
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "GPIO24",
+                "voltage": 3.3,
+                "maxCurrent": 16,
+                "physicalNumber": 18
+              },
+              {
+                "dir": "in",
+                "kind": "ground",
+                "name": "GND20",
+                "voltage": 0,
+                "physicalNumber": 20
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "GPIO25",
+                "voltage": 3.3,
+                "maxCurrent": 16,
+                "physicalNumber": 22
+              },
+              {
+                "dir": "io",
+                "kind": "spi",
+                "name": "GPIO8_CE0",
+                "voltage": 3.3,
+                "maxCurrent": 16,
+                "physicalNumber": 24
+              },
+              {
+                "dir": "in",
+                "kind": "ground",
+                "name": "GND25",
+                "voltage": 0,
+                "physicalNumber": 25
+              },
+              {
+                "dir": "io",
+                "kind": "spi",
+                "name": "GPIO7_CE1",
+                "voltage": 3.3,
+                "maxCurrent": 16,
+                "physicalNumber": 26
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "GPIO0_ID_SD",
+                "voltage": 3.3,
+                "maxCurrent": 16,
+                "physicalNumber": 27
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "GPIO1_ID_SC",
+                "voltage": 3.3,
+                "maxCurrent": 16,
+                "physicalNumber": 28
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "GPIO5",
+                "voltage": 3.3,
+                "maxCurrent": 16,
+                "physicalNumber": 29
+              },
+              {
+                "dir": "in",
+                "kind": "ground",
+                "name": "GND30",
+                "voltage": 0,
+                "physicalNumber": 30
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "GPIO6",
+                "voltage": 3.3,
+                "maxCurrent": 16,
+                "physicalNumber": 31
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "GPIO12",
+                "voltage": 3.3,
+                "maxCurrent": 16,
+                "physicalNumber": 32
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "GPIO13",
+                "voltage": 3.3,
+                "maxCurrent": 16,
+                "physicalNumber": 33
+              },
+              {
+                "dir": "in",
+                "kind": "ground",
+                "name": "GND34",
+                "voltage": 0,
+                "physicalNumber": 34
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "GPIO19",
+                "voltage": 3.3,
+                "maxCurrent": 16,
+                "physicalNumber": 35
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "GPIO16",
+                "voltage": 3.3,
+                "maxCurrent": 16,
+                "physicalNumber": 36
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "GPIO26",
+                "voltage": 3.3,
+                "maxCurrent": 16,
+                "physicalNumber": 37
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "GPIO20",
+                "voltage": 3.3,
+                "maxCurrent": 16,
+                "physicalNumber": 38
+              },
+              {
+                "dir": "in",
+                "kind": "ground",
+                "name": "GND39",
+                "voltage": 0,
+                "physicalNumber": 39
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "GPIO21",
+                "voltage": 3.3,
+                "maxCurrent": 16,
+                "physicalNumber": 40
+              }
+            ],
+            "vMax": 5.25,
+            "color": "#278658",
+            "logic": 3.3,
+            "category": "Microcontrollers"
+          },
+          "render_units": "MODEL_UNITS",
+          "physical_dimensions_mm": null
+        },
+        {
+          "id": "relay",
+          "name": "5 V Relay Module",
+          "sealed": true,
+          "version": 1,
+          "definition": {
+            "d": 1.65,
+            "h": 0.4,
+            "w": 1.1,
+            "id": "relay",
+            "draw": 70,
+            "name": "5 V Relay Module",
+            "pins": [
+              {
+                "dir": "in",
+                "kind": "power",
+                "name": "VCC",
+                "voltage": 5,
+                "maxCurrent": 500
+              },
+              {
+                "dir": "in",
+                "kind": "ground",
+                "name": "GND"
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "IN",
+                "voltage": 5
+              },
+              {
+                "dir": "io",
+                "kind": "passive",
+                "name": "COM"
+              },
+              {
+                "dir": "io",
+                "kind": "passive",
+                "name": "NO"
+              },
+              {
+                "dir": "io",
+                "kind": "passive",
+                "name": "NC"
+              }
+            ],
+            "vMax": 5.25,
+            "color": "#1d4ed8",
+            "logic": 5,
+            "category": "Actuators"
+          },
+          "render_units": "MODEL_UNITS",
+          "physical_dimensions_mm": null
+        },
+        {
+          "id": "rfid-rc522",
+          "name": "MFRC522 RFID Reader",
+          "sealed": true,
+          "version": 1,
+          "definition": {
+            "d": 2.5,
+            "h": 0.4,
+            "w": 1.7,
+            "id": "rfid-rc522",
+            "draw": 20,
+            "name": "MFRC522 RFID Reader",
+            "pins": [
+              {
+                "dir": "out",
+                "kind": "power",
+                "name": "3V3",
+                "voltage": 3.3,
+                "maxCurrent": 500
+              },
+              {
+                "dir": "in",
+                "kind": "ground",
+                "name": "GND"
+              },
+              {
+                "dir": "io",
+                "kind": "spi",
+                "name": "SDA_SS",
+                "voltage": 3.3
+              },
+              {
+                "dir": "io",
+                "kind": "spi",
+                "name": "SCK",
+                "voltage": 3.3
+              },
+              {
+                "dir": "io",
+                "kind": "spi",
+                "name": "MOSI",
+                "voltage": 3.3
+              },
+              {
+                "dir": "io",
+                "kind": "spi",
+                "name": "MISO",
+                "voltage": 3.3
+              },
+              {
+                "dir": "io",
+                "kind": "spi",
+                "name": "RST",
+                "voltage": 3.3
+              },
+              {
+                "dir": "io",
+                "kind": "spi",
+                "name": "IRQ",
+                "voltage": 3.3
+              }
+            ],
+            "vMax": 3.6,
+            "color": "#1760a5",
+            "logic": 3.3,
+            "category": "Wireless"
+          },
+          "render_units": "MODEL_UNITS",
+          "physical_dimensions_mm": null
+        },
+        {
+          "id": "seven-seg",
+          "name": "Single Digit 7-Segment Display",
+          "sealed": true,
+          "version": 1,
+          "definition": {
+            "d": 1.2,
+            "h": 0.4,
+            "w": 0.9,
+            "id": "seven-seg",
+            "draw": 80,
+            "name": "Single Digit 7-Segment Display",
+            "pins": [
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "A",
+                "label": "A",
+                "voltage": 5,
+                "physicalNumber": 7
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "B",
+                "label": "B",
+                "voltage": 5,
+                "physicalNumber": 6
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "C",
+                "label": "C",
+                "voltage": 5,
+                "physicalNumber": 4
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "D",
+                "label": "D",
+                "voltage": 5,
+                "physicalNumber": 2
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "E",
+                "label": "E",
+                "voltage": 5,
+                "physicalNumber": 1
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "F",
+                "label": "F",
+                "voltage": 5,
+                "physicalNumber": 9
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "G",
+                "label": "G",
+                "voltage": 5,
+                "physicalNumber": 10
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "DP",
+                "label": "DP",
+                "voltage": 5,
+                "physicalNumber": 5
+              },
+              {
+                "dir": "io",
+                "kind": "passive",
+                "name": "COM",
+                "label": "COM",
+                "physicalNumber": 3
+              },
+              {
+                "dir": "io",
+                "kind": "passive",
+                "name": "COM2",
+                "label": "COM",
+                "physicalNumber": 8
+              }
+            ],
+            "vMax": 3.4,
+            "color": "#343a40",
+            "logic": 5,
+            "category": "Displays & LEDs"
+          },
+          "render_units": "MODEL_UNITS",
+          "physical_dimensions_mm": null
+        },
+        {
+          "id": "sg90",
+          "name": "SG90 Micro Servo",
+          "sealed": true,
+          "version": 1,
+          "definition": {
+            "d": 0.7,
+            "h": 0.4,
+            "w": 1.3,
+            "id": "sg90",
+            "draw": 250,
+            "name": "SG90 Micro Servo",
+            "pins": [
+              {
+                "dir": "in",
+                "kind": "power",
+                "name": "VCC",
+                "voltage": 5,
+                "maxCurrent": 500
+              },
+              {
+                "dir": "in",
+                "kind": "ground",
+                "name": "GND"
+              },
+              {
+                "dir": "io",
+                "kind": "pwm",
+                "name": "SIGNAL",
+                "voltage": 5
+              }
+            ],
+            "vMax": 6,
+            "color": "#2f6690",
+            "logic": 5,
+            "category": "Actuators"
+          },
+          "render_units": "MODEL_UNITS",
+          "physical_dimensions_mm": null
+        },
+        {
+          "id": "soil",
+          "name": "Soil Moisture Sensor",
+          "sealed": true,
+          "version": 1,
+          "definition": {
+            "d": 2.6,
+            "h": 0.4,
+            "w": 2.15,
+            "id": "soil",
+            "draw": 15,
+            "name": "Soil Moisture Sensor",
+            "pins": [
+              {
+                "dir": "in",
+                "kind": "power",
+                "name": "VCC",
+                "voltage": 5,
+                "maxCurrent": 500
+              },
+              {
+                "dir": "in",
+                "kind": "ground",
+                "name": "GND"
+              },
+              {
+                "dir": "io",
+                "kind": "analog",
+                "name": "AO",
+                "voltage": 5
+              },
+              {
+                "dir": "io",
+                "kind": "digital",
+                "name": "DO",
+                "voltage": 5
+              }
+            ],
+            "vMax": 5.5,
+            "color": "#088e9d",
+            "logic": 5,
+            "category": "Sensors"
+          },
+          "render_units": "MODEL_UNITS",
+          "physical_dimensions_mm": null
+        }
+      ]
+    },
+    {
+      "name": "catalog_parts",
+      "pk": [
+        "key"
+      ],
+      "rows": [
+        {
+          "key": "arduino_nano",
+          "active": true,
+          "name_ar": "أردوينو نانو",
+          "name_en": "Arduino Nano",
+          "model_id": "arduino-nano",
+          "revision": 1,
+          "category_id": "boards",
+          "description": "أردوينو نانو — Arduino Nano. لوحة لبناء وبرمجة المشاريع الإلكترونية والتحكم بالمكونات.",
+          "model_version": 1,
+          "exact_identity_fields": [
+            "MODEL",
+            "PACKAGE_OR_REVISION"
+          ],
+          "typical_supply_voltage": 5
+        },
+        {
+          "key": "arduino_uno",
+          "active": true,
+          "name_ar": "أردوينو أونو",
+          "name_en": "Arduino Uno",
+          "model_id": "arduino-uno",
+          "revision": 1,
+          "category_id": "boards",
+          "description": "أردوينو أونو — Arduino Uno. لوحة لبناء وبرمجة المشاريع الإلكترونية والتحكم بالمكونات.",
+          "model_version": 1,
+          "exact_identity_fields": [
+            "MODEL",
+            "PACKAGE_OR_REVISION"
+          ],
+          "typical_supply_voltage": 5
+        },
+        {
+          "key": "bmp280",
+          "active": true,
+          "name_ar": "حساس ضغط BMP280",
+          "name_en": "BMP280 Pressure Sensor",
+          "model_id": "bmp280",
+          "revision": 1,
+          "category_id": "sensors",
+          "description": "حساس ضغط BMP280 — BMP280 Pressure Sensor. مكوّن لاستشعار الظروف المحيطة وربطه بوحدة التحكم.",
+          "model_version": 1,
+          "exact_identity_fields": [
+            "MODEL",
+            "PACKAGE_OR_REVISION"
+          ],
+          "typical_supply_voltage": 3.3
+        },
+        {
+          "key": "buzzer_active",
+          "active": true,
+          "name_ar": "جرس إلكتروني نشط",
+          "name_en": "Active Buzzer",
+          "model_id": "buzzer",
+          "revision": 1,
+          "category_id": "actuators",
+          "description": "جرس إلكتروني نشط — Active Buzzer. مكوّن يحوّل إشارة التحكم إلى حركة أو صوت أو تدفق ماء.",
+          "model_version": 1,
+          "exact_identity_fields": [
+            "MODEL",
+            "PACKAGE_OR_REVISION"
+          ],
+          "typical_supply_voltage": 5
+        },
+        {
+          "key": "dc_motor",
+          "active": true,
+          "name_ar": "محرك تيار مستمر",
+          "name_en": "DC Motor",
+          "model_id": "dc-motor",
+          "revision": 1,
+          "category_id": "actuators",
+          "description": "محرك تيار مستمر — DC Motor. مكوّن يحوّل إشارة التحكم إلى حركة أو صوت أو تدفق ماء.",
+          "model_version": 1,
+          "exact_identity_fields": [
+            "MODEL",
+            "PACKAGE_OR_REVISION"
+          ],
+          "typical_supply_voltage": 12
+        },
+        {
+          "key": "dht11",
+          "active": true,
+          "name_ar": "حساس حرارة ورطوبة DHT11",
+          "name_en": "DHT11 Temperature / Humidity",
+          "model_id": "dht11",
+          "revision": 1,
+          "category_id": "sensors",
+          "description": "حساس حرارة ورطوبة DHT11 — DHT11 Temperature / Humidity. مكوّن لاستشعار الظروف المحيطة وربطه بوحدة التحكم.",
+          "model_version": 1,
+          "exact_identity_fields": [
+            "MODEL",
+            "PACKAGE_OR_REVISION"
+          ],
+          "typical_supply_voltage": 5
+        },
+        {
+          "key": "dht22",
+          "active": true,
+          "name_ar": "حساس حرارة ورطوبة DHT22",
+          "name_en": "DHT22 / AM2302",
+          "model_id": "dht22",
+          "revision": 1,
+          "category_id": "sensors",
+          "description": "حساس حرارة ورطوبة DHT22 — DHT22 / AM2302. مكوّن لاستشعار الظروف المحيطة وربطه بوحدة التحكم.",
+          "model_version": 1,
+          "exact_identity_fields": [
+            "MODEL",
+            "PACKAGE_OR_REVISION"
+          ],
+          "typical_supply_voltage": 5
+        },
+        {
+          "key": "esp32_devkit_v1",
+          "active": true,
+          "name_ar": "لوحة تطوير ESP32",
+          "name_en": "ESP32 DevKit (38 pins)",
+          "model_id": "esp32",
+          "revision": 1,
+          "category_id": "boards",
+          "description": "لوحة تطوير ESP32 — ESP32 DevKit (38 pins). لوحة لبناء وبرمجة المشاريع الإلكترونية والتحكم بالمكونات.",
+          "model_version": 1,
+          "exact_identity_fields": [
+            "MODEL",
+            "PACKAGE_OR_REVISION"
+          ],
+          "typical_supply_voltage": 3.3
+        },
+        {
+          "key": "esp8266_module",
+          "active": true,
+          "name_ar": "وحدة واي فاي ESP8266",
+          "name_en": "ESP8266 Wi-Fi Module",
+          "model_id": "esp8266-module",
+          "revision": 1,
+          "category_id": "wireless",
+          "description": "وحدة واي فاي ESP8266 — ESP8266 Wi-Fi Module. وحدة لإرسال البيانات واستقبالها بين الأجهزة.",
+          "model_version": 1,
+          "exact_identity_fields": [
+            "MODEL",
+            "PACKAGE_OR_REVISION"
+          ],
+          "typical_supply_voltage": 3.3
+        },
+        {
+          "key": "esp8266_nodemcu",
+          "active": true,
+          "name_ar": "لوحة NodeMCU ESP8266",
+          "name_en": "ESP8266 NodeMCU LoLin V3",
+          "model_id": "esp8266",
+          "revision": 1,
+          "category_id": "boards",
+          "description": "لوحة NodeMCU ESP8266 — ESP8266 NodeMCU LoLin V3. لوحة لبناء وبرمجة المشاريع الإلكترونية والتحكم بالمكونات.",
+          "model_version": 1,
+          "exact_identity_fields": [
+            "MODEL",
+            "PACKAGE_OR_REVISION"
+          ],
+          "typical_supply_voltage": 3.3
+        },
+        {
+          "key": "flame_sensor",
+          "active": true,
+          "name_ar": "حساس لهب",
+          "name_en": "Flame Sensor Module",
+          "model_id": "flame",
+          "revision": 1,
+          "category_id": "sensors",
+          "description": "حساس لهب — Flame Sensor Module. مكوّن لاستشعار الظروف المحيطة وربطه بوحدة التحكم.",
+          "model_version": 1,
+          "exact_identity_fields": [
+            "MODEL",
+            "PACKAGE_OR_REVISION"
+          ],
+          "typical_supply_voltage": 5
+        },
+        {
+          "key": "hc_sr04",
+          "active": true,
+          "name_ar": "حساس مسافة بالموجات فوق الصوتية",
+          "name_en": "HC-SR04 Ultrasonic Sensor",
+          "model_id": "hc-sr04",
+          "revision": 1,
+          "category_id": "sensors",
+          "description": "حساس مسافة بالموجات فوق الصوتية — HC-SR04 Ultrasonic Sensor. مكوّن لاستشعار الظروف المحيطة وربطه بوحدة التحكم.",
+          "model_version": 1,
+          "exact_identity_fields": [
+            "MODEL",
+            "PACKAGE_OR_REVISION"
+          ],
+          "typical_supply_voltage": 5
+        },
+        {
+          "key": "ir_obstacle",
+          "active": true,
+          "name_ar": "حساس عوائق بالأشعة تحت الحمراء",
+          "name_en": "IR Obstacle Sensor",
+          "model_id": "ir-obstacle",
+          "revision": 1,
+          "category_id": "sensors",
+          "description": "حساس عوائق بالأشعة تحت الحمراء — IR Obstacle Sensor. مكوّن لاستشعار الظروف المحيطة وربطه بوحدة التحكم.",
+          "model_version": 1,
+          "exact_identity_fields": [
+            "MODEL",
+            "PACKAGE_OR_REVISION"
+          ],
+          "typical_supply_voltage": 5
+        },
+        {
+          "key": "lcd1602_i2c",
+          "active": true,
+          "name_ar": "شاشة LCD مع I2C",
+          "name_en": "LCD 16×2 I2C",
+          "model_id": "lcd-i2c",
+          "revision": 1,
+          "category_id": "displays",
+          "description": "شاشة LCD مع I2C — LCD 16×2 I2C. مكوّن لعرض البيانات والمعلومات في مشروعك.",
+          "model_version": 1,
+          "exact_identity_fields": [
+            "MODEL",
+            "PACKAGE_OR_REVISION"
+          ],
+          "typical_supply_voltage": 5
+        },
+        {
+          "key": "ldr_module",
+          "active": true,
+          "name_ar": "وحدة حساس ضوئي",
+          "name_en": "LDR Sensor Module",
+          "model_id": "ldr",
+          "revision": 1,
+          "category_id": "modules",
+          "description": "وحدة حساس ضوئي — LDR Sensor Module. مكوّن لدعم التوصيل والتحكم في الدوائر الإلكترونية.",
+          "model_version": 1,
+          "exact_identity_fields": [
+            "MODEL",
+            "PACKAGE_OR_REVISION"
+          ],
+          "typical_supply_voltage": 5
+        },
+        {
+          "key": "ldr",
+          "active": true,
+          "name_ar": "مقاومة ضوئية",
+          "name_en": "Photoresistor / LDR",
+          "model_id": "ldr-bare",
+          "revision": 1,
+          "category_id": "parts",
+          "description": "مقاومة ضوئية — Photoresistor / LDR. مكوّن لدعم التوصيل والتحكم في الدوائر الإلكترونية.",
+          "model_version": 1,
+          "exact_identity_fields": [
+            "MODEL",
+            "PACKAGE_OR_REVISION"
+          ],
+          "typical_supply_voltage": 0
+        },
+        {
+          "key": "led_green",
+          "active": true,
+          "name_ar": "صمام LED أخضر",
+          "name_en": "Green LED 5 mm",
+          "model_id": "led-green",
+          "revision": 1,
+          "category_id": "parts",
+          "description": "صمام LED أخضر — Green LED 5 mm. مكوّن لدعم التوصيل والتحكم في الدوائر الإلكترونية.",
+          "model_version": 1,
+          "exact_identity_fields": [
+            "MODEL",
+            "PACKAGE_OR_REVISION"
+          ],
+          "typical_supply_voltage": 0
+        },
+        {
+          "key": "led_red",
+          "active": true,
+          "name_ar": "صمام LED أحمر",
+          "name_en": "Red LED 5 mm",
+          "model_id": "led-red",
+          "revision": 1,
+          "category_id": "parts",
+          "description": "صمام LED أحمر — Red LED 5 mm. مكوّن لدعم التوصيل والتحكم في الدوائر الإلكترونية.",
+          "model_version": 1,
+          "exact_identity_fields": [
+            "MODEL",
+            "PACKAGE_OR_REVISION"
+          ],
+          "typical_supply_voltage": 0
+        },
+        {
+          "key": "led_rgb",
+          "active": true,
+          "name_ar": "صمام LED متعدد الألوان",
+          "name_en": "RGB LED",
+          "model_id": "led-rgb",
+          "revision": 1,
+          "category_id": "parts",
+          "description": "صمام LED متعدد الألوان — RGB LED. مكوّن لدعم التوصيل والتحكم في الدوائر الإلكترونية.",
+          "model_version": 1,
+          "exact_identity_fields": [
+            "MODEL",
+            "PACKAGE_OR_REVISION"
+          ],
+          "typical_supply_voltage": 0
+        },
+        {
+          "key": "lm35",
+          "active": true,
+          "name_ar": "حساس حرارة LM35",
+          "name_en": "LM35 Temperature Sensor",
+          "model_id": "lm35",
+          "revision": 1,
+          "category_id": "sensors",
+          "description": "حساس حرارة LM35 — LM35 Temperature Sensor. مكوّن لاستشعار الظروف المحيطة وربطه بوحدة التحكم.",
+          "model_version": 1,
+          "exact_identity_fields": [
+            "MODEL",
+            "PACKAGE_OR_REVISION"
+          ],
+          "typical_supply_voltage": 5
+        },
+        {
+          "key": "mpu6050",
+          "active": true,
+          "name_ar": "وحدة حركة وتسارع MPU6050",
+          "name_en": "MPU-6050 IMU Module",
+          "model_id": "mpu6050",
+          "revision": 1,
+          "category_id": "sensors",
+          "description": "وحدة حركة وتسارع MPU6050 — MPU-6050 IMU Module. مكوّن لاستشعار الظروف المحيطة وربطه بوحدة التحكم.",
+          "model_version": 1,
+          "exact_identity_fields": [
+            "MODEL",
+            "PACKAGE_OR_REVISION"
+          ],
+          "typical_supply_voltage": 3.3
+        },
+        {
+          "key": "mq2_gas",
+          "active": true,
+          "name_ar": "حساس غاز ودخان MQ-2",
+          "name_en": "MQ-2 Gas Sensor",
+          "model_id": "mq2",
+          "revision": 1,
+          "category_id": "sensors",
+          "description": "حساس غاز ودخان MQ-2 — MQ-2 Gas Sensor. مكوّن لاستشعار الظروف المحيطة وربطه بوحدة التحكم.",
+          "model_version": 1,
+          "exact_identity_fields": [
+            "MODEL",
+            "PACKAGE_OR_REVISION"
+          ],
+          "typical_supply_voltage": 5
+        },
+        {
+          "key": "nrf24l01",
+          "active": true,
+          "name_ar": "وحدة اتصال لاسلكي nRF24L01+",
+          "name_en": "nRF24L01+ Radio Module",
+          "model_id": "nrf24l01",
+          "revision": 1,
+          "category_id": "wireless",
+          "description": "وحدة اتصال لاسلكي nRF24L01+ — nRF24L01+ Radio Module. وحدة لإرسال البيانات واستقبالها بين الأجهزة.",
+          "model_version": 1,
+          "exact_identity_fields": [
+            "MODEL",
+            "PACKAGE_OR_REVISION"
+          ],
+          "typical_supply_voltage": 3.3
+        },
+        {
+          "key": "oled_096",
+          "active": true,
+          "name_ar": "شاشة OLED قياس 0.96 بوصة",
+          "name_en": "0.96 inch OLED SSD1306",
+          "model_id": "oled",
+          "revision": 1,
+          "category_id": "displays",
+          "description": "شاشة OLED قياس 0.96 بوصة — 0.96 inch OLED SSD1306. مكوّن لعرض البيانات والمعلومات في مشروعك.",
+          "model_version": 1,
+          "exact_identity_fields": [
+            "MODEL",
+            "PACKAGE_OR_REVISION"
+          ],
+          "typical_supply_voltage": 3.3
+        },
+        {
+          "key": "pir_hc_sr501",
+          "active": true,
+          "name_ar": "حساس حركة PIR",
+          "name_en": "HC-SR501 PIR Motion Sensor",
+          "model_id": "pir",
+          "revision": 1,
+          "category_id": "sensors",
+          "description": "حساس حركة PIR — HC-SR501 PIR Motion Sensor. مكوّن لاستشعار الظروف المحيطة وربطه بوحدة التحكم.",
+          "model_version": 1,
+          "exact_identity_fields": [
+            "MODEL",
+            "PACKAGE_OR_REVISION"
+          ],
+          "typical_supply_voltage": 5
+        },
+        {
+          "key": "potentiometer_10k",
+          "active": true,
+          "name_ar": "مقاومة متغيرة 10 كيلو أوم",
+          "name_en": "10 kohm Potentiometer",
+          "model_id": "potentiometer",
+          "revision": 1,
+          "category_id": "parts",
+          "description": "مقاومة متغيرة 10 كيلو أوم — 10 kohm Potentiometer. مكوّن لدعم التوصيل والتحكم في الدوائر الإلكترونية.",
+          "model_version": 1,
+          "exact_identity_fields": [
+            "MODEL",
+            "PACKAGE_OR_REVISION"
+          ],
+          "typical_supply_voltage": 0
+        },
+        {
+          "key": "push_button",
+          "active": true,
+          "name_ar": "زر ضغط",
+          "name_en": "Push Button",
+          "model_id": "push-button",
+          "revision": 1,
+          "category_id": "parts",
+          "description": "زر ضغط — Push Button. مكوّن لدعم التوصيل والتحكم في الدوائر الإلكترونية.",
+          "model_version": 1,
+          "exact_identity_fields": [
+            "MODEL",
+            "PACKAGE_OR_REVISION"
+          ],
+          "typical_supply_voltage": 0
+        },
+        {
+          "key": "raspberry_pi_4",
+          "active": true,
+          "name_ar": "راسبيري باي 4",
+          "name_en": "Raspberry Pi 4",
+          "model_id": "raspberry-pi-4",
+          "revision": 1,
+          "category_id": "boards",
+          "description": "راسبيري باي 4 — Raspberry Pi 4. لوحة لبناء وبرمجة المشاريع الإلكترونية والتحكم بالمكونات.",
+          "model_version": 1,
+          "exact_identity_fields": [
+            "MODEL",
+            "PACKAGE_OR_REVISION"
+          ],
+          "typical_supply_voltage": 5
+        },
+        {
+          "key": "relay_5v",
+          "active": true,
+          "name_ar": "وحدة ريليه 5 فولت",
+          "name_en": "5 V Relay Module",
+          "model_id": "relay",
+          "revision": 1,
+          "category_id": "drivers",
+          "description": "وحدة ريليه 5 فولت — 5 V Relay Module. مكوّن لدعم التوصيل والتحكم في الدوائر الإلكترونية.",
+          "model_version": 1,
+          "exact_identity_fields": [
+            "MODEL",
+            "PACKAGE_OR_REVISION"
+          ],
+          "typical_supply_voltage": 5
+        },
+        {
+          "key": "rfid_rc522",
+          "active": true,
+          "name_ar": "قارئ بطاقات RFID",
+          "name_en": "MFRC522 RFID Reader",
+          "model_id": "rfid-rc522",
+          "revision": 1,
+          "category_id": "wireless",
+          "description": "قارئ بطاقات RFID — MFRC522 RFID Reader. وحدة لإرسال البيانات واستقبالها بين الأجهزة.",
+          "model_version": 1,
+          "exact_identity_fields": [
+            "MODEL",
+            "PACKAGE_OR_REVISION"
+          ],
+          "typical_supply_voltage": 3.3
+        },
+        {
+          "key": "servo_mg995",
+          "active": true,
+          "name_ar": "محرك سيرفو MG995",
+          "name_en": "MG995 Servo",
+          "model_id": "mg995",
+          "revision": 1,
+          "category_id": "actuators",
+          "description": "محرك سيرفو MG995 — MG995 Servo. مكوّن يحوّل إشارة التحكم إلى حركة أو صوت أو تدفق ماء.",
+          "model_version": 1,
+          "exact_identity_fields": [
+            "MODEL",
+            "PACKAGE_OR_REVISION"
+          ],
+          "typical_supply_voltage": 5
+        },
+        {
+          "key": "servo_sg90",
+          "active": true,
+          "name_ar": "محرك سيرفو صغير SG90",
+          "name_en": "SG90 Micro Servo",
+          "model_id": "sg90",
+          "revision": 1,
+          "category_id": "actuators",
+          "description": "محرك سيرفو صغير SG90 — SG90 Micro Servo. مكوّن يحوّل إشارة التحكم إلى حركة أو صوت أو تدفق ماء.",
+          "model_version": 1,
+          "exact_identity_fields": [
+            "MODEL",
+            "PACKAGE_OR_REVISION"
+          ],
+          "typical_supply_voltage": 5
+        },
+        {
+          "key": "seven_segment_1digit",
+          "active": true,
+          "name_ar": "شاشة سبعة مقاطع لخانة واحدة",
+          "name_en": "Single Digit 7-Segment Display",
+          "model_id": "seven-seg",
+          "revision": 1,
+          "category_id": "displays",
+          "description": "شاشة سبعة مقاطع لخانة واحدة — Single Digit 7-Segment Display. مكوّن لعرض البيانات والمعلومات في مشروعك.",
+          "model_version": 1,
+          "exact_identity_fields": [
+            "MODEL",
+            "PACKAGE_OR_REVISION"
+          ],
+          "typical_supply_voltage": 0
+        },
+        {
+          "key": "soil_moisture",
+          "active": true,
+          "name_ar": "حساس رطوبة التربة",
+          "name_en": "Soil Moisture Sensor",
+          "model_id": "soil",
+          "revision": 1,
+          "category_id": "sensors",
+          "description": "حساس رطوبة التربة — Soil Moisture Sensor. مكوّن لاستشعار الظروف المحيطة وربطه بوحدة التحكم.",
+          "model_version": 1,
+          "exact_identity_fields": [
+            "MODEL",
+            "PACKAGE_OR_REVISION"
+          ],
+          "typical_supply_voltage": 5
+        }
+      ]
+    },
+    {
+      "name": "project_budgets",
+      "pk": [
+        "project_id"
+      ],
+      "rows": [
+        {
+          "amount": 200,
+          "currency": "ILS",
+          "revision": 0,
+          "created_at": "2026-11-27T19:09:11.954473+02:00",
+          "created_by": "384cd7ee-25cf-469f-97e8-27e56c7f5c04",
+          "project_id": "1000598e-774d-4988-ba83-6439058e33ee",
+          "updated_at": "2026-11-27T19:09:12.000525+02:00",
+          "updated_by": "384cd7ee-25cf-469f-97e8-27e56c7f5c04"
+        }
+      ]
+    },
+    {
+      "name": "project_bom_items",
+      "pk": [
+        "id"
+      ],
+      "rows": [
+        {
+          "id": "025bd35a-03f3-4fba-a6ea-d8291f03655a",
+          "name": "Resistor",
+          "notes": "",
+          "revision": 0,
+          "seed_key": null,
+          "is_needed": true,
+          "created_at": "2026-11-27T19:10:15.214507+02:00",
+          "created_by": "384cd7ee-25cf-469f-97e8-27e56c7f5c04",
+          "project_id": "1000598e-774d-4988-ba83-6439058e33ee",
+          "updated_at": "2026-11-27T19:10:15.236455+02:00",
+          "updated_by": "384cd7ee-25cf-469f-97e8-27e56c7f5c04",
+          "catalog_key": null,
+          "ai_suggestion_id": null,
+          "not_needed_reason": "",
+          "quantity_required": 2,
+          "estimated_unit_price": 4
+        }
+      ]
+    },
+    {
+      "name": "project_tasks",
+      "pk": [
+        "id"
+      ],
+      "rows": [
+        {
+          "id": "60c590e1-ab44-4605-99a2-653e6f0fb6be",
+          "title": "Review assigned circuit connections",
+          "due_on": "2026-11-29",
+          "status": "TODO",
+          "revision": 0,
+          "seed_key": "SPRINT2_PHONE_TASK",
+          "created_at": "2026-11-26T21:18:36.054222+02:00",
+          "created_by": "384cd7ee-25cf-469f-97e8-27e56c7f5c04",
+          "needs_help": false,
+          "project_id": "1000598e-774d-4988-ba83-6439058e33ee",
+          "updated_at": "2026-11-26T21:18:36.154015+02:00",
+          "updated_by": "384cd7ee-25cf-469f-97e8-27e56c7f5c04",
+          "assigned_to": "384cd7ee-25cf-469f-97e8-27e56c7f5c04",
+          "description": "Inspect the connections and record findings.",
+          "completed_at": null
+        },
+        {
+          "id": "c624c23a-1824-48b9-8f9b-521316b9c725",
+          "title": "Jjjx",
+          "due_on": null,
+          "status": "TODO",
+          "revision": 0,
+          "seed_key": null,
+          "created_at": "2026-11-26T21:33:21.106077+02:00",
+          "created_by": "384cd7ee-25cf-469f-97e8-27e56c7f5c04",
+          "needs_help": false,
+          "project_id": "1000598e-774d-4988-ba83-6439058e33ee",
+          "updated_at": "2026-11-26T21:33:21.118127+02:00",
+          "updated_by": "384cd7ee-25cf-469f-97e8-27e56c7f5c04",
+          "assigned_to": "384cd7ee-25cf-469f-97e8-27e56c7f5c04",
+          "description": "Jjjx Noo",
+          "completed_at": null
+        }
+      ]
+    },
+    {
+      "name": "project_issues",
+      "pk": [
+        "id"
+      ],
+      "rows": []
+    },
+    {
+      "name": "project_work_events",
+      "pk": [
+        "id"
+      ],
+      "rows": [
+        {
+          "id": 1,
+          "task_id": "60c590e1-ab44-4605-99a2-653e6f0fb6be",
+          "actor_id": "384cd7ee-25cf-469f-97e8-27e56c7f5c04",
+          "issue_id": null,
+          "event_key": "CREATED",
+          "created_at": "2026-11-26T21:18:36.054222+02:00",
+          "project_id": "1000598e-774d-4988-ba83-6439058e33ee",
+          "after_state": {
+            "id": "60c590e1-ab44-4605-99a2-653e6f0fb6be",
+            "title": "Review assigned circuit connections",
+            "due_on": "2026-11-29",
+            "status": "TODO",
+            "revision": 0,
+            "seed_key": "SPRINT2_PHONE_TASK",
+            "created_at": "2026-11-26T21:18:36.054222+02:00",
+            "created_by": "384cd7ee-25cf-469f-97e8-27e56c7f5c04",
+            "needs_help": false,
+            "project_id": "1000598e-774d-4988-ba83-6439058e33ee",
+            "updated_at": "2026-11-26T21:18:36.154015+02:00",
+            "updated_by": "384cd7ee-25cf-469f-97e8-27e56c7f5c04",
+            "assigned_to": "384cd7ee-25cf-469f-97e8-27e56c7f5c04",
+            "description": "Inspect the connections and record findings.",
+            "completed_at": null
+          },
+          "before_state": null
+        },
+        {
+          "id": 2,
+          "task_id": "c624c23a-1824-48b9-8f9b-521316b9c725",
+          "actor_id": "384cd7ee-25cf-469f-97e8-27e56c7f5c04",
+          "issue_id": null,
+          "event_key": "CREATED",
+          "created_at": "2026-11-26T21:33:21.106077+02:00",
+          "project_id": "1000598e-774d-4988-ba83-6439058e33ee",
+          "after_state": {
+            "id": "c624c23a-1824-48b9-8f9b-521316b9c725",
+            "title": "Jjjx",
+            "due_on": null,
+            "status": "TODO",
+            "revision": 0,
+            "seed_key": null,
+            "created_at": "2026-11-26T21:33:21.106077+02:00",
+            "created_by": "384cd7ee-25cf-469f-97e8-27e56c7f5c04",
+            "needs_help": false,
+            "project_id": "1000598e-774d-4988-ba83-6439058e33ee",
+            "updated_at": "2026-11-26T21:33:21.118127+02:00",
+            "updated_by": "384cd7ee-25cf-469f-97e8-27e56c7f5c04",
+            "assigned_to": "384cd7ee-25cf-469f-97e8-27e56c7f5c04",
+            "description": "Jjjx Noo",
+            "completed_at": null
+          },
+          "before_state": null
+        }
+      ]
+    },
+    {
+      "name": "project_expenses",
+      "pk": [
+        "id"
+      ],
+      "rows": [
+        {
+          "id": "0087cc41-ef87-41df-822e-78af30e2fd7e",
+          "status": "POSTED",
+          "revision": 1,
+          "voided_at": null,
+          "voided_by": null,
+          "created_at": "2026-11-28T22:15:27.13236+02:00",
+          "created_by": "384cd7ee-25cf-469f-97e8-27e56c7f5c04",
+          "project_id": "1000598e-774d-4988-ba83-6439058e33ee",
+          "updated_at": "2026-11-28T22:15:27.15094+02:00",
+          "updated_by": "384cd7ee-25cf-469f-97e8-27e56c7f5c04",
+          "request_key": "40c5bccd-cf59-49c5-abf8-3f203432a23d",
+          "seller_name": "",
+          "void_reason": "",
+          "purchased_on": "2026-11-28",
+          "receipt_file_id": null,
+          "request_payload": {
+            "date": "2026-11-28",
+            "actor": "384cd7ee-25cf-469f-97e8-27e56c7f5c04",
+            "items": [
+              {
+                "label": "Transistor",
+                "quantity": 1,
+                "unit_price": 20,
+                "bom_item_id": null
+              }
+            ],
+            "seller": "",
+            "receipt": null
+          },
+          "market_seller_id": null
+        },
+        {
+          "id": "0ba49087-3136-440d-acc9-e15380132a56",
+          "status": "VOIDED",
+          "revision": 2,
+          "voided_at": "2026-11-27T19:12:37.139559+02:00",
+          "voided_by": "384cd7ee-25cf-469f-97e8-27e56c7f5c04",
+          "created_at": "2026-11-27T19:11:02.206002+02:00",
+          "created_by": "384cd7ee-25cf-469f-97e8-27e56c7f5c04",
+          "project_id": "1000598e-774d-4988-ba83-6439058e33ee",
+          "updated_at": "2026-11-27T19:12:37.13956+02:00",
+          "updated_by": "384cd7ee-25cf-469f-97e8-27e56c7f5c04",
+          "request_key": "c352edd5-bbb9-41ad-860e-ef0b33c390eb",
+          "seller_name": "",
+          "void_reason": "Test return",
+          "purchased_on": "2026-11-27",
+          "receipt_file_id": null,
+          "request_payload": {
+            "date": "2026-11-27",
+            "actor": "384cd7ee-25cf-469f-97e8-27e56c7f5c04",
+            "items": [
+              {
+                "label": "Resistor",
+                "quantity": 2,
+                "unit_price": 3.5,
+                "bom_item_id": null
+              }
+            ],
+            "seller": "",
+            "receipt": null
+          },
+          "market_seller_id": null
+        },
+        {
+          "id": "0e830efc-8f94-48f5-b168-bb12bb2113cb",
+          "status": "POSTED",
+          "revision": 1,
+          "voided_at": null,
+          "voided_by": null,
+          "created_at": "2026-11-28T20:39:40.848877+02:00",
+          "created_by": "384cd7ee-25cf-469f-97e8-27e56c7f5c04",
+          "project_id": "1000598e-774d-4988-ba83-6439058e33ee",
+          "updated_at": "2026-11-28T20:39:40.876309+02:00",
+          "updated_by": "384cd7ee-25cf-469f-97e8-27e56c7f5c04",
+          "request_key": "3b032ea7-d20f-4402-be06-e870c91aa845",
+          "seller_name": "",
+          "void_reason": "",
+          "purchased_on": "2026-11-28",
+          "receipt_file_id": null,
+          "request_payload": {
+            "date": "2026-11-28",
+            "actor": "384cd7ee-25cf-469f-97e8-27e56c7f5c04",
+            "items": [
+              {
+                "label": "Resistor",
+                "quantity": 1,
+                "unit_price": 4,
+                "bom_item_id": "025bd35a-03f3-4fba-a6ea-d8291f03655a"
+              }
+            ],
+            "seller": "",
+            "receipt": "0074a18c-d489-4ea3-b62d-c4a04433abb7"
+          },
+          "market_seller_id": null
+        },
+        {
+          "id": "20eab38a-66e7-4549-be12-66a0a3de0f13",
+          "status": "POSTED",
+          "revision": 1,
+          "voided_at": null,
+          "voided_by": null,
+          "created_at": "2026-11-28T22:12:30.612575+02:00",
+          "created_by": "384cd7ee-25cf-469f-97e8-27e56c7f5c04",
+          "project_id": "1000598e-774d-4988-ba83-6439058e33ee",
+          "updated_at": "2026-11-28T22:12:30.619861+02:00",
+          "updated_by": "384cd7ee-25cf-469f-97e8-27e56c7f5c04",
+          "request_key": "56627759-8eb6-49c7-8abe-8e309bdc41ff",
+          "seller_name": "",
+          "void_reason": "",
+          "purchased_on": "2026-11-28",
+          "receipt_file_id": null,
+          "request_payload": {
+            "date": "2026-11-28",
+            "actor": "384cd7ee-25cf-469f-97e8-27e56c7f5c04",
+            "items": [
+              {
+                "label": "Resistor",
+                "quantity": 2,
+                "unit_price": 7.5,
+                "bom_item_id": "025bd35a-03f3-4fba-a6ea-d8291f03655a"
+              }
+            ],
+            "seller": "",
+            "receipt": null
+          },
+          "market_seller_id": null
+        },
+        {
+          "id": "4d97c2b3-d615-4d0d-b4f9-815e2c5327e4",
+          "status": "POSTED",
+          "revision": 1,
+          "voided_at": null,
+          "voided_by": null,
+          "created_at": "2026-11-28T22:12:01.508613+02:00",
+          "created_by": "384cd7ee-25cf-469f-97e8-27e56c7f5c04",
+          "project_id": "1000598e-774d-4988-ba83-6439058e33ee",
+          "updated_at": "2026-11-28T22:12:01.546894+02:00",
+          "updated_by": "384cd7ee-25cf-469f-97e8-27e56c7f5c04",
+          "request_key": "dc5df970-034e-44ad-9c7b-7c82bdf0f3c2",
+          "seller_name": "",
+          "void_reason": "",
+          "purchased_on": "2026-11-28",
+          "receipt_file_id": null,
+          "request_payload": {
+            "date": "2026-11-28",
+            "actor": "384cd7ee-25cf-469f-97e8-27e56c7f5c04",
+            "items": [
+              {
+                "label": "Raspberry Pi",
+                "quantity": 1,
+                "unit_price": 20,
+                "bom_item_id": null
+              }
+            ],
+            "seller": "",
+            "receipt": null
+          },
+          "market_seller_id": null
+        },
+        {
+          "id": "f1abc4f1-dfbf-4a1a-bcf9-f98574757ac9",
+          "status": "POSTED",
+          "revision": 1,
+          "voided_at": null,
+          "voided_by": null,
+          "created_at": "2026-11-28T22:43:08.209575+02:00",
+          "created_by": "384cd7ee-25cf-469f-97e8-27e56c7f5c04",
+          "project_id": "1000598e-774d-4988-ba83-6439058e33ee",
+          "updated_at": "2026-11-28T22:43:08.225817+02:00",
+          "updated_by": "384cd7ee-25cf-469f-97e8-27e56c7f5c04",
+          "request_key": "b6afb812-2f84-4f74-9e34-0fbcaccff143",
+          "seller_name": "",
+          "void_reason": "",
+          "purchased_on": "2026-11-28",
+          "receipt_file_id": null,
+          "request_payload": {
+            "date": "2026-11-28",
+            "actor": "384cd7ee-25cf-469f-97e8-27e56c7f5c04",
+            "items": [
+              {
+                "label": "Arduino Omega",
+                "quantity": 1,
+                "unit_price": 70,
+                "bom_item_id": null
+              },
+              {
+                "label": "Arduino Uno",
+                "quantity": 1,
+                "unit_price": 50,
+                "bom_item_id": null
+              },
+              {
+                "label": "Raspberry Pi",
+                "quantity": 1,
+                "unit_price": 192,
+                "bom_item_id": null
+              },
+              {
+                "label": "Transistor",
+                "quantity": 5,
+                "unit_price": 1.2,
+                "bom_item_id": null
+              },
+              {
+                "label": "Resistor 22 ohm",
+                "quantity": 1,
+                "unit_price": 6,
+                "bom_item_id": null
+              },
+              {
+                "label": "Resistor 1k ohm",
+                "quantity": 1,
+                "unit_price": 10,
+                "bom_item_id": null
+              },
+              {
+                "label": "Battery 9V",
+                "quantity": 5,
+                "unit_price": 1.2,
+                "bom_item_id": null
+              }
+            ],
+            "seller": "",
+            "receipt": null
+          },
+          "market_seller_id": null
+        }
+      ]
+    },
+    {
+      "name": "project_expense_lines",
+      "pk": [
+        "id"
+      ],
+      "rows": [
+        {
+          "id": "032ba528-93d9-4328-8c65-5c2815c3a4a9",
+          "label": "Transistor",
+          "quantity": 1,
+          "expense_id": "0087cc41-ef87-41df-822e-78af30e2fd7e",
+          "project_id": "1000598e-774d-4988-ba83-6439058e33ee",
+          "unit_price": 20,
+          "bom_item_id": null,
+          "market_offer_id": null
+        },
+        {
+          "id": "1f5aca51-e3ee-45bc-9fb9-2e02d3d77243",
+          "label": "Raspberry Pi",
+          "quantity": 1,
+          "expense_id": "f1abc4f1-dfbf-4a1a-bcf9-f98574757ac9",
+          "project_id": "1000598e-774d-4988-ba83-6439058e33ee",
+          "unit_price": 192,
+          "bom_item_id": null,
+          "market_offer_id": null
+        },
+        {
+          "id": "3c2ff457-8659-4425-842b-0827035d921a",
+          "label": "Battery 9V",
+          "quantity": 5,
+          "expense_id": "f1abc4f1-dfbf-4a1a-bcf9-f98574757ac9",
+          "project_id": "1000598e-774d-4988-ba83-6439058e33ee",
+          "unit_price": 1.2,
+          "bom_item_id": null,
+          "market_offer_id": null
+        },
+        {
+          "id": "4461254c-27dd-4b58-8c6f-f89c6c0236e6",
+          "label": "Resistor",
+          "quantity": 1,
+          "expense_id": "0e830efc-8f94-48f5-b168-bb12bb2113cb",
+          "project_id": "1000598e-774d-4988-ba83-6439058e33ee",
+          "unit_price": 4,
+          "bom_item_id": "025bd35a-03f3-4fba-a6ea-d8291f03655a",
+          "market_offer_id": null
+        },
+        {
+          "id": "73dec2f8-e67a-4c67-90e3-376c016008e8",
+          "label": "Transistor",
+          "quantity": 5,
+          "expense_id": "f1abc4f1-dfbf-4a1a-bcf9-f98574757ac9",
+          "project_id": "1000598e-774d-4988-ba83-6439058e33ee",
+          "unit_price": 1.2,
+          "bom_item_id": null,
+          "market_offer_id": null
+        },
+        {
+          "id": "7d8394aa-c46d-4994-8dfc-4f8fb068a34e",
+          "label": "Arduino Omega",
+          "quantity": 1,
+          "expense_id": "f1abc4f1-dfbf-4a1a-bcf9-f98574757ac9",
+          "project_id": "1000598e-774d-4988-ba83-6439058e33ee",
+          "unit_price": 70,
+          "bom_item_id": null,
+          "market_offer_id": null
+        },
+        {
+          "id": "850abcef-f662-46d1-bf2b-c47654af98d9",
+          "label": "Resistor",
+          "quantity": 2,
+          "expense_id": "0ba49087-3136-440d-acc9-e15380132a56",
+          "project_id": "1000598e-774d-4988-ba83-6439058e33ee",
+          "unit_price": 3.5,
+          "bom_item_id": null,
+          "market_offer_id": null
+        },
+        {
+          "id": "87e27988-9b8a-4268-af71-a2ae17699481",
+          "label": "Raspberry Pi",
+          "quantity": 1,
+          "expense_id": "4d97c2b3-d615-4d0d-b4f9-815e2c5327e4",
+          "project_id": "1000598e-774d-4988-ba83-6439058e33ee",
+          "unit_price": 20,
+          "bom_item_id": null,
+          "market_offer_id": null
+        },
+        {
+          "id": "91ac0262-7b85-4d41-b82a-244670530896",
+          "label": "Resistor 22 ohm",
+          "quantity": 1,
+          "expense_id": "f1abc4f1-dfbf-4a1a-bcf9-f98574757ac9",
+          "project_id": "1000598e-774d-4988-ba83-6439058e33ee",
+          "unit_price": 6,
+          "bom_item_id": null,
+          "market_offer_id": null
+        },
+        {
+          "id": "a484cadb-d5c1-4b64-94e9-eb9e6ad7613b",
+          "label": "Resistor 1k ohm",
+          "quantity": 1,
+          "expense_id": "f1abc4f1-dfbf-4a1a-bcf9-f98574757ac9",
+          "project_id": "1000598e-774d-4988-ba83-6439058e33ee",
+          "unit_price": 10,
+          "bom_item_id": null,
+          "market_offer_id": null
+        },
+        {
+          "id": "b71b9e6c-aa87-4253-b35b-9797921cbaaa",
+          "label": "Arduino Uno",
+          "quantity": 1,
+          "expense_id": "f1abc4f1-dfbf-4a1a-bcf9-f98574757ac9",
+          "project_id": "1000598e-774d-4988-ba83-6439058e33ee",
+          "unit_price": 50,
+          "bom_item_id": null,
+          "market_offer_id": null
+        },
+        {
+          "id": "c14c1279-bee1-465e-8847-d8ce8921c00e",
+          "label": "Resistor",
+          "quantity": 2,
+          "expense_id": "20eab38a-66e7-4549-be12-66a0a3de0f13",
+          "project_id": "1000598e-774d-4988-ba83-6439058e33ee",
+          "unit_price": 7.5,
+          "bom_item_id": "025bd35a-03f3-4fba-a6ea-d8291f03655a",
+          "market_offer_id": null
+        }
+      ]
+    },
+    {
+      "name": "reporting_periods",
+      "pk": [
+        "id"
+      ],
+      "rows": [
+        {
+          "id": "025b4960-a17a-66f4-2888-38d665760cb6",
+          "due_at": "2027-01-24T23:59:00+02:00",
+          "term_id": "b7e0ba40-b60c-4470-80b7-1784826db6bb",
+          "opens_at": "2027-01-18T00:00:00+02:00",
+          "seed_key": "shared-weekly:b7e0ba40-b60c-4470-80b7-1784826db6bb:2027-01-18",
+          "late_until": "2027-03-23T23:59:00+02:00",
+          "week_start": "2027-01-18",
+          "week_number": 9
+        },
+        {
+          "id": "191b419d-3fa3-e954-df0d-0884e5cd3912",
+          "due_at": "2027-01-03T23:59:00+02:00",
+          "term_id": "b7e0ba40-b60c-4470-80b7-1784826db6bb",
+          "opens_at": "2026-12-28T00:00:00+02:00",
+          "seed_key": "shared-weekly:b7e0ba40-b60c-4470-80b7-1784826db6bb:2026-12-28",
+          "late_until": "2027-03-23T23:59:00+02:00",
+          "week_start": "2026-12-28",
+          "week_number": 6
+        },
+        {
+          "id": "1db00bb9-9c2d-6936-5bed-08daa44d8c0e",
+          "due_at": "2027-02-28T23:59:00+02:00",
+          "term_id": "b7e0ba40-b60c-4470-80b7-1784826db6bb",
+          "opens_at": "2027-02-22T00:00:00+02:00",
+          "seed_key": "shared-weekly:b7e0ba40-b60c-4470-80b7-1784826db6bb:2027-02-22",
+          "late_until": "2027-03-23T23:59:00+02:00",
+          "week_start": "2027-02-22",
+          "week_number": 14
+        },
+        {
+          "id": "2a16b9d3-19a4-0522-6aad-322f0d4c5784",
+          "due_at": "2027-01-17T23:59:00+02:00",
+          "term_id": "b7e0ba40-b60c-4470-80b7-1784826db6bb",
+          "opens_at": "2027-01-11T00:00:00+02:00",
+          "seed_key": "shared-weekly:b7e0ba40-b60c-4470-80b7-1784826db6bb:2027-01-11",
+          "late_until": "2027-03-23T23:59:00+02:00",
+          "week_start": "2027-01-11",
+          "week_number": 8
+        },
+        {
+          "id": "2d50fab9-f402-613c-1590-43c8dba0374b",
+          "due_at": "2027-02-14T23:59:00+02:00",
+          "term_id": "b7e0ba40-b60c-4470-80b7-1784826db6bb",
+          "opens_at": "2027-02-08T00:00:00+02:00",
+          "seed_key": "shared-weekly:b7e0ba40-b60c-4470-80b7-1784826db6bb:2027-02-08",
+          "late_until": "2027-03-23T23:59:00+02:00",
+          "week_start": "2027-02-08",
+          "week_number": 12
+        },
+        {
+          "id": "5ae0c887-9cae-401d-a238-8b2a74cb61b5",
+          "due_at": "2027-03-07T23:59:00+02:00",
+          "term_id": "b7e0ba40-b60c-4470-80b7-1784826db6bb",
+          "opens_at": "2027-03-01T00:00:00+02:00",
+          "seed_key": "shared-weekly:b7e0ba40-b60c-4470-80b7-1784826db6bb:2027-03-01",
+          "late_until": "2027-03-23T23:59:00+02:00",
+          "week_start": "2027-03-01",
+          "week_number": 15
+        },
+        {
+          "id": "7b6eae4b-60a0-a00a-d56f-685aecdfd89d",
+          "due_at": "2026-11-29T23:59:00+02:00",
+          "term_id": "b7e0ba40-b60c-4470-80b7-1784826db6bb",
+          "opens_at": "2026-11-23T00:00:00+02:00",
+          "seed_key": "shared-weekly:b7e0ba40-b60c-4470-80b7-1784826db6bb:2026-11-23",
+          "late_until": "2027-03-23T23:59:00+02:00",
+          "week_start": "2026-11-23",
+          "week_number": 1
+        },
+        {
+          "id": "7d4fff49-f8eb-7b18-a3af-ee8aefb166e9",
+          "due_at": "2027-03-16T23:59:00+02:00",
+          "term_id": "b7e0ba40-b60c-4470-80b7-1784826db6bb",
+          "opens_at": "2027-03-15T00:00:00+02:00",
+          "seed_key": "shared-weekly:b7e0ba40-b60c-4470-80b7-1784826db6bb:2027-03-15",
+          "late_until": "2027-03-23T23:59:00+02:00",
+          "week_start": "2027-03-15",
+          "week_number": 17
+        },
+        {
+          "id": "8170344b-2c79-f44e-4018-c028b8fb434d",
+          "due_at": "2027-01-31T23:59:00+02:00",
+          "term_id": "b7e0ba40-b60c-4470-80b7-1784826db6bb",
+          "opens_at": "2027-01-25T00:00:00+02:00",
+          "seed_key": "shared-weekly:b7e0ba40-b60c-4470-80b7-1784826db6bb:2027-01-25",
+          "late_until": "2027-03-23T23:59:00+02:00",
+          "week_start": "2027-01-25",
+          "week_number": 10
+        },
+        {
+          "id": "890557fc-b5df-f4d6-6c8f-1ad80462f198",
+          "due_at": "2026-12-27T23:59:00+02:00",
+          "term_id": "b7e0ba40-b60c-4470-80b7-1784826db6bb",
+          "opens_at": "2026-12-21T00:00:00+02:00",
+          "seed_key": "shared-weekly:b7e0ba40-b60c-4470-80b7-1784826db6bb:2026-12-21",
+          "late_until": "2027-03-23T23:59:00+02:00",
+          "week_start": "2026-12-21",
+          "week_number": 5
+        },
+        {
+          "id": "8ef86d66-3a18-b2a2-8d50-acf4c4da6a55",
+          "due_at": "2026-12-20T23:59:00+02:00",
+          "term_id": "b7e0ba40-b60c-4470-80b7-1784826db6bb",
+          "opens_at": "2026-12-14T00:00:00+02:00",
+          "seed_key": "shared-weekly:b7e0ba40-b60c-4470-80b7-1784826db6bb:2026-12-14",
+          "late_until": "2027-03-23T23:59:00+02:00",
+          "week_start": "2026-12-14",
+          "week_number": 4
+        },
+        {
+          "id": "a30b849b-ff41-b42d-361d-e1a7542af8b3",
+          "due_at": "2027-02-07T23:59:00+02:00",
+          "term_id": "b7e0ba40-b60c-4470-80b7-1784826db6bb",
+          "opens_at": "2027-02-01T00:00:00+02:00",
+          "seed_key": "shared-weekly:b7e0ba40-b60c-4470-80b7-1784826db6bb:2027-02-01",
+          "late_until": "2027-03-23T23:59:00+02:00",
+          "week_start": "2027-02-01",
+          "week_number": 11
+        },
+        {
+          "id": "ae9ee6dc-4f59-3688-de12-e724d3100c98",
+          "due_at": "2026-12-06T23:59:00+02:00",
+          "term_id": "b7e0ba40-b60c-4470-80b7-1784826db6bb",
+          "opens_at": "2026-11-30T00:00:00+02:00",
+          "seed_key": "shared-weekly:b7e0ba40-b60c-4470-80b7-1784826db6bb:2026-11-30",
+          "late_until": "2027-03-23T23:59:00+02:00",
+          "week_start": "2026-11-30",
+          "week_number": 2
+        },
+        {
+          "id": "b39c7942-bc37-eb9d-a082-218c4b8af67e",
+          "due_at": "2027-03-14T23:59:00+02:00",
+          "term_id": "b7e0ba40-b60c-4470-80b7-1784826db6bb",
+          "opens_at": "2027-03-08T00:00:00+02:00",
+          "seed_key": "shared-weekly:b7e0ba40-b60c-4470-80b7-1784826db6bb:2027-03-08",
+          "late_until": "2027-03-23T23:59:00+02:00",
+          "week_start": "2027-03-08",
+          "week_number": 16
+        },
+        {
+          "id": "b6c99a8a-51ee-0757-3f38-5a026799b5a8",
+          "due_at": "2026-12-13T23:59:00+02:00",
+          "term_id": "b7e0ba40-b60c-4470-80b7-1784826db6bb",
+          "opens_at": "2026-12-07T00:00:00+02:00",
+          "seed_key": "shared-weekly:b7e0ba40-b60c-4470-80b7-1784826db6bb:2026-12-07",
+          "late_until": "2027-03-23T23:59:00+02:00",
+          "week_start": "2026-12-07",
+          "week_number": 3
+        },
+        {
+          "id": "cbd2d21c-ef84-0d9d-fff8-08de61d5e7d6",
+          "due_at": "2027-02-21T23:59:00+02:00",
+          "term_id": "b7e0ba40-b60c-4470-80b7-1784826db6bb",
+          "opens_at": "2027-02-15T00:00:00+02:00",
+          "seed_key": "shared-weekly:b7e0ba40-b60c-4470-80b7-1784826db6bb:2027-02-15",
+          "late_until": "2027-03-23T23:59:00+02:00",
+          "week_start": "2027-02-15",
+          "week_number": 13
+        },
+        {
+          "id": "dc78b323-99ae-cc0f-2c78-7c8b4b2265e8",
+          "due_at": "2027-01-10T23:59:00+02:00",
+          "term_id": "b7e0ba40-b60c-4470-80b7-1784826db6bb",
+          "opens_at": "2027-01-04T00:00:00+02:00",
+          "seed_key": "shared-weekly:b7e0ba40-b60c-4470-80b7-1784826db6bb:2027-01-04",
+          "late_until": "2027-03-23T23:59:00+02:00",
+          "week_start": "2027-01-04",
+          "week_number": 7
+        }
+      ]
+    }
+  ],
+  "digest": "6d0707aa86ade734355605d40728ab0d35487067439cd00bfb8a78898c44da05"
+}

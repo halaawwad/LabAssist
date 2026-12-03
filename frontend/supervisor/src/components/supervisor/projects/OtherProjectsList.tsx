@@ -9,7 +9,7 @@ type SortKey = 'progress' | 'milestone' | 'name'
 
 type OtherProjectsListProps = {
   projects: SupervisedProject[]
-  onSelect: (name: string) => void
+  onSelect: (name: string, id?: string) => void
 }
 
 const sortLabels: Record<SortKey, TranslationKey> = {
@@ -57,7 +57,7 @@ export function OtherProjectsList({ projects, onSelect }: OtherProjectsListProps
 
       <ul className={`mp-rows ${view === 'grid' ? 'is-grid' : ''}`}>
         {sortProjects(projects, sort).map((project) => (
-          <li key={project.name}>
+          <li key={project.id ?? project.code}>
             <button
               className="mp-row"
               type="button"
@@ -66,9 +66,9 @@ export function OtherProjectsList({ projects, onSelect }: OtherProjectsListProps
                 status: t(statusLabelKeys[project.status]),
                 progress: project.progress,
               })}
-              onClick={() => onSelect(project.name)}
+              onClick={() => onSelect(project.name, project.id ?? project.code)}
             >
-              <img src={project.image} alt="" />
+              <img src={project.image || undefined} alt="" />
               <span className="mp-row-name">
                 <strong>{project.name}</strong>
                 <small>
@@ -89,7 +89,7 @@ export function OtherProjectsList({ projects, onSelect }: OtherProjectsListProps
               <span className="mp-row-milestone">
                 <CalendarDays size={20} aria-hidden="true" />
                 <span>
-                  <strong>{formatDate(project.milestoneDate, { month: 'short', day: '2-digit', year: 'numeric' })}</strong>
+                  <strong>{project.milestoneDate ? formatDate(project.milestoneDate, { month: 'short', day: '2-digit', year: 'numeric' }) : '—'}</strong>
                   <small>{project.nextMilestone}</small>
                 </span>
               </span>

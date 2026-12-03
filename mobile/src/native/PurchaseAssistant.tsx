@@ -54,9 +54,11 @@ export function PurchaseAssistant({
       const uri = recorder.uri;
       if (!uri) throw Error();
       let content: string;
+      let format = "m4a";
       if (Platform.OS === "web") {
         const blob = await (await fetch(uri)).blob();
-        if (blob.size > 4194304) throw Error();
+        if (!blob.size || blob.size > 4194304) throw Error();
+        format = blob.type.includes("mp4") ? "mp4" : blob.type.includes("ogg") ? "ogg" : "webm";
         content = await new Promise<string>((resolve, reject) => {
           const reader = new FileReader();
           reader.onerror = () => reject(Error());
@@ -71,7 +73,7 @@ export function PurchaseAssistant({
         file.delete();
       }
       if (alive.current)
-        await ai.transcribe(content, Platform.OS === "web" ? "webm" : "m4a", language);
+        await ai.transcribe(content, format, language);
     } catch {
       if (alive.current)
         setError(

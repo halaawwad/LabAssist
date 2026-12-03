@@ -1,3 +1,4 @@
+import { projectActivity } from "../../../../shared/project-work/presentation";
 import { useProjectFinance } from "../../../../shared/project-work/useProjectFinance";
 import { apiMode, webClient } from "../../../../shared/auth/web-session";
 import { useLiveProject } from "../../../../shared/project-work/useLiveProject";
@@ -325,8 +326,17 @@ function useWorkspaceState() {
     completedCount: completed.length,
     taskCount: teamTasks.length,
     progress: Math.round((completed.length / Math.max(1, teamTasks.length)) * 100),
-    teamActivity: client ? [] : demo.teamActivity,
-    logTeamActivity: client ? () => undefined : demo.logTeamActivity,
+    teamActivity: client
+      ? projectActivity(
+          project,
+          students.map((student) => student.id),
+        )
+      : demo.teamActivity,
+    logTeamActivity: client
+      ? () => {
+          void live.reload();
+        }
+      : demo.logTeamActivity,
     saveProjectDetails: async (details: typeof demo.details, expectedUpdatedAt?: string) => {
       if (client) return live.save("", "PATCH", { ...details, expectedUpdatedAt });
       demo.saveProjectDetails(details);

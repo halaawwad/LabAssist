@@ -1,3 +1,9 @@
+import {
+  LiveWeeklyStudent,
+  LiveWeeklySupervisor,
+  type LiveReportsData,
+} from "@/native/reports/liveWeekly";
+import { demoMode } from "@/features/auth/client";
 import { TouchTarget as Pressable } from "@/components/TouchTarget";
 import { MobileModal as Modal } from "@/components/MobileModal";
 import { PresentationEditor } from "@/native/reports/PresentationEditor";
@@ -43,14 +49,25 @@ const escapeHtml = (s: string) =>
 export function ReportsPanel({
   supervisor = false,
   onlyFinal = false,
+  liveData,
+  onKindChange,
 }: {
+  onKindChange?: (kind: ReportKind) => void;
+  liveData?: LiveReportsData;
   supervisor?: boolean;
   onlyFinal?: boolean;
 }) {
-  const { state, actorId, act } = useWorkspace();
+  const local = useWorkspace();
+  const state = liveData ? { ...local.state, ...liveData.state } : local.state;
+  const actorId = liveData?.actorId ?? local.actorId,
+    act = liveData?.act ?? local.act;
   const t = useCopy();
   const statusLabel = useStatusLabel();
-  const [kind, setKind] = useState<ReportKind>(onlyFinal ? "final" : "weekly");
+  const [kind, setLocalKind] = useState<ReportKind>(onlyFinal ? "final" : "weekly");
+  const setKind = (next: ReportKind) => {
+    setLocalKind(next);
+    onKindChange?.(next);
+  };
   const [selected, setSelected] = useState<string | null>(null);
   const [fields, setFields] = useState<Record<string, string> | null>(null);
   const [feedback, setFeedback] = useState("");
@@ -125,11 +142,45 @@ export function ReportsPanel({
       </AppText>
     </View>
   );
+  if (kind === "weekly" && !demoMode && !liveData) {
+    if (supervisor)
+      return (
+        <LiveWeeklySupervisor
+          render={(data) => <ReportsPanel supervisor liveData={data} onKindChange={setKind} />}
+        />
+      );
+    return (
+      <View style={kit.stack}>
+        {hero}
+        <Chips
+          options={[
+            { id: "weekly", label: t("Weekly", "أسبوعي") },
+            { id: "final", label: t("Final report", "النهائي") },
+            { id: "presentation", label: t("Presentation", "العرض") },
+          ]}
+          value={kind}
+          onChange={(v) => setKind(v as ReportKind)}
+        />
+        {supervisor ? (
+          <LiveWeeklySupervisor
+            render={(data) => <ReportsPanel supervisor liveData={data} onKindChange={setKind} />}
+          />
+        ) : (
+          <LiveWeeklyStudent />
+        )}
+      </View>
+    );
+  }
   if (kind === "weekly" && !supervisor && reports.length) {
     const weeklyReport = report ?? [...reports].sort((a, b) => b.week - a.week)[0];
     return (
       <View style={kit.stack}>
         {hero}
+        {!!liveData?.error && (
+          <AppText accessibilityRole="alert" tone="danger">
+            {liveData.error}
+          </AppText>
+        )}
         <Chips
           options={[
             { id: "weekly", label: t("Weekly", "أسبوعي") },
@@ -192,6 +243,11 @@ export function ReportsPanel({
     return (
       <View style={kit.stack}>
         {hero}
+        {!!liveData?.error && (
+          <AppText accessibilityRole="alert" tone="danger">
+            {liveData.error}
+          </AppText>
+        )}
         <Chips
           options={[
             { id: "weekly", label: t("Weekly", "أسبوعي") },
@@ -232,6 +288,11 @@ export function ReportsPanel({
   return (
     <View style={kit.stack}>
       {hero}
+      {!!liveData?.error && (
+        <AppText accessibilityRole="alert" tone="danger">
+          {liveData.error}
+        </AppText>
+      )}
       <Chips
         options={[
           { id: "weekly", label: t("Weekly", "أسبوعي") },

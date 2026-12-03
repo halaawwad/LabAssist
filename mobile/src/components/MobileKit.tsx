@@ -1,3 +1,4 @@
+import { displayPercent } from "../../../shared/project-work/percent";
 import { TouchTarget as Pressable } from "@/components/TouchTarget";
 import { TextField } from "./TextField";
 import { usePathname } from "expo-router";
@@ -365,6 +366,7 @@ export function MenuRow({
   );
 }
 export function Ring({ value, color = colors.primary }: { value: number; color?: string }) {
+  const percent = displayPercent(value);
   const radius = 43;
   const circumference = 2 * Math.PI * radius;
   return (
@@ -386,12 +388,12 @@ export function Ring({ value, color = colors.primary }: { value: number; color?:
           strokeWidth={8}
           fill="none"
           strokeDasharray={`${circumference} ${circumference}`}
-          strokeDashoffset={circumference * (1 - value / 100)}
+          strokeDashoffset={circumference * (1 - percent / 100)}
           transform="rotate(-90 52 52)"
           strokeLinecap="round"
         />
       </Svg>
-      <AppText variant="heading">{value}%</AppText>
+      <AppText variant="heading" align="center" numberOfLines={1} adjustsFontSizeToFit style={{ maxWidth: 84, fontSize: 20 }}>{percent}%</AppText>
     </View>
   );
 }

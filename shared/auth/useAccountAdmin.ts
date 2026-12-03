@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { SessionClient, type Account, type ApiRole } from "./session-client";
 
 export type ProvisionInput = {
+  termId?: string;
   role: Exclude<ApiRole, "DEPARTMENT_HEAD">;
   fullName: string;
   email?: string;
@@ -101,6 +102,11 @@ export function useAccountAdmin(client: SessionClient, ar = false) {
         ar
           ? "تم إنشاء الحساب وإضافة دعوة التفعيل إلى طابور البريد."
           : "Account created; activation invitation queued.",
+      ),
+    remove: (id: string) =>
+      mutate(
+        () => client.authorizedRequest(`/accounts/${id}`, "DELETE"),
+        ar ? "تم حذف الحساب غير المرتبط." : "Unused account removed.",
       ),
     rename: (id: string, fullName: string) =>
       mutate(

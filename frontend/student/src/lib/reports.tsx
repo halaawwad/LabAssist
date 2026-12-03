@@ -14,6 +14,8 @@ export type WeeklyFields = {
   plan: string;
 };
 export type WeeklyReport = {
+  serverRevision?: number;
+  editableServerRevision?: number;
   week: string;
   fields: WeeklyFields;
   status: WeeklyStatus;

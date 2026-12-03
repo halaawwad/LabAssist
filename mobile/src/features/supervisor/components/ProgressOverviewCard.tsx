@@ -1,3 +1,4 @@
+import { displayPercent, displayPercentChange } from "../../../../../shared/project-work/percent";
 import { ChartPie, TrendingUp } from "lucide-react-native";
 import { StyleSheet, View } from "react-native";
 
@@ -36,7 +37,7 @@ export function ProgressOverviewCard({ progress, onViewAll }: ProgressOverviewCa
               <AppText variant="label" tone="muted">
                 {t("supervisor.dashboard.overallProgress")}
               </AppText>
-              <AppText language="en" variant="title">{`${progress.overall}%`}</AppText>
+              <AppText language="en" variant="title">{`${displayPercent(progress.overall)}%`}</AppText>
               {progress.trend !== 0 ? (
                 <View style={styles.trend}>
                   <TrendingUp
@@ -45,7 +46,7 @@ export function ProgressOverviewCard({ progress, onViewAll }: ProgressOverviewCa
                     style={isRTL ? styles.flipped : undefined}
                   />
                   <AppText language="en" variant="caption" weight="semibold" tone="primary">
-                    {`${progress.trend > 0 ? "+" : ""}${progress.trend}%`}
+                    {`${progress.trend > 0 ? "+" : ""}${displayPercentChange(progress.trend)}%`}
                   </AppText>
                 </View>
               ) : null}
@@ -60,7 +61,7 @@ export function ProgressOverviewCard({ progress, onViewAll }: ProgressOverviewCa
                     {t(`supervisor.dashboard.progressItems.${stage.id}`)}
                   </AppText>
                   <AppText language="en" variant="caption" weight="semibold">
-                    {`${stage.value}%`}
+                    {`${displayPercent(stage.value)}%`}
                   </AppText>
                 </View>
                 <ProgressBar value={stage.value} />

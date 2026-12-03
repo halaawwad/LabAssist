@@ -1,13 +1,31 @@
-import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
+import { matchCatalogItem } from "./catalog-match";
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common";
 import type { Prisma } from "@prisma/client";
 import type { ProjectWorkspace } from "../../../../shared/contracts/project-work";
 import { Actor, Role } from "../common/security/identity";
 import { ProjectFinanceService } from "../project-finance/project-finance.service";
 import { Database } from "../database/database.service";
-import { CreateProjectIssueDto, CreateProjectTaskDto, ProjectDetailsDto, SaveBomSuggestionsDto, UpdateBomItemDto, UpdateProjectIssueDto, UpdateProjectTaskDto } from "./project-work.dto";
+import {
+  CreateProjectIssueDto,
+  CreateProjectTaskDto,
+  ProjectDetailsDto,
+  SaveBomSuggestionsDto,
+  UpdateBomItemDto,
+  UpdateProjectIssueDto,
+  UpdateProjectTaskDto,
+} from "./project-work.dto";
 @Injectable()
 export class ProjectWorkService {
-  constructor(private readonly db: Database, private readonly finance: ProjectFinanceService) {}
+  constructor(
+    private readonly db: Database,
+    private readonly finance: ProjectFinanceService,
+  ) {}
 
   async read(actor: Actor, projectId: string | null) {
     const [project] = await this.readVisible(actor, projectId);
@@ -29,7 +47,7 @@ export class ProjectWorkService {
 
     const rows = await this.db.$queryRaw<{ workspace: ProjectWorkspace }[]>`
       WITH visible_project AS (
-        SELECT p.*, term.name AS term_name
+        SELECT p.*, term.name AS term_name, term.starts_on AS term_starts_on, term.ends_on AS term_ends_on
         FROM labassist_student.projects p
         JOIN labassist_student.academic_terms term ON term.id = p.term_id
         WHERE (
@@ -39,30 +57,43 @@ export class ProjectWorkService {
           p.id = ${projectId}::uuid
           OR (
             ${projectId}::uuid IS NULL AND (${actor.role} = 'STUDENT' OR ${allAssigned})
-            AND p.status <> 'ARCHIVED'
-            AND term.starts_on <= (now() AT TIME ZONE 'Asia/Hebron')::date
-            AND (term.ends_on IS NULL OR term.ends_on >= (now() AT TIME ZONE 'Asia/Hebron')::date)
+            AND (${allAssigned} OR p.status <> 'ARCHIVED')
+            AND (${allAssigned} OR (
+              term.starts_on <= (now() AT TIME ZONE 'Asia/Hebron')::date
+              AND (term.ends_on IS NULL OR term.ends_on >= (now() AT TIME ZONE 'Asia/Hebron')::date)
+            ))
           )
         )
         ORDER BY term.starts_on DESC, term.created_at DESC, p.id
         LIMIT CASE WHEN ${allAssigned} THEN NULL ELSE 1 END
       )
       SELECT jsonb_build_object(
-        'id', p.id, 'name', p.name, 'subtitle', p.subtitle, 'abstract', p.abstract,
+        'id', p.id, 'projectNumber', p.project_number, 'name', p.name, 'subtitle', p.subtitle, 'abstract', p.abstract,
         'status', p.status, 'updatedAt', p.updated_at,
-        'term', jsonb_build_object('id', p.term_id, 'name', p.term_name),
+        'term', jsonb_build_object('id', p.term_id, 'name', p.term_name, 'startsOn', p.term_starts_on, 'endsOn', p.term_ends_on),
+        'readOnly', (p.status IN ('COMPLETED','ARCHIVED') OR p.term_starts_on>(now() AT TIME ZONE 'Asia/Hebron')::date OR (p.term_ends_on IS NOT NULL AND p.term_ends_on<(now() AT TIME ZONE 'Asia/Hebron')::date)),
         'students', COALESCE((
-          SELECT jsonb_agg(jsonb_build_object('id', a.id, 'name', a.full_name) ORDER BY a.full_name, a.id)
+          SELECT jsonb_agg(jsonb_build_object('id', a.id, 'name', a.full_name,'universityNumber',a.university_number,'employeeNumber',a.employee_number) ORDER BY a.full_name, a.id)
           FROM labassist_student.project_students m
           JOIN labassist_student.accounts a ON a.id = m.student_id
           WHERE m.project_id = p.id AND m.left_at IS NULL
         ), '[]'::jsonb),
         'supervisors', COALESCE((
-          SELECT jsonb_agg(jsonb_build_object('id', a.id, 'name', a.full_name) ORDER BY a.full_name, a.id)
+          SELECT jsonb_agg(jsonb_build_object('id', a.id, 'name', a.full_name,'universityNumber',a.university_number,'employeeNumber',a.employee_number) ORDER BY a.full_name, a.id)
           FROM labassist_student.project_supervisors m
           JOIN labassist_student.accounts a ON a.id = m.supervisor_id
           WHERE m.project_id = p.id
         ), '[]'::jsonb),
+        'activity', COALESCE((
+          SELECT jsonb_agg(e.item ORDER BY e.created_at DESC, e.id DESC) FROM (
+            SELECT w.id,w.created_at,jsonb_build_object('id',w.id::text,'actorId',w.actor_id,
+              'actorName',a.full_name,'kind',CASE WHEN w.task_id IS NOT NULL THEN 'TASK' ELSE 'ISSUE' END,
+              'action',w.event_key,'title',w.after_state->>'title','status',w.after_state->>'status',
+              'createdAt',w.created_at) AS item
+            FROM labassist_student.project_work_events w JOIN labassist_student.accounts a ON a.id=w.actor_id
+            WHERE w.project_id=p.id ORDER BY w.created_at DESC,w.id DESC LIMIT 50
+          ) e
+        ),'[]'::jsonb),
         'tasks', COALESCE((
           SELECT jsonb_agg(jsonb_build_object(
             'id', t.id, 'assignedTo', t.assigned_to, 'title', t.title, 'description', t.description,
@@ -107,38 +138,64 @@ export class ProjectWorkService {
     return rows.length > 0;
   }
 
-  private bomAccess<T>(actor: Actor, id: string, write: boolean, action: (tx: Prisma.TransactionClient) => Promise<T>) {
+  private bomAccess<T>(
+    actor: Actor,
+    id: string,
+    write: boolean,
+    action: (tx: Prisma.TransactionClient) => Promise<T>,
+  ) {
     return this.finance.member(actor, id, write, action);
   }
 
   bom(actor: Actor, id: string) {
-    return this.bomAccess(actor, id, false, async tx => tx.$queryRaw`SELECT id, catalog_key AS "catalogKey", name, quantity_required AS quantity, revision, notes FROM labassist_student.project_bom_items WHERE project_id = ${id}::uuid AND is_needed ORDER BY created_at, id`);
+    return this.bomAccess(actor, id, false, async tx => {
+      const rows = await tx.$queryRaw<{ id: string; catalogKey: string | null; name: string; quantity: number; revision: number; notes: string }[]>`SELECT b.id, COALESCE(b.catalog_key, (SELECT min(c.key) FROM labassist_student.catalog_parts c WHERE c.active AND (lower(btrim(c.name_en))=lower(btrim(b.name)) OR lower(btrim(c.name_ar))=lower(btrim(b.name)) OR lower(c.key)=lower(btrim(b.name))) HAVING count(*)=1)) AS "catalogKey", b.name, b.quantity_required AS quantity, b.revision, b.notes FROM labassist_student.project_bom_items b WHERE b.project_id = ${id}::uuid AND b.is_needed ORDER BY b.created_at, b.id`;
+      if (rows.every(row => row.catalogKey)) return rows;
+      const candidates = await tx.catalog_parts.findMany({ where: { active: true }, select: { key: true, name_en: true, name_ar: true } });
+      return rows.map(row => ({ ...row, catalogKey: row.catalogKey ?? matchCatalogItem(row.name, candidates) }));
+    });
   }
   updateBomItem(actor: Actor, id: string, itemId: string, input: UpdateBomItemDto) {
-    if ((input.quantity === undefined) === (input.remove !== true)) throw new BadRequestException("Choose a quantity or remove the item.");
-    return this.bomAccess(actor, id, true, async tx => {
-      const rows = await tx.$queryRaw<{id: string}[]>`UPDATE labassist_student.project_bom_items SET quantity_required = COALESCE(${input.quantity ?? null}::int, quantity_required), is_needed = ${input.remove !== true}, not_needed_reason = ${input.remove ? "Removed from BOM" : ""}, updated_by = ${actor.id}::uuid WHERE id = ${itemId}::uuid AND project_id = ${id}::uuid AND is_needed AND revision = ${input.expectedRevision} RETURNING id`;
-      if (!rows.length) throw new ConflictException("BOM item changed or was not found. Reload and try again.");
+    if ((input.quantity === undefined) === (input.remove !== true))
+      throw new BadRequestException("Choose a quantity or remove the item.");
+    return this.bomAccess(actor, id, true, async (tx) => {
+      const rows = await tx.$queryRaw<
+        { id: string }[]
+      >`UPDATE labassist_student.project_bom_items SET quantity_required = COALESCE(${input.quantity ?? null}::int, quantity_required), is_needed = ${input.remove !== true}, not_needed_reason = ${input.remove ? "Removed from BOM" : ""}, updated_by = ${actor.id}::uuid WHERE id = ${itemId}::uuid AND project_id = ${id}::uuid AND is_needed AND revision = ${input.expectedRevision} RETURNING id`;
+      if (!rows.length)
+        throw new ConflictException("BOM item changed or was not found. Reload and try again.");
       return rows[0];
     });
   }
   saveBomSuggestions(actor: Actor, id: string, input: SaveBomSuggestionsDto) {
-    return this.bomAccess(actor, id, true, async tx => {
+    return this.bomAccess(actor, id, true, async (tx) => {
       await tx.$queryRaw`SELECT id FROM labassist_student.projects WHERE id = ${id}::uuid FOR UPDATE`;
-      const keys = input.items.map(item => item.catalogKey).filter((key): key is string => !!key);
-      if (new Set(keys).size !== keys.length) throw new BadRequestException("Duplicate catalog component.");
-      const catalog = await tx.catalog_parts.findMany({ where: { key: { in: keys }, active: true }, select: { key: true, name_en: true } });
-      if (catalog.length !== keys.length) throw new BadRequestException("A catalog component is no longer available.");
-      const names = new Map(catalog.map(item => [item.key, item.name_en]));
-      const budget = await tx.$queryRaw<{project_id: string}[]>`SELECT project_id FROM labassist_student.project_budgets WHERE project_id=${id}::uuid`;
-      if (!budget.length) throw new BadRequestException("Set the project budget and currency first.");
+      const keys = input.items.map((item) => item.catalogKey).filter((key): key is string => !!key);
+      if (new Set(keys).size !== keys.length)
+        throw new BadRequestException("Duplicate catalog component.");
+      const catalog = await tx.catalog_parts.findMany({
+        where: { key: { in: keys }, active: true },
+        select: { key: true, name_en: true },
+      });
+      if (catalog.length !== keys.length)
+        throw new BadRequestException("A catalog component is no longer available.");
+      const names = new Map(catalog.map((item) => [item.key, item.name_en]));
+      const budget = await tx.$queryRaw<
+        { project_id: string }[]
+      >`SELECT project_id FROM labassist_student.project_budgets WHERE project_id=${id}::uuid`;
+      if (!budget.length)
+        throw new BadRequestException("Set the project budget and currency first.");
       for (const item of input.items) {
         const name = item.catalogKey ? names.get(item.catalogKey)! : item.name.trim();
         const notes = JSON.stringify({ role: item.role.trim(), reason: item.reason.trim() });
         const key = item.catalogKey || null;
-        const existing = await tx.$queryRaw<{id: string}[]>`SELECT id FROM labassist_student.project_bom_items WHERE project_id = ${id}::uuid AND is_needed AND ((${key}::text IS NOT NULL AND catalog_key = ${key}) OR (${key}::text IS NULL AND catalog_key IS NULL AND lower(name) = lower(${name}))) ORDER BY created_at LIMIT 1 FOR UPDATE`;
-        if (existing.length) await tx.$executeRaw`UPDATE labassist_student.project_bom_items SET quantity_required = ${item.quantity}, notes = CASE WHEN notes = '' THEN ${notes} WHEN notes = ${notes} THEN notes ELSE notes || E'\\n' || ${notes} END, updated_by = ${actor.id}::uuid WHERE id = ${existing[0].id}::uuid`;
-        else await tx.$executeRaw`INSERT INTO labassist_student.project_bom_items(project_id, catalog_key, name, quantity_required, notes, created_by, updated_by) VALUES (${id}::uuid, ${key}, ${name}, ${item.quantity}, ${notes}, ${actor.id}::uuid, ${actor.id}::uuid)`;
+        const existing = await tx.$queryRaw<
+          { id: string }[]
+        >`SELECT id FROM labassist_student.project_bom_items WHERE project_id = ${id}::uuid AND is_needed AND ((${key}::text IS NOT NULL AND catalog_key = ${key}) OR (${key}::text IS NULL AND catalog_key IS NULL AND lower(name) = lower(${name}))) ORDER BY created_at LIMIT 1 FOR UPDATE`;
+        if (existing.length)
+          await tx.$executeRaw`UPDATE labassist_student.project_bom_items SET quantity_required = ${item.quantity}, notes = CASE WHEN notes = '' THEN ${notes} WHEN notes = ${notes} THEN notes ELSE notes || E'\\n' || ${notes} END, updated_by = ${actor.id}::uuid WHERE id = ${existing[0].id}::uuid`;
+        else
+          await tx.$executeRaw`INSERT INTO labassist_student.project_bom_items(project_id, catalog_key, name, quantity_required, notes, created_by, updated_by) VALUES (${id}::uuid, ${key}, ${name}, ${item.quantity}, ${notes}, ${actor.id}::uuid, ${actor.id}::uuid)`;
       }
       return { saved: input.items.length };
     });
@@ -166,6 +223,12 @@ export class ProjectWorkService {
 
   createTask(actor: Actor, id: string, input: CreateProjectTaskDto) {
     return this.write(actor, id, async (tx) => {
+      if (input.dueOn) {
+        const [deadline] = await tx.$queryRaw<{ valid: boolean }[]>`
+          SELECT ${input.dueOn}::date >= (now() AT TIME ZONE 'Asia/Hebron')::date AS valid
+        `;
+        if (!deadline.valid) throw new BadRequestException("Choose today or a future task deadline.");
+      }
       if (!(await this.lockMember(tx, id, input.assignedTo))) {
         throw new BadRequestException("Choose a student on your team.");
       }
@@ -242,4 +305,3 @@ export class ProjectWorkService {
     });
   }
 }
-

@@ -1,8 +1,10 @@
+import { registerTermAccount } from "./term-roster";
 import {
   BadRequestException,
   Body,
   ConflictException,
   Controller,
+  Delete,
   Get,
   Injectable,
   NotFoundException,
@@ -120,10 +122,36 @@ export class DepartmentProjectService {
         ORDER BY term.starts_on DESC, term.id
       `,
     ]);
-    return { groups, openTerms };
+    const terms=await this.db.$queryRaw<NonNullable<ProjectGroupList['terms']>>`SELECT term.id,term.name,term.starts_on::text AS "startsOn",term.ends_on::text AS "endsOn",NOT (${currentWindow}) AS "readOnly" FROM labassist_student.academic_terms term JOIN labassist_student.term_workshop_capacity capacity ON capacity.term_id=term.id WHERE (${process.env.NODE_ENV!=='production'} OR NOT term.is_demo) ORDER BY term.starts_on DESC,term.id`;
+    const roster=await this.db.$queryRaw<NonNullable<ProjectGroupList['roster']>>`SELECT term_id AS "termId",account_id AS "accountId",left_at AS "leftAt" FROM labassist_student.term_account_memberships ORDER BY term_id,account_id`;
+    return { groups, openTerms, terms, roster };
   }
 
-  async save(actor: Actor, input: GroupDto, id?: string, expectedUpdatedAt?: string) {
+  async register(actor:Actor,termId:string,accountId:string) {
+    return this.db.$transaction(async tx=>{ await registerTermAccount(tx,termId,accountId,actor.id);return {ok:true}; });
+  }
+  async leave(actor:Actor,termId:string,accountId:string) {
+    return this.db.$transaction(async tx=>{
+      await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(25102701)`;
+      const [term]=await tx.$queryRaw<{id:string}[]>`SELECT id FROM labassist_student.academic_terms WHERE id=${termId}::uuid AND starts_on<=(now() AT TIME ZONE timezone)::date AND (ends_on IS NULL OR ends_on>=(now() AT TIME ZONE timezone)::date) AND (${process.env.NODE_ENV!=='production'} OR NOT is_demo) FOR SHARE`;
+      if(!term)throw new BadRequestException('Previous semesters are read-only.');
+      const [membership]=await tx.$queryRaw<{leftAt:string|null}[]>`SELECT left_at AS "leftAt" FROM labassist_student.term_account_memberships WHERE term_id=${termId}::uuid AND account_id=${accountId}::uuid FOR UPDATE`;
+      if(!membership)throw new NotFoundException('Semester membership not found.');
+      if(membership.leftAt)return {ok:true};
+      const linked=await tx.$queryRaw<{id:string}[]>`SELECT p.id FROM labassist_student.projects p WHERE p.term_id=${termId}::uuid AND p.status NOT IN ('COMPLETED','ARCHIVED') AND (EXISTS(SELECT 1 FROM labassist_student.project_students m WHERE m.project_id=p.id AND m.student_id=${accountId}::uuid AND m.left_at IS NULL) OR EXISTS(SELECT 1 FROM labassist_student.project_supervisors s WHERE s.project_id=p.id AND s.supervisor_id=${accountId}::uuid)) FOR SHARE OF p`;
+      if(linked.length)throw new ConflictException('Reassign the active groups before removing this person from the semester.');
+      await tx.$executeRaw`UPDATE labassist_student.term_account_memberships SET left_at=GREATEST(clock_timestamp(),registered_at) WHERE term_id=${termId}::uuid AND account_id=${accountId}::uuid AND left_at IS NULL`;
+      await tx.$executeRaw`INSERT INTO labassist_student.audit_events(actor_id,event_key,subject_id) VALUES(${actor.id}::uuid,'TERM_MEMBERSHIP_ENDED',${accountId}::uuid)`;
+      return {ok:true};
+    });
+  }
+  async save(
+    actor: Actor,
+    input: GroupDto,
+    id?: string,
+    expectedUpdatedAt?: string,
+    transaction?: Prisma.TransactionClient,
+  ) {
     const studentIds = input.studentIds.map((value) => value.toLowerCase());
     const supervisorIds = input.supervisorIds.map((value) => value.toLowerCase());
     const assignments = input.studentSupervisors?.map((a) => ({ studentId: a.studentId.toLowerCase(), supervisorId: a.supervisorId.toLowerCase() }))
@@ -136,7 +164,7 @@ export class DepartmentProjectService {
     const students = Prisma.sql`ARRAY[${Prisma.join(studentIds)}]::uuid[]`;
     const supervisors = Prisma.sql`ARRAY[${Prisma.join(supervisorIds)}]::uuid[]`;
     try {
-      return await this.db.$transaction(async (tx) => {
+      const work = async (tx: Prisma.TransactionClient) => {
         // Use the same ordering and lock as the existing allocation triggers.
         await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(25102701)`;
         const [term] = await tx.$queryRaw<{ id: string }[]>`
@@ -156,6 +184,7 @@ export class DepartmentProjectService {
         if (accounts.length !== studentIds.length + supervisorIds.length) {
           throw new BadRequestException("Select eligible student and supervisor accounts.");
         }
+        for(const account of accounts) await registerTermAccount(tx,term.id,account.id,actor.id);
         const [project] = id
           ? await tx.$queryRaw<{ id: string }[]>`
               UPDATE labassist_student.projects
@@ -234,7 +263,8 @@ export class DepartmentProjectService {
           `;
         }
         return project;
-      });
+      };
+      return transaction ? await work(transaction) : await this.db.$transaction(work);
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError) {
         if (error.code === "P2002" || error.meta?.code === "23505") {
@@ -254,6 +284,9 @@ export class DepartmentProjectService {
 @UseGuards(SessionGuard, DepartmentGuard)
 @Controller("department/project-groups")
 export class DepartmentProjectController {
+  @Post('terms/:termId/people/:accountId') register(@Req() req:{actor:Actor},@Param('termId',ParseUUIDPipe) termId:string,@Param('accountId',ParseUUIDPipe) accountId:string){return this.groups.register(req.actor,termId,accountId);}
+  @Delete('terms/:termId/people/:accountId') leave(@Req() req:{actor:Actor},@Param('termId',ParseUUIDPipe) termId:string,@Param('accountId',ParseUUIDPipe) accountId:string){return this.groups.leave(req.actor,termId,accountId);}
+
   constructor(private readonly groups: DepartmentProjectService) {}
 
   @Get()

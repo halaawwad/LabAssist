@@ -6,6 +6,7 @@ export interface AccountResponse {
   email: string;
   status: string;
   universityNumber: string | null;
+  demoIdentity?: boolean;
   employeeNumber: string | null;
 }
 export interface SessionResponse {

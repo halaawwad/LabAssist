@@ -1,7 +1,9 @@
 export * from "../../../shared/department/workbook";
 import { createTemplateBytes } from "../../../shared/department/workbook";
 export function downloadTemplate() {
-  const bytes = createTemplateBytes();
+  downloadWorkbook(createTemplateBytes(), "labassist-blank-import-template.xlsx");
+}
+export function downloadWorkbook(bytes:Uint8Array, filename:string) {
   const url = URL.createObjectURL(
     new Blob([new Uint8Array(bytes)], {
       type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -9,7 +11,7 @@ export function downloadTemplate() {
   );
   const link = document.createElement("a");
   link.href = url;
-  link.download = "labassist-department-template.xlsx";
+  link.download = filename;
   document.body.append(link);
   link.click();
   link.remove();

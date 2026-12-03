@@ -5,6 +5,11 @@ import {
   NativeProjectIssue,
   LiveProjectIssues,
 } from "../../../mobile/src/native/ProjectWorkForms";
+vi.mock("@/components/DateField", () => ({
+  DateField: ({ label, value, onChange, minimum, error }: any) => (
+    <><input aria-label={label} value={value} min={minimum} onChange={e => onChange(e.target.value)} />{error && <span role="alert">{error}</span>}</>
+  ),
+}));
 const state = vi.hoisted(() => ({ workspace: null as any }));
 vi.mock("../../../mobile/src/native/StudentReference", () => ({
   useProjectWorkspace: () => state.workspace,
@@ -87,7 +92,7 @@ it("task form validates input, selects an assignee, preserves failure and clears
   fill("Description", " Details ");
   fill("Due date", "tomorrow");
   expect(screen.getByText("Save task")).toBeDisabled();
-  fill("Due date", "2026-12-01");
+  fill("Due date", "2100-12-01");
   fill("Assignee", "other");
   fireEvent.click(screen.getByText("Save task"));
   await screen.findByText(/Could not add the task/);
@@ -98,7 +103,7 @@ it("task form validates input, selects an assignee, preserves failure and clears
     "Wire sensor",
     "other",
     "Details",
-    "2026-12-01",
+    "2100-12-01",
   );
   expect(screen.getByLabelText("Task title")).toHaveValue("");
 });
@@ -163,4 +168,20 @@ it("missing project has no create controls", () => {
   state.workspace.project = null;
   render(<LiveProjectIssues />);
   expect(screen.queryByText("Add issue")).toBeNull();
+});
+
+it("rejects historical deadlines, exposes calendar minimum and allows clearing an optional deadline", async () => {
+  render(<LiveTaskForm />);
+  fill("Task title", "New deadline task");
+  expect(screen.getByLabelText("Due date").getAttribute("min")).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  fill("Due date", "2004-01-05");
+  expect(screen.getByText("Save task")).toBeDisabled();
+  expect(screen.getByRole("alert")).toHaveTextContent("Choose today or a future date.");
+  fireEvent.click(screen.getByText("Save task"));
+  expect(state.workspace.createTask).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByText("Clear due date"));
+  expect(screen.getByLabelText("Due date")).toHaveValue("");
+  fireEvent.click(screen.getByText("Save task"));
+  await screen.findByText("Task added.");
+  expect(state.workspace.createTask).toHaveBeenCalledWith("New deadline task", "self", "", "");
 });

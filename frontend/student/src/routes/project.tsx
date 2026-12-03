@@ -1,3 +1,4 @@
+import { projectDeadlines } from "../../../../shared/project-work/presentation";
 import { ProjectAnalysis } from "@/components/ProjectAnalysis";
 import { LiveFinanceSummary, LiveProjectFinance } from "@/components/ProjectFinance";
 import { ProjectWorkspaceStatus } from "@/components/ProjectWorkspaceStatus";
@@ -271,8 +272,9 @@ function ProjectPage() {
                     <div>
                       <strong>The next checkpoint</strong>
                       <p>
-                        Prototype testing · milestone {project.milestone} of{" "}
-                        {project.milestoneCount}
+                        {workspace.live
+                          ? "No milestone has been set."
+                          : `Prototype testing · milestone ${project.milestone} of ${project.milestoneCount}`}
                       </p>
                     </div>
                   </div>
@@ -338,7 +340,11 @@ function ProjectPage() {
                   </span>
                   <div>
                     <strong>Latest supervisor feedback</strong>
-                    <p>Dr. Lina Hassan · Oct 03</p>
+                    <p>
+                      {workspace.live
+                        ? "View submitted report feedback."
+                        : "Dr. Lina Hassan · Oct 03"}
+                    </p>
                   </div>
                   <ArrowRight size={15} />
                 </button>
@@ -391,7 +397,7 @@ function ProjectPage() {
                   <CalendarDays size={18} className="text-muted-foreground" />
                 </div>
                 <div className="project-deadline-list">
-                  {deadlines
+                  {(workspace.live ? projectDeadlines(workspace.project) : deadlines)
                     .filter((item) => item.type !== "Report")
                     .map((item) => (
                       <div key={item.name} className={`tone-${item.tone}`}>
@@ -408,17 +414,19 @@ function ProjectPage() {
                         <span>{item.date}</span>
                       </div>
                     ))}
-                  <div className="tone-purple">
-                    <span className="insight-date">
-                      <small>OCT</small>
-                      <strong>24</strong>
-                    </span>
-                    <div>
-                      <strong>Prototype demonstration</strong>
-                      <p>Whole team · Final milestone</p>
+                  {!workspace.live && (
+                    <div className="tone-purple">
+                      <span className="insight-date">
+                        <small>OCT</small>
+                        <strong>24</strong>
+                      </span>
+                      <div>
+                        <strong>Prototype demonstration</strong>
+                        <p>Whole team · Final milestone</p>
+                      </div>
+                      <span>{project.deadline}</span>
                     </div>
-                    <span>{workspace.live ? workspace.project?.term.name : project.deadline}</span>
-                  </div>
+                  )}
                 </div>
               </section>
             </TabsContent>

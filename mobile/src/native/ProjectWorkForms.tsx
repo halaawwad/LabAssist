@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { View } from "react-native";
 import { AppText, Button } from "@/components";
+import { DateField } from "@/components/DateField";
+import { projectToday, validTaskDeadline } from "../../../shared/project-work/task-dates";
 import { MobileInput } from "@/components/MobileInput";
 import { kit, Panel, SegmentedControl, useCopy } from "@/components/MobileKit";
 import type { ProjectIssue, ProjectIssueStatus } from "../../../shared/contracts/project-work";
@@ -14,6 +16,8 @@ export function LiveTaskForm() {
   const [assignee, setAssignee] = useState(workspace.actorId);
   const [due, setDue] = useState("");
   const [notice, setNotice] = useState("");
+  const today = projectToday();
+  const validDue = validTaskDeadline(due, today);
   const selectedAssignee = workspace.members.some(({ id }) => id === assignee) ? assignee : workspace.actorId;
   return (
     <Panel>
@@ -38,15 +42,14 @@ export function LiveTaskForm() {
           maxLength={10000}
           multiline
         />
-        <AppText>{copy("Due date (optional)", "تاريخ التسليم (اختياري)")}</AppText>
-        <MobileInput
-          style={kit.input}
-          accessibilityLabel={copy("Due date", "تاريخ التسليم")}
-          placeholder="YYYY-MM-DD"
+        <DateField
+          label={copy("Due date", "تاريخ التسليم")}
           value={due}
-          onChangeText={setDue}
-          maxLength={10}
+          minimum={today}
+          onChange={setDue}
+          error={validDue ? undefined : copy("Choose today or a future date.", "اختاري تاريخ اليوم أو تاريخاً لاحقاً.")}
         />
+        {!!due && <Button title={copy("Clear due date", "بدون موعد تسليم")} onPress={() => setDue("")} />}
         <SegmentedControl
           accessibilityLabel={copy("Assignee", "المكلّف بالمهمة")}
           value={selectedAssignee}
@@ -57,7 +60,7 @@ export function LiveTaskForm() {
           title={copy("Save task", "حفظ المهمة")}
           loading={workspace.saving}
           disabled={
-            workspace.saving || !workspace.project || !selectedAssignee || !title.trim() || (due !== "" && !/^\d{4}-\d{2}-\d{2}$/.test(due))
+            workspace.saving || !workspace.project || !selectedAssignee || !title.trim() || !validDue
           }
           onPress={async () => {
             setNotice("");

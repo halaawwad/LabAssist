@@ -4,6 +4,9 @@ import { AccountAdministration } from "../../../mobile/src/features/department/A
 const state = vi.hoisted(() => ({ language: "en", request: vi.fn() }));
 vi.mock("@/features/auth/client", () => ({ authClient: { authorizedRequest: state.request } }));
 vi.mock("@/i18n", () => ({ useLanguage: () => ({ language: state.language }) }));
+vi.mock("@/components/TouchTarget", () => import("./native-primitives"));
+vi.mock("@/theme", () => import("../../../mobile/src/theme/colors"));
+vi.mock("lucide-react-native", () => ({ Ellipsis: () => null }));
 vi.mock("@/components", () => import("./native-primitives"));
 vi.mock("@/components/MobileKit", async () => {
   const { View, TextField } = await import("./native-primitives");
@@ -11,6 +14,7 @@ vi.mock("@/components/MobileKit", async () => {
     kit: { row: {}, list: {} },
     Panel: View,
     SearchField: TextField,
+    SelectField: ({label,value,options,onChange}:any)=><label>{label}<select aria-label={label} value={value} onChange={e=>onChange(e.target.value)}>{options.map((o:any)=><option key={o.id} value={o.id}>{o.label}</option>)}</select></label>,
     useCopy: () => (en: string, ar: string) => (state.language === "ar" ? ar : en),
     Chips: ({ options, onChange }: any) => (
       <div>
@@ -128,4 +132,40 @@ it("native head filters and recovers after an uncertain save", async () => {
   await waitFor(() => expect((screen.getByText("Save") as HTMLButtonElement).disabled).toBe(false));
   fireEvent.click(screen.getByText("Cancel"));
   fireEvent.click(screen.getByText("Refresh"));
+});
+it("native account removal requires confirmation and recovers from a linked-record conflict", async () => {
+  render(<AccountAdministration onAccounts={() => {}} />);
+  await screen.findByText("Test student");
+  fireEvent.click(screen.getByText("Delete"));
+  fireEvent.click(screen.getByText("Cancel"));
+  expect(state.request.mock.calls.filter((c) => c[1] === "DELETE")).toHaveLength(0);
+  fireEvent.click(screen.getByText("Delete"));
+  state.request.mockRejectedValueOnce({ status: 409 });
+  fireEvent.click(screen.getByText("Confirm"));
+  await screen.findByText("Reload accounts");
+  fireEvent.click(screen.getByText("Reload accounts"));
+  await waitFor(() =>
+    expect((screen.getByText("Confirm") as HTMLButtonElement).disabled).toBe(false),
+  );
+  fireEvent.click(screen.getByText("Confirm"));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(state.request).toHaveBeenCalledWith("/accounts/student", "DELETE");
+});
+it.each(['en','ar'])('keeps archived semester accounts readable without exposing edit actions (%s)',async language=>{
+ state.language=language;
+ render(<AccountAdministration onAccounts={()=>{}} termId="old" accountIds={['student']} readOnly/>);
+ await screen.findByText('Test student');
+ const ar=language==='ar';expect((screen.getByRole('button',{name:ar?'إضافة حساب':'Add account'}) as HTMLButtonElement).disabled).toBe(true);
+ fireEvent.click(screen.getByRole('button',{name:ar?'خيارات Test student':'Actions for Test student'}));
+ expect(screen.queryByRole('dialog')).toBeNull();
+ expect(screen.getByText(ar?'فصل سابق · للقراءة فقط. الحسابات والسجلات محفوظة.':'Previous semester · Read only. Accounts and history are preserved.')).toBeTruthy();
+});
+it('adds an existing native account to the selected semester without creating a new account',async()=>{
+ const add=vi.fn().mockRejectedValueOnce(new Error('Retry membership')).mockResolvedValue(undefined);
+ render(<AccountAdministration onAccounts={()=>{}} termId="current" accountIds={[]} onAddToTerm={add}/>);
+ const select=screen.getByLabelText('Existing account') as HTMLSelectElement;await waitFor(()=>expect(select.options.length).toBe(2));
+ fireEvent.change(select,{target:{value:'student'}});fireEvent.click(screen.getByRole('button',{name:'Add to semester'}));
+ await screen.findByText('Retry membership');fireEvent.click(screen.getByRole('button',{name:'Add to semester'}));
+ await waitFor(()=>expect(select.value).toBe(''));expect(add).toHaveBeenCalledWith('student');
+ expect(state.request.mock.calls.some(([path,method])=>path==='/accounts'&&method==='POST')).toBe(false);
 });

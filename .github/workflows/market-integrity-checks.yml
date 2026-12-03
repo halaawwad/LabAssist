@@ -63,8 +63,18 @@ jobs:
         run: |
           DATABASE_URL="$DEMO_DATABASE_URL" npx prisma db pull --print > "$RUNNER_TEMP/pulled.prisma"
           node -e "const fs=require('fs'),n=f=>fs.readFileSync(f,'utf8').replace(/\r/g,'').trimEnd();if(n(process.argv[1])!==n('prisma/schema.prisma')){console.error('schema.prisma differs from the migrated database. Re-run prisma db pull against a disposable migrated database.');process.exit(1);}" "$RUNNER_TEMP/pulled.prisma"
-      - name: Post-migration acceptance and seed preservation
-        working-directory: backend/database/market-integrity-migration
+      - name: Historical market migration acceptance and seed preservation
+        working-directory: .
+        env:
+          PGDATABASE: labassist_market_legacy_test
         run: |
-          psql -v ON_ERROR_STOP=1 -f tests/acceptance.sql
-          psql -v ON_ERROR_STOP=1 -f tests/seed-replay.sql
+          createdb "$PGDATABASE"
+          node -e "console.log(require('./backend/database/stages.json').demo.join('\n'))" > "$RUNNER_TEMP/legacy-stages.txt"
+          while IFS= read -r file; do
+            psql -v ON_ERROR_STOP=1 -f "backend/database/$file"
+          done < "$RUNNER_TEMP/legacy-stages.txt"
+          for migration in 20261113000100_auth_sessions 20261113000200_composite_relation_metadata 20261115000100_department_head_login 20261124000100_market_price_integrity; do
+            psql -v ON_ERROR_STOP=1 -f "backend/api/prisma/migrations/$migration/migration.sql"
+          done
+          psql -v ON_ERROR_STOP=1 -f backend/database/market-integrity-migration/tests/acceptance.sql
+          psql -v ON_ERROR_STOP=1 -f backend/database/market-integrity-migration/tests/seed-replay.sql

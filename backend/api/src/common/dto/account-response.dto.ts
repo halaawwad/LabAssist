@@ -11,6 +11,8 @@ export class AccountResponseDto implements AccountResponse {
   @ApiProperty({ type: String, nullable: true }) universityNumber!: string | null;
   @ApiProperty({ type: String, nullable: true }) employeeNumber!: string | null;
 
+  @ApiProperty({ type: Boolean, required: false }) demoIdentity?: boolean;
+
   static from(row: Record<string, unknown>): AccountResponseDto {
     return Object.assign(new AccountResponseDto(), {
       id: row.id as string,
@@ -20,6 +22,7 @@ export class AccountResponseDto implements AccountResponse {
       universityNumber: (row.university_number ?? null) as string | null,
       employeeNumber: (row.employee_number ?? null) as string | null,
       status: row.status as string,
+      ...(typeof row.demo_identity === "boolean" ? {demoIdentity:row.demo_identity} : {}),
     });
   }
 }

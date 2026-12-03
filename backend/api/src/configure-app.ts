@@ -11,7 +11,7 @@ export function configureApp(
 ) {
   app.setGlobalPrefix("v1");
   app.use(helmet());
-  (app as NestExpressApplication).useBodyParser("json", { limit: "6mb" });
+  (app as NestExpressApplication).useBodyParser("json", { limit: "8mb" });
   app.use(requestTracing(options.logRequest));
   app.use((_request: unknown, response: ServerResponse, next: () => void) => {
     response.setHeader("Cache-Control", "no-store");

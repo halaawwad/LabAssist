@@ -1,3 +1,5 @@
+import { StaffMessagesModule } from "./communication/staff-messages.controller";
+import { ReportsModule } from "./reports/reports.module";
 import { ProjectFinanceModule } from "./project-finance/project-finance.module";
 import { Module } from "@nestjs/common";
 import { APP_GUARD } from "@nestjs/core";
@@ -20,6 +22,8 @@ import { WorkshopAnnouncementsModule } from "./notifications/workshop-announceme
     AccountsModule,
     MarketModule,
     ProjectWorkModule,
+    ReportsModule,
+    StaffMessagesModule,
     SuggestModule,
     ProjectFinanceModule,
     WorkshopAttendanceModule,

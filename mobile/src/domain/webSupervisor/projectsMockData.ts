@@ -17,13 +17,13 @@ export type SupervisedProject = {
   status: ProjectStatus
   progress: number
   /** Change in overall progress since last week, in percentage points. */
-  weeklyChange: number
+  weeklyChange: number | null
   students: number
   nextMilestone: string
   /** ISO date (YYYY-MM-DD). */
   milestoneDate: string
   openIssues: number
-  image: string
+  image?: string
 }
 
 export type ReviewLocation = 'Workshop' | 'Supervisor Office' | 'Online Meeting'

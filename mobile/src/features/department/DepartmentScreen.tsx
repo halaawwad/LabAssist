@@ -1,3 +1,5 @@
+import { SelectField as SemesterSelectField } from "@/components/MobileKit";
+import { useStaffMessages } from "../../../../shared/communication/useStaffMessages";
 import { DepartmentGroupForm } from "./DepartmentGroupForm";
 import { useDepartmentProjectGroups } from "../../../../shared/project-work/useDepartmentProjectGroups";
 import { MobileInput as TextInput } from "@/components/MobileInput";
@@ -123,7 +125,7 @@ export default function DepartmentScreen() {
     groups: state.projects.map((p) => ({ ...p, status: "DRAFT", termId: p.termId ?? demoTerm.id })),
     messages: [],
   });
-  const { messages, saving, ready, commit } = store;
+  const { messages: localMessages, saving, ready, commit } = store;
   const [conversationOpen, setConversationOpen] = useState(false);
   const conversationScroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const departmentHistory = useCallback(
@@ -140,13 +142,9 @@ export default function DepartmentScreen() {
   const conversationInitialScroll = useRef(true);
   const [newConversationMessages, setNewConversationMessages] = useState(false);
   const [page, setPage] = useState(demoMode ? "Overview" : "Accounts");
-  const liveGroups = useDepartmentProjectGroups(
-    demoMode ? null : authClient,
-    !demoMode && page === "Teams",
-  );
+  const liveGroups = useDepartmentProjectGroups(demoMode ? null : authClient, !demoMode);
   const groups = demoMode ? store.groups : liveGroups.groups;
-  const accounts =
-    !demoMode && page === "Teams" ? mobileAccounts(liveGroups.accounts) : store.accounts;
+  const accounts = !demoMode ? mobileAccounts(liveGroups.allAccounts) : store.accounts;
   const [notificationReturn, setNotificationReturn] = useState("Overview");
   const subPage = page === "profile" || page === "settings" || page === "notifications";
   const [query, setQuery] = useState(""),
@@ -178,6 +176,18 @@ export default function DepartmentScreen() {
     ready: starsReady,
     error: starsError,
   } = useLocalPreview<string[]>("labassist.mobile.department.contact-stars.v1", []);
+  const staffMessages = useStaffMessages(
+    demoMode ? null : authClient,
+    recipient,
+    !demoMode && page === "Messages",
+  );
+  const messages = demoMode
+    ? localMessages
+    : staffMessages.messages.map((message) => ({
+        ...message,
+        person: message.to,
+        time: message.at,
+      }));
   const conversationMessageCount = messages.filter(
     (message) => message.person === recipient,
   ).length;
@@ -464,6 +474,7 @@ export default function DepartmentScreen() {
         />
       }
     >
+      {!demoMode && <Panel><SemesterSelectField label={t('Semester','الفصل الدراسي')} value={liveGroups.selectedTermId??''} options={liveGroups.terms.map(term=>({id:term.id,label:term.name,detail:term.readOnly?t('Previous semester · Read only','فصل سابق · للقراءة فقط'):t('Current semester','الفصل الحالي')}))} onChange={liveGroups.setSelectedTermId}/>{liveGroups.readOnly&&<AppText>{t('Archive · Read only. All semester records are preserved.','أرشيف · للقراءة فقط. جميع سجلات الفصل محفوظة.')}</AppText>}</Panel>}
       {page === "more" ? (
         // Department sections are tabs; More holds the account rows and Log out.
         <MoreMenu role="department" onOpen={setPage} />
@@ -529,7 +540,7 @@ export default function DepartmentScreen() {
                     label: t("Students", "الطلاب"),
                     value: demoMode
                       ? accounts.filter((a) => a.role === "student").length
-                      : serverAccounts.filter((a) => a.role === "STUDENT").length,
+                      : serverAccounts.filter((a) => a.role === "STUDENT" && (!liveGroups.memberIds||liveGroups.memberIds.includes(a.id))).length,
                     onPress: () => {
                       setFilter("student");
                       setPage("Accounts");
@@ -542,7 +553,7 @@ export default function DepartmentScreen() {
                     label: t("Supervisors", "المشرفون"),
                     value: demoMode
                       ? accounts.filter((a) => a.role === "supervisor").length
-                      : serverAccounts.filter((a) => a.role === "SUPERVISOR").length,
+                      : serverAccounts.filter((a) => a.role === "SUPERVISOR" && (!liveGroups.memberIds||liveGroups.memberIds.includes(a.id))).length,
                     onPress: () => {
                       setFilter("supervisor");
                       setPage("Accounts");
@@ -560,16 +571,32 @@ export default function DepartmentScreen() {
               />
             </>
           )}
-          {demoMode && (page === "Accounts" || page === "Teams") && (
+          {(page === "Accounts" || page === "Teams") && (
             <DepartmentImport
               accounts={accounts}
               groups={groups}
-              ready={ready}
-              saving={saving}
-              storageError={errorText(t, store.error)}
-              onRetry={retryLoading}
+              termId={demoMode ? undefined : liveGroups.selectedTermId}
+              termName={demoMode ? undefined : liveGroups.selectedTerm?.name}
+              ready={demoMode ? ready : !liveGroups.loadFailed && !!liveGroups.openTerms.length}
+              saving={demoMode ? saving : liveGroups.saving}
+              storageError={
+                demoMode
+                  ? errorText(t, store.error)
+                  : liveGroups.loadFailed
+                    ? t("Could not load groups.", "تعذر تحميل المجموعات.")
+                    : ""
+              }
+              onRetry={demoMode ? retryLoading : () => void liveGroups.reload()}
               revision={storageRevision}
               onConfirm={async (book, mapping, keep, move) => {
+                if (!demoMode) {
+                  const result = await liveGroups.importWorkbook(book, mapping, keep, move);
+                  if (!result.errors.length && !result.rows.some((row) => row.errors.length)) {
+                    setPage("Teams");
+                    setNotice(t("Groups added.", "تمت إضافة المجموعات."));
+                  }
+                  return result;
+                }
                 const latest = store.current.current;
                 const review = planImport(
                   book,
@@ -596,7 +623,21 @@ export default function DepartmentScreen() {
             />
           )}
           {page === "Accounts" && !demoMode && (
-            <AccountAdministration onAccounts={setServerAccounts} />
+            <AccountAdministration
+              termId={liveGroups.selectedTermId}
+              accountIds={liveGroups.memberIds}
+              readOnly={liveGroups.readOnly}
+              onChanged={liveGroups.reload}
+              onAddToTerm={liveGroups.addToTerm}
+              onRemoveFromTerm={liveGroups.removeFromTerm}
+              onAccounts={setServerAccounts}
+              groups={groups}
+              onMessage={(id) => {
+                setRecipient(id);
+                setConversationOpen(true);
+                setPage("Messages");
+              }}
+            />
           )}
           {page === "Accounts" && demoMode && (
             <>
@@ -980,7 +1021,10 @@ export default function DepartmentScreen() {
                             <MessageBubble
                               key={m.id}
                               style={{
-                                alignSelf: "flex-end",
+                                alignSelf:
+                                  !demoMode && "senderId" in m && m.senderId !== signedInAccount?.id
+                                    ? "flex-start"
+                                    : "flex-end",
                                 backgroundColor: "#e3ecd9",
                               }}
                             >
@@ -1006,9 +1050,11 @@ export default function DepartmentScreen() {
                         />
                       )}
                       <ConversationComposer>
-                        {!!(error || store.error) && (
+                        {!!(error || store.error || (!demoMode && staffMessages.error)) && (
                           <AppText tone="danger" accessibilityRole="alert">
-                            {error || errorText(t, store.error)}
+                            {error ||
+                              (!demoMode && staffMessages.error) ||
+                              errorText(t, store.error)}
                           </AppText>
                         )}
                         {!!store.error && retry}
@@ -1038,13 +1084,17 @@ export default function DepartmentScreen() {
                           />
                           <Button
                             title={t("Send", "إرسال")}
-                            loading={saving}
-                            disabled={!ready || !body.trim()}
+                            loading={demoMode ? saving : staffMessages.saving}
+                            disabled={(demoMode ? !ready : staffMessages.saving) || !body.trim()}
                             onPress={async () => {
                               if (pending.current || !body.trim()) return;
                               setError("");
                               pending.current = true;
                               try {
+                                if (!demoMode) {
+                                  if (await staffMessages.send(body.trim())) setBody("");
+                                  return;
+                                }
                                 if (
                                   await commit({
                                     messages: [
@@ -1182,7 +1232,7 @@ export default function DepartmentScreen() {
         setPeopleQuery={setPeopleQuery}
         transfers={transfers}
         setTransfers={setTransfers}
-        accounts={accounts}
+        accounts={demoMode?accounts:accounts.filter(account=>liveGroups.memberIds?.includes(account.id)||groupDraft?.studentIds.includes(account.id)||groupDraft?.supervisorIds.includes(account.id))}
         sources={sources}
         error={error}
         store={store}

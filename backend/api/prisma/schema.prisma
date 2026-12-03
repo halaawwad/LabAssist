@@ -20,6 +20,7 @@ model academic_terms {
   projects                                    projects[]
   reporting_periods                           reporting_periods[]
   student_enrollments                         student_enrollments[]
+  term_memberships                            term_account_memberships[]
   term_workshop_capacity                      term_workshop_capacity?
   workshop_absence_policies                   workshop_absence_policies?
   workshop_attendance_confirmations           workshop_attendance_confirmations[]
@@ -131,6 +132,10 @@ model accounts {
   supervisor_notification_reads                                               supervisor_notification_reads[]
   supervisor_profiles                                                         supervisor_profiles?
   supervisor_settings                                                         supervisor_settings?
+  term_memberships                                                            term_account_memberships[]                    @relation("term_member")
+  term_memberships_created                                                    term_account_memberships[]                    @relation("term_member_creator")
+  weekly_edit_requests                                                        weekly_edit_requests[]
+  weekly_editable_drafts                                                      weekly_editable_drafts[]
   workshop_absence_policies                                                   workshop_absence_policies[]
   workshop_attendance                                                         workshop_attendance[]
   workshop_attendance_confirmation_requests                                   workshop_attendance_confirmation_requests[]
@@ -1267,6 +1272,8 @@ model report_documents {
   accounts_report_documents_updated_byToaccounts accounts                @relation("report_documents_updated_byToaccounts", fields: [updated_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
   report_submissions                             report_submissions[]
   report_versions                                report_versions[]
+  weekly_edit_requests                           weekly_edit_requests[]
+  weekly_editable_drafts                         weekly_editable_drafts?
 
   @@index([project_id, kind, updated_at(sort: Desc)], map: "reports_project_kind")
 }
@@ -1317,29 +1324,30 @@ model report_submission_windows {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model report_submissions {
-  id                                                    String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  seed_key                                              String?               @unique
-  document_id                                           String                @db.Uuid
-  version_id                                            String                @db.Uuid
-  request_key                                           String                @db.Uuid
+  id                                                    String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  seed_key                                              String?                @unique
+  document_id                                           String                 @db.Uuid
+  version_id                                            String                 @db.Uuid
+  request_key                                           String                 @db.Uuid
   request_payload                                       Json
-  submitted_by                                          String                @db.Uuid
-  submitted_at                                          DateTime              @default(now()) @db.Timestamptz(6)
-  is_late                                               Boolean               @default(false)
-  student_note                                          String                @default("")
-  state                                                 String                @default("SUBMITTED")
-  first_viewed_by                                       String?               @db.Uuid
-  first_viewed_at                                       DateTime?             @db.Timestamptz(6)
-  changed_by                                            String                @db.Uuid
-  changed_at                                            DateTime?             @db.Timestamptz(6)
+  submitted_by                                          String                 @db.Uuid
+  submitted_at                                          DateTime               @default(now()) @db.Timestamptz(6)
+  is_late                                               Boolean                @default(false)
+  student_note                                          String                 @default("")
+  state                                                 String                 @default("SUBMITTED")
+  first_viewed_by                                       String?                @db.Uuid
+  first_viewed_at                                       DateTime?              @db.Timestamptz(6)
+  changed_by                                            String                 @db.Uuid
+  changed_at                                            DateTime?              @db.Timestamptz(6)
   change_reason                                         String?
   notification_events                                   notification_events[]
   report_feedback                                       report_feedback[]
-  accounts_report_submissions_changed_byToaccounts      accounts              @relation("report_submissions_changed_byToaccounts", fields: [changed_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  report_documents                                      report_documents      @relation(fields: [document_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  accounts_report_submissions_first_viewed_byToaccounts accounts?             @relation("report_submissions_first_viewed_byToaccounts", fields: [first_viewed_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  accounts_report_submissions_submitted_byToaccounts    accounts              @relation("report_submissions_submitted_byToaccounts", fields: [submitted_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  report_versions                                       report_versions       @relation(fields: [version_id, document_id], references: [id, document_id], onDelete: NoAction, onUpdate: NoAction)
+  accounts_report_submissions_changed_byToaccounts      accounts               @relation("report_submissions_changed_byToaccounts", fields: [changed_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  report_documents                                      report_documents       @relation(fields: [document_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  accounts_report_submissions_first_viewed_byToaccounts accounts?              @relation("report_submissions_first_viewed_byToaccounts", fields: [first_viewed_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  accounts_report_submissions_submitted_byToaccounts    accounts               @relation("report_submissions_submitted_byToaccounts", fields: [submitted_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  report_versions                                       report_versions        @relation(fields: [version_id, document_id], references: [id, document_id], onDelete: NoAction, onUpdate: NoAction)
+  weekly_edit_requests                                  weekly_edit_requests[]
 
   @@unique([document_id, request_key])
   @@index([document_id, submitted_at(sort: Desc), id], map: "report_submission_history")
@@ -1943,4 +1951,42 @@ model workshop_supervisor_attendance_notice_state {
   academic_terms academic_terms @relation(fields: [term_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@id([term_id, day, supervisor_id])
+}
+
+model weekly_edit_requests {
+  document_id        String             @db.Uuid
+  request_key        String             @db.Uuid
+  actor_id           String             @db.Uuid
+  input_payload      Json
+  submission_id      String             @db.Uuid
+  accounts           accounts           @relation(fields: [actor_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  report_documents   report_documents   @relation(fields: [document_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  report_submissions report_submissions @relation(fields: [submission_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([document_id, request_key])
+}
+
+model weekly_editable_drafts {
+  document_id      String           @id @db.Uuid
+  base_revision    Int
+  revision         Int              @default(0)
+  content          Json
+  updated_by       String           @db.Uuid
+  updated_at       DateTime         @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  report_documents report_documents @relation(fields: [document_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  accounts         accounts         @relation(fields: [updated_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model term_account_memberships {
+  term_id        String         @db.Uuid
+  account_id     String         @db.Uuid
+  registered_at  DateTime       @default(now()) @db.Timestamptz(6)
+  left_at        DateTime?      @db.Timestamptz(6)
+  created_by     String?        @db.Uuid
+  accounts       accounts       @relation("term_member", fields: [account_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  creator        accounts?      @relation("term_member_creator", fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  academic_terms academic_terms @relation(fields: [term_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([term_id, account_id])
+  @@index([account_id, term_id], map: "term_account_membership_account")
 }

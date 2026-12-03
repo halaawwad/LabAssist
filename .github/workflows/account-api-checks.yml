@@ -61,6 +61,7 @@ jobs:
       - run: npm ci
       - run: npm run prisma:generate
       - run: npm run db:verify-baseline
+      - run: npm run test:shared-data
       - run: npm run build
       - name: Validate Task 4.4 k6 scenario syntax
         run: node --check test/load/workshop-tables.k6.js
@@ -69,6 +70,8 @@ jobs:
         run: npm run test:sprint1
       - name: Sprint 2 project-work and finance minimum 90 percent coverage
         run: npm run test:sprint2
+      - name: Sprint 3 weekly API minimum 90 percent coverage
+        run: npm run test:sprint3:api
       - name: Sprint 4.3 announcement minimum 90 percent coverage
         run: npm test -- --config jest.sprint43.config.cjs
       - name: Upload API coverage

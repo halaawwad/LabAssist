@@ -183,8 +183,8 @@ it("head groups map identity/status and preserve write intent with explicit revi
     ),
   };
   const { result } = renderHook(() => useDepartmentProjectGroups(client as never, true));
-  await waitFor(() => expect(result.current.accounts).toHaveLength(5));
-  expect(result.current.accounts.at(-1)?.role).toBe("Supervisor");
+  await waitFor(() => expect(result.current.accounts).toHaveLength(6));
+  expect(result.current.accounts.at(-1)?.role).toBe("Workshop Manager");
   expect(result.current.accounts[3].status).toBe("DISABLED");
   const group = {
     id: "project",
@@ -313,4 +313,52 @@ it.each([true, false])("supervisor ignores obsolete response (failure=%s)", asyn
   });
   expect(result.current.projects).toEqual([project]);
   expect(result.current.failed).toBe(false);
+});
+
+it("Excel import validates on the server before confirming and reloads persisted records", async () => {
+  const review = { errors: [], rows: [], summary: {}, accounts: [], groups: [] };
+  const client = {
+    authorizedRequest: vi.fn(async (path: string, _method?: string, payload?: any) =>
+      path === "/accounts"
+        ? []
+        : path.endsWith("/import")
+          ? review
+          : { groups: [], openTerms: [{ id: "term", name: "Term" }] },
+    ),
+  };
+  const { result } = renderHook(() => useDepartmentProjectGroups(client as never, true));
+  await waitFor(() => expect(result.current.openTerms).toHaveLength(1));
+  await act(async () => {
+    await result.current.importWorkbook({ headers: [], rows: [] }, {} as never, [], false);
+  });
+  expect(client.authorizedRequest).toHaveBeenCalledWith(
+    "/department/project-groups/import",
+    "POST",
+    expect.objectContaining({ confirm: false, termId: "term" }),
+  );
+  expect(client.authorizedRequest).toHaveBeenCalledWith(
+    "/department/project-groups/import",
+    "POST",
+    expect.objectContaining({ confirm: true }),
+  );
+  expect(result.current.saving).toBe(false);
+});
+it("Excel validation failure never sends the confirmation request", async () => {
+  const client = {
+    authorizedRequest: vi.fn(async (path: string) =>
+      path === "/accounts"
+        ? []
+        : path.endsWith("/import")
+          ? { errors: ["Invalid row"], rows: [] }
+          : { groups: [], openTerms: [{ id: "term", name: "Term" }] },
+    ),
+  };
+  const { result } = renderHook(() => useDepartmentProjectGroups(client as never, true));
+  await waitFor(() => expect(result.current.openTerms).toHaveLength(1));
+  await act(async () => {
+    await result.current.importWorkbook({ headers: [], rows: [] }, {} as never, [], false);
+  });
+  expect(
+    client.authorizedRequest.mock.calls.filter(([path]) => path.endsWith("/import")),
+  ).toHaveLength(1);
 });

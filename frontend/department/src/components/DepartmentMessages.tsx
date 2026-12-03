@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { ArrowLeft, Check, Info, Mail, MessageCircle, Search, Send, Star, X } from "lucide-react";
 type Person = {
   id: string;
@@ -8,17 +8,31 @@ type Person = {
   role: string;
   active: boolean;
 };
-export type DepartmentMessage = { id: string; to: string; body: string; at: string };
+export type DepartmentMessage = {
+  id: string;
+  to: string;
+  body: string;
+  at: string;
+  senderId?: string;
+};
 export function DepartmentMessages({
   accounts,
   messages,
   onSend,
   contact,
   onSelect,
+  saving = false,
+  error,
+  onRetry,
+  currentAccountId,
 }: {
   accounts: Person[];
   messages: DepartmentMessage[];
-  onSend: (body: string) => boolean;
+  onSend: (body: string) => boolean | Promise<boolean>;
+  currentAccountId?: string;
+  saving?: boolean;
+  error?: string;
+  onRetry?: () => void;
   contact: string;
   onSelect: (id: string) => void;
 }) {
@@ -182,7 +196,15 @@ export function DepartmentMessages({
               (m) => m.to === contact && m.body.toLowerCase().includes(messageQuery.toLowerCase()),
             )
             .map((m) => (
-              <article className="dh-message" key={m.id}>
+              <article
+                className="dh-message"
+                key={m.id}
+                style={
+                  currentAccountId && m.senderId && m.senderId !== currentAccountId
+                    ? { alignSelf: "flex-start", borderRadius: "17px 17px 17px 4px" }
+                    : undefined
+                }
+              >
                 <p>{m.body}</p>
                 <footer>
                   <time>
@@ -193,12 +215,20 @@ export function DepartmentMessages({
               </article>
             ))}
         </div>
+        {error && (
+          <p role="alert">
+            {error}{" "}
+            <button type="button" onClick={onRetry}>
+              Retry
+            </button>
+          </p>
+        )}
         <form
           className="dh-composer"
-          onSubmit={(e) => {
+          onSubmit={async (e) => {
             e.preventDefault();
             if (!body.trim() || !person) return;
-            if (onSend(body.trim())) setBody("");
+            if (await onSend(body.trim())) setBody("");
           }}
         >
           <textarea
@@ -209,7 +239,7 @@ export function DepartmentMessages({
             maxLength={4000}
             rows={1}
           />
-          <button disabled={!body.trim() || !person} aria-label="Send message">
+          <button disabled={saving || !body.trim() || !person} aria-label="Send message">
             <Send size={18} />
             <span>Send</span>
           </button>

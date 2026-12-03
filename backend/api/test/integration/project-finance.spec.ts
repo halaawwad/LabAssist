@@ -469,6 +469,16 @@ describe("Sprint 2B project finance", () => {
     );
     expect(refreshed.quantityRequired).toBe(4);
   });
+  it("resolves exact saved BOM catalog names without confusing different variants", async () => {
+    const catalog = await db.$queryRaw<{ key: string; name_en: string }[]>`SELECT key,name_en FROM labassist_student.catalog_parts WHERE active ORDER BY key LIMIT 1`;
+    expect(catalog).toHaveLength(1);
+    for (const name of [catalog[0].name_en, catalog[0].name_en + " custom variant"]) {
+      await call("post", "/bom", "a", { name, quantityRequired: 1, estimatedUnitPrice: null, notes: "" }).expect(201);
+    }
+    const { body } = await call("get", "/bom").expect(200);
+    expect(body.find((b: any) => b.name === catalog[0].name_en)).toMatchObject({ catalogKey: catalog[0].key });
+    expect(body.find((b: any) => b.name === catalog[0].name_en + " custom variant")).toMatchObject({ catalogKey: null });
+  });
   it("documents finance contracts and makes archived projects read-only", async () => {
     const docs = (await request(app.getHttpServer()).get("/docs-json").expect(200)).body;
     expect(
@@ -477,6 +487,9 @@ describe("Sprint 2B project finance", () => {
       ].schema.$ref,
     ).toContain("ProjectFinanceResponse");
     expect(docs.components.schemas.ExpenseDto.properties.requestKey).toBeDefined();
+    await db.$executeRaw`UPDATE labassist_student.projects SET status='COMPLETED' WHERE id=${pid}::uuid`;
+    expect((await call('get','/finance')).body.readOnly).toBe(true);
+    await call('post','/bom','a',{name:'Blocked completed item',quantityRequired:1,estimatedUnitPrice:null,notes:''}).expect(403);
     await db.$executeRaw`UPDATE labassist_student.projects SET status='ARCHIVED' WHERE id=${pid}::uuid`;
     expect((await call("get", "/finance")).body.readOnly).toBe(true);
     await call("post", "/bom/suggestions", "a", {

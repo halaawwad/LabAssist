@@ -1,3 +1,4 @@
+import { displayPercent } from "../../../shared/project-work/percent";
 import { LiveBudgetSummary, LiveFinancePanel } from "./ProjectFinance";
 import { LiveTaskForm, NativeProjectIssue } from "./ProjectWorkForms";
 import { LiveProjectAnalysis } from "./ProjectAnalysis";
@@ -29,12 +30,19 @@ export function ReferenceProject({ initial = "Overview" }: { initial?: string })
   const [subtitleDraft, setSubtitleDraft] = useState("");
   const [expectedUpdatedAt, setExpectedUpdatedAt] = useState<string>();
   if (workspace.liveMode && !workspace.project) {
-    return <Panel>
-      <AppText accessibilityRole="alert">{workspace.loading
-        ? copy("Loading project…", "جارٍ تحميل المشروع…")
-        : workspace.error || copy("No project assigned for the current term.", "لا يوجد مشروع مخصص للفصل الحالي.")}</AppText>
-      {!workspace.loading && <Button title={copy("Retry loading", "إعادة التحميل")} onPress={workspace.retryLoading} />}
-    </Panel>;
+    return (
+      <Panel>
+        <AppText accessibilityRole="alert">
+          {workspace.loading
+            ? copy("Loading project…", "جارٍ تحميل المشروع…")
+            : workspace.error ||
+              copy("No project assigned for the current term.", "لا يوجد مشروع مخصص للفصل الحالي.")}
+        </AppText>
+        {!workspace.loading && (
+          <Button title={copy("Retry loading", "إعادة التحميل")} onPress={workspace.retryLoading} />
+        )}
+      </Panel>
+    );
   }
 
   return (
@@ -46,76 +54,78 @@ export function ReferenceProject({ initial = "Overview" }: { initial?: string })
           <Button title={copy("Retry loading", "إعادة التحميل")} onPress={workspace.retryLoading} />
         </Panel>
       )}
-      {tab === "Overview" && <Panel>
-        {workspace.liveMode && workspace.project && (
-          <Button
-            variant="ghost"
-            size="sm"
-            title={copy("Refresh project", "تحديث المشروع")}
-            disabled={workspace.saving}
-            onPress={() => void workspace.retryLoading()}
-          />
-        )}
-        <AppText tone="primary">
-          {statusLabel(
-            workspace.liveMode
-              ? (workspace.project?.status.replaceAll("_", " ") ?? "")
-              : project.status,
+      {tab === "Overview" && (
+        <Panel>
+          {workspace.liveMode && workspace.project && (
+            <Button
+              variant="ghost"
+              size="sm"
+              title={copy("Refresh project", "تحديث المشروع")}
+              disabled={workspace.saving}
+              onPress={() => void workspace.retryLoading()}
+            />
           )}
-        </AppText>
-        <AppText variant="title">{workspace.details.title}</AppText>
-        <AppText tone="muted">
-          {workspace.liveMode ? workspace.project?.subtitle : project.subtitle}
-        </AppText>
-        <AppText variant="caption">
-          {workspace.liveMode
-            ? workspace.project?.term.name
-            : Number.isNaN(Date.parse(project.deadline))
-              ? project.deadline
-              : formatLongDate(new Date(project.deadline))}{" "}
-          · {workspace.members.length} {copy("teammates", "زملاء")}
-        </AppText>
-        <AppText weight="bold">
-          {ltr(`${workspace.progress}%`)} {copy("overall progress", "التقدم الكلي")}
-        </AppText>
-        <AppText variant="caption" tone="muted">
-          {workspace.completedCount} {copy("of", "من")} {workspace.taskCount}{" "}
-          {copy("tasks complete", "مهام مكتملة")}
-        </AppText>
-        <View style={{ height: 5, backgroundColor: "#e0e8d7", borderRadius: 4 }}>
-          <View
-            style={{
-              height: 5,
-              width: `${workspace.progress}%`,
-              backgroundColor: "#8ba56d",
-              borderRadius: 4,
-            }}
-          />
-        </View>
-        <View style={kit.row}>
-          <Button
-            title={copy("Weekly report", "التقرير الأسبوعي")}
-            size="sm"
-            onPress={() => setTab("Reports")}
-          />
-          <Button
-            title={copy("Add issue", "إضافة مشكلة")}
-            size="sm"
-            variant="soft"
-            onPress={() => {
-              setTab("Overview");
-              setEdit(false);
-            }}
-          />
-        </View>
-        <Disclosure title={copy("Project photo", "صورة المشروع")}>
-          <ProjectPhoto
-            projectId={
-              workspace.liveMode ? (workspace.project?.id ?? "no-project") : "reference-smart-car"
-            }
-          />
-        </Disclosure>
-      </Panel>}
+          <AppText tone="primary">
+            {statusLabel(
+              workspace.liveMode
+                ? (workspace.project?.status.replaceAll("_", " ") ?? "")
+                : project.status,
+            )}
+          </AppText>
+          <AppText variant="title">{workspace.details.title}</AppText>
+          <AppText tone="muted">
+            {workspace.liveMode ? workspace.project?.subtitle : project.subtitle}
+          </AppText>
+          <AppText variant="caption">
+            {workspace.liveMode
+              ? workspace.project?.term.name
+              : Number.isNaN(Date.parse(project.deadline))
+                ? project.deadline
+                : formatLongDate(new Date(project.deadline))}{" "}
+            · {workspace.members.length} {copy("teammates", "زملاء")}
+          </AppText>
+          <AppText weight="bold">
+            {ltr(`${displayPercent(workspace.progress)}%`)} {copy("overall progress", "التقدم الكلي")}
+          </AppText>
+          <AppText variant="caption" tone="muted">
+            {workspace.completedCount} {copy("of", "من")} {workspace.taskCount}{" "}
+            {copy("tasks complete", "مهام مكتملة")}
+          </AppText>
+          <View style={{ height: 5, backgroundColor: "#e0e8d7", borderRadius: 4 }}>
+            <View
+              style={{
+                height: 5,
+                width: `${displayPercent(workspace.progress)}%`,
+                backgroundColor: "#8ba56d",
+                borderRadius: 4,
+              }}
+            />
+          </View>
+          <View style={kit.row}>
+            <Button
+              title={copy("Weekly report", "التقرير الأسبوعي")}
+              size="sm"
+              onPress={() => setTab("Reports")}
+            />
+            <Button
+              title={copy("Add issue", "إضافة مشكلة")}
+              size="sm"
+              variant="soft"
+              onPress={() => {
+                setTab("Overview");
+                setEdit(false);
+              }}
+            />
+          </View>
+          <Disclosure title={copy("Project photo", "صورة المشروع")}>
+            <ProjectPhoto
+              projectId={
+                workspace.liveMode ? (workspace.project?.id ?? "no-project") : "reference-smart-car"
+              }
+            />
+          </Disclosure>
+        </Panel>
+      )}
       {/* Every project section stays visible (2 × 2 on narrow phones) instead of a clipped scroller. */}
       <SegmentedControl
         accessibilityLabel={copy("Project sections", "أقسام المشروع")}
@@ -159,7 +169,7 @@ export function ReferenceProject({ initial = "Overview" }: { initial?: string })
                 {workspace.liveMode && (
                   <TextInput
                     accessibilityLabel={copy("Subtitle", "عنوان فرعي")}
-                  style={kit.input}
+                    style={kit.input}
                     value={subtitleDraft}
                     onChangeText={setSubtitleDraft}
                   />
@@ -197,10 +207,15 @@ export function ReferenceProject({ initial = "Overview" }: { initial?: string })
             )}
           </Panel>
           <Panel title={copy("Current milestone", "المرحلة الحالية")}>
-            <AppText variant="heading">{copy("Prototype testing", "اختبار النموذج")}</AppText>
+            <AppText variant="heading">
+              {workspace.liveMode
+                ? copy("No milestone has been set.", "لم يتم تحديد مرحلة بعد.")
+                : copy("Prototype testing", "اختبار النموذج")}
+            </AppText>
             <AppText tone="muted">
-              {copy("Milestone", "المرحلة")} {project.milestone} {copy("of", "من")}{" "}
-              {project.milestoneCount}
+              {workspace.liveMode
+                ? "—"
+                : `${copy("Milestone", "المرحلة")} ${project.milestone} ${copy("of", "من")} ${project.milestoneCount}`}
             </AppText>
           </Panel>
           <Panel title={copy("Open issues", "المشكلات المفتوحة")}>
@@ -230,19 +245,23 @@ export function ReferenceProject({ initial = "Overview" }: { initial?: string })
               }}
             />
           </Panel>
-          {workspace.liveMode ? <LiveBudgetSummary onManage={() => setTab("Components")} /> : (<Panel title={copy("Budget health", "حالة الميزانية")}>
-            <AppText variant="title">{money(project.budget - project.spent)}</AppText>
-            <AppText>{copy("still available", "ما زال متاحًا")}</AppText>
-            <Ring value={Math.round((project.spent / project.budget) * 100)} />
-            <AppText>
-              {copy("Spent", "المصروف")} {money(project.spent)} · {copy("Remaining", "المتبقي")}{" "}
-              {money(project.budget - project.spent)}
-            </AppText>
-            <AppText variant="caption" tone="muted">
-              {copy("Total project budget:", "إجمالي ميزانية المشروع:")} {money(project.budget)}.{" "}
-              {copy("Recorded expenses across the project.", "المصروفات المسجلة في المشروع.")}
-            </AppText>
-          </Panel>)}
+          {workspace.liveMode ? (
+            <LiveBudgetSummary onManage={() => setTab("Components")} />
+          ) : (
+            <Panel title={copy("Budget health", "حالة الميزانية")}>
+              <AppText variant="title">{money(project.budget - project.spent)}</AppText>
+              <AppText>{copy("still available", "ما زال متاحًا")}</AppText>
+              <Ring value={Math.round((project.spent / project.budget) * 100)} />
+              <AppText>
+                {copy("Spent", "المصروف")} {money(project.spent)} · {copy("Remaining", "المتبقي")}{" "}
+                {money(project.budget - project.spent)}
+              </AppText>
+              <AppText variant="caption" tone="muted">
+                {copy("Total project budget:", "إجمالي ميزانية المشروع:")} {money(project.budget)}.{" "}
+                {copy("Recorded expenses across the project.", "المصروفات المسجلة في المشروع.")}
+              </AppText>
+            </Panel>
+          )}
         </>
       )}
       {tab === "Team & Tasks" && workspace.liveMode && workspace.project && <LiveTaskForm />}
@@ -287,7 +306,11 @@ export function ReferenceProject({ initial = "Overview" }: { initial?: string })
               {copy("of", "من")} {workspace.teamTasks.filter((task) => task.owner === index).length}{" "}
               {copy("tasks complete", "مهام مكتملة")}
             </AppText>
-            <AppText weight="semibold">{workspace.liveMode ? copy("Assigned tasks", "المهام المسندة") : copy("Today’s Tasks", "مهام اليوم")}</AppText>
+            <AppText weight="semibold">
+              {workspace.liveMode
+                ? copy("Assigned tasks", "المهام المسندة")
+                : copy("Today’s Tasks", "مهام اليوم")}
+            </AppText>
             {workspace.teamTasks
               .filter((x) => x.owner === index)
               .map((task) => {
@@ -351,57 +374,60 @@ export function ReferenceProject({ initial = "Overview" }: { initial?: string })
             </AppText>
           </Panel>
         ))}
-      {tab === "Components" && (workspace.liveMode ? (
-        <>
-          <LiveProjectAnalysis />
-          <LiveFinancePanel />
-        </>
-      ) : (
-        <>
-          <Panel title={copy("Build readiness", "جاهزية البناء")}>
-            <Ring value={40} />
-            <AppText weight="semibold">{copy("2 / 5 units available", "2 / 5 قطع متوفرة")}</AppText>
-            <AppText tone="muted">
-              {copy(
-                "3 units still needed for the listed build.",
-                "ما زالت 3 قطع مطلوبة للبناء المدرج.",
-              )}
-            </AppText>
-          </Panel>
-          <Panel title={copy("Bill of Materials", "قائمة المواد")}>
-            {projectBom.map((part) => (
-              <View
-                key={part.name}
-                style={{
-                  gap: 5,
-                  paddingVertical: 12,
-                  borderBottomWidth: 1,
-                  borderColor: "#e5e9df",
-                }}
-              >
-                <AppText weight="semibold">{part.name}</AppText>
-                <AppText variant="caption">
-                  {copy("Quantity", "الكمية")} {part.quantity} · {money(part.cost)} ·{" "}
-                  {part.available
-                    ? copy("Available", "متوفرة")
-                    : copy("Still needed", "ما زالت مطلوبة")}
-                </AppText>
-              </View>
-            ))}
-          </Panel>
-          <Panel title={copy("Budget health", "حالة الميزانية")}>
-            <AppText>
-              {copy("Spent", "المصروف")} {money(project.spent)}
-            </AppText>
-            <AppText>
-              {copy("Remaining", "المتبقي")} {money(project.budget - project.spent)}
-            </AppText>
-            <AppText>
-              {copy("Total project budget:", "إجمالي ميزانية المشروع:")} {money(project.budget)}
-            </AppText>
-          </Panel>
-        </>
-      ))}
+      {tab === "Components" &&
+        (workspace.liveMode ? (
+          <>
+            <LiveProjectAnalysis />
+            <LiveFinancePanel />
+          </>
+        ) : (
+          <>
+            <Panel title={copy("Build readiness", "جاهزية البناء")}>
+              <Ring value={40} />
+              <AppText weight="semibold">
+                {copy("2 / 5 units available", "2 / 5 قطع متوفرة")}
+              </AppText>
+              <AppText tone="muted">
+                {copy(
+                  "3 units still needed for the listed build.",
+                  "ما زالت 3 قطع مطلوبة للبناء المدرج.",
+                )}
+              </AppText>
+            </Panel>
+            <Panel title={copy("Bill of Materials", "قائمة المواد")}>
+              {projectBom.map((part) => (
+                <View
+                  key={part.name}
+                  style={{
+                    gap: 5,
+                    paddingVertical: 12,
+                    borderBottomWidth: 1,
+                    borderColor: "#e5e9df",
+                  }}
+                >
+                  <AppText weight="semibold">{part.name}</AppText>
+                  <AppText variant="caption">
+                    {copy("Quantity", "الكمية")} {part.quantity} · {money(part.cost)} ·{" "}
+                    {part.available
+                      ? copy("Available", "متوفرة")
+                      : copy("Still needed", "ما زالت مطلوبة")}
+                  </AppText>
+                </View>
+              ))}
+            </Panel>
+            <Panel title={copy("Budget health", "حالة الميزانية")}>
+              <AppText>
+                {copy("Spent", "المصروف")} {money(project.spent)}
+              </AppText>
+              <AppText>
+                {copy("Remaining", "المتبقي")} {money(project.budget - project.spent)}
+              </AppText>
+              <AppText>
+                {copy("Total project budget:", "إجمالي ميزانية المشروع:")} {money(project.budget)}
+              </AppText>
+            </Panel>
+          </>
+        ))}
       {tab === "Reports" && <ReportsPanel />}
     </View>
   );

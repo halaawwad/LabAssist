@@ -1,0 +1,2413 @@
+{
+  "version": 2,
+  "counts": {
+    "current": 25,
+    "repositoryCurrent": 24,
+    "previous": 15
+  },
+  "cropBot": {
+    "id": "1000598e-774d-4988-ba83-6439058e33ee",
+    "title": "CropBot",
+    "members": [
+      "17f02c3a-685f-4f46-8e94-fa438c3e4ba0",
+      "384cd7ee-25cf-469f-97e8-27e56c7f5c04"
+    ]
+  },
+  "projects": [
+    {
+      "id": "d2e21dbe-a2ad-5e30-ac5a-367e0f127a4c",
+      "cohort": "current",
+      "title": "Echo Visoin",
+      "authors": [
+        "Eyas Abu saeed",
+        "Mohammed Dawabshieh"
+      ],
+      "supervisors": [
+        "Dr.Samer Arandi"
+      ],
+      "source": {
+        "sourceUrl": "https://repository.najah.edu/items/1eba7b6d-a9ab-40bf-a5c9-e9b135a0837a",
+        "repositoryItemId": "1eba7b6d-a9ab-40bf-a5c9-e9b135a0837a",
+        "publishedOn": "2026-10-02",
+        "authorsAsPublished": [
+          "Eyas Abu saeed",
+          "Mohammed Dawabshieh"
+        ],
+        "supervisorsAsPublished": [
+          "Dr.Samer Arandi"
+        ],
+        "publisherAsPublished": [
+          "Dr.Samer Arandi"
+        ],
+        "files": [
+          {
+            "id": "6f19646d-f31b-4236-ab92-18b5d1f363ff",
+            "name": "Echo_Vision Presentation.pptx",
+            "size": 8204485,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/6f19646d-f31b-4236-ab92-18b5d1f363ff/content"
+          },
+          {
+            "id": "2359294c-f225-4a9e-b70a-c153d82bde8d",
+            "name": "Echo_Vision report.docx",
+            "size": 7641566,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/2359294c-f225-4a9e-b70a-c153d82bde8d/content"
+          },
+          {
+            "id": "f60ef4b1-f34e-43aa-a431-be1722d65be3",
+            "name": "final abstract-english.docx",
+            "size": 341058,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/f60ef4b1-f34e-43aa-a431-be1722d65be3/content"
+          },
+          {
+            "id": "d29d367c-d063-4b89-ba14-e0099c5d8ae8",
+            "name": "final abstract-arabic.docx",
+            "size": 341451,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/d29d367c-d063-4b89-ba14-e0099c5d8ae8/content"
+          }
+        ],
+        "abstract": {
+          "kind": "adapted-source-summary",
+          "originalUrl": "https://repository.najah.edu/server/api/core/bitstreams/f60ef4b1-f34e-43aa-a431-be1722d65be3/content"
+        },
+        "simulation": {
+          "cohort": "current",
+          "notice": "LabAssist simulation only. Registration state, account numbers, emails, operational dates, tasks and weekly reports are synthetic; project authorship and supervision are sourced."
+        }
+      },
+      "abstract": "Build a camera-assisted waste sorter that separates paper, cardboard and plastic into collection bins."
+    },
+    {
+      "id": "bd75fc9c-7192-55bb-aa9c-c28f7ab5cb50",
+      "cohort": "current",
+      "title": "Vision-Assisted Cartesian Robotic System for 3D Block Construction",
+      "authors": [
+        "Ahmed Taher Gharib",
+        "Mohie Aldeen Amjad Halawa",
+        "Khalil Mahmoud Qanabita"
+      ],
+      "supervisors": [
+        "Dr. Samer Arandi"
+      ],
+      "source": {
+        "sourceUrl": "https://repository.najah.edu/items/02014236-c990-4370-8c6e-df51110049c9",
+        "repositoryItemId": "02014236-c990-4370-8c6e-df51110049c9",
+        "publishedOn": "2026-09-09",
+        "authorsAsPublished": [
+          "Ahmed Taher Gharib",
+          "Mohie Aldeen Amjad Halawa",
+          "Khalil Mahmoud Qanabita"
+        ],
+        "supervisorsAsPublished": [
+          "Dr. Samer Arandi"
+        ],
+        "publisherAsPublished": [
+          "Dr. Samer Arandi"
+        ],
+        "files": [
+          {
+            "id": "e9451ae1-6f16-481f-82ba-f5a8cc939de2",
+            "name": "Abstract_Hardware_Robotic_System_AR.docx",
+            "size": 613004,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/e9451ae1-6f16-481f-82ba-f5a8cc939de2/content"
+          },
+          {
+            "id": "0d7839ea-ad04-46b1-be1f-5f14db36aa24",
+            "name": "Abstract_Hardware_Robotic_System_EN.docx",
+            "size": 612127,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/0d7839ea-ad04-46b1-be1f-5f14db36aa24/content"
+          },
+          {
+            "id": "7c5b2e8d-16cd-4f65-9b88-2cfa7ae71e82",
+            "name": "Final Presentation Grad Project.pptx",
+            "size": 9456239,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/7c5b2e8d-16cd-4f65-9b88-2cfa7ae71e82/content"
+          },
+          {
+            "id": "8ecb0ac4-ef1f-4fbf-8021-854c9cc3e829",
+            "name": "Hardware Graduation Project.pdf",
+            "size": 13766907,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/8ecb0ac4-ef1f-4fbf-8021-854c9cc3e829/content"
+          }
+        ],
+        "abstract": {
+          "kind": "adapted-source-summary",
+          "originalUrl": "https://repository.najah.edu/server/api/core/bitstreams/0d7839ea-ad04-46b1-be1f-5f14db36aa24/content"
+        },
+        "simulation": {
+          "cohort": "current",
+          "notice": "LabAssist simulation only. Registration state, account numbers, emails, operational dates, tasks and weekly reports are synthetic; project authorship and supervision are sourced."
+        }
+      },
+      "abstract": "Develop a Cartesian robot that positions building blocks according to a digital structure design."
+    },
+    {
+      "id": "9748ba5d-463c-5f72-ac05-98c25fd54e28",
+      "cohort": "current",
+      "title": "Smart MedBox",
+      "authors": [
+        "Noor Nofal",
+        "Rema Abu Alnasser"
+      ],
+      "supervisors": [
+        "Dr. Abdallah Hasan Rashed"
+      ],
+      "source": {
+        "sourceUrl": "https://repository.najah.edu/items/2d7545c7-69de-46d8-8e44-26c1ff822015",
+        "repositoryItemId": "2d7545c7-69de-46d8-8e44-26c1ff822015",
+        "publishedOn": "2026-09-06",
+        "authorsAsPublished": [
+          "Noor Nofal",
+          "Rema Abu Alnasser"
+        ],
+        "supervisorsAsPublished": [
+          "Dr. Abdallah Hasan Rashed"
+        ],
+        "publisherAsPublished": [
+          "Dr. Abdallah Rashed"
+        ],
+        "files": [
+          {
+            "id": "0784d74a-ee40-4a19-bbd7-c31ea1bedf76",
+            "name": "GP  report  Rema and Noor Final .pdf",
+            "size": 4471381,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/0784d74a-ee40-4a19-bbd7-c31ea1bedf76/content"
+          },
+          {
+            "id": "25aacb15-0bc3-4dc6-8f77-cb4ccfde2667",
+            "name": "Smart-Medbox-Autonomous-First-Aid-and-Vital-Monitoring.pptx",
+            "size": 10431591,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/25aacb15-0bc3-4dc6-8f77-cb4ccfde2667/content"
+          },
+          {
+            "id": "c65c10ed-157b-4df5-957d-29544f494c14",
+            "name": "CEGP-AbstractForm.pdf",
+            "size": 265854,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/c65c10ed-157b-4df5-957d-29544f494c14/content"
+          },
+          {
+            "id": "4253cf2f-c073-4e40-8f47-50acfbfa9ce9",
+            "name": "CEGP-AbstractFormArabic.pdf",
+            "size": 240362,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/4253cf2f-c073-4e40-8f47-50acfbfa9ce9/content"
+          }
+        ],
+        "abstract": {
+          "kind": "adapted-source-summary",
+          "originalUrl": "https://repository.najah.edu/server/api/core/bitstreams/c65c10ed-157b-4df5-957d-29544f494c14/content"
+        },
+        "simulation": {
+          "cohort": "current",
+          "notice": "LabAssist simulation only. Registration state, account numbers, emails, operational dates, tasks and weekly reports are synthetic; project authorship and supervision are sourced."
+        }
+      },
+      "abstract": "Prototype a public first-aid station that guides users through basic assistance and dispenses supplies."
+    },
+    {
+      "id": "733bcaaf-34f6-57ac-a0cb-9290612b8cc4",
+      "cohort": "current",
+      "title": "Automated Physical Chessboard Using DE1-SoC HPS, Arduino Mega, CoreXY Motion, Electromagnetic Piece Movement, and Web-Based Chess Control",
+      "authors": [
+        "Mohammad Jamal Abu Kamla",
+        "Maen Haseeb Omar Thaher"
+      ],
+      "supervisors": [
+        "Dr. Suleiman Naeem Abu Kharmeh"
+      ],
+      "source": {
+        "sourceUrl": "https://repository.najah.edu/items/6b0c11e9-f695-4212-bf5e-ea1060a45ff5",
+        "repositoryItemId": "6b0c11e9-f695-4212-bf5e-ea1060a45ff5",
+        "publishedOn": "2026-06-21",
+        "authorsAsPublished": [
+          "Mohammad Jamal Abu Kamla",
+          "Maen Haseeb Omar Thaher"
+        ],
+        "supervisorsAsPublished": [
+          "Dr. Suleiman Naeem Abu Kharmeh"
+        ],
+        "publisherAsPublished": [
+          "Dr. Suleiman Naeem Abu Kharmeh"
+        ],
+        "files": [
+          {
+            "id": "e6002cef-9cd8-4fb8-936c-5c8d0afd919b",
+            "name": "1_Automatic_Chessboard_Report.pdf",
+            "size": 1098243,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/e6002cef-9cd8-4fb8-936c-5c8d0afd919b/content"
+          },
+          {
+            "id": "13a64895-0400-4f6b-bd0e-ecfc65a9a1b2",
+            "name": "2_Automatic_Chessboard_Presentation.pptx",
+            "size": 2988285,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/13a64895-0400-4f6b-bd0e-ecfc65a9a1b2/content"
+          },
+          {
+            "id": "afa1fd76-c4b3-48cd-855e-517e638102b1",
+            "name": "3_Automatic_Chessboard_Arabic_Summary.docx",
+            "size": 280090,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/afa1fd76-c4b3-48cd-855e-517e638102b1/content"
+          },
+          {
+            "id": "207df7f8-dad8-4e03-b8a2-0610b17c5ef4",
+            "name": "4_Automatic_Chessboard_English_Summary.docx",
+            "size": 279583,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/207df7f8-dad8-4e03-b8a2-0610b17c5ef4/content"
+          }
+        ],
+        "abstract": {
+          "kind": "adapted-source-summary",
+          "originalUrl": "https://repository.najah.edu/server/api/core/bitstreams/207df7f8-dad8-4e03-b8a2-0610b17c5ef4/content"
+        },
+        "simulation": {
+          "cohort": "current",
+          "notice": "LabAssist simulation only. Registration state, account numbers, emails, operational dates, tasks and weekly reports are synthetic; project authorship and supervision are sourced."
+        }
+      },
+      "abstract": "Create a physical chessboard with an under-board magnetic carriage controlled by a digital chess interface."
+    },
+    {
+      "id": "07fbc8e8-8efb-550c-a667-d6e6fd1f5068",
+      "cohort": "current",
+      "title": "Intelligent Multi-Mode Robotic Platform Autonomous Pick-and-Place • AI Tic-Tac-Toe • Mobile Control • Xbox Control",
+      "authors": [
+        "Ali Odeh",
+        "Izzeddin Asmar"
+      ],
+      "supervisors": [
+        "Dr. Emad Natsheh"
+      ],
+      "source": {
+        "sourceUrl": "https://repository.najah.edu/items/67376457-373a-4d56-8f74-896b7b2e4286",
+        "repositoryItemId": "67376457-373a-4d56-8f74-896b7b2e4286",
+        "publishedOn": "2026-06-15",
+        "authorsAsPublished": [
+          "Ali Odeh",
+          "Izzeddin Asmar"
+        ],
+        "supervisorsAsPublished": [
+          "Dr. Emad Natsheh"
+        ],
+        "publisherAsPublished": [
+          "Dr. Emad Natsheh"
+        ],
+        "files": [
+          {
+            "id": "fc523ed3-ef3b-429c-9bae-ffe70b07663c",
+            "name": "Intelligent Multi-Mode Robotic Platform.pdf",
+            "size": 2766385,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/fc523ed3-ef3b-429c-9bae-ffe70b07663c/content"
+          },
+          {
+            "id": "3770992a-e37d-4dd0-bbb9-f8b29f073cbc",
+            "name": "Intelligent_Multi_Mode_Robotic_Platform_Presentation_Hardware_Updated (1) (1).pptx",
+            "size": 7504169,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/3770992a-e37d-4dd0-bbb9-f8b29f073cbc/content"
+          },
+          {
+            "id": "0251e9f4-22f0-418d-8855-dff5122ed325",
+            "name": "Project Abstract.docx",
+            "size": 13330,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/0251e9f4-22f0-418d-8855-dff5122ed325/content"
+          },
+          {
+            "id": "25735039-172f-4c2b-b571-eaf81654eb75",
+            "name": "ملخص المشروع.docx",
+            "size": 13794,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/25735039-172f-4c2b-b571-eaf81654eb75/content"
+          }
+        ],
+        "abstract": {
+          "kind": "adapted-source-summary",
+          "originalUrl": "https://repository.najah.edu/server/api/core/bitstreams/0251e9f4-22f0-418d-8855-dff5122ed325/content"
+        },
+        "simulation": {
+          "cohort": "current",
+          "notice": "LabAssist simulation only. Registration state, account numbers, emails, operational dates, tasks and weekly reports are synthetic; project authorship and supervision are sourced."
+        }
+      },
+      "abstract": "Build a robotic platform combining object handling, camera perception and selectable remote-control modes."
+    },
+    {
+      "id": "4ba716d2-8544-5216-a5fb-cc07ce177f0e",
+      "cohort": "current",
+      "title": "ATM (Smart ATM System)",
+      "authors": [
+        "Rashed Ammouri",
+        "Ibrahim Tayeh",
+        "Yousef Salman"
+      ],
+      "supervisors": [
+        "Dr. Hanal Abu-Zant",
+        "Dr. Muhannad Al-Jabi"
+      ],
+      "source": {
+        "sourceUrl": "https://repository.najah.edu/items/e44a2901-3a23-4cda-8918-584d4a9438b7",
+        "repositoryItemId": "e44a2901-3a23-4cda-8918-584d4a9438b7",
+        "publishedOn": "2026-06-15",
+        "authorsAsPublished": [
+          "Rashed Ammouri",
+          "Ibrahim Tayeh",
+          "Yousef Salman"
+        ],
+        "supervisorsAsPublished": [
+          "Dr. Hanal Abu-Zanta and Dr. Muhannad Al-Jabi"
+        ],
+        "publisherAsPublished": [
+          "Dr. Hanal Abu-Zanta and Dr. Muhannad Al-Jabi"
+        ],
+        "files": [
+          {
+            "id": "65230e3a-3a67-4179-b762-d4946722eb7b",
+            "name": "ATM-Abstract_AR.docx",
+            "size": 368177,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/65230e3a-3a67-4179-b762-d4946722eb7b/content"
+          },
+          {
+            "id": "0c640a1b-c56f-436c-b745-644a5cdeb4b7",
+            "name": "ATM-Abstract_EN.docx",
+            "size": 366397,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/0c640a1b-c56f-436c-b745-644a5cdeb4b7/content"
+          },
+          {
+            "id": "faeb3a5e-d54b-4289-95b4-9406f3539eaa",
+            "name": "PRESENTATION GP HARDWARE.pptx",
+            "size": 8177993,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/faeb3a5e-d54b-4289-95b4-9406f3539eaa/content"
+          },
+          {
+            "id": "166be455-a230-418c-adf0-f63e970784e6",
+            "name": "Report GP Hardware.pdf",
+            "size": 1161541,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/166be455-a230-418c-adf0-f63e970784e6/content"
+          }
+        ],
+        "abstract": {
+          "kind": "adapted-source-summary",
+          "originalUrl": "https://repository.najah.edu/server/api/core/bitstreams/0c640a1b-c56f-436c-b745-644a5cdeb4b7/content"
+        },
+        "simulation": {
+          "cohort": "current",
+          "notice": "LabAssist simulation only. Registration state, account numbers, emails, operational dates, tasks and weekly reports are synthetic; project authorship and supervision are sourced."
+        }
+      },
+      "abstract": "Prototype a cash-exchange machine with note handling, denomination recognition and transaction controls."
+    },
+    {
+      "id": "f7e0b2dd-9181-5644-ab21-3d45b7a139b2",
+      "cohort": "current",
+      "title": "Salamo",
+      "authors": [
+        "Sewar Asaad",
+        "Siwar Diab"
+      ],
+      "supervisors": [
+        "Dr. Samar Mayaleh"
+      ],
+      "source": {
+        "sourceUrl": "https://repository.najah.edu/items/96fdcaa3-e52f-4bcd-b1e6-5d355cb08cca",
+        "repositoryItemId": "96fdcaa3-e52f-4bcd-b1e6-5d355cb08cca",
+        "publishedOn": "2026-06-15",
+        "authorsAsPublished": [
+          "Sewar Asaad",
+          "Siwar Diab"
+        ],
+        "supervisorsAsPublished": [
+          "Dr. Samar Mayaleh"
+        ],
+        "publisherAsPublished": [
+          "Dr. Samar Mayaleh"
+        ],
+        "files": [
+          {
+            "id": "56fdb3f9-bf25-4959-9a06-45eb4db5f7e5",
+            "name": "HW_report.pdf",
+            "size": 749091,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/56fdb3f9-bf25-4959-9a06-45eb4db5f7e5/content"
+          },
+          {
+            "id": "c7c4c51f-8ce7-4bd7-84ab-9929896a1dec",
+            "name": "myproject بالعربي .pdf",
+            "size": 625324,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/c7c4c51f-8ce7-4bd7-84ab-9929896a1dec/content"
+          },
+          {
+            "id": "790953e1-9b9f-4de8-91ff-ccf55f65b001",
+            "name": "myproject.pdf",
+            "size": 430473,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/790953e1-9b9f-4de8-91ff-ccf55f65b001/content"
+          },
+          {
+            "id": "dde58710-74cb-4f9b-a08f-e15b184430c9",
+            "name": "Project Proposal Presentation.pdf",
+            "size": 2370298,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/dde58710-74cb-4f9b-a08f-e15b184430c9/content"
+          }
+        ],
+        "abstract": {
+          "kind": "adapted-source-summary",
+          "originalUrl": "https://repository.najah.edu/items/96fdcaa3-e52f-4bcd-b1e6-5d355cb08cca"
+        },
+        "simulation": {
+          "cohort": "current",
+          "notice": "LabAssist simulation only. Registration state, account numbers, emails, operational dates, tasks and weekly reports are synthetic; project authorship and supervision are sourced."
+        }
+      },
+      "abstract": "Design a self-balancing reception robot that moves between guests and offers hospitality services."
+    },
+    {
+      "id": "0572e8b3-808d-5a95-ada8-beabf6cd883e",
+      "cohort": "current",
+      "title": "Robotic Nurse System",
+      "authors": [
+        "Nora Qanazea Saifi",
+        "Ghada Qanazea"
+      ],
+      "supervisors": [
+        "Dr. Saed Tarapiah"
+      ],
+      "source": {
+        "sourceUrl": "https://repository.najah.edu/items/6eb91a1d-4e7e-4986-a3dd-41b47a169388",
+        "repositoryItemId": "6eb91a1d-4e7e-4986-a3dd-41b47a169388",
+        "publishedOn": "2026-06-15",
+        "authorsAsPublished": [
+          "Nora Qanazea Saifi",
+          "Ghada Qanazea"
+        ],
+        "supervisorsAsPublished": [
+          "Dr. Saed Tarapiah"
+        ],
+        "publisherAsPublished": [
+          "Dr. Saed Tarapiah"
+        ],
+        "files": [
+          {
+            "id": "afc7b7cd-c735-4569-ba03-b3ccbebda87a",
+            "name": "Robotic Abstract.docx",
+            "size": 14134,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/afc7b7cd-c735-4569-ba03-b3ccbebda87a/content"
+          },
+          {
+            "id": "b06ada9d-5a6b-4fae-bda8-4d1329cad336",
+            "name": "robotic nurse.pptx",
+            "size": 15465436,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/b06ada9d-5a6b-4fae-bda8-4d1329cad336/content"
+          },
+          {
+            "id": "45a1e2f1-cf10-4774-9bb8-b221af5875a3",
+            "name": "Robotic_Nurse__Copy__2-1.pdf",
+            "size": 8431047,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/45a1e2f1-cf10-4774-9bb8-b221af5875a3/content"
+          },
+          {
+            "id": "228c8798-1d51-4043-a879-5245a0c58c04",
+            "name": "Robotic_Nurse_Arabic_Abstract.docx",
+            "size": 36315,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/228c8798-1d51-4043-a879-5245a0c58c04/content"
+          }
+        ],
+        "abstract": {
+          "kind": "adapted-source-summary",
+          "originalUrl": "https://repository.najah.edu/server/api/core/bitstreams/afc7b7cd-c735-4569-ba03-b3ccbebda87a/content"
+        },
+        "simulation": {
+          "cohort": "current",
+          "notice": "LabAssist simulation only. Registration state, account numbers, emails, operational dates, tasks and weekly reports are synthetic; project authorship and supervision are sourced."
+        }
+      },
+      "abstract": "Explore a robot-assisted station combining basic health measurements, wound imaging and coordinated hardware actions."
+    },
+    {
+      "id": "4f4fc782-755e-5fba-ada4-d8f9edfb218b",
+      "cohort": "current",
+      "title": "SolarX Robot",
+      "authors": [
+        "Hala Maree",
+        "Wafa Namroti"
+      ],
+      "supervisors": [
+        "Dr. Aladdin Masri"
+      ],
+      "source": {
+        "sourceUrl": "https://repository.najah.edu/items/f4944844-3924-4a91-b397-bf6a5fcf360f",
+        "repositoryItemId": "f4944844-3924-4a91-b397-bf6a5fcf360f",
+        "publishedOn": "2026-06-14",
+        "authorsAsPublished": [
+          "Hala Maree",
+          "Wafa Namroti"
+        ],
+        "supervisorsAsPublished": [
+          "Dr. Aladdin Masri"
+        ],
+        "publisherAsPublished": [
+          "Dr. Aladdin Masri"
+        ],
+        "files": [
+          {
+            "id": "373d8cb3-42c7-4381-b3be-77d3cd0f1eb6",
+            "name": "SolarX Abstract Ar.pdf",
+            "size": 665488,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/373d8cb3-42c7-4381-b3be-77d3cd0f1eb6/content"
+          },
+          {
+            "id": "9735deef-d1a6-4e2f-a83b-b13ad4a711e9",
+            "name": "SolarX Abstract En.pdf",
+            "size": 648589,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/9735deef-d1a6-4e2f-a83b-b13ad4a711e9/content"
+          },
+          {
+            "id": "4d8ff157-b198-41d6-9179-895f56109a75",
+            "name": "SolarX_Robot_Presentation (1).pptx",
+            "size": 4563978,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/4d8ff157-b198-41d6-9179-895f56109a75/content"
+          },
+          {
+            "id": "748ef475-397b-4a99-b52e-f76a967bed13",
+            "name": "SoarX Report.pdf",
+            "size": 3195678,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/748ef475-397b-4a99-b52e-f76a967bed13/content"
+          }
+        ],
+        "abstract": {
+          "kind": "adapted-source-summary",
+          "originalUrl": "https://repository.najah.edu/server/api/core/bitstreams/9735deef-d1a6-4e2f-a83b-b13ad4a711e9/content"
+        },
+        "simulation": {
+          "cohort": "current",
+          "notice": "LabAssist simulation only. Registration state, account numbers, emails, operational dates, tasks and weekly reports are synthetic; project authorship and supervision are sourced."
+        }
+      },
+      "abstract": "Build a robot that moves across solar panels and removes accumulated dirt to support panel maintenance."
+    },
+    {
+      "id": "45af20a8-7997-5f94-abfe-60896eaab714",
+      "cohort": "current",
+      "title": "Smart Glove Controlled Wheelchair",
+      "authors": [
+        "Nagham Fraij",
+        "Akram Abu Aisheh"
+      ],
+      "supervisors": [
+        "Dr.Aladdin Masri",
+        "Hanal Abu Zant"
+      ],
+      "source": {
+        "sourceUrl": "https://repository.najah.edu/items/54ecc0ce-6d14-4118-b129-3236cda819e2",
+        "repositoryItemId": "54ecc0ce-6d14-4118-b129-3236cda819e2",
+        "publishedOn": "2026-06-14",
+        "authorsAsPublished": [
+          "Nagham Fraij",
+          "Akram Abu Aisheh"
+        ],
+        "supervisorsAsPublished": [
+          "Dr.Aladdin Masri,Hanal Abu Zant"
+        ],
+        "publisherAsPublished": [
+          "Dr.Aladdin Masri,Hanal Abu Zant"
+        ],
+        "files": [
+          {
+            "id": "83564f24-3093-4c00-b2bb-93d6d7d8f768",
+            "name": "Abs_pro arabic.docx",
+            "size": 191428,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/83564f24-3093-4c00-b2bb-93d6d7d8f768/content"
+          },
+          {
+            "id": "717511c0-dba4-44d5-9563-4426bf9430ee",
+            "name": "Abs_pro(2).docx",
+            "size": 181082,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/717511c0-dba4-44d5-9563-4426bf9430ee/content"
+          },
+          {
+            "id": "9350638f-06a5-4bd1-ba01-c7dbe01e80b5",
+            "name": "Hardware_Project_Smart_Glove_Controlled_Wheelchair (3) (1).pdf",
+            "size": 4826381,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/9350638f-06a5-4bd1-ba01-c7dbe01e80b5/content"
+          },
+          {
+            "id": "5dfbb3b1-74a2-4b43-9ecb-ec5d9e45aa34",
+            "name": "Smart Glove Wheelchair (2).pptx",
+            "size": 5192089,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/5dfbb3b1-74a2-4b43-9ecb-ec5d9e45aa34/content"
+          }
+        ],
+        "abstract": {
+          "kind": "adapted-source-summary",
+          "originalUrl": "https://repository.najah.edu/items/54ecc0ce-6d14-4118-b129-3236cda819e2"
+        },
+        "simulation": {
+          "cohort": "current",
+          "notice": "LabAssist simulation only. Registration state, account numbers, emails, operational dates, tasks and weekly reports are synthetic; project authorship and supervision are sourced."
+        }
+      },
+      "abstract": "Use a sensor glove to translate hand gestures into controlled wheelchair movement with safety checks."
+    },
+    {
+      "id": "38e12c5a-b126-5643-afd8-85286eb4294f",
+      "cohort": "current",
+      "title": "Cocktail Production Line",
+      "authors": [
+        "Ameer Sawafta",
+        "Ahmad Maali",
+        "Amro Joma’a"
+      ],
+      "supervisors": [
+        "Manar Qamhieh",
+        "Luai Malhis"
+      ],
+      "source": {
+        "sourceUrl": "https://repository.najah.edu/items/128d4805-b72b-4c39-ae03-383c62099f36",
+        "repositoryItemId": "128d4805-b72b-4c39-ae03-383c62099f36",
+        "publishedOn": "2026-06-14",
+        "authorsAsPublished": [
+          "Ameer Sawafta",
+          "Ahmad Maali",
+          "Amro Joma’a"
+        ],
+        "supervisorsAsPublished": [
+          "Manar Qamhieh & Luai Malhis"
+        ],
+        "publisherAsPublished": [
+          "Manar Qamhieh & Luai Malhis"
+        ],
+        "files": [
+          {
+            "id": "b9161dcc-63ca-41cb-bfa1-6e41669bca31",
+            "name": "Cocktail_Production_Line_Report.pdf",
+            "size": 9287219,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/b9161dcc-63ca-41cb-bfa1-6e41669bca31/content"
+          },
+          {
+            "id": "2c647127-5be7-4bcf-9d0b-59b0ceb34548",
+            "name": "ملخص انجليزي.docx",
+            "size": 39860,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/2c647127-5be7-4bcf-9d0b-59b0ceb34548/content"
+          },
+          {
+            "id": "2143db07-efdd-4f16-bf87-a00dd64eaefd",
+            "name": "ملخص عربي.docx",
+            "size": 40117,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/2143db07-efdd-4f16-bf87-a00dd64eaefd/content"
+          }
+        ],
+        "abstract": {
+          "kind": "adapted-source-summary",
+          "originalUrl": "https://repository.najah.edu/server/api/core/bitstreams/2c647127-5be7-4bcf-9d0b-59b0ceb34548/content"
+        },
+        "simulation": {
+          "cohort": "current",
+          "notice": "LabAssist simulation only. Registration state, account numbers, emails, operational dates, tasks and weekly reports are synthetic; project authorship and supervision are sourced."
+        }
+      },
+      "abstract": "Automate beverage preparation from fruit selection through mixing, portioning and packaging."
+    },
+    {
+      "id": "44b53236-eb57-5412-a21b-4c6e9c852ab2",
+      "cohort": "current",
+      "title": "SwiftSort Multi-Attribute Sorting Machine",
+      "authors": [
+        "Amr Yaish",
+        "Hamza Younes"
+      ],
+      "supervisors": [
+        "Eng. Muhannad Al-Jabi"
+      ],
+      "source": {
+        "sourceUrl": "https://repository.najah.edu/items/8b5dd876-78b5-4c74-868a-d1c0564d1078",
+        "repositoryItemId": "8b5dd876-78b5-4c74-868a-d1c0564d1078",
+        "publishedOn": "2026-06-14",
+        "authorsAsPublished": [
+          "Amr Yaish",
+          "Hamza Younes"
+        ],
+        "supervisorsAsPublished": [
+          "Eng. Muhannad Al-Jabi"
+        ],
+        "publisherAsPublished": [
+          "Eng. Muhannad Al-Jabi"
+        ],
+        "files": [
+          {
+            "id": "e8c2ea7e-4333-4db3-93c1-e6d0ff1639b4",
+            "name": "Swiftsort_presentation.pdf",
+            "size": 35682621,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/e8c2ea7e-4333-4db3-93c1-e6d0ff1639b4/content"
+          },
+          {
+            "id": "b986f138-e2d9-4aaf-a72c-bba15f17b253",
+            "name": "swiftsort_report.pdf",
+            "size": 6385043,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/b986f138-e2d9-4aaf-a72c-bba15f17b253/content"
+          },
+          {
+            "id": "16bb2ee9-0733-42a4-a4dc-d8b0b1298155",
+            "name": "SwiftSorter_Abstract_Arabic.docx",
+            "size": 520793,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/16bb2ee9-0733-42a4-a4dc-d8b0b1298155/content"
+          },
+          {
+            "id": "79e9b496-43c0-40b4-92a4-4e4eb1a5fe8d",
+            "name": "SwiftSorter_Abstract_English.docx",
+            "size": 520503,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/79e9b496-43c0-40b4-92a4-4e4eb1a5fe8d/content"
+          }
+        ],
+        "abstract": {
+          "kind": "adapted-source-summary",
+          "originalUrl": "https://repository.najah.edu/server/api/core/bitstreams/79e9b496-43c0-40b4-92a4-4e4eb1a5fe8d/content"
+        },
+        "simulation": {
+          "cohort": "current",
+          "notice": "LabAssist simulation only. Registration state, account numbers, emails, operational dates, tasks and weekly reports are synthetic; project authorship and supervision are sourced."
+        }
+      },
+      "abstract": "Create a configurable sorting line that routes objects using colour, size or printed destination labels."
+    },
+    {
+      "id": "eec15a45-563b-505d-a825-349cadf6ab0a",
+      "cohort": "current",
+      "title": "Choco Matic",
+      "authors": [
+        "Ahmad Dardook",
+        "Sayed Qutob"
+      ],
+      "supervisors": [
+        "Dr. Mahmoud Assad"
+      ],
+      "source": {
+        "sourceUrl": "https://repository.najah.edu/items/b4bdeef0-6926-4505-8571-c2e95c56fca3",
+        "repositoryItemId": "b4bdeef0-6926-4505-8571-c2e95c56fca3",
+        "publishedOn": "2026-06-14",
+        "authorsAsPublished": [
+          "Ahmad Dardook",
+          "Sayed Qutob"
+        ],
+        "supervisorsAsPublished": [
+          "Dr. Mahmoud Assad"
+        ],
+        "publisherAsPublished": [
+          "Dr. Mahmoud Assad"
+        ],
+        "files": [
+          {
+            "id": "c3f36b3e-afd7-4d98-963e-110b7ff63daa",
+            "name": "Choco_Matic_Summary_AR.pdf",
+            "size": 33654,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/c3f36b3e-afd7-4d98-963e-110b7ff63daa/content"
+          },
+          {
+            "id": "447a758f-c441-44c5-b6d0-3b4d1826eee6",
+            "name": "Choco_Matic_Summary_EN.pdf",
+            "size": 35320,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/447a758f-c441-44c5-b6d0-3b4d1826eee6/content"
+          },
+          {
+            "id": "a0ccf980-9cbb-4872-b7a5-582539794f99",
+            "name": "ChocoMatic-Automated-Chocolate-Bar-Production-System (1).pptx",
+            "size": 32412198,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/a0ccf980-9cbb-4872-b7a5-582539794f99/content"
+          },
+          {
+            "id": "5400c279-9956-42eb-8563-fa7a1e83836d",
+            "name": "Graduation project II Ahmad, Sayed.pdf",
+            "size": 5040742,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/5400c279-9956-42eb-8563-fa7a1e83836d/content"
+          }
+        ],
+        "abstract": {
+          "kind": "adapted-source-summary",
+          "originalUrl": "https://repository.najah.edu/server/api/core/bitstreams/447a758f-c441-44c5-b6d0-3b4d1826eee6/content"
+        },
+        "simulation": {
+          "cohort": "current",
+          "notice": "LabAssist simulation only. Registration state, account numbers, emails, operational dates, tasks and weekly reports are synthetic; project authorship and supervision are sourced."
+        }
+      },
+      "abstract": "Design a small chocolate production line with controlled tempering and selectable toppings."
+    },
+    {
+      "id": "53a084fd-a76d-558b-abdc-b9720321fec3",
+      "cohort": "current",
+      "title": "Multi-Floor Automated Parking System",
+      "authors": [
+        "Fatina altaher",
+        "zaid abu samra"
+      ],
+      "supervisors": [
+        "Dr-Ashraf Armoosh"
+      ],
+      "source": {
+        "sourceUrl": "https://repository.najah.edu/items/953b3ddc-f505-49c3-a253-558d0470339f",
+        "repositoryItemId": "953b3ddc-f505-49c3-a253-558d0470339f",
+        "publishedOn": "2026-06-14",
+        "authorsAsPublished": [
+          "Fatina altaher",
+          "zaid abu samra"
+        ],
+        "supervisorsAsPublished": [
+          "Dr-Ashraf Armoosh"
+        ],
+        "publisherAsPublished": [
+          "Dr-Ashraf Armoosh"
+        ],
+        "files": [
+          {
+            "id": "0c8bcfb1-7b4f-4468-864e-88c3a41d2b46",
+            "name": "Abstract FOR THE PROJECT.pdf",
+            "size": 186606,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/0c8bcfb1-7b4f-4468-864e-88c3a41d2b46/content"
+          },
+          {
+            "id": "2496bb08-4d93-4f09-8f2d-216cd945f5c7",
+            "name": "HWGP-PRESNTATION.pdf",
+            "size": 12873475,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/2496bb08-4d93-4f09-8f2d-216cd945f5c7/content"
+          },
+          {
+            "id": "339113e3-c2b0-428b-a6ad-82c24bc14ed3",
+            "name": "HWGPR.pdf",
+            "size": 867241,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/339113e3-c2b0-428b-a6ad-82c24bc14ed3/content"
+          },
+          {
+            "id": "8816c198-62e9-429c-8e22-a6f1622e13f7",
+            "name": "ملخص المشروع.pdf",
+            "size": 199870,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/8816c198-62e9-429c-8e22-a6f1622e13f7/content"
+          }
+        ],
+        "abstract": {
+          "kind": "adapted-source-summary",
+          "originalUrl": "https://repository.najah.edu/server/api/core/bitstreams/0c8bcfb1-7b4f-4468-864e-88c3a41d2b46/content"
+        },
+        "simulation": {
+          "cohort": "current",
+          "notice": "LabAssist simulation only. Registration state, account numbers, emails, operational dates, tasks and weekly reports are synthetic; project authorship and supervision are sourced."
+        }
+      },
+      "abstract": "An automated multi-level parking prototype coordinates vehicle storage and retrieval through controlled lifting, positioning and occupancy tracking. This is an adapted description; the linked original report contains the project specification."
+    },
+    {
+      "id": "a715f16f-7197-5ddb-a9f6-1ded076ef75e",
+      "cohort": "current",
+      "title": "Smart Home For Cats",
+      "authors": [
+        "Raghad Ayman Yameen",
+        "Yumna Eyad Abu Hanish"
+      ],
+      "supervisors": [
+        "Dr. Saad Tarapiah"
+      ],
+      "source": {
+        "sourceUrl": "https://repository.najah.edu/items/9811abee-aa00-430a-be22-4f633c0dda06",
+        "repositoryItemId": "9811abee-aa00-430a-be22-4f633c0dda06",
+        "publishedOn": "2026-06-13",
+        "authorsAsPublished": [
+          "Raghad Ayman Yameen",
+          "Yumna Eyad Abu Hanish"
+        ],
+        "supervisorsAsPublished": [
+          "Dr. Saad Tarapiah"
+        ],
+        "publisherAsPublished": [
+          "Dr. Saad Tarapiah"
+        ],
+        "files": [
+          {
+            "id": "04012116-1933-462a-b5a6-adbab6bdbf0c",
+            "name": "abstract GP2.docx",
+            "size": 403611,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/04012116-1933-462a-b5a6-adbab6bdbf0c/content"
+          },
+          {
+            "id": "adfc5a86-f7ac-41bf-8464-f6fabbf4b6ff",
+            "name": "GP2- Report.docx",
+            "size": 1865378,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/adfc5a86-f7ac-41bf-8464-f6fabbf4b6ff/content"
+          },
+          {
+            "id": "a76d8356-680a-45e9-a4f8-47bb8791dc38",
+            "name": "smart home for cats.pptx",
+            "size": 45183504,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/a76d8356-680a-45e9-a4f8-47bb8791dc38/content"
+          }
+        ],
+        "abstract": {
+          "kind": "adapted-source-summary",
+          "originalUrl": "https://repository.najah.edu/server/api/core/bitstreams/04012116-1933-462a-b5a6-adbab6bdbf0c/content"
+        },
+        "simulation": {
+          "cohort": "current",
+          "notice": "LabAssist simulation only. Registration state, account numbers, emails, operational dates, tasks and weekly reports are synthetic; project authorship and supervision are sourced."
+        }
+      },
+      "abstract": "Connect feeding, water, litter care and environmental monitoring in a smart home for cats."
+    },
+    {
+      "id": "756b45d3-18f8-50b2-a2cd-6b580fa5e8a2",
+      "cohort": "current",
+      "title": "Smart Walker",
+      "authors": [
+        "Lama Enad Hag",
+        "Omar Alaa Jarbou"
+      ],
+      "supervisors": [
+        "Dr. Aladdin Masri"
+      ],
+      "source": {
+        "sourceUrl": "https://repository.najah.edu/items/307a98dc-2582-499c-b707-1c101557f38b",
+        "repositoryItemId": "307a98dc-2582-499c-b707-1c101557f38b",
+        "publishedOn": "2026-06-11",
+        "authorsAsPublished": [
+          "Lama Enad Hag",
+          "Omar Alaa Jarbou"
+        ],
+        "supervisorsAsPublished": [
+          "Dr. Aladdin Masri"
+        ],
+        "publisherAsPublished": [
+          "Aladdin Masri"
+        ],
+        "files": [
+          {
+            "id": "d037f6be-7e81-4336-b0ff-61bd15377348",
+            "name": "HW Project Presentation.pdf",
+            "size": 16153541,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/d037f6be-7e81-4336-b0ff-61bd15377348/content"
+          },
+          {
+            "id": "7e58837b-260f-468f-9ceb-09abad9c457d",
+            "name": "Smart_Walker_Full_Report_Final (1).pdf",
+            "size": 3539499,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/7e58837b-260f-468f-9ceb-09abad9c457d/content"
+          },
+          {
+            "id": "8bbd22a6-fd32-4767-966c-01007585c6fb",
+            "name": "ملخص انجليزي.docx",
+            "size": 14140,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/8bbd22a6-fd32-4767-966c-01007585c6fb/content"
+          },
+          {
+            "id": "665c3ede-02c9-4da0-8cdc-a4a0c8322786",
+            "name": "ملخص عربي.docx",
+            "size": 15225,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/665c3ede-02c9-4da0-8cdc-a4a0c8322786/content"
+          }
+        ],
+        "abstract": {
+          "kind": "adapted-source-summary",
+          "originalUrl": "https://repository.najah.edu/server/api/core/bitstreams/8bbd22a6-fd32-4767-966c-01007585c6fb/content"
+        },
+        "simulation": {
+          "cohort": "current",
+          "notice": "LabAssist simulation only. Registration state, account numbers, emails, operational dates, tasks and weekly reports are synthetic; project authorship and supervision are sourced."
+        }
+      },
+      "abstract": "Prototype a sensor-equipped walker that helps users detect obstacles and navigate more confidently."
+    },
+    {
+      "id": "2e665b4e-6da5-573d-ad2d-ecacb056d75f",
+      "cohort": "current",
+      "title": "Doctor Protien",
+      "authors": [
+        "fatima zaghlol",
+        "hiba hamadneh"
+      ],
+      "supervisors": [
+        "Dr. saad Tarabieh"
+      ],
+      "source": {
+        "sourceUrl": "https://repository.najah.edu/items/58367d74-99d8-48ac-bbe3-4d7e5ff3a238",
+        "repositoryItemId": "58367d74-99d8-48ac-bbe3-4d7e5ff3a238",
+        "publishedOn": "2026-02-28",
+        "authorsAsPublished": [
+          "fatima zaghlol",
+          "hiba hamadneh"
+        ],
+        "supervisorsAsPublished": [
+          "Dr. saad Tarabieh"
+        ],
+        "publisherAsPublished": [
+          "Dr. Saad Tarbieh"
+        ],
+        "files": [
+          {
+            "id": "47f0fd65-b1e2-4d44-8023-df08594ba544",
+            "name": "Abstract.docx",
+            "size": 838566,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/47f0fd65-b1e2-4d44-8023-df08594ba544/content"
+          },
+          {
+            "id": "bff0170e-577a-430a-8918-6ea38a2c7fc3",
+            "name": "Presentation.pptx",
+            "size": 4469540,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/bff0170e-577a-430a-8918-6ea38a2c7fc3/content"
+          },
+          {
+            "id": "96c79bdf-68fe-47ad-bf30-e09425c1ec69",
+            "name": "Report.pdf",
+            "size": 1736195,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/96c79bdf-68fe-47ad-bf30-e09425c1ec69/content"
+          },
+          {
+            "id": "e2eac42d-ccdd-4220-ac14-6653d8771f4c",
+            "name": "Abstract arabic.docx",
+            "size": 1738691,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/e2eac42d-ccdd-4220-ac14-6653d8771f4c/content"
+          }
+        ],
+        "abstract": {
+          "kind": "adapted-source-summary",
+          "originalUrl": "https://repository.najah.edu/server/api/core/bitstreams/47f0fd65-b1e2-4d44-8023-df08594ba544/content"
+        },
+        "simulation": {
+          "cohort": "current",
+          "notice": "LabAssist simulation only. Registration state, account numbers, emails, operational dates, tasks and weekly reports are synthetic; project authorship and supervision are sourced."
+        }
+      },
+      "abstract": "Build a protein-drink preparation station that uses user goals and activity measurements to select portions."
+    },
+    {
+      "id": "80cf87aa-2228-555d-a93c-710bdc543bf4",
+      "cohort": "current",
+      "title": "Cheesecake Flow Automated Cheesecake Production Line",
+      "authors": [
+        "Raghad Eid",
+        "Bayan Futyan"
+      ],
+      "supervisors": [
+        "dr. Luai Malhis"
+      ],
+      "source": {
+        "sourceUrl": "https://repository.najah.edu/items/dd204c39-8333-4d59-b5be-1e900f3b1b72",
+        "repositoryItemId": "dd204c39-8333-4d59-b5be-1e900f3b1b72",
+        "publishedOn": "2026-02-24",
+        "authorsAsPublished": [
+          "Raghad Eid",
+          "Bayan Futyan"
+        ],
+        "supervisorsAsPublished": [
+          "dr. Luai Malhis"
+        ],
+        "publisherAsPublished": [],
+        "files": [
+          {
+            "id": "c702b765-4503-4ee6-8115-fe94d2536b44",
+            "name": "Cheesecake Flow presentation.pdf",
+            "size": 10160777,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/c702b765-4503-4ee6-8115-fe94d2536b44/content"
+          },
+          {
+            "id": "c2295b72-1969-4f42-b2b0-4ea3223592a3",
+            "name": "cheeseCake Flow.pdf",
+            "size": 2648964,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/c2295b72-1969-4f42-b2b0-4ea3223592a3/content"
+          },
+          {
+            "id": "b555466d-4228-4ac1-857c-920c50db847e",
+            "name": "CheeseCake_Flow_Abstract_AR.pdf",
+            "size": 276360,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/b555466d-4228-4ac1-857c-920c50db847e/content"
+          },
+          {
+            "id": "211c3f67-0b3b-45b7-8ceb-3c4498c4fa8d",
+            "name": "CheeseCake_Flow_Abstract_EN.pdf",
+            "size": 258899,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/211c3f67-0b3b-45b7-8ceb-3c4498c4fa8d/content"
+          }
+        ],
+        "abstract": {
+          "kind": "adapted-source-summary",
+          "originalUrl": "https://repository.najah.edu/server/api/core/bitstreams/211c3f67-0b3b-45b7-8ceb-3c4498c4fa8d/content"
+        },
+        "simulation": {
+          "cohort": "current",
+          "notice": "LabAssist simulation only. Registration state, account numbers, emails, operational dates, tasks and weekly reports are synthetic; project authorship and supervision are sourced."
+        }
+      },
+      "abstract": "Develop an automated cheesecake preparation prototype with repeatable ingredient dosing and staged assembly."
+    },
+    {
+      "id": "e061cac5-be0d-5bd3-a6a7-26626ed659e3",
+      "cohort": "current",
+      "title": "Smart Robotic Warehouse Management System",
+      "authors": [
+        "Mohammad Murad Esawi",
+        "Jawad Nimer Hamdan"
+      ],
+      "supervisors": [
+        "Dr. Raed Qadi"
+      ],
+      "source": {
+        "sourceUrl": "https://repository.najah.edu/items/73a04d4f-5e10-4216-81ab-a0e93a50ade7",
+        "repositoryItemId": "73a04d4f-5e10-4216-81ab-a0e93a50ade7",
+        "publishedOn": "2026-01-28",
+        "authorsAsPublished": [
+          "Mohammad Murad Esawi",
+          "Jawad Nimer Hamdan"
+        ],
+        "supervisorsAsPublished": [
+          "Dr. Raed Qadi"
+        ],
+        "publisherAsPublished": [
+          "Dr. Raed Qadi"
+        ],
+        "files": [
+          {
+            "id": "1e788136-0b46-47d0-9cee-916095efd538",
+            "name": "Smart Robitc Waerhouse Report.docx",
+            "size": 7091457,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/1e788136-0b46-47d0-9cee-916095efd538/content"
+          },
+          {
+            "id": "76e78ecb-3dba-43ee-9913-2cda9df6c282",
+            "name": "Smart Robotc Warehouse Management System Presentation.pptx",
+            "size": 4293712,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/76e78ecb-3dba-43ee-9913-2cda9df6c282/content"
+          },
+          {
+            "id": "41c70f13-db8b-4467-a8f2-b83cd378b847",
+            "name": "Smart Robitc Waerhouse Report.docx",
+            "size": 7091457,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/41c70f13-db8b-4467-a8f2-b83cd378b847/content"
+          },
+          {
+            "id": "6f84a881-3e19-433b-aaf4-82f16186151c",
+            "name": "Smart Robotc Warehouse Management System Presentation.pptx",
+            "size": 4293712,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/6f84a881-3e19-433b-aaf4-82f16186151c/content"
+          }
+        ],
+        "abstract": {
+          "kind": "adapted-source-summary",
+          "originalUrl": "https://repository.najah.edu/items/73a04d4f-5e10-4216-81ab-a0e93a50ade7"
+        },
+        "simulation": {
+          "cohort": "current",
+          "notice": "LabAssist simulation only. Registration state, account numbers, emails, operational dates, tasks and weekly reports are synthetic; project authorship and supervision are sourced."
+        }
+      },
+      "abstract": "Create a robotic warehouse prototype that coordinates storage locations, retrieval and a web control interface."
+    },
+    {
+      "id": "363db053-9603-5d42-a966-57da4a4ecdfe",
+      "cohort": "current",
+      "title": "Water Candle",
+      "authors": [
+        "Tasneem Ratrout",
+        "Nareman Joma"
+      ],
+      "supervisors": [
+        "Dr. Luai Malhis"
+      ],
+      "source": {
+        "sourceUrl": "https://repository.najah.edu/items/820aa862-6226-439a-8048-111fd99f1c30",
+        "repositoryItemId": "820aa862-6226-439a-8048-111fd99f1c30",
+        "publishedOn": "2026-01-28",
+        "authorsAsPublished": [
+          "Tasneem Ratrout",
+          "Nareman Joma"
+        ],
+        "supervisorsAsPublished": [
+          "Dr. Luai Malhis"
+        ],
+        "publisherAsPublished": [
+          "Dr. Luai Malhis"
+        ],
+        "files": [
+          {
+            "id": "b2b262e9-aef9-41ea-853e-b281bdcc816d",
+            "name": "presentation water candle.pptx",
+            "size": 14959660,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/b2b262e9-aef9-41ea-853e-b281bdcc816d/content"
+          },
+          {
+            "id": "43e41f0a-fd33-4c39-a912-ed810ede6447",
+            "name": "report_water candle.pdf",
+            "size": 14510098,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/43e41f0a-fd33-4c39-a912-ed810ede6447/content"
+          },
+          {
+            "id": "e7a251bc-11cc-4788-b344-3912a5793a06",
+            "name": "ملخص المشروع2.docx",
+            "size": 14543,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/e7a251bc-11cc-4788-b344-3912a5793a06/content"
+          },
+          {
+            "id": "b87f67cf-0835-4f0c-b831-9e0388e3cf5d",
+            "name": "Abstract%20.pdf",
+            "size": 450725,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/b87f67cf-0835-4f0c-b831-9e0388e3cf5d/content"
+          }
+        ],
+        "abstract": {
+          "kind": "adapted-source-summary",
+          "originalUrl": "https://repository.najah.edu/server/api/core/bitstreams/e7a251bc-11cc-4788-b344-3912a5793a06/content"
+        },
+        "simulation": {
+          "cohort": "current",
+          "notice": "LabAssist simulation only. Registration state, account numbers, emails, operational dates, tasks and weekly reports are synthetic; project authorship and supervision are sourced."
+        }
+      },
+      "abstract": "Automate decorative candle preparation using controlled ingredient quantities and repeatable processing stages."
+    },
+    {
+      "id": "d6446928-e08f-5d6a-ae3a-a2f519c6bf71",
+      "cohort": "current",
+      "title": "BMO Robot Calmi",
+      "authors": [
+        "Shahd Mansour Rawajbeh",
+        "Nuha Mahmoud Hammad"
+      ],
+      "supervisors": [
+        "Dr. Suleiman Abu Kharmeh"
+      ],
+      "source": {
+        "sourceUrl": "https://repository.najah.edu/items/a1dca70a-8b24-41f1-b2a3-be863e5a648c",
+        "repositoryItemId": "a1dca70a-8b24-41f1-b2a3-be863e5a648c",
+        "publishedOn": "2026-01-28",
+        "authorsAsPublished": [
+          "Shahd Mansour Rawajbeh",
+          "Nuha Mahmoud Hammad"
+        ],
+        "supervisorsAsPublished": [
+          "Dr. Suleiman Abu Kharmeh"
+        ],
+        "publisherAsPublished": [
+          "Dr. Suleiman Abu Kharmeh"
+        ],
+        "files": [
+          {
+            "id": "d7edc45b-d7ea-42eb-abc4-fdf46ecd98d1",
+            "name": "Abstract Form.pdf",
+            "size": 625418,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/d7edc45b-d7ea-42eb-abc4-fdf46ecd98d1/content"
+          },
+          {
+            "id": "c0f7f4d1-f051-4b3e-94b8-71988901a025",
+            "name": "BMO.pdf",
+            "size": 4679116,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/c0f7f4d1-f051-4b3e-94b8-71988901a025/content"
+          },
+          {
+            "id": "dfb08c44-c368-4872-9baa-fd6fbce66100",
+            "name": "final_report_graduation.pdf",
+            "size": 11304315,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/dfb08c44-c368-4872-9baa-fd6fbce66100/content"
+          },
+          {
+            "id": "0ce91eff-e2c6-4874-8ad7-3337ff18922f",
+            "name": "ملخص المشروع.docx",
+            "size": 13583,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/0ce91eff-e2c6-4874-8ad7-3337ff18922f/content"
+          }
+        ],
+        "abstract": {
+          "kind": "adapted-source-summary",
+          "originalUrl": "https://repository.najah.edu/server/api/core/bitstreams/d7edc45b-d7ea-42eb-abc4-fdf46ecd98d1/content"
+        },
+        "simulation": {
+          "cohort": "current",
+          "notice": "LabAssist simulation only. Registration state, account numbers, emails, operational dates, tasks and weekly reports are synthetic; project authorship and supervision are sourced."
+        }
+      },
+      "abstract": "Develop an interactive mobile educational robot with movement, learning activities and child-friendly feedback."
+    },
+    {
+      "id": "cf265d66-8d68-540b-a26d-8614e3ff1375",
+      "cohort": "current",
+      "title": "Samrt Bag",
+      "authors": [
+        "Manal Batta",
+        "Ruba Ahmed"
+      ],
+      "supervisors": [
+        "Dr. Raed Qadi"
+      ],
+      "source": {
+        "sourceUrl": "https://repository.najah.edu/items/ce237abf-c483-466a-8794-6dfd3e796f70",
+        "repositoryItemId": "ce237abf-c483-466a-8794-6dfd3e796f70",
+        "publishedOn": "2026-01-28",
+        "authorsAsPublished": [
+          "Manal Batta",
+          "Ruba Ahmed"
+        ],
+        "supervisorsAsPublished": [
+          "Dr. Raed Qadi"
+        ],
+        "publisherAsPublished": [
+          "Dr. Raed Qadi"
+        ],
+        "files": [
+          {
+            "id": "84412c80-3869-4b2a-853a-39065bfecb11",
+            "name": "Abstract Arabic.docx",
+            "size": 13430,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/84412c80-3869-4b2a-853a-39065bfecb11/content"
+          },
+          {
+            "id": "c7e48510-c342-4cb7-9b6e-865fad264b84",
+            "name": "Abstract English.docx",
+            "size": 12582,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/c7e48510-c342-4cb7-9b6e-865fad264b84/content"
+          },
+          {
+            "id": "28684b95-f5f0-4809-a998-8947a82a44b2",
+            "name": "Presentation.pptx",
+            "size": 6560164,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/28684b95-f5f0-4809-a998-8947a82a44b2/content"
+          },
+          {
+            "id": "741e1c70-d57f-4a77-a8e3-832223b68fd9",
+            "name": "Report.pdf",
+            "size": 2996667,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/741e1c70-d57f-4a77-a8e3-832223b68fd9/content"
+          }
+        ],
+        "abstract": {
+          "kind": "adapted-source-summary",
+          "originalUrl": "https://repository.najah.edu/server/api/core/bitstreams/c7e48510-c342-4cb7-9b6e-865fad264b84/content"
+        },
+        "simulation": {
+          "cohort": "current",
+          "notice": "LabAssist simulation only. Registration state, account numbers, emails, operational dates, tasks and weekly reports are synthetic; project authorship and supervision are sourced."
+        }
+      },
+      "abstract": "Build a school bag that follows its user and supports preparation checks through embedded sensing."
+    },
+    {
+      "id": "48c5074f-7a2e-581b-a428-41b3743cc4ec",
+      "cohort": "current",
+      "title": "CoffeeLine",
+      "authors": [
+        "Karam Zaidan",
+        "Ameed Salameh"
+      ],
+      "supervisors": [
+        "Dr. Muhannad Al-Jabi"
+      ],
+      "source": {
+        "sourceUrl": "https://repository.najah.edu/items/e753f482-69b2-4283-aa29-bc976400ea79",
+        "repositoryItemId": "e753f482-69b2-4283-aa29-bc976400ea79",
+        "publishedOn": "2026-01-28",
+        "authorsAsPublished": [
+          "Karam Zaidan",
+          "Ameed Salameh"
+        ],
+        "supervisorsAsPublished": [],
+        "publisherAsPublished": [
+          "Dr. Muhannad Al-Jabi"
+        ],
+        "files": [
+          {
+            "id": "d59ecb76-292f-4fe9-ad4b-6cea0b3f311c",
+            "name": "Abstract Project.docx",
+            "size": 401749,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/d59ecb76-292f-4fe9-ad4b-6cea0b3f311c/content"
+          },
+          {
+            "id": "81252885-0c03-45a8-bf9a-d325772deee8",
+            "name": "CoffeeLine.pptx",
+            "size": 13304402,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/81252885-0c03-45a8-bf9a-d325772deee8/content"
+          },
+          {
+            "id": "c44797d4-49bb-4aa6-8a55-c4245f1fb83c",
+            "name": "GP2_HardwareProject_coffeeLine.pdf",
+            "size": 1260277,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/c44797d4-49bb-4aa6-8a55-c4245f1fb83c/content"
+          },
+          {
+            "id": "01d72ce5-32d1-49bd-8705-a52266564535",
+            "name": "ملخص_المشروع_بالعربية.docx",
+            "size": 37388,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/01d72ce5-32d1-49bd-8705-a52266564535/content"
+          }
+        ],
+        "abstract": {
+          "kind": "adapted-source-summary",
+          "originalUrl": "https://repository.najah.edu/server/api/core/bitstreams/d59ecb76-292f-4fe9-ad4b-6cea0b3f311c/content"
+        },
+        "simulation": {
+          "cohort": "current",
+          "notice": "LabAssist simulation only. Registration state, account numbers, emails, operational dates, tasks and weekly reports are synthetic; project authorship and supervision are sourced."
+        }
+      },
+      "abstract": "Create a selectable dry-product filling line with weight measurement and automated packaging."
+    },
+    {
+      "id": "cb5d118f-4ba9-5b30-af70-75f760cae885",
+      "cohort": "current",
+      "title": "Guide Dog for Visually Impaired People",
+      "authors": [
+        "Hala Koni",
+        "Nasser Aker"
+      ],
+      "supervisors": [
+        "Dr. Aladdin Masri"
+      ],
+      "source": {
+        "sourceUrl": "https://repository.najah.edu/items/4df69a36-924c-408e-98b5-2e8f4457d97f",
+        "repositoryItemId": "4df69a36-924c-408e-98b5-2e8f4457d97f",
+        "publishedOn": "2026-01-28",
+        "authorsAsPublished": [
+          "Hala Koni",
+          "Nasser Aker"
+        ],
+        "supervisorsAsPublished": [],
+        "publisherAsPublished": [
+          "Dr. Aladdin Masri"
+        ],
+        "files": [
+          {
+            "id": "32d27f34-5594-4fbc-b77c-3ab7a27e4347",
+            "name": "Abstract ar.docx",
+            "size": 402032,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/32d27f34-5594-4fbc-b77c-3ab7a27e4347/content"
+          },
+          {
+            "id": "f9454896-430f-4604-af81-737e17ddb9c3",
+            "name": "Abstract en.docx",
+            "size": 401473,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/f9454896-430f-4604-af81-737e17ddb9c3/content"
+          },
+          {
+            "id": "de5d55cd-1221-48a1-a24a-0ecee0f6459a",
+            "name": "hardware presentation.pptx",
+            "size": 5419427,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/de5d55cd-1221-48a1-a24a-0ecee0f6459a/content"
+          },
+          {
+            "id": "fadf8009-a8b0-449e-b096-e52f395e89a5",
+            "name": "report.pdf",
+            "size": 2126248,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/fadf8009-a8b0-449e-b096-e52f395e89a5/content"
+          }
+        ],
+        "abstract": {
+          "kind": "adapted-source-summary",
+          "originalUrl": "https://repository.najah.edu/server/api/core/bitstreams/f9454896-430f-4604-af81-737e17ddb9c3/content"
+        },
+        "simulation": {
+          "cohort": "current",
+          "notice": "LabAssist simulation only. Registration state, account numbers, emails, operational dates, tasks and weekly reports are synthetic; project authorship and supervision are sourced."
+        }
+      },
+      "abstract": "Explore a robotic guide dog that combines obstacle-aware navigation with environmental monitoring."
+    },
+    {
+      "id": "49f0a545-0105-5cb0-ac17-ca3aab8236d2",
+      "cohort": "previous",
+      "title": "Midibot",
+      "authors": [
+        "Eyas Hanoun",
+        "Adam Qobbaj"
+      ],
+      "supervisors": [
+        "Dr. Moien Omar"
+      ],
+      "source": {
+        "sourceUrl": "https://repository.najah.edu/items/45d2ffba-bb9d-4413-b422-c27555c67842",
+        "repositoryItemId": "45d2ffba-bb9d-4413-b422-c27555c67842",
+        "publishedOn": "2026-01-28",
+        "authorsAsPublished": [
+          "Eyas Hanoun,",
+          "Adam Qobbaj"
+        ],
+        "supervisorsAsPublished": [
+          "Dr. Moien Omar"
+        ],
+        "publisherAsPublished": [
+          "Dr. Moien Omar"
+        ],
+        "files": [
+          {
+            "id": "3de6a7c7-05c6-4fe5-8a3c-9a68e8cb4cf9",
+            "name": "Hardware GP Report.pdf",
+            "size": 1728956,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/3de6a7c7-05c6-4fe5-8a3c-9a68e8cb4cf9/content"
+          },
+          {
+            "id": "045cbf95-e872-49ca-8294-00bde3bc9762",
+            "name": "Hardware_Graduation_Project_Summary_Arabic.docx",
+            "size": 43755,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/045cbf95-e872-49ca-8294-00bde3bc9762/content"
+          },
+          {
+            "id": "8aa4009e-71a6-4861-b9e2-75eb2cb6264e",
+            "name": "Hardware_Graduation_Project_Summary_English.docx",
+            "size": 43601,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/8aa4009e-71a6-4861-b9e2-75eb2cb6264e/content"
+          },
+          {
+            "id": "ce56a661-7799-4d35-b942-be380eb72f40",
+            "name": "Hardware GP Presentation Slides.pdf",
+            "size": 345218,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/ce56a661-7799-4d35-b942-be380eb72f40/content"
+          }
+        ],
+        "abstract": {
+          "kind": "adapted-source-summary",
+          "originalUrl": "https://repository.najah.edu/server/api/core/bitstreams/8aa4009e-71a6-4861-b9e2-75eb2cb6264e/content"
+        },
+        "simulation": {
+          "cohort": "previous",
+          "notice": "LabAssist simulation only. Registration state, account numbers, emails, operational dates, tasks and weekly reports are synthetic; project authorship and supervision are sourced."
+        }
+      },
+      "abstract": "Build a mobile medication delivery robot for indoor routes and controlled handover at destinations."
+    },
+    {
+      "id": "e4b46e2c-b65c-59fb-a66d-1c5d5510cced",
+      "cohort": "previous",
+      "title": "VALOR ROBOT",
+      "authors": [
+        "loay suwwan",
+        "waleed rabi"
+      ],
+      "supervisors": [
+        "Dr. Muhannad Al-Jabi"
+      ],
+      "source": {
+        "sourceUrl": "https://repository.najah.edu/items/ae04ccd8-3bfc-4aab-abbc-f26bec8473d1",
+        "repositoryItemId": "ae04ccd8-3bfc-4aab-abbc-f26bec8473d1",
+        "publishedOn": "2026-01-28",
+        "authorsAsPublished": [
+          "loay suwwan",
+          "waleed rabi"
+        ],
+        "supervisorsAsPublished": [
+          "Dr. Muhannad Al-Jabi"
+        ],
+        "publisherAsPublished": [
+          "Dr. Muhannad Al-Jabi"
+        ],
+        "files": [
+          {
+            "id": "9373d37c-56f3-46e1-8cc3-d890e870ce6a",
+            "name": "The Valor Robot (1).pptx",
+            "size": 13585126,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/9373d37c-56f3-46e1-8cc3-d890e870ce6a/content"
+          },
+          {
+            "id": "63feb3b8-397b-42ad-9cf0-49330dee60c8",
+            "name": "The VALOR Robot.pdf",
+            "size": 2270686,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/63feb3b8-397b-42ad-9cf0-49330dee60c8/content"
+          },
+          {
+            "id": "1bc0a88e-ef35-4841-a2c0-c0c06405a1d9",
+            "name": "The_VALOR_Robot_Summary (1).pdf",
+            "size": 524663,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/1bc0a88e-ef35-4841-a2c0-c0c06405a1d9/content"
+          },
+          {
+            "id": "fb2dc6cd-fb59-4887-a294-75c34f7f1ff8",
+            "name": "The_VALOR_Robot_Summary.docx",
+            "size": 26104,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/fb2dc6cd-fb59-4887-a294-75c34f7f1ff8/content"
+          }
+        ],
+        "abstract": {
+          "kind": "adapted-source-summary",
+          "originalUrl": "https://repository.najah.edu/server/api/core/bitstreams/1bc0a88e-ef35-4841-a2c0-c0c06405a1d9/content"
+        },
+        "simulation": {
+          "cohort": "previous",
+          "notice": "LabAssist simulation only. Registration state, account numbers, emails, operational dates, tasks and weekly reports are synthetic; project authorship and supervision are sourced."
+        }
+      },
+      "abstract": "Combine camera-based colour detection, obstacle sensing and a robotic arm to collect and sort objects."
+    },
+    {
+      "id": "3201eeb0-5f58-546a-afab-c8c03880186d",
+      "cohort": "previous",
+      "title": "Photographer Robot -Thikra-",
+      "authors": [
+        "Dania Shashtare",
+        "Rama AbuGhdeeb"
+      ],
+      "supervisors": [
+        "Dr. Saad Tarabieh"
+      ],
+      "source": {
+        "sourceUrl": "https://repository.najah.edu/items/c238c559-d1ea-4782-b448-2fe9cbd519ed",
+        "repositoryItemId": "c238c559-d1ea-4782-b448-2fe9cbd519ed",
+        "publishedOn": "2026-01-28",
+        "authorsAsPublished": [
+          "Dania Shashtare",
+          "Rama AbuGhdeeb"
+        ],
+        "supervisorsAsPublished": [
+          "Dr. Saad Tarabieh"
+        ],
+        "publisherAsPublished": [
+          "Dr. Saad Tarabieh"
+        ],
+        "files": [
+          {
+            "id": "af8b7ba1-de93-48ea-bd30-c1cda343930a",
+            "name": "Abstract1.docx",
+            "size": 14797,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/af8b7ba1-de93-48ea-bd30-c1cda343930a/content"
+          },
+          {
+            "id": "8a732aa0-999a-4780-ae97-24669087d237",
+            "name": "arabicAbstract.docx",
+            "size": 14575,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/8a732aa0-999a-4780-ae97-24669087d237/content"
+          },
+          {
+            "id": "ea85aa10-ee84-4a9c-9881-2ec00a384f83",
+            "name": "GraduationReport.pdf",
+            "size": 4328453,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/ea85aa10-ee84-4a9c-9881-2ec00a384f83/content"
+          }
+        ],
+        "abstract": {
+          "kind": "adapted-source-summary",
+          "originalUrl": "https://repository.najah.edu/server/api/core/bitstreams/af8b7ba1-de93-48ea-bd30-c1cda343930a/content"
+        },
+        "simulation": {
+          "cohort": "previous",
+          "notice": "LabAssist simulation only. Registration state, account numbers, emails, operational dates, tasks and weekly reports are synthetic; project authorship and supervision are sourced."
+        }
+      },
+      "abstract": "Develop a mobile photography robot that finds subjects, adjusts framing and captures images hands-free."
+    },
+    {
+      "id": "8884dd56-7e4c-5a25-a278-3a40203e1cd3",
+      "cohort": "previous",
+      "title": "The Cars Keys Cutter Project CNC-Based Car Key Cutting Machine",
+      "authors": [
+        "Mohammed Alhasoun",
+        "Obada Hussien"
+      ],
+      "supervisors": [
+        "Dr. Samer Mayala"
+      ],
+      "source": {
+        "sourceUrl": "https://repository.najah.edu/items/0357fb36-de64-4149-8643-c3607a71b039",
+        "repositoryItemId": "0357fb36-de64-4149-8643-c3607a71b039",
+        "publishedOn": "2026-01-28",
+        "authorsAsPublished": [
+          "Mohammed Alhasoun",
+          ", Obada Hussien"
+        ],
+        "supervisorsAsPublished": [
+          "Dr. Samer Mayala"
+        ],
+        "publisherAsPublished": [
+          "Dr. Samer Mayala"
+        ],
+        "files": [
+          {
+            "id": "127a5dc4-b0a3-47d3-9e0a-584ad2744563",
+            "name": "Abstract HW A.docx",
+            "size": 9385,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/127a5dc4-b0a3-47d3-9e0a-584ad2744563/content"
+          },
+          {
+            "id": "1e08b1fc-fbe0-4063-82b3-563a1d13d0a4",
+            "name": "Abstract HW E.docx",
+            "size": 7643,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/1e08b1fc-fbe0-4063-82b3-563a1d13d0a4/content"
+          },
+          {
+            "id": "484547fb-1239-4e8f-bdec-313f72450d0e",
+            "name": "CNC Car Keys Cutting Machine.pptx",
+            "size": 8651802,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/484547fb-1239-4e8f-bdec-313f72450d0e/content"
+          },
+          {
+            "id": "f830e35f-33c3-419c-bd93-d7ffb0c4bd4d",
+            "name": "GP HW REPORT.pdf",
+            "size": 1248874,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/f830e35f-33c3-419c-bd93-d7ffb0c4bd4d/content"
+          }
+        ],
+        "abstract": {
+          "kind": "adapted-source-summary",
+          "originalUrl": "https://repository.najah.edu/server/api/core/bitstreams/127a5dc4-b0a3-47d3-9e0a-584ad2744563/content"
+        },
+        "simulation": {
+          "cohort": "previous",
+          "notice": "LabAssist simulation only. Registration state, account numbers, emails, operational dates, tasks and weekly reports are synthetic; project authorship and supervision are sourced."
+        }
+      },
+      "abstract": "Prototype a CNC machine that cuts or duplicates keys from digital geometry using controlled tool movement."
+    },
+    {
+      "id": "3101e8f3-c9c5-5931-a9f4-31bd53b6687d",
+      "cohort": "previous",
+      "title": "Flavor Mix Machine",
+      "authors": [
+        "Waleed Omar Zetawi",
+        "Abdulrhman Sawalmeh"
+      ],
+      "supervisors": [
+        "Dr.Sulieman Abu Kharmeh"
+      ],
+      "source": {
+        "sourceUrl": "https://repository.najah.edu/items/78925d27-0575-4faa-ac0d-25f0875b24d2",
+        "repositoryItemId": "78925d27-0575-4faa-ac0d-25f0875b24d2",
+        "publishedOn": "2026-01-27",
+        "authorsAsPublished": [
+          "Waleed Omar Zetawi",
+          "Abdulrhman Sawalmeh"
+        ],
+        "supervisorsAsPublished": [
+          "Dr.Sulieman Abu Kharmeh"
+        ],
+        "publisherAsPublished": [
+          "Dr.Sulieman Abu Kharmeh"
+        ],
+        "files": [
+          {
+            "id": "32d55691-b535-40e1-868a-465ddf0c60d6",
+            "name": "GP2Report.docx",
+            "size": 1921291,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/32d55691-b535-40e1-868a-465ddf0c60d6/content"
+          },
+          {
+            "id": "6e752fbe-d3e7-4cda-a1f6-f55762c70ce6",
+            "name": "Summary haredware .docx",
+            "size": 16873,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/6e752fbe-d3e7-4cda-a1f6-f55762c70ce6/content"
+          },
+          {
+            "id": "1491bd8a-d6fe-4787-a8f7-baac605fec6c",
+            "name": "Flavormix Machine.pdf",
+            "size": 7472185,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/1491bd8a-d6fe-4787-a8f7-baac605fec6c/content"
+          }
+        ],
+        "abstract": {
+          "kind": "adapted-source-summary",
+          "originalUrl": "https://repository.najah.edu/server/api/core/bitstreams/6e752fbe-d3e7-4cda-a1f6-f55762c70ce6/content"
+        },
+        "simulation": {
+          "cohort": "previous",
+          "notice": "LabAssist simulation only. Registration state, account numbers, emails, operational dates, tasks and weekly reports are synthetic; project authorship and supervision are sourced."
+        }
+      },
+      "abstract": "Build a beverage mixer with adjustable ingredient ratios and both mobile and local controls."
+    },
+    {
+      "id": "0fdc163f-9167-5b6c-a391-cd7c57ea6695",
+      "cohort": "previous",
+      "title": "PharmaMatrix",
+      "authors": [
+        "Haneen Alhajali",
+        "Deeema Daraghmeh"
+      ],
+      "supervisors": [
+        "Dr. Abdallah Rashed"
+      ],
+      "source": {
+        "sourceUrl": "https://repository.najah.edu/items/4dc59d75-117e-4b55-97ec-ffd25ffe4dc7",
+        "repositoryItemId": "4dc59d75-117e-4b55-97ec-ffd25ffe4dc7",
+        "publishedOn": "2026-01-27",
+        "authorsAsPublished": [
+          "Haneen Alhajali",
+          "& Deeema Daraghmeh"
+        ],
+        "supervisorsAsPublished": [
+          "Dr. Abdallah Rashed"
+        ],
+        "publisherAsPublished": [
+          "Dr. Abdallah Rashed"
+        ],
+        "files": [
+          {
+            "id": "7c0a2c4a-a6b0-4286-a1a0-2929255cb3b6",
+            "name": "PharmaMatrix presentation.pptx",
+            "size": 13156551,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/7c0a2c4a-a6b0-4286-a1a0-2929255cb3b6/content"
+          },
+          {
+            "id": "4fdd2f03-02fe-44fa-8da6-0490ab17115a",
+            "name": "PharmaMatrix project abstract_AR.docx",
+            "size": 14125,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/4fdd2f03-02fe-44fa-8da6-0490ab17115a/content"
+          },
+          {
+            "id": "22e4df2a-0bc9-49a2-a3dc-ff906959da72",
+            "name": "PharmaMatrix project abstract_EN.docx",
+            "size": 13695,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/22e4df2a-0bc9-49a2-a3dc-ff906959da72/content"
+          },
+          {
+            "id": "123c9868-5f9c-403b-8164-d8d88867a1e2",
+            "name": "Hardware Graduation Project Report(PharmaMatrix).pdf",
+            "size": 3954826,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/123c9868-5f9c-403b-8164-d8d88867a1e2/content"
+          }
+        ],
+        "abstract": {
+          "kind": "adapted-source-summary",
+          "originalUrl": "https://repository.najah.edu/server/api/core/bitstreams/22e4df2a-0bc9-49a2-a3dc-ff906959da72/content"
+        },
+        "simulation": {
+          "cohort": "previous",
+          "notice": "LabAssist simulation only. Registration state, account numbers, emails, operational dates, tasks and weekly reports are synthetic; project authorship and supervision are sourced."
+        }
+      },
+      "abstract": "Automate medication storage and dispensing with a robotic mechanism and tracked storage positions."
+    },
+    {
+      "id": "1492ec38-3ae8-5707-a0c9-b6b92186db99",
+      "cohort": "previous",
+      "title": "Agriculture capsule machine",
+      "authors": [
+        "Rasmiya Thaher",
+        "Wafaa abo samra"
+      ],
+      "supervisors": [
+        "Dr.Emad Natsheh"
+      ],
+      "source": {
+        "sourceUrl": "https://repository.najah.edu/items/086598c5-38e4-4283-a458-494009ce4681",
+        "repositoryItemId": "086598c5-38e4-4283-a458-494009ce4681",
+        "publishedOn": "2026-01-27",
+        "authorsAsPublished": [
+          "Rasmiya Thaher",
+          "Wafaa abo samra"
+        ],
+        "supervisorsAsPublished": [
+          "Dr.Emad Natsheh"
+        ],
+        "publisherAsPublished": [
+          "Dr.Emad Natsheh"
+        ],
+        "files": [
+          {
+            "id": "0beb5e63-c678-4d2f-82a1-19dfc8c40741",
+            "name": "Abstract Form.docx",
+            "size": 401959,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/0beb5e63-c678-4d2f-82a1-19dfc8c40741/content"
+          },
+          {
+            "id": "8b008f9d-4654-4959-9b12-c8effd93c473",
+            "name": "Abstract عربي.docx",
+            "size": 14235,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/8b008f9d-4654-4959-9b12-c8effd93c473/content"
+          },
+          {
+            "id": "d90851c8-2d9c-41b8-8bfa-10a5d5edbeb9",
+            "name": "Agriculture capsule machine Report (2) (1).pdf",
+            "size": 1988629,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/d90851c8-2d9c-41b8-8bfa-10a5d5edbeb9/content"
+          },
+          {
+            "id": "2c975632-98aa-4000-916b-d59962a1854c",
+            "name": "GRASSA (1) (2).pdf",
+            "size": 761677,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/2c975632-98aa-4000-916b-d59962a1854c/content"
+          }
+        ],
+        "abstract": {
+          "kind": "adapted-source-summary",
+          "originalUrl": "https://repository.najah.edu/server/api/core/bitstreams/0beb5e63-c678-4d2f-82a1-19dfc8c40741/content"
+        },
+        "simulation": {
+          "cohort": "previous",
+          "notice": "LabAssist simulation only. Registration state, account numbers, emails, operational dates, tasks and weekly reports are synthetic; project authorship and supervision are sourced."
+        }
+      },
+      "abstract": "Produce planting capsules by dosing soil, seeds and water into biodegradable containers."
+    },
+    {
+      "id": "2cf2e42c-7055-5ac7-ad50-dd22efdc7c39",
+      "cohort": "previous",
+      "title": "Smart HealthMed",
+      "authors": [
+        "Ahmad Abu Shams",
+        "Abdul Rahman Yahya"
+      ],
+      "supervisors": [
+        "Dr. Muhannad Al-Jabi"
+      ],
+      "source": {
+        "sourceUrl": "https://repository.najah.edu/items/90d247fe-2775-4b91-8d9f-c976a65e478b",
+        "repositoryItemId": "90d247fe-2775-4b91-8d9f-c976a65e478b",
+        "publishedOn": "2026-01-27",
+        "authorsAsPublished": [
+          "Ahmad Abu Shams",
+          "Abdul Rahman Yahya"
+        ],
+        "supervisorsAsPublished": [
+          "Dr. Muhannad Al-Jabi"
+        ],
+        "publisherAsPublished": [
+          "Dr. Muhannad Al-Jabi"
+        ],
+        "files": [
+          {
+            "id": "bd7ab10b-fe9c-4fa3-8eb3-dba27b641c41",
+            "name": "GP2_HardwareProject F.pdf",
+            "size": 2011520,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/bd7ab10b-fe9c-4fa3-8eb3-dba27b641c41/content"
+          },
+          {
+            "id": "8f76604d-b24c-4f92-adb6-79a83c1bfc4c",
+            "name": "Graduation Project 2 F.pptx",
+            "size": 2200616,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/8f76604d-b24c-4f92-adb6-79a83c1bfc4c/content"
+          },
+          {
+            "id": "181cb1aa-0c5b-4568-ae00-01cae79bc015",
+            "name": "This project presents the design and implementation of a smart medication management system developed using an Arduino and ESP8266 microcontroller platform.docx",
+            "size": 14039,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/181cb1aa-0c5b-4568-ae00-01cae79bc015/content"
+          },
+          {
+            "id": "bfff2c83-7583-4462-bcc7-55c29bb19ae3",
+            "name": "يقدم هذا المشروع تصميمًا وتنفيذًا لنظام ذكي لإدارة الأدوية يعتمد على منصة Arduino ووحدة التحكم الدقيقة ESP8266.docx",
+            "size": 14566,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/bfff2c83-7583-4462-bcc7-55c29bb19ae3/content"
+          }
+        ],
+        "abstract": {
+          "kind": "adapted-source-summary",
+          "originalUrl": "https://repository.najah.edu/items/90d247fe-2775-4b91-8d9f-c976a65e478b"
+        },
+        "simulation": {
+          "cohort": "previous",
+          "notice": "LabAssist simulation only. Registration state, account numbers, emails, operational dates, tasks and weekly reports are synthetic; project authorship and supervision are sourced."
+        }
+      },
+      "abstract": "Design a scheduled medication dispenser with dose reminders and monitored dispensing actions."
+    },
+    {
+      "id": "d35969a7-9609-541d-abc2-178bce47b100",
+      "cohort": "previous",
+      "title": "MAP&GO",
+      "authors": [
+        "Mohammad Maradwi",
+        "Ahmad Yassin"
+      ],
+      "supervisors": [
+        "Dr. Mohannad Al-Jabi"
+      ],
+      "source": {
+        "sourceUrl": "https://repository.najah.edu/items/3d3a921d-0552-4e68-8bee-ccaca4ef0542",
+        "repositoryItemId": "3d3a921d-0552-4e68-8bee-ccaca4ef0542",
+        "publishedOn": "2026-01-27",
+        "authorsAsPublished": [
+          "Mohammad Maradwi",
+          "Ahmad Yassin"
+        ],
+        "supervisorsAsPublished": [
+          "Dr. Mohannad Al-Jabi"
+        ],
+        "publisherAsPublished": [
+          "Dr. Mohannad Al-Jabi"
+        ],
+        "files": [
+          {
+            "id": "62a47e52-15f5-4a1e-8726-1f1a7352b457",
+            "name": "Map&Go (English).docx",
+            "size": 318820,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/62a47e52-15f5-4a1e-8726-1f1a7352b457/content"
+          },
+          {
+            "id": "12193ddf-8f5f-4f8c-bacc-a62a061789f0",
+            "name": "Map&Go (بالعربي).docx",
+            "size": 401473,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/12193ddf-8f5f-4f8c-bacc-a62a061789f0/content"
+          },
+          {
+            "id": "93ec0a86-2411-46fb-9ad9-9a7485a782f1",
+            "name": "Map&Go(Report).pdf",
+            "size": 1547788,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/93ec0a86-2411-46fb-9ad9-9a7485a782f1/content"
+          },
+          {
+            "id": "69905c98-aeb6-477d-8e76-a934490a59ad",
+            "name": "MapAndGo.pptx",
+            "size": 302060,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/69905c98-aeb6-477d-8e76-a934490a59ad/content"
+          }
+        ],
+        "abstract": {
+          "kind": "adapted-source-summary",
+          "originalUrl": "https://repository.najah.edu/items/3d3a921d-0552-4e68-8bee-ccaca4ef0542"
+        },
+        "simulation": {
+          "cohort": "previous",
+          "notice": "LabAssist simulation only. Registration state, account numbers, emails, operational dates, tasks and weekly reports are synthetic; project authorship and supervision are sourced."
+        }
+      },
+      "abstract": "Provide remote access to a mobile robotics testbed for navigation, mapping and practical experiments."
+    },
+    {
+      "id": "ad94576a-6e14-57ad-aad7-126f54d0bac4",
+      "cohort": "previous",
+      "title": "String Art Machine",
+      "authors": [
+        "Asmaa Hassoneh",
+        "Shahd Yaseen"
+      ],
+      "supervisors": [
+        "Dr. Hikmat Darawsheh"
+      ],
+      "source": {
+        "sourceUrl": "https://repository.najah.edu/items/68716566-35da-404a-9521-33048a9001a1",
+        "repositoryItemId": "68716566-35da-404a-9521-33048a9001a1",
+        "publishedOn": "2026-01-27",
+        "authorsAsPublished": [
+          "Asmaa Hassoneh",
+          "Shahd Yaseen"
+        ],
+        "supervisorsAsPublished": [],
+        "publisherAsPublished": [
+          "Dr. Hikmat Darawsheh"
+        ],
+        "files": [
+          {
+            "id": "4e364e85-15c8-4fde-bf3a-c80598079522",
+            "name": "PresentationGradute.pptx",
+            "size": 15640020,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/4e364e85-15c8-4fde-bf3a-c80598079522/content"
+          },
+          {
+            "id": "f608a5d5-530c-4144-ad10-60e9d6ec8fa5",
+            "name": "String Art Abstract Arabic.pdf",
+            "size": 411164,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/f608a5d5-530c-4144-ad10-60e9d6ec8fa5/content"
+          },
+          {
+            "id": "56ca0a56-bd87-4de1-9324-84cfc19a587c",
+            "name": "String Art Abstract.pdf",
+            "size": 375088,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/56ca0a56-bd87-4de1-9324-84cfc19a587c/content"
+          },
+          {
+            "id": "2c98e6b3-39b4-49d1-8bf8-350fd12d3228",
+            "name": "String Art Report.pdf",
+            "size": 1175021,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/2c98e6b3-39b4-49d1-8bf8-350fd12d3228/content"
+          }
+        ],
+        "abstract": {
+          "kind": "adapted-source-summary",
+          "originalUrl": "https://repository.najah.edu/server/api/core/bitstreams/56ca0a56-bd87-4de1-9324-84cfc19a587c/content"
+        },
+        "simulation": {
+          "cohort": "previous",
+          "notice": "LabAssist simulation only. Registration state, account numbers, emails, operational dates, tasks and weekly reports are synthetic; project authorship and supervision are sourced."
+        }
+      },
+      "abstract": "Translate digital artwork into coordinated nail positions and thread paths for an automated string-art machine."
+    },
+    {
+      "id": "ab974f87-0a0b-5451-a5a9-ba253bf11cd4",
+      "cohort": "previous",
+      "title": "BallanceIt",
+      "authors": [
+        "Raghad Salhab",
+        "Jana Droubi"
+      ],
+      "supervisors": [
+        "Dr. Loai Malhis"
+      ],
+      "source": {
+        "sourceUrl": "https://repository.najah.edu/items/b59affd2-754e-4dba-a749-7810db9092fa",
+        "repositoryItemId": "b59affd2-754e-4dba-a749-7810db9092fa",
+        "publishedOn": "2026-01-27",
+        "authorsAsPublished": [
+          "Raghad Salhab",
+          "Jana Droubi"
+        ],
+        "supervisorsAsPublished": [
+          "Dr. Loai Malhis"
+        ],
+        "publisherAsPublished": [
+          "Dr. Loai Malhis"
+        ],
+        "files": [
+          {
+            "id": "e26ff1f5-2b5a-425b-a546-5257ebc5e134",
+            "name": "Abstract_Eng.docx",
+            "size": 1906446,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/e26ff1f5-2b5a-425b-a546-5257ebc5e134/content"
+          },
+          {
+            "id": "d063814f-419d-4766-a7fa-7d8fa6cb989d",
+            "name": "BallanceIt presentation.pdf",
+            "size": 14481692,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/d063814f-419d-4766-a7fa-7d8fa6cb989d/content"
+          },
+          {
+            "id": "88c5c667-1c2b-49ad-8c61-795422583b72",
+            "name": "BallanceIt Report.pdf",
+            "size": 2280391,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/88c5c667-1c2b-49ad-8c61-795422583b72/content"
+          },
+          {
+            "id": "cafa5674-20a5-403f-a8bb-ea095dec5865",
+            "name": "Abstract_Arabic.docx",
+            "size": 1906084,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/cafa5674-20a5-403f-a8bb-ea095dec5865/content"
+          }
+        ],
+        "abstract": {
+          "kind": "adapted-source-summary",
+          "originalUrl": "https://repository.najah.edu/server/api/core/bitstreams/e26ff1f5-2b5a-425b-a546-5257ebc5e134/content"
+        },
+        "simulation": {
+          "cohort": "previous",
+          "notice": "LabAssist simulation only. Registration state, account numbers, emails, operational dates, tasks and weekly reports are synthetic; project authorship and supervision are sourced."
+        }
+      },
+      "abstract": "Use feedback control on a parallel platform to keep a moving ball near a selected position."
+    },
+    {
+      "id": "62c48fc3-3ac6-51d0-af52-1bbb5fe45c90",
+      "cohort": "previous",
+      "title": "Safe Sleep",
+      "authors": [
+        "Shahd Mallah",
+        "Zaina Hanini"
+      ],
+      "supervisors": [
+        "Dr. Aladdin Masri"
+      ],
+      "source": {
+        "sourceUrl": "https://repository.najah.edu/items/c49c9592-103a-4d51-bd48-1c776bbfa7b5",
+        "repositoryItemId": "c49c9592-103a-4d51-bd48-1c776bbfa7b5",
+        "publishedOn": "2026-01-27",
+        "authorsAsPublished": [
+          "Shahd Mallah",
+          "Zaina Hanini"
+        ],
+        "supervisorsAsPublished": [
+          "Dr. Aladdin Masri"
+        ],
+        "publisherAsPublished": [
+          "Dr. Aladdin Masri"
+        ],
+        "files": [
+          {
+            "id": "738ec9cb-10e8-4d5e-beb0-36665d45709c",
+            "name": "safe sleep abstract english.docx",
+            "size": 249300,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/738ec9cb-10e8-4d5e-beb0-36665d45709c/content"
+          },
+          {
+            "id": "d7684e38-9ca3-42ae-90a0-c67cde5e6e29",
+            "name": "safe sleep abstract-arabic.docx",
+            "size": 250763,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/d7684e38-9ca3-42ae-90a0-c67cde5e6e29/content"
+          },
+          {
+            "id": "7388458f-887d-4b9f-9e2d-a1bde80b7524",
+            "name": "safe sleep presentation.pptx",
+            "size": 12779098,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/7388458f-887d-4b9f-9e2d-a1bde80b7524/content"
+          },
+          {
+            "id": "4c1ca63f-6842-419d-ba89-6c7eb3c77086",
+            "name": "Safe Sleep - Final Report .pdf",
+            "size": 2227419,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/4c1ca63f-6842-419d-ba89-6c7eb3c77086/content"
+          }
+        ],
+        "abstract": {
+          "kind": "adapted-source-summary",
+          "originalUrl": "https://repository.najah.edu/server/api/core/bitstreams/738ec9cb-10e8-4d5e-beb0-36665d45709c/content"
+        },
+        "simulation": {
+          "cohort": "previous",
+          "notice": "LabAssist simulation only. Registration state, account numbers, emails, operational dates, tasks and weekly reports are synthetic; project authorship and supervision are sourced."
+        }
+      },
+      "abstract": "Prototype a monitored baby bed with sensing, alerts and controlled responses to detected conditions."
+    },
+    {
+      "id": "0e2ad4d5-f428-5b91-a644-53c4b52f2a03",
+      "cohort": "previous",
+      "title": "ShopMate",
+      "authors": [
+        "Eman Wasfy Ishtawi",
+        "Toqa Omar AbdAlDayem"
+      ],
+      "supervisors": [
+        "Dr. Ashraf Armoush"
+      ],
+      "source": {
+        "sourceUrl": "https://repository.najah.edu/items/dfef43ce-1b90-4773-9649-a810f55c5eae",
+        "repositoryItemId": "dfef43ce-1b90-4773-9649-a810f55c5eae",
+        "publishedOn": "2026-01-27",
+        "authorsAsPublished": [
+          "Eman Wasfy Ishtawi",
+          "Toqa Omar AbdAlDayem"
+        ],
+        "supervisorsAsPublished": [
+          "Dr. Ashraf Armoush"
+        ],
+        "publisherAsPublished": [
+          "Dr. Ashraf Armoush"
+        ],
+        "files": [
+          {
+            "id": "512224be-ee1e-4057-ac3f-55b66f4f6ab6",
+            "name": "ShopMate .pptx",
+            "size": 8788353,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/512224be-ee1e-4057-ac3f-55b66f4f6ab6/content"
+          },
+          {
+            "id": "3e024246-8da3-4a2e-b8f8-d8ee494ed66b",
+            "name": "ShopMate.docx",
+            "size": 14906,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/3e024246-8da3-4a2e-b8f8-d8ee494ed66b/content"
+          },
+          {
+            "id": "3903f7b7-9847-46b5-b57a-2891b9eda4f3",
+            "name": "ShopMate.pdf",
+            "size": 959016,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/3903f7b7-9847-46b5-b57a-2891b9eda4f3/content"
+          },
+          {
+            "id": "705dddcc-b788-491b-a57e-1cd23a9b128a",
+            "name": "ShopMateEn.docx",
+            "size": 13439,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/705dddcc-b788-491b-a57e-1cd23a9b128a/content"
+          }
+        ],
+        "abstract": {
+          "kind": "adapted-source-summary",
+          "originalUrl": "https://repository.najah.edu/items/dfef43ce-1b90-4773-9649-a810f55c5eae"
+        },
+        "simulation": {
+          "cohort": "previous",
+          "notice": "LabAssist simulation only. Registration state, account numbers, emails, operational dates, tasks and weekly reports are synthetic; project authorship and supervision are sourced."
+        }
+      },
+      "abstract": "Create a shopping assistant that helps customers locate products and navigate store aisles."
+    },
+    {
+      "id": "ff1e38eb-2e2f-56b8-aa6c-a5bc1db7d5c0",
+      "cohort": "previous",
+      "title": "EcoGrow",
+      "authors": [
+        "Haya Hindya",
+        "Layan Barq"
+      ],
+      "supervisors": [
+        "Dr.Mahmoud Asaad"
+      ],
+      "source": {
+        "sourceUrl": "https://repository.najah.edu/items/3941b3fb-a699-44a7-893c-ee84491f7321",
+        "repositoryItemId": "3941b3fb-a699-44a7-893c-ee84491f7321",
+        "publishedOn": "2026-01-27",
+        "authorsAsPublished": [
+          "Haya Hindya",
+          "Layan Barq"
+        ],
+        "supervisorsAsPublished": [
+          "Dr.Mahmoud Asaad"
+        ],
+        "publisherAsPublished": [
+          "Dr.Mahmoud Asaad"
+        ],
+        "files": [
+          {
+            "id": "d047004b-d3ef-4029-9cdf-2e8bb51280a3",
+            "name": "تقرير-مشروع-هاروير (1).pdf",
+            "size": 2096961,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/d047004b-d3ef-4029-9cdf-2e8bb51280a3/content"
+          },
+          {
+            "id": "a404184f-4d8b-4215-9f2e-f6479fa41f78",
+            "name": "Abstract Form.docx",
+            "size": 431719,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/a404184f-4d8b-4215-9f2e-f6479fa41f78/content"
+          },
+          {
+            "id": "be85e7b9-0ce7-41d9-aedd-8c8370cf47ac",
+            "name": "Abstract_Form_AR.docx",
+            "size": 391454,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/be85e7b9-0ce7-41d9-aedd-8c8370cf47ac/content"
+          },
+          {
+            "id": "3b1a257e-872d-4a4d-85ee-2a50839aae1d",
+            "name": "presntation.pdf",
+            "size": 7396258,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/3b1a257e-872d-4a4d-85ee-2a50839aae1d/content"
+          }
+        ],
+        "abstract": {
+          "kind": "adapted-source-summary",
+          "originalUrl": "https://repository.najah.edu/server/api/core/bitstreams/a404184f-4d8b-4215-9f2e-f6479fa41f78/content"
+        },
+        "simulation": {
+          "cohort": "previous",
+          "notice": "LabAssist simulation only. Registration state, account numbers, emails, operational dates, tasks and weekly reports are synthetic; project authorship and supervision are sourced."
+        }
+      },
+      "abstract": "Build an agricultural robot that supports soil preparation and automated field operations."
+    },
+    {
+      "id": "f4371592-8eeb-5e24-ac31-5fe33948adef",
+      "cohort": "previous",
+      "title": "OPTIFORK",
+      "authors": [
+        "Ali Turabi",
+        "Anas Ismael"
+      ],
+      "supervisors": [
+        "Dr. Samer Mayaleh"
+      ],
+      "source": {
+        "sourceUrl": "https://repository.najah.edu/items/1dd991cd-ad0d-4e35-8d1a-ba3be4f4aafc",
+        "repositoryItemId": "1dd991cd-ad0d-4e35-8d1a-ba3be4f4aafc",
+        "publishedOn": "2026-01-27",
+        "authorsAsPublished": [
+          "Ali Turabi",
+          "Anas Ismael"
+        ],
+        "supervisorsAsPublished": [
+          "Dr. Samer Mayaleh"
+        ],
+        "publisherAsPublished": [
+          "Dr. Samer Mayaleh"
+        ],
+        "files": [
+          {
+            "id": "0fa33269-734f-4671-8557-6cf5ec683527",
+            "name": "ali_anas_report.pdf",
+            "size": 1524096,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/0fa33269-734f-4671-8557-6cf5ec683527/content"
+          },
+          {
+            "id": "192553aa-054d-4c23-a5cc-bcdaffccb466",
+            "name": "OPTIFORK.pptx",
+            "size": 4378804,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/192553aa-054d-4c23-a5cc-bcdaffccb466/content"
+          },
+          {
+            "id": "7ed43488-4503-4244-99e8-c34f9fb776f5",
+            "name": "OptiFork_Summary_AR.docx",
+            "size": 39853,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/7ed43488-4503-4244-99e8-c34f9fb776f5/content"
+          },
+          {
+            "id": "86d0d77f-433e-40e5-bffa-035f35530bf0",
+            "name": "OptiFork_Summary_EN.docx",
+            "size": 39570,
+            "url": "https://repository.najah.edu/server/api/core/bitstreams/86d0d77f-433e-40e5-bffa-035f35530bf0/content"
+          }
+        ],
+        "abstract": {
+          "kind": "adapted-source-summary",
+          "originalUrl": "https://repository.najah.edu/server/api/core/bitstreams/86d0d77f-433e-40e5-bffa-035f35530bf0/content"
+        },
+        "simulation": {
+          "cohort": "previous",
+          "notice": "LabAssist simulation only. Registration state, account numbers, emails, operational dates, tasks and weekly reports are synthetic; project authorship and supervision are sourced."
+        }
+      },
+      "abstract": "Develop a warehouse robot that locates, retrieves and transfers loads using autonomous navigation."
+    }
+  ]
+}
