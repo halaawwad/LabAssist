@@ -42,6 +42,7 @@ export async function removeAttendanceFixture(tx: Prisma.TransactionClient, f: A
   await tx.$executeRawUnsafe("ALTER TABLE labassist_student.conversations ENABLE TRIGGER conversation_scope");
   await tx.$executeRaw`DELETE FROM labassist_student.projects WHERE id=${f.project}::uuid`;
   await tx.$executeRaw`DELETE FROM labassist_student.student_enrollments WHERE term_id=${f.term}::uuid`;
+  await tx.$executeRaw`DELETE FROM labassist_student.term_account_memberships WHERE term_id=${f.term}::uuid`;
   await tx.$executeRaw`DELETE FROM labassist_student.term_workshop_capacity WHERE term_id=${f.term}::uuid`;
   await tx.$executeRaw`DELETE FROM labassist_student.academic_terms WHERE id=${f.term}::uuid`;
   for (const id of [...f.students, f.supervisor, f.foreign, ...(f.ownManager ? [f.manager] : []), f.head]) await tx.$executeRaw`DELETE FROM labassist_student.accounts WHERE id=${id}::uuid`;

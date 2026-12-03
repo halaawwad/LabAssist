@@ -18,7 +18,7 @@ On another workstation:
 
 1. Copy `.env.example` to `.env` only if no `.env` exists. Configure the private `DATABASE_PASSWORD`, matching `DATABASE_URL`, `MAIL_ENCRYPTION_KEY`, and set `SHARED_PROJECT_DATA=true`. Do not copy another developer's private `.env`.
 2. From the repository root, run `docker compose up -d --build`. Then inspect `docker compose logs db-update`; it must finish successfully.
-3. Run `npm ci`, `npm --prefix backend/api ci`, and `npm --prefix backend/api run prisma:generate` for host development. Start the existing API and the web/mobile clients with their existing commands and the same API URL.
+3. Run `npm ci`, `npm --prefix backend/api ci`, `npm --prefix frontend/supervisor ci`, `npm --prefix frontend/workshop ci`, and `npm --prefix backend/api run prisma:generate` for host development. Start the existing API and the web/mobile clients with their existing commands and the same API URL.
 4. Optional demo logins: choose a private `DEMO_ACCOUNT_PASSWORD` (12+ characters) in `.env`, then run `npm --prefix backend/api run db:demo:logins`. It activates pending staff plus the selected student teams, including CropBot. It preserves every already-active account and password and never queues or sends mail. Most other students remain pending.
 
 The default `SMTP_RECIPIENT_ALLOWLIST=` blocks delivery to every external address. Keep it empty for demonstrations. Gmail credentials, AI keys, sessions, password hashes, private messages, database dumps and private uploaded files are not part of shared fixtures. Configure private integration keys locally if those integrations are needed.
