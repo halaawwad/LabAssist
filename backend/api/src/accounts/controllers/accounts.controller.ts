@@ -1,5 +1,6 @@
 import {
   Body,
+  Delete,
   Controller,
   Get,
   Param,
@@ -39,5 +40,8 @@ export class AccountsController {
   }
   @Post(":id/invitation") invite(@Param("id", new ParseUUIDPipe()) id: string, @Req() req: any) {
     return this.accounts.resend(id, req.actor);
+  }
+  @Delete(":id") remove(@Param("id", ParseUUIDPipe) id: string, @Req() req: any) {
+    return this.accounts.removeUnused(id, req.actor);
   }
 }

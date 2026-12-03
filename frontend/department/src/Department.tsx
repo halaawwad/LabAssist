@@ -1,3 +1,4 @@
+import { useStaffMessages } from "../../../shared/communication/useStaffMessages";
 import { useDepartmentProjectGroups } from "../../../shared/project-work/useDepartmentProjectGroups";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Account as ApiAccount } from "../../../shared/auth/session-client";
@@ -56,7 +57,7 @@ export default function Department() {
   const showServerAccounts = useCallback((rows: ApiAccount[]) => setServerAccounts(rows), []);
   const serverCount = (role: ApiAccount["role"], includePending = false) =>
     serverAccounts.filter(
-      (a) => a.role === role && (includePending ? a.status !== "DISABLED" : a.status === "ACTIVE"),
+      (a) => (!projectGroups.memberIds || projectGroups.memberIds.includes(a.id)) && a.role === role && (projectGroups.readOnly || (includePending ? a.status !== "DISABLED" : a.status === "ACTIVE")),
     ).length;
   const [navOpen, setNavOpen] = useState(true);
   const [groupListVersion, setGroupListVersion] = useState(0);
@@ -72,9 +73,15 @@ export default function Department() {
     [contact, setContact] = useState(demoSupervisor.id),
     [messages, setMessages] = useState<{ id: string; to: string; body: string; at: string }[]>([]),
     [confirm, setConfirm] = useState<Account | null>(null);
-  const projectGroups = useDepartmentProjectGroups(
+  const projectGroups = useDepartmentProjectGroups(real ? webClient(import.meta.env) : null, real);
+  useEffect(() => {
+    if (real && tab === "messages" && !projectGroups.accounts.some((a) => a.id === contact))
+      setContact(projectGroups.accounts[0]?.id ?? "");
+  }, [real, tab, contact, projectGroups.accounts]);
+  const staffMessages = useStaffMessages(
     real ? webClient(import.meta.env) : null,
-    real && tab === "groups",
+    contact,
+    real && tab === "messages",
   );
   const snapshot = useRef<{
     accounts: Account[];
@@ -286,13 +293,14 @@ export default function Department() {
                   : "Keep your department connected."}
             </h1>
             <p>Department workspace - People, groups & communication</p>
+            {real && <label className="dept-semester-select">Semester<select aria-label="Department semester" value={projectGroups.selectedTermId??''} disabled={projectGroups.saving} onChange={e=>projectGroups.setSelectedTermId(e.target.value)}>{projectGroups.terms.map(term=><option value={term.id} key={term.id}>{term.name}{term.readOnly?' · Read only':''}</option>)}</select></label>}
           </div>
           <span className="dept-avatar">DH</span>
         </header>
         <div className="dept-stats">
           {[
             [
-              "Active supervisors",
+              real && projectGroups.readOnly ? "Semester supervisors" : "Active supervisors",
               real
                 ? serverCount("SUPERVISOR")
                 : accounts.filter(
@@ -309,7 +317,7 @@ export default function Department() {
                   ).length,
             ],
             [
-              "Active students",
+              real && projectGroups.readOnly ? "Semester students" : "Active students",
               real
                 ? serverCount("STUDENT")
                 : accounts.filter(
@@ -333,11 +341,28 @@ export default function Department() {
             </button>
           </p>
         )}
-        {!real && tab !== "messages" && (
+        {tab !== "messages" && (!real || !projectGroups.readOnly) && (
           <DepartmentImport
-            accounts={accounts}
-            groups={groups}
-            onConfirm={(workbook, mapping, keepExisting, transfers) => {
+            accounts={real ? projectGroups.allAccounts : accounts}
+            groups={real ? projectGroups.groups : groups}
+            termId={real ? projectGroups.selectedTermId : undefined}
+            termName={real ? projectGroups.selectedTerm?.name : undefined}
+            onConfirm={async (workbook, mapping, keepExisting, transfers) => {
+              if (real) {
+                const result = await projectGroups.importWorkbook(
+                  workbook,
+                  mapping,
+                  keepExisting,
+                  transfers,
+                );
+                if (!result.errors.length && !result.rows.some((row) => row.errors.length)) {
+                  setNotice(
+                    `${result.summary.groupsCreated} groups added, ${result.summary.groupsReused} existing groups updated.`,
+                  );
+                  setTab("groups");
+                }
+                return result;
+              }
               if (!loaded) throw new Error("Load saved records before importing.");
               const review = planImport(
                 workbook,
@@ -362,7 +387,22 @@ export default function Department() {
           />
         )}
         {tab === "accounts" && real ? (
-          <AccountAdministration onAccounts={showServerAccounts} />
+          <AccountAdministration
+            key={groupListVersion}
+            onDelete={setConfirm}
+            onAccounts={showServerAccounts}
+            groups={projectGroups.groups}
+            termId={projectGroups.selectedTermId}
+            accountIds={projectGroups.memberIds}
+            readOnly={projectGroups.readOnly}
+            onChanged={projectGroups.reload}
+            onAddToTerm={projectGroups.addToTerm}
+            onRemoveFromTerm={projectGroups.removeFromTerm}
+            onMessage={(id) => {
+              setContact(id);
+              setTab("messages");
+            }}
+          />
         ) : tab === "accounts" ? (
           <section className="dept-panel">
             <div className="dept-toolbar">
@@ -485,7 +525,7 @@ export default function Department() {
               <div className="dept-toolbar">
                 {projectGroups.loadFailed && <p role="alert">Could not load project groups.</p>}
                 {!projectGroups.loadFailed && !projectGroups.openTerms.length && (
-                  <p>No academic term is open for team assignments.</p>
+                  <p>{projectGroups.readOnly ? "Semester archive · Read only. Saved groups and memberships are preserved." : "No academic term is open for team assignments."}</p>
                 )}
                 <button
                   className="dept-secondary"
@@ -498,9 +538,10 @@ export default function Department() {
             )}
             <DepartmentGroups
               key={groupListVersion}
-              accounts={real ? projectGroups.accounts : accounts}
+              accounts={real ? projectGroups.allAccounts : accounts}
               groups={real ? projectGroups.groups : groups}
               openTerms={real ? projectGroups.openTerms : undefined}
+              availableIds={real ? projectGroups.memberIds : undefined}
               saving={projectGroups.saving}
               onCreateAccount={(accountRole) => {
                 if (real) {
@@ -536,17 +577,23 @@ export default function Department() {
           <AttendanceNotifications />
         ) : (
           <DepartmentMessages
-            accounts={accounts}
-            messages={messages}
+            currentAccountId={real ? webClient(import.meta.env).account?.id : undefined}
+            accounts={real ? projectGroups.accounts : accounts}
+            messages={real ? staffMessages.messages : messages}
+            saving={staffMessages.saving}
+            error={staffMessages.error}
+            onRetry={() => void staffMessages.reload()}
             contact={contact}
             onSelect={setContact}
             onSend={(body) =>
-              commit({
-                messages: [
-                  ...messages,
-                  { id: crypto.randomUUID(), to: contact, body, at: new Date().toISOString() },
-                ],
-              })
+              real
+                ? staffMessages.send(body)
+                : commit({
+                    messages: [
+                      ...messages,
+                      { id: crypto.randomUUID(), to: contact, body, at: new Date().toISOString() },
+                    ],
+                  })
             }
           />
         )}
@@ -665,8 +712,19 @@ export default function Department() {
                 className={
                   "dept-primary" + (!confirm.linked || confirm.active ? " dept-danger" : "")
                 }
-                onClick={() => {
+                onClick={async () => {
                   try {
+                    if (real) {
+                      await webClient(import.meta.env).authorizedRequest(
+                        `/accounts/${confirm.id}`,
+                        "DELETE",
+                      );
+                      setConfirm(null);
+                      setNotice("Unused account removed.");
+                      setGroupListVersion((v) => v + 1);
+                      await projectGroups.reload();
+                      return;
+                    }
                     const linked =
                       confirm.linked ||
                       accountHasHistory(confirm.id, groups) ||

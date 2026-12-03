@@ -167,7 +167,7 @@ it.each([400, 429, 503])(
     f.assistantRequest.mockRejectedValue(new ApiError(status));
     const { result } = renderHook(() => usePurchaseAssistant(f as never));
     await act(async () => result.current.transcribe("audio", "wav", "en"));
-    expect(result.current.error).toContain(status === 429 ? "quota" : "record");
+    expect(result.current.error).toContain(status === 429 ? "quota" : status === 503 ? "temporarily unavailable" : "record");
     expect(result.current.draft).toBeNull();
   },
 );

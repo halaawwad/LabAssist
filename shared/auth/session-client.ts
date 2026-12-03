@@ -46,7 +46,8 @@ export class SessionClient {
   private async request(path: string, body?: unknown, access?: string | null, method?: string) {
     if (!this.base) throw new ApiError(0);
     const abort = new AbortController();
-    const timeout = setTimeout(() => abort.abort(), 15000);
+    const aiRequest = /^\/projects\/[^/]+\/purchase-assistant\/(?:preview|transcribe)$/.test(path);
+    const timeout = setTimeout(() => abort.abort(), aiRequest ? 45000 : 15000);
     try {
       const res = await this.transport(this.base + path, {
         method: method ?? (body === undefined ? "GET" : "POST"),

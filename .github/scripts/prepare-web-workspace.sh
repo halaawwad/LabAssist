@@ -12,12 +12,8 @@ target="${RUNNER_TEMP:?RUNNER_TEMP must be set}/labassist-$role"
 app="$target/frontend/$role"
 mkdir -p "$app" "$target/shared"
 cp -a "frontend/$role/." "$app/"
-cp -a shared/web "$target/shared/"
-cp -a shared/auth "$target/shared/"
-cp -a shared/contracts "$target/shared/"
-cp -a shared/project-work "$target/shared/"
-cp -a shared/attendance "$target/shared/"
-cp -a shared/equipment "$target/shared/"
+# Copy all shared hooks and contracts, plus the workshop viewer's concrete dependencies.
+cp -a shared/. "$target/shared/"
 
 # The shared map viewer imports the realistic Workshop floor and its assets.
 if [ "$role" != workshop ]; then

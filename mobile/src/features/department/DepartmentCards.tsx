@@ -235,10 +235,10 @@ export function statusLabel(account: Account, t: ReturnType<typeof useCopy>) {
         : t("Reference only", "مرجعي");
 }
 
-const assignedGroups = (account: Account, groups: Group[]) =>
+const assignedGroups = (account: Account, groups: Group[], termId?: string) =>
   groups.filter(
     (g) =>
-      currentGroup(g) &&
+      (termId ? g.termId === termId && g.status !== "ARCHIVED" : currentGroup(g)) &&
       (account.role === "student" ? g.studentIds : g.supervisorIds).includes(account.id),
   );
 
@@ -247,14 +247,16 @@ export function AccountRow({
   account,
   groups,
   onOpen,
+  termId,
 }: {
+  termId?: string;
   account: Account;
   groups: Group[];
   onOpen: () => void;
 }) {
   const t = useCopy();
   const status = effectiveAccountStatus(account);
-  const assigned = assignedGroups(account, groups).length;
+  const assigned = assignedGroups(account, groups, termId).length;
   const role = roleLabel(account.role, t);
   const detail =
     account.role === "workshop"

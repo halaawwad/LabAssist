@@ -1,7 +1,8 @@
+import { useWeeklyApi } from "@/lib/weeklyApi";
 import { demoTeam } from "../../../../shared/web/domain";
 import { WeeklyReportReadiness } from "@/components/WeeklyReportReadiness";
 import { WeeklyReportPaper } from "@/components/WeeklyReportPaper";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
   CalendarDays,
@@ -63,10 +64,12 @@ function validate(report: WeeklyReport) {
   return missing.filter(Boolean).join(", ");
 }
 export function WeeklyReportEditor() {
-  const reports = useReports(),
+  const localReports = useReports(),
     workspace = useProjectWorkspace(),
     { profile } = useStudentProfile(),
     navigate = useNavigate();
+  const api = useWeeklyApi(workspace.project?.id, workspace.live);
+  const reports = { ...localReports, weekly: workspace.live ? api.weekly : localReports.weekly };
   const [week, setWeek] = useState(() =>
       reports.weekly[thisWeek()]
         ? thisWeek()
@@ -99,26 +102,49 @@ export function WeeklyReportEditor() {
     .map((item) => (item.editableDraft ? { ...item, ...item.editableDraft } : item))
     .filter((item) => (item.status === "Draft" && item.savedAt) || item.editableDraft)
     .sort((a, b) => (b.savedAt || "").localeCompare(a.savedAt || ""));
-  const weeks = Array.from(
-    new Set([
-      thisWeek(),
-      ...Object.keys(reports.weekly),
-      ...Array.from({ length: 3 }, (_, i) => {
-        const d = new Date(thisWeek() + "T12:00:00Z");
-        d.setUTCDate(d.getUTCDate() - 7 * (i + 1));
-        return d.toISOString().slice(0, 10);
-      }),
-    ]),
-  )
-    .sort()
-    .reverse();
+  useEffect(() => {
+    if (
+      workspace.live &&
+      api.periods.length &&
+      !api.periods.some((period) => period.weekStart === week)
+    )
+      setWeek(
+        [...api.periods]
+          .sort((a, b) => a.weekStart.localeCompare(b.weekStart))
+          .filter((period) => period.weekStart <= new Date().toISOString().slice(0, 10))
+          .at(-1)?.weekStart ?? api.periods[0]!.weekStart,
+      );
+  }, [workspace.live, api.periods, week]);
+  const weeks = workspace.live
+    ? api.periods
+        .map((period) => period.weekStart)
+        .sort()
+        .reverse()
+    : Array.from(
+        new Set([
+          thisWeek(),
+          ...Object.keys(reports.weekly),
+          ...Array.from({ length: 3 }, (_, i) => {
+            const d = new Date(thisWeek() + "T12:00:00Z");
+            d.setUTCDate(d.getUTCDate() - 7 * (i + 1));
+            return d.toISOString().slice(0, 10);
+          }),
+        ]),
+      )
+        .sort()
+        .reverse();
   const update = (fields: Partial<WeeklyFields>) => {
-    if (locked) return;
+    if (locked || (workspace.live && api.loading)) return;
     setEditDraft({ ...report, fields: { ...report.fields, ...fields } });
   };
 
   const persistWeekly = (change: Parameters<typeof reports.setWeekly>[0]) => {
     try {
+      if (workspace.live) {
+        const next = typeof change === "function" ? change(reports.weekly) : change;
+        setEditDraft(next[week] ?? null);
+        return true;
+      }
       reports.setWeekly(change);
       return true;
     } catch {
@@ -126,8 +152,16 @@ export function WeeklyReportEditor() {
       return false;
     }
   };
-  const save = () => {
-    if (locked) return;
+  const save = async () => {
+    if (locked || api.busy) return;
+    if (workspace.live) {
+      if (await api.saveReport(report)) {
+        setEditDraft(null);
+        setDraftsOpen(true);
+        setNotice("Draft saved.");
+      }
+      return;
+    }
     if (
       !persistWeekly((items) => ({
         ...items,
@@ -156,7 +190,7 @@ export function WeeklyReportEditor() {
       "Draft saved. Find it under Saved Drafts on the left and continue whenever you need.",
     );
   };
-  const submit = () => {
+  const submit = async () => {
     if (editDraft && stored.status !== "Draft" && !freshWindow()) {
       setPreview(false);
       setEditDraft(null);
@@ -174,6 +208,14 @@ export function WeeklyReportEditor() {
     }
     if (errors) {
       setNotice(`Please complete: ${errors}.`);
+      return;
+    }
+    if (workspace.live) {
+      if (await api.submitReport(report)) {
+        setPreview(false);
+        setEditDraft(null);
+        setNotice("Report submitted.");
+      }
       return;
     }
     const at = new Date().toISOString();
@@ -250,9 +292,30 @@ export function WeeklyReportEditor() {
       setNotice("Choose a JPG, PNG, WebP, PDF or text file under 5 MB.");
       return;
     }
+    const fileToUpload = file;
     const reader = new FileReader();
     reader.onerror = () => setNotice("Could not read this attachment.");
-    reader.onload = () => {
+    reader.onload = async () => {
+      if (workspace.live) {
+        try {
+          const file = await api.upload(fileToUpload.name, String(reader.result));
+          setEditDraft((current) => ({
+            ...(current ?? report),
+            attachments: [
+              ...(current ?? report).attachments,
+              {
+                id: file.id,
+                name: file.name,
+                url: file.url,
+                image: file.mime.startsWith("image/"),
+              },
+            ],
+          }));
+        } catch {
+          setNotice("Could not upload this attachment. Retry; your report is preserved.");
+        }
+        return;
+      }
       const item = {
         id: crypto.randomUUID(),
         name: file.name,
@@ -289,6 +352,7 @@ export function WeeklyReportEditor() {
       {!required && <span>Optional</span>}
       <textarea
         id={`weekly-${key}`}
+        disabled={workspace.live && api.loading}
         value={report.fields[key]}
         onChange={(e) => update({ [key]: e.target.value })}
         placeholder={placeholder}
@@ -305,7 +369,10 @@ export function WeeklyReportEditor() {
           <h2>Your weeks</h2>
         </div>
         <p>
-          {demoTeam.label} - {demoTeam.title}. One shared report per project, each week.
+          {workspace.live
+            ? workspace.project?.name || "Project"
+            : `${demoTeam.label} - ${demoTeam.title}`}
+          . One shared report per project, each week.
         </p>
         <section className="weekly-saved-drafts">
           <button
@@ -376,14 +443,20 @@ export function WeeklyReportEditor() {
           <Save size={16} />
           <p>
             Keep the story of your progress.
-            <small>Drafts stay while you move between pages in this session.</small>
+            <small>
+              {workspace.live
+                ? "Saved drafts stay with your team and project."
+                : "Drafts stay while you move between pages in this session."}
+            </small>
           </p>
         </div>
       </aside>
       <div className="weekly-main">
         <header className="weekly-sheet-heading">
           <div>
-            <p className="insight-eyebrow">{project.name} / WEEKLY UPDATE</p>
+            <p className="insight-eyebrow">
+              {workspace.live ? workspace.project?.name || "Project" : project.name} / WEEKLY UPDATE
+            </p>
             <h2>Week of {weekLabel(week)}</h2>
             <p>
               {locked
@@ -401,9 +474,9 @@ export function WeeklyReportEditor() {
             current week under Your weeks to write your own report.
           </p>
         )}
-        {notice && (
+        {(notice || (workspace.live && (api.error || (!api.loading && !api.periods.length)))) && (
           <p role="status" className="reports-notice">
-            {notice}
+            {notice || api.error || "No reporting periods have been configured for this term."}
           </p>
         )}
         {canChange && (
@@ -527,6 +600,7 @@ export function WeeklyReportEditor() {
                   <div>
                     <input
                       id="weekly-progress"
+                      disabled={workspace.live && api.loading}
                       type="number"
                       min={0}
                       max={100}
@@ -638,14 +712,23 @@ export function WeeklyReportEditor() {
                   Cancel editing
                 </Button>
               )}
-              <Button type="button" variant="secondary" onClick={save}>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={save}
+                disabled={workspace.live && (api.busy || api.loading || !api.periods.length)}
+              >
                 <Save size={14} />
                 {stored.status === "Submitted" ? "Save editable draft" : "Save as Draft"}
               </Button>
               <Button type="button" variant="secondary" onClick={review}>
                 Preview
               </Button>
-              <Button type="submit" className="action-blue-solid">
+              <Button
+                type="submit"
+                className="action-blue-solid"
+                disabled={workspace.live && (api.busy || api.loading || !api.periods.length)}
+              >
                 <Send size={14} />
                 {stored.status === "Submitted" ? "Review Changes" : "Submit Report"}
               </Button>
@@ -702,10 +785,18 @@ export function WeeklyReportEditor() {
               Keep submission
             </Button>
             <Button
-              onClick={() => {
+              onClick={async () => {
                 if (!freshWindow()) {
                   setWithdrawOpen(false);
                   setNotice("This report has been reviewed and can no longer be withdrawn.");
+                  return;
+                }
+                if (workspace.live) {
+                  if (await api.withdraw(week)) {
+                    setWithdrawOpen(false);
+                    setEditDraft(null);
+                    setNotice("Submission withdrawn; history retained.");
+                  }
                   return;
                 }
                 const draft: WeeklyReport = {
@@ -737,7 +828,8 @@ export function WeeklyReportEditor() {
               {locked ? "Submitted weekly report" : "Review weekly report before submission"}
             </DialogTitle>
             <DialogDescription>
-              {project.name} · Week of {weekLabel(week)}
+              {workspace.live ? workspace.project?.name || "Project" : project.name} · Week of{" "}
+              {weekLabel(week)}
             </DialogDescription>
           </DialogHeader>
           <WeeklyReportPaper report={report} />

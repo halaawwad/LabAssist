@@ -96,3 +96,19 @@ it("unintelligible audio offers a transcription-specific retry message", async (
   });
   expect(result.current.error).toContain("Could not understand the recording");
 });
+
+it.each([[503, 'temporarily unavailable'], [502, 'temporarily unavailable'], [0, 'Connection unavailable'], [429, 'rate/quota']])(
+  'transcription failure %s reports service/connection errors without blaming speech and permits retry', async (status, message) => {
+    const { ApiError } = await import('../../../shared/auth/session-client');
+    const finance = { assistantRequest: vi.fn().mockRejectedValueOnce(new ApiError(status)).mockResolvedValue({ transcript: 'اشتريت أردوينو بستين شيكل' }) };
+    const { result } = renderHook(() => usePurchaseAssistant(finance as never));
+    await act(async () => { await result.current.transcribe('audio', 'webm', 'ar'); });
+    expect(result.current.error).toContain(message);
+    expect(result.current.error).not.toContain('Could not understand');
+    expect(result.current.busy).toBe(false);
+    await act(async () => { await result.current.transcribe('audio', 'webm', 'ar'); });
+    expect(result.current.text).toBe('اشتريت أردوينو بستين شيكل');
+    expect(result.current.error).toBe('');
+    expect(result.current.busy).toBe(false);
+  },
+);

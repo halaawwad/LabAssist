@@ -602,10 +602,7 @@ export function ProjectAnalysis({
                     {item.name}
                     {!item.catalogKey && (
                       <span className="ms-2 text-xs text-muted-foreground">
-                        {t(
-                          "Not in catalog",
-                          "\u063a\u064a\u0631 \u0645\u0648\u062c\u0648\u062f \u0641\u064a \u0627\u0644\u0643\u062a\u0627\u0644\u0648\u062c",
-                        )}
+                        {t("Not linked to a catalog item", "غير مربوط بقطعة من الكتالوج")}
                       </span>
                     )}
                   </span>

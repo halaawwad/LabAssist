@@ -11,19 +11,21 @@ import weatherImage from '../../assets/supervisor-project-weather.png'
 export type ProjectStatus = 'On Track' | 'At Risk' | 'Delayed'
 
 export type SupervisedProject = {
+  id?: string
   name: string
   code: string
   team?: string
   status: ProjectStatus
   progress: number
   /** Change in overall progress since last week, in percentage points. */
-  weeklyChange: number
+  weeklyChange: number | null
   students: number
   nextMilestone: string
   /** ISO date (YYYY-MM-DD). */
   milestoneDate: string
   openIssues: number
   image: string
+  imageIsIllustration?: boolean
 }
 
 export type ReviewLocation = 'Workshop' | 'Supervisor Office' | 'Online Meeting'

@@ -1,3 +1,4 @@
+import { projectToday, validTaskDeadline } from "../../../../shared/project-work/task-dates";
 import { ProjectWorkspaceStatus } from "@/components/ProjectWorkspaceStatus";
 import { TeamPersonalProgress } from "@/components/TeamPersonalProgress";
 import { TeamConnectionVisual } from "@/components/TeamConnectionVisual";
@@ -427,7 +428,10 @@ function TeamPage() {
                     <div key={a.id} className={`member-${a.owner}`}>
                       <span className="team-timeline-marker" />
                       <p>
-                        <strong>{members[a.owner]?.name}</strong>
+                        <strong>
+                          {members[a.owner]?.name ??
+                            ("actorName" in a ? String(a.actorName) : "Former teammate")}
+                        </strong>
                         <span>{a.text}</span>
                       </p>
                       <time>{a.time}</time>
@@ -437,7 +441,9 @@ function TeamPage() {
             </section>
           </div>
           <p className="team-session-note">
-            Local workspace preview · Task changes and activity stay during this session.
+            {workspace.live
+              ? "Project changes and activity are saved to the project database."
+              : "Local workspace preview · Task changes and activity stay during this session."}
           </p>
         </main>
       </div>
@@ -518,6 +524,7 @@ function TeamPage() {
                   <input
                     id="team-task-due"
                     type="date"
+                    min={projectToday()}
                     value={due}
                     onChange={(e) => setDue(e.target.value)}
                     required
@@ -528,7 +535,10 @@ function TeamPage() {
                 <Button type="button" variant="secondary" onClick={() => setModal(null)}>
                   Cancel
                 </Button>
-                <Button type="submit" disabled={workspace.saving || !title.trim()}>
+                <Button
+                  type="submit"
+                  disabled={workspace.saving || !title.trim() || !validTaskDeadline(due)}
+                >
                   Add Task
                 </Button>
               </div>

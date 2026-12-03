@@ -250,3 +250,20 @@ it("me refuses an expired session when no refresh credential remains", async () 
   await expect(f.client.me()).rejects.toMatchObject({ status: 401 });
   expect(f.client.account).toBeNull();
 });
+
+it.each(['preview', 'transcribe'])('allows AI %s its provider timeout, but still aborts stalled requests', async (action) => {
+  vi.useFakeTimers();
+  let signal: AbortSignal | undefined;
+  const transport = vi.fn((_url, options) => new Promise((_resolve, reject) => {
+    signal = options.signal;
+    options.signal.addEventListener('abort', () => reject(Error('aborted')));
+  }));
+  const f = fixture(transport);
+  const pending = f.client.publicRequest('/projects/project-id/purchase-assistant/' + action, {});
+  const assertion = expect(pending).rejects.toMatchObject({ status: 0 });
+  await vi.advanceTimersByTimeAsync(30001);
+  expect(signal?.aborted).toBe(false);
+  await vi.advanceTimersByTimeAsync(14999);
+  await assertion;
+  expect(transport).toHaveBeenCalledTimes(1);
+});

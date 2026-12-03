@@ -1,4 +1,10 @@
-import { BadRequestException, Injectable } from "@nestjs/common";
+import { registerTermAccount } from "../../project-work/term-roster";
+import {
+  BadRequestException,
+  ConflictException,
+  NotFoundException,
+  Injectable,
+} from "@nestjs/common";
 import { Prisma } from "@prisma/client";
 import { MailQueue } from "../../mail/services/mail-queue.service";
 import { actor, Actor, digest, identity, Role, secret } from "../../common/security/identity";
@@ -18,23 +24,27 @@ export class AccountsService {
     await this.mail.enqueue(tx, accountId, `${process.env.PUBLIC_APP_URL}/activate?token=${token}`);
   }
   async provision(input: AccountDto, head: Actor) {
-    const data = identity(input);
-    const result = await this.repository.transaction(async (tx) => {
-      const rows = await this.repository.createPendingAccount(
-        data.role,
-        data.fullName,
-        data.email,
-        data.universityNumber ?? null,
-        data.employeeNumber ?? null,
-        head.id,
-        tx,
-      );
-      await this.invitation(tx, rows[0].id, head.id);
-      await this.repository.recordProvision(head.id, rows[0].id, tx);
-      return actor(rows[0]);
-    });
+    const result = await this.repository.transaction((tx) =>
+      this.provisionInTransaction(input, head, tx),
+    );
     await this.mail.flush();
     return result;
+  }
+  async provisionInTransaction(input: AccountDto, head: Actor, tx: Prisma.TransactionClient) {
+    const data = identity(input);
+    const rows = await this.repository.createPendingAccount(
+      data.role,
+      data.fullName,
+      data.email,
+      data.universityNumber ?? null,
+      data.employeeNumber ?? null,
+      head.id,
+      tx,
+    );
+    if(input.termId) await registerTermAccount(tx,input.termId,rows[0].id,head.id);
+    await this.invitation(tx, rows[0].id, head.id);
+    await this.repository.recordProvision(head.id, rows[0].id, tx);
+    return actor(rows[0]);
   }
   async resend(id: string, head: Actor) {
     await this.repository.transaction(async (tx) => {
@@ -59,5 +69,24 @@ export class AccountsService {
       await this.repository.rename(id, name, head.id, tx);
     });
     return { ok: true };
+  }
+  async removeUnused(id: string, head: Actor) {
+    try {
+      return await this.repository.transaction(async (tx) => {
+        const rows = await this.repository.removeUnused(id, tx);
+        if (!rows.length) throw new NotFoundException("An unused non-head account is required.");
+        await tx.$executeRaw`INSERT INTO labassist_student.audit_events(actor_id,event_key,subject_id) VALUES(${head.id}::uuid,'UNUSED_ACCOUNT_REMOVED',${id}::uuid)`;
+        return { ok: true };
+      });
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        (error.code === "P2003" || error.meta?.code === "23503")
+      )
+        throw new ConflictException(
+          "This account has linked records or history and cannot be deleted.",
+        );
+      throw error;
+    }
   }
 }

@@ -1,0 +1,16 @@
+{
+  "supervisors": [
+    {
+      "primaryId": "6e044423-bf5c-5630-a1ae-fd9c9d608bf0",
+      "employeeNumber": "7013",
+      "sourceNames": [
+        "Dr-Ashraf Armoosh",
+        "Dr. Ashraf Armoush"
+      ],
+      "aliasAccountIds": [
+        "806e3496-8887-5a84-a5b8-20e02241c2cb"
+      ],
+      "scope": "User-confirmed same supervisor; project groups and source metadata remain separate."
+    }
+  ]
+}

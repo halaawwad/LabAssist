@@ -1,0 +1,92 @@
+{
+  "source": "Existing frontend/student/src/lib/lab/catalog.ts definitions; values are component parameters, not manufacturer variants.",
+  "parts": [
+    {
+      "key": "resistor_220",
+      "model": "resistor-220",
+      "name_ar": "مقاومة 220 أوم",
+      "definition": {
+        "id": "resistor-220",
+        "name": "220 ohm Resistor",
+        "category": "Passive & Input",
+        "w": 1,
+        "d": 0.3,
+        "h": 0.4,
+        "color": "#d4a373",
+        "vMax": 0,
+        "draw": 0,
+        "logic": 5,
+        "pins": [
+          {
+            "name": "P1",
+            "kind": "passive",
+            "dir": "io"
+          },
+          {
+            "name": "P2",
+            "kind": "passive",
+            "dir": "io"
+          }
+        ]
+      }
+    },
+    {
+      "key": "resistor_10k",
+      "model": "resistor-10k",
+      "name_ar": "مقاومة 10 كيلو أوم",
+      "definition": {
+        "id": "resistor-10k",
+        "name": "10 kohm Resistor",
+        "category": "Passive & Input",
+        "w": 1,
+        "d": 0.3,
+        "h": 0.4,
+        "color": "#d4a373",
+        "vMax": 0,
+        "draw": 0,
+        "logic": 5,
+        "pins": [
+          {
+            "name": "P1",
+            "kind": "passive",
+            "dir": "io"
+          },
+          {
+            "name": "P2",
+            "kind": "passive",
+            "dir": "io"
+          }
+        ]
+      }
+    },
+    {
+      "key": "resistor_variable",
+      "model": "resistor-variable",
+      "name_ar": "مقاومة بقيمة قابلة للتحديد",
+      "definition": {
+        "id": "resistor-variable",
+        "name": "Resistor (custom value)",
+        "category": "Passive & Input",
+        "w": 1,
+        "d": 0.3,
+        "h": 0.4,
+        "color": "#d4a373",
+        "vMax": 0,
+        "draw": 0,
+        "logic": 5,
+        "pins": [
+          {
+            "name": "P1",
+            "kind": "passive",
+            "dir": "io"
+          },
+          {
+            "name": "P2",
+            "kind": "passive",
+            "dir": "io"
+          }
+        ]
+      }
+    }
+  ]
+}
