@@ -30,7 +30,7 @@ export function MessageTools({
   const [query, setQuery] = useState(""),
     [tab, setTab] = useState("Media"),
     [preview, setPreview] = useState<{ url: string; name: string } | null>(null);
-  const current = chats.find((c) => c.id === active)!;
+  const current = chats.find((c) => c.id === active);
   const recipients = [
     ...chats,
     ...people
@@ -62,7 +62,7 @@ export function MessageTools({
   const starred = chats.flatMap((c) =>
     c.messages.filter((m) => m.starred).map((m) => ({ chat: c, message: m })),
   );
-  const files = current.messages.filter(
+  const files = (current?.messages ?? []).filter(
     (m) => m.attachment && (tab === "Media" ? m.attachment.image : !m.attachment.image),
   );
   return (
@@ -90,7 +90,7 @@ export function MessageTools({
                 ? "Choose a conversation or a person. Forwarding stays in this local session."
                 : mode === "starred"
                   ? "Important messages from all your conversations."
-                  : `Shared in ${current.name}`}
+                  : `Shared in ${current?.name ?? ""}`}
             </DialogDescription>
           </DialogHeader>
           {mode === "forward" && (
@@ -221,7 +221,7 @@ export function MessageTools({
                   </div>
                 ) : (
                   <div className="message-files-list">
-                    {current.messages.flatMap((m) =>
+                    {(current?.messages ?? []).flatMap((m) =>
                       (m.text.match(/https?:\/\/[^\s<>]+/g) || []).map((url, i) => (
                         <a
                           key={`${m.id}-${i}`}
@@ -234,7 +234,7 @@ export function MessageTools({
                         </a>
                       )),
                     )}
-                    {!current.messages.some((m) => /https?:\/\//.test(m.text)) && (
+                    {!(current?.messages ?? []).some((m) => /https?:\/\//.test(m.text)) && (
                       <p className="messages-no-results">No links shared yet.</p>
                     )}
                   </div>

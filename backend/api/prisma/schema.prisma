@@ -143,6 +143,7 @@ model accounts {
   workshop_attendance_notice_state                                            workshop_attendance_notice_state[]
   workshop_availability                                                       workshop_availability[]
   workshop_days                                                               workshop_days[]
+  workshop_handover_items                                                     workshop_handover_items[]
   workshop_handovers                                                          workshop_handovers[]
   workshop_manager_profiles                                                   workshop_manager_profiles?
   workshop_manager_settings                                                   workshop_manager_settings?
@@ -1611,7 +1612,10 @@ model workshop_handover_items {
   returned_damaged   Int                @default(0)
   missing            Int                @default(0)
   note               String             @default("")
+  returned_at        DateTime?          @db.Timestamptz(6)
+  returned_by        String?            @db.Uuid
   workshop_handovers workshop_handovers @relation(fields: [handover_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  accounts           accounts?          @relation(fields: [returned_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@unique([handover_id, name])
 }
@@ -1625,6 +1629,8 @@ model workshop_handovers {
   revision                Int                       @default(0)
   request_key             String?                   @db.Uuid
   request_payload         Json?
+  fixed_kit               Boolean                   @default(false)
+  issued_at               DateTime?                 @db.Timestamptz(6)
   workshop_handover_items workshop_handover_items[]
   accounts                accounts                  @relation(fields: [issued_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
   projects                projects                  @relation(fields: [project_id], references: [id], onDelete: NoAction, onUpdate: NoAction)

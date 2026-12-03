@@ -29,7 +29,9 @@ function policy() {
 test("every production role destination must be explicitly configured", () => {
   const { portalUrl } = policy();
   for (const role of ["student", "supervisor", "workshop", "department"]) {
-    assert.throws(() => portalUrl(role, { DEV: false }), /Configure the portal URL/);
+    const expected = new RegExp(`Configure VITE_${role.toUpperCase()}_URL`);
+    assert.throws(() => portalUrl(role, { DEV: false }), expected);
+    assert.throws(() => portalUrl(role, { DEV: true }), expected);
   }
 });
 

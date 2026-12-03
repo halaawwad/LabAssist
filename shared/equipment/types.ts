@@ -1,0 +1,5 @@
+export type EquipmentStatus = 'NOT_ISSUED' | 'ISSUED' | 'PARTIALLY_RETURNED' | 'FULLY_RETURNED';
+export type EquipmentItem = { name: string; status: 'NOT_ISSUED' | 'NOT_RETURNED' | 'RETURNED'; returnedAt: string | null; returnedBy: string | null };
+export type EquipmentGroup = { id: string; name: string; projectNumber: string | null; termId: string; termName: string; handoverId: string | null; issuedAt: string | null; issuedBy: string | null; legacyRecords: boolean; status: EquipmentStatus; members: { id: string; name: string; status: string }[]; items: EquipmentItem[] };
+export const equipmentNames: Record<string, string> = { Multimeter: 'جهاز قياس متعدد', 'Hot Glue Gun': 'مسدس شمع كهربائي', 'Wire Cutter': 'قاطعة أسلاك' };
+export const equipmentStatuses: Record<string, [string, string]> = { NOT_ISSUED: ['Not Issued', 'لم تُسلّم'], ISSUED: ['Issued', 'تم التسليم'], NOT_RETURNED: ['Not Returned', 'لم تُعد'], RETURNED: ['Returned', 'تمت الإعادة'], PARTIALLY_RETURNED: ['Partially Returned', 'أُعيدت جزئياً'], FULLY_RETURNED: ['Fully Returned', 'أُعيدت بالكامل'] };

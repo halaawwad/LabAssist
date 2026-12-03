@@ -1,4 +1,5 @@
 import { apiMode, logoutWeb } from "../../../../shared/auth/web-session";
+import { useUnreadMessages } from "../../../../shared/auth/useUnreadMessages";
 import { NotificationBell } from "@/components/NotificationsPanel";
 import { LabAssistBrand } from "../../../../shared/web/LabAssistBrand";
 import { useNavigate } from "@tanstack/react-router";
@@ -53,6 +54,7 @@ export function WorkspaceSidebar({
   className?: string;
 }) {
   const navigate = useNavigate();
+  const unreadMessages = useUnreadMessages(import.meta.env);
   return (
     <aside
       className={`glass-panel glass-strong workspace-sidebar fixed inset-y-2.5 left-2.5 z-40 flex w-[220px] shrink-0 flex-col rounded-[18px] px-2.5 py-3 lg:translate-x-0 ${open ? "translate-x-0" : "-translate-x-[110%]"} ${className}`}
@@ -96,6 +98,14 @@ export function WorkspaceSidebar({
           >
             <Icon className="!size-[18px]" strokeWidth={2.2} />
             {label}
+            {label === "Messages" && unreadMessages > 0 && (
+              <span
+                aria-label={`${unreadMessages} unread messages`}
+                className="ml-auto rounded-full bg-[#526443] px-2 text-xs text-white"
+              >
+                {unreadMessages}
+              </span>
+            )}
           </Button>
         ))}
       </nav>

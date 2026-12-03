@@ -31,13 +31,8 @@ export function webClient(env: Environment) {
 }
 export function portalUrl(role: WebRole, env: Environment, path = "login") {
   const configured = env[`VITE_${role.toUpperCase()}_URL`];
-  const base = new URL(
-    typeof configured === "string" && configured ? configured : window.location.origin,
-  );
-  if (!configured) {
-    if (!env.DEV) throw Error("Configure the portal URL");
-    base.port = { student: "8080", supervisor: "5174", workshop: "5175", department: "5176" }[role];
-  }
+  if (typeof configured !== "string" || !configured) throw Error(`Configure VITE_${role.toUpperCase()}_URL`);
+  const base = new URL(configured);
   if (!["http:", "https:"].includes(base.protocol) || base.username || base.password)
     throw Error("Invalid portal URL");
   if (!base.pathname.endsWith("/")) base.pathname += "/";
