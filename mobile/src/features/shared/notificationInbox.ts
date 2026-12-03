@@ -21,3 +21,20 @@ export function useUnreadNotifications(enabled = true) {
   }, [enabled]));
   return count;
 }
+
+export function useUnreadMessages(enabled = true) {
+  const [count, setCount] = useState(0);
+  useFocusEffect(useCallback(() => {
+    let active = true;
+    const load = () => {
+      if (!enabled) { setCount(0); return; }
+      authClient.authorizedRequest<{ unread: number }[]>("/messages")
+        .then(rows => { if (active) setCount(rows.reduce((sum, row) => sum + row.unread, 0)); })
+        .catch(() => { if (active) setCount(0); });
+    };
+    load(); listeners.add(load);
+    const timer = setInterval(load, 10000);
+    return () => { active = false; clearInterval(timer); listeners.delete(load); };
+  }, [enabled]));
+  return count;
+}

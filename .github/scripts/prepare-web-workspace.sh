@@ -17,6 +17,7 @@ cp -a shared/auth "$target/shared/"
 cp -a shared/contracts "$target/shared/"
 cp -a shared/project-work "$target/shared/"
 cp -a shared/attendance "$target/shared/"
+cp -a shared/equipment "$target/shared/"
 
 # The shared map viewer imports the realistic Workshop floor and its assets.
 if [ "$role" != workshop ]; then

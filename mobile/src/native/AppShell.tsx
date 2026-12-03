@@ -3,7 +3,8 @@ import { LabAssistBrand } from "@/components/LabAssistBrand";
 import { SignOutButton } from "@/components/SignOutButton";
 import { AppText, LanguageToggle } from "@/components";
 import { directionStyle, useLanguage } from "@/i18n";
-import { useUnreadNotifications } from "@/features/shared/notificationInbox";
+import { useUnreadMessages, useUnreadNotifications } from "@/features/shared/notificationInbox";
+import { demoMode } from "@/features/auth/client";
 import { colors } from "@/theme";
 import type { ReactNode } from "react";
 import {
@@ -122,10 +123,12 @@ export function TabBar({
   items,
   active,
   onSelect,
+  unreadMessages = 0,
 }: {
   items: NavItem[];
   active: string;
   onSelect: (id: string) => void;
+  unreadMessages?: number;
 }) {
   const { language } = useLanguage();
   const { bottom } = useSafeAreaInsets();
@@ -145,6 +148,7 @@ export function TabBar({
             style={[s.tab, selected && s.tabSelected]}
           >
             <item.icon size={21} color={colors.primary} strokeWidth={selected ? 2.3 : 1.8} />
+            {item.id === "messages" && unreadMessages > 0 && <View style={s.badge}><AppText language="en" style={s.badgeText}>{unreadMessages}</AppText></View>}
             <AppText
               align="center"
               numberOfLines={2}
@@ -164,10 +168,12 @@ export function TabBar({
 export function RoleTabBar({ role, page }: { role: Exclude<NavRole, "department">; page: string }) {
   const tabs = roleTabs[role];
   const active = tabs.some((tab) => tab.id === page) ? page : "more";
+  const unreadMessages = useUnreadMessages(!demoMode && (role === "student" || role === "workshop"));
   return (
     <TabBar
       items={tabs}
       active={active}
+      unreadMessages={unreadMessages}
       onSelect={(id) => {
         if (id === page) return;
         if (router.canDismiss()) router.dismissAll();
@@ -266,6 +272,7 @@ function MoreRow({
 export function MoreMenu({ role, onOpen }: { role: NavRole; onOpen: (id: string) => void }) {
   const { language } = useLanguage();
   const ar = language === "ar";
+  const unreadMessages = useUnreadMessages(!demoMode && (role === "student" || role === "workshop"));
   return (
     <ScrollView contentContainerStyle={s.more} showsVerticalScrollIndicator={false}>
       {moreSections[role].map((section) => (
@@ -281,6 +288,7 @@ export function MoreMenu({ role, onOpen }: { role: NavRole; onOpen: (id: string)
                 label={item[language]}
                 first={index === 0}
                 onPress={() => onOpen(item.id)}
+                trailing={item.id === "messages" && unreadMessages > 0 ? <View style={{ backgroundColor: colors.primary, borderRadius: 12, paddingHorizontal: 7, paddingVertical: 2 }}><AppText language="en" style={s.badgeText}>{unreadMessages}</AppText></View> : undefined}
               />
             ))}
             {section.id === "account" && (

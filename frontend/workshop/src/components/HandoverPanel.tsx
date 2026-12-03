@@ -3,16 +3,21 @@ import { Link } from 'react-router-dom'
 import { useI18n } from '../i18n/i18nContext'
 import { useWorkshop } from '../state/workshopContext'
 import { Panel } from './Panel'
+import { apiMode } from '../../../../shared/auth/web-session'
+import type { EquipmentGroup } from '../../../../shared/equipment/types'
+import { equipmentSummary } from '../../../../shared/equipment/summary'
 
-export function HandoverPanel() {
+export function HandoverPanel({ equipment, error, retry }: { equipment?: EquipmentGroup[] | null; error?: boolean; retry?: () => void }) {
   const { t } = useI18n()
   const { handover } = useWorkshop()
   const checked = handover.filter((record) => record.checked).length
+  const real = apiMode(import.meta.env)
+  const summary = equipment ? equipmentSummary(equipment) : null
 
   const tiles = [
-    { id: 'given', value: handover.length, label: t('handover.given') },
-    { id: 'checked', value: checked, label: t('handover.checked') },
-    { id: 'pending', value: handover.length - checked, label: t('handover.pending') },
+    { id: 'given', value: real ? summary?.issued ?? '—' : handover.length, label: t('handover.given') },
+    { id: 'checked', value: real ? summary?.returned ?? '—' : checked, label: t('handover.checked') },
+    { id: 'pending', value: real ? summary?.pending ?? '—' : handover.length - checked, label: t('handover.pending') },
   ]
 
   return (
@@ -34,6 +39,7 @@ export function HandoverPanel() {
           </Link>
         ))}
       </div>
+      {error && <button type="button" onClick={retry}>Retry</button>}
     </Panel>
   )
 }

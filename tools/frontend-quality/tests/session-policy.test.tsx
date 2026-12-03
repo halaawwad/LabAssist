@@ -119,10 +119,13 @@ it("requires explicit production role destinations and rejects unsafe URLs", () 
     expect(matchesRole({ ...account, role: roleCode[role] }, role)).toBe(true);
     expect(matchesRole(null, role)).toBe(false);
     expect(() => portalUrl(role, { DEV: false })).toThrow();
-    expect(portalUrl(role, { DEV: true })).toContain("/login");
+    expect(() => portalUrl(role, { DEV: true })).toThrow();
     expect(homePath(role)).toBeTruthy();
   }
   expect(() => portalUrl("student", { VITE_STUDENT_URL: "javascript:alert(1)" })).toThrow();
+  const configured = { DEV: true, VITE_STUDENT_URL: "http://127.0.0.1:5302", VITE_WORKSHOP_URL: "http://127.0.0.1:5301" };
+  expect(portalUrl("student", configured)).toBe("http://127.0.0.1:5302/login");
+  expect(portalUrl("workshop", configured)).toBe("http://127.0.0.1:5301/login");
   expect(() =>
     portalUrl("student", { VITE_STUDENT_URL: "https://user:pass@example.edu" }),
   ).toThrow();

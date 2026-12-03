@@ -1,3 +1,5 @@
+import { MyGroupEquipment } from "./MyGroupEquipment";
+import { apiMode } from "../../../../shared/auth/web-session";
 import { useState } from "react";
 import {
   Box,
@@ -71,6 +73,7 @@ export function WorkshopDashboard() {
   );
   return (
     <div className="space-y-3">
+      {apiMode(import.meta.env) && <MyGroupEquipment />}
       <section className="insight-paper insight-inventory" aria-labelledby="workshop-stock-title">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>

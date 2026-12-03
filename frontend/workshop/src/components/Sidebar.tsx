@@ -4,11 +4,13 @@ import { useI18n } from '../i18n/i18nContext'
 import { useDialogs } from '../state/dialogContext'
 import { useWorkshop } from '../state/workshopContext'
 import { LabAssistBrand } from '../../../../shared/web/LabAssistBrand'
+import { useUnreadMessages } from '../../../../shared/auth/useUnreadMessages'
 
 export function Sidebar() {
   const { t, tp } = useI18n()
   const { unreadCount } = useWorkshop()
   const { openDialog } = useDialogs()
+  const unreadMessages = useUnreadMessages(import.meta.env)
 
   const renderItem = (item: NavItem) => {
     const label = t(`nav.${item.id}`)
@@ -37,6 +39,7 @@ export function Sidebar() {
       >
         {icon}
         <span>{label}</span>
+        {item.id === 'messages' && unreadMessages > 0 && <span aria-label={`${unreadMessages} unread messages`} style={{ marginInlineStart: 'auto', borderRadius: 999, background: '#526443', color: 'white', padding: '1px 7px', fontSize: 12 }}>{unreadMessages}</span>}
       </NavLink>
     )
   }
