@@ -182,6 +182,7 @@ export function PresentationEditor() {
       const source = await importPowerPoint(
         Uint8Array.from(atob(file.base64), (c) => c.charCodeAt(0)),
         file.fileName,
+        { template: true },
       );
       updateDeck((d) => applyCompletedTemplate(d, source, item.name));
       setGallery(false);
@@ -255,6 +256,7 @@ export function PresentationEditor() {
             const preview = await importPowerPoint(
               Uint8Array.from(atob(file.base64), (c) => c.charCodeAt(0)),
               file.fileName,
+              { template: true },
             );
             if (active) setTemplatePreviews((old) => ({ ...old, [item.id]: preview }));
           } catch {
@@ -889,6 +891,16 @@ export function PresentationEditor() {
             <Plus size={15} />
             {deck.imported?.template ? "New slide in this style" : "Add slide"}
           </button>
+          {templateLayouts && (
+            <button
+              className="deck-add-slide"
+              disabled={locked || deck.slides.length >= 40}
+              onClick={() => setLayoutPicker(true)}
+            >
+              <LayoutTemplate size={15} />
+              Choose template slide
+            </button>
+          )}
         </aside>
         <main className="deck-editing">
           <div className="deck-canvas-toolbar">
