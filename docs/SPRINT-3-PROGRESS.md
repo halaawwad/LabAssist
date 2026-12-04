@@ -29,3 +29,91 @@ Remaining:
 - Scope-specific static analysis and final CI acceptance evidence.
 - Physical iPhone follow-up, tracked separately from accepted laptop checks.
 - Sprint 3B final report/presentation persistence, exports and acceptance.
+
+## Sprint 3B integration update — 2026-12-03
+
+Original final-report and presentation editors and supervisor review screens are retained. The existing API now provides project-scoped drafts, revision checks, immutable submissions, review feedback, manual ABET checklists, editing windows, version history and restore. Account changes and ambiguous retries are guarded. The supervisor sees submitted content only.
+
+Private large media and the original PowerPoint package use the existing authenticated report-file service in bounded chunks; they are rehydrated for editing/export. Public workspace export refuses private media manifests rather than publishing broken file references. Private files require a separate authorized storage backup/transfer and are never committed to Git.
+
+Verification evidence (disposable PostgreSQL 17 clone, not operational data):
+
+- Reports API: 74 tests passed across four suites on the previous API verification run.
+- Shared report clients: 46 tests passed; 98.82% statements, 93.92% branches, 100% functions, 99.61% lines. These figures cover the shared report runtime, not every legacy editor UI line.
+- Student and mobile type checks and supervisor production build passed.
+- Desktop end-to-end: student web save/reload, teammate Expo Web reading the same draft, mobile save visible on web, original PDF export, confirmed submission, write lock, supervisor revision request, returned student feedback and supervisor reopen passed with zero browser exceptions.
+- Presentation browser acceptance: original draft save/reload, eight-slide editable PowerPoint export, PDF export, confirmed submission and write lock passed with zero browser exceptions. Exported PDFs have valid signatures; the PowerPoint ZIP and every slide XML were validated.
+- The review timestamp regression found during browser acceptance is covered by a new test. Existing calendar UI receives calendar dates; server timestamps remain intact.
+- Earlier report k6 run: 36 simultaneous actors (30 students, five supervisors, one workshop manager), 2,277 checks passed, zero HTTP failures, read p95 82.05 ms. Authenticated report quotas are per verified user; public authentication quotas remain IP-based.
+
+Reproduce shared coverage: `npm run test:sprint3:shared --prefix tools/frontend-quality`. CI runs this same 90% gate. Browser acceptance is `node tools/reports-browser.cjs` from the repository root. It requires explicit `DISPOSABLE_TEST=yes`, a localhost `TEST_DATABASE_URL` ending in `_test`, localhost `API_URL`, `REPORT_PROJECT_ID`, `REPORT_STUDENT_ID`, `REPORT_TEAMMATE_ID`, `REPORT_SUPERVISOR_ID` and `REPORT_TEST_PASSWORD`. Optional `STUDENT_WEB_URL`, `SUPERVISOR_WEB_URL`, `MOBILE_WEB_URL`, `CHROME_PATH` select the running test previews/browser. Credentials are environment-only; artifacts stay in ignored `.local/`. This test writes and submits a draft in the isolated fixture and reopens it afterward; never point it at operational data.
+
+Still open before sprint closure: complete original PowerPoint import/large-media acceptance, remaining native/web UI coverage and full regression/standalone CI verification, static analysis, and backup plus safe deployment of the two new migrations to the operational database. Physical iPhone acceptance remains a separate follow-up. No claim of final sprint closure or GitHub publication is made by these local results.
+
+## CropBot PDF reference layout — 2026-12-04
+
+The supplied CropBot PDF controls cover proportions and report typography; the supplied university Word form remains the requirements authority. Cover title/subtitle/body sizes follow the measured reference (approximately 24.8/17.2/12 PDF points), with a small project mark in the existing gap above author details. Latin text uses the bundled licensed Tinos face, retaining Amiri for Arabic paragraphs. Cover preview scales the complete A4 composition; student IDs remain alongside names. Main report margins, centered chapter headings and 18-point measured paragraph baselines follow the reference style. The Word-required degree statement is retained when specialization is filled.
+
+The shared PDF generator leaves the cover unnumbered, uses Roman front-matter labels, resets at Introduction and computes contents/figure/table destinations through converged physical-page positions. A generated test with 65 subsections exercised multipage contents and continuation folios; actual PDF text extraction verified every page label and figure/table destination. Web/mobile type checks, supervisor build and 48 shared tests passed. The mobile offline report engine was rebuilt with embedded fonts and the same generator. Physical iPhone rendering remains unverified. Original report documents and historical submission contents were not rewritten.
+
+Run `node tools/report-layout.browser.cjs` against a running student Vite preview (optional STUDENT_WEB_URL and CHROME_PATH) to reproduce the PDF layout artifact without login, database writes or AI requests. Output is ignored .local/reports-layout-check.pdf plus its physical-position map.
+
+## Completed ShopMate archive verification — 2026-12-04
+
+The original published final PDF (50 pages) and original PowerPoint (15 slides) are now preserved in PostgreSQL project_source_documents, including exact bytes, fixed source URL, SHA-256, page count and extracted PDF review text. They are fetched from fixed public university URLs by the repeatable development updater; original binary files are not committed to Git. Existing Docker volume/backups contain the originals. Student and supervisor web original-PDF downloads were byte-identical to the university source; archived student PowerPoint loading/export was verified against the original hash. Student/supervisor read-only scopes remain enforced. The original editor screens remain for current projects.
+
+The chosen two-student archived group has 16 synthetic weekly reports across October–January and 87 explicit synthetic weekday attendance records per student. Weekly progress and review notes are demo data, not the authors’ real historical log. Earlier records/submissions were preserved. Historical student attendance now includes enrolled past semesters and displays recorded days without inventing historical absences. Web and mobile-laptop original-PDF and saved advisory-review views passed with zero page exceptions; physical iPhone remains a separate check.
+
+A real, explicitly approved Groq review of selected public ShopMate report extracts completed successfully against the supplied university Word rubric: 17 criteria, suggestions only, no report edits or official mark. Result and provenance are stored in report_check_runs inside Docker. The review uses selected extracts, not complete verification of all 50 pages. Uploaded draft review is now available through explicit in-screen consent; no uploaded private draft was sent during automated verification. Advisory results are excluded from publishable shared-data files and remain in the local database/backup. Other developers can replay originals/history using the updater; external AI review requires separate user consent. No email was sent.
+
+## Weekly tasks and uploaded originals — 2026-12-04
+
+Student Team and Project task lists now select Monday–Sunday weeks, default to the current week and offer next week plus every stored task week. Undated legacy tasks retain their own bucket; a new undated task uses its creation week. Future deadlines place tasks in the corresponding future week. Semester membership, historical tasks and overall project progress remain intact. Ashraf 7013 was checked in the operational database and actual web semester picker: CropBot and Parking System in the current term, ShopMate in the previous term, read-only. No supervisor assignment was changed.
+
+The additive report_imports migration stores immutable PDF/PPTX originals, SHA-256, extracted text and section/slide mappings in PostgreSQL. Uploads use optimistic document revisions and existing report save/submit/history rules. Editor fields and referenced assets are retained. Students can read their draft source; supervisors can only fetch the source referenced by a submitted version. Archived source replacement is forbidden. Reports expose detected university-rubric sections for manual confirmation, and imported presentations retain actual slides. Image-only PDF content requires manual review; no text or experiments are invented. Optional Groq reviews use separate final-report and presentation rubrics, require a user choice in the interface, and never edit source files or award official grades. Private imports and their references must not be exported as public seed data; include PostgreSQL in private database backups.
+
+Isolated PostgreSQL acceptance verified actual PDF and PPTX parsing, byte-identical download, hidden unsubmitted sources, supervisor access after submission and archive write rejection. Operational migration was applied after a private backup and preserved all 40 projects. No operational account password was changed and no mail was sent. Physical iPhone remains deferred.
+
+Final verification for this increment: 91 scoped report API tests passed (98.21% lines, 91.83% branches); 64 shared report/frontend tests passed (99.52% lines, 92.69% branches); 17 project-work integration tests passed. Shared coverage does not represent every native or legacy UI line. Student and mobile type checks, supervisor production build, Prisma validation/generation and API build passed. Desktop browser acceptance verified web PDF upload/reload, weekly task selection and the native laptop upload/original/section controls with zero browser exceptions. Operational Ashraf archive selection and original-source downloads were rechecked after API restart. No private uploaded report was sent to Groq by these tests.
+
+
+## Uploaded PDF editing and evidence-based review — 2026-12-04
+
+The uploaded PDF can be edited from the original final-report screen while the project is writable, its submission window is open, and the report is not submitted. Students select searchable text or place a new text box, apply changes, then save a new PDF draft through the existing authenticated import service with its captured report revision. Changed pages become static images with replacement text and a rebuilt searchable layer; the replaced text is omitted. Unchanged pages are copied. Page reflow, retaining interactive fields/links on changed pages, and arbitrary source-font preservation are not supported. Original uploads and prior report versions remain stored. Import events refresh the workspace revision and source panel before subsequent submission.
+
+The advisory sidebar reports the percentage of applicable criteria with verified evidence, alongside separate counts for improvements, missing items, manual checks and non-applicable criteria. It is not an academic grade. Model quotes are verified against normalized source extracts and linked to source pages. Unverifiable positive findings and unsupported absence claims become manual checks. Summaries derive from validated statuses rather than repeating unsupported model claims. Old cached results can be updated; private extracts require explicit consent. Editing the PDF creates a new report version and does not reuse the earlier version's review.
+
+
+## Original-editor import and restore follow-up — 2026-12-04
+
+Uploaded final PDFs now offer a local conversion preview into the original report editor. The upload flow opens that preview automatically; the student must explicitly confirm before the current draft is replaced. Text, detectable embedded figures and tabular rows become editable original-editor blocks. The university cover and automatic indexes replace source cover/index pages. Source-page provenance and conversion warnings remain stored, and the original PDF remains available through prior report versions. Conversion is heuristic: reading order, formulas, vector drawings, table cells and scanned pages require review. CropBot's 69-page reference produced 29 image blocks and four detected tables; seven index pages were intentionally replaced by generated indexes. The complete structured result passed the database's draft and submission content validators in a read-only transaction.
+
+Restore now refreshes the source preview as well as the editable workspace, clears the obsolete generated-PDF preview, and displays a prominent confirmation naming the selected version. Backend immutable-history behavior remains unchanged.
+
+Final-report AI review is opened separately from the original editing screen. Its findings use a reading list rather than a card matrix; detected-source accordions are not displayed above the editor. Native report reviews use the saved editor text rather than stale original PDF extracts. Original-editor saves retain conversion metadata. Presentation AI panels have been removed from student web/native editors; existing stored review records and server endpoints remain compatible.
+
+New uploaded PowerPoints load into the original slide canvas without depending on archived-source metadata. Saved imported objects take precedence over reparsing the untouched original, so edits survive reload. Concurrent web editor/upload-panel initialization now shares one scoped presentation store, preventing a second unloaded store from making an editable presentation appear locked. Actual 15-slide ShopMate input was edited, saved and reloaded through isolated browser transport; operational presentation data was unchanged by this verification. Unsupported PowerPoint preview features remain covered by the importer compatibility warning; the original package is retained for PowerPoint export.
+
+
+### Completed presentation design library and upload status
+- The existing web/mobile design libraries discover completed-project presentation designs from PostgreSQL source documents and approved imported submissions. ShopMate is available without a local seed copy.
+- The API generates a new blank OOXML package from geometry, colours and typography. It excludes source text, pictures, notes, metadata, links and embedded files. It does not expose the original source file through the library.
+- Applying a design keeps current project writing/photos and uses the normal draft/history/export workflow. Complex graphics and image-based design elements are not copied.
+- Legacy .ppt is rejected before upload with Save As .pptx guidance. Existing file labels say Previously saved file, so failed or oversized uploads cannot masquerade as a new successful save.
+- Replacement PowerPoint uploads invalidate the prior imported canvas package, preserving earlier versions while loading the new file.
+
+
+### Upload capacity, author consent and completed-project data
+- Forward migration 20261204235000 raises imported PDF/PPTX size to 100,000,000 bytes and adds per-project design-sharing consent. Existing immutable uploads remain untouched. Current demo completed teams have explicit seeded consent; all other projects default to no sharing, with student-controlled revocation.
+- Shared student templates appear as preview cards within the existing design grid. The catalogue requires completion, an eligible source and author consent. Only generated design geometry/typography is exposed.
+- Attachment traffic has a separate authenticated account quota (360/minute), draft workspaces 180/minute, source reads a distinct bucket, imports 10/minute; auth/IP abuse limits remain unchanged. Automatic PDF conversion skips already-converted content and does not fetch AI reviews while importing.
+- Existing student dashboard components now read the current account's project, members, task progress, issues and dates. ShopMate shows Completed/100%, not the static CropBot demo.
+- Shared development update 20261204235500 adds 96 explicitly synthetic DONE tasks across 16 historical weeks, preserving the three existing tasks (99 total). Archived selectors list historical task weeks only. Trigger guards are restored within the updater transaction.
+- Actual local CroBot_final.pptx (50,362,179 bytes, 17 slides) passed server inspection and browser upload/import with transport writes intercepted. CropBot PDF conversion passed without 429 with file/draft writes intercepted; the operational draft was not overwritten by the test.
+
+
+### Stationery margins and original presentation templates
+- PDF body flow reserves 175pt at the top and 84pt at the bottom on every A4 page, including automatic paragraph continuations. A 23-page rendered fixture passed text-boundary checks and visual review; the university header/footer artwork and cover composition are preserved.
+- Shared presentation templates now retain source slide/master/layout/theme OOXML instead of reconstructing a subset of geometry. Text and photos are removed; notes, personal metadata, hyperlinks, charts and embedded files are excluded. Grouping, transforms, styles, fonts and solid/vector design elements stay in their original parts. Some advanced PowerPoint features still have simplified browser previews; downloaded PowerPoint retains the cleaned original design parts.
+- All template layouts are available; the web picker adds any original layout, and New slide in this style clones the current layout with blank writing/photo content. Mobile adds a matching blank slide through the same shared helper. Existing writing is retained when applying the template.
+- Student Bun and supervisor npm lockfiles include shared PDF dependencies so a fresh collaborator/CI checkout can build independently.
