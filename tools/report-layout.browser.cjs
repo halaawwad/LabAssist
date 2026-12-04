@@ -10,7 +10,9 @@ const { chromium } = require("../node_modules/playwright"),
     const errors = [];
     p.on("pageerror", (e) => errors.push(e.message));
     await p.goto((process.env.STUDENT_WEB_URL || "http://127.0.0.1:8080") + "/login");
-    const result = await p.evaluate(async () => {
+    const pdfModule =
+      "/@fs/" + require("node:path").resolve("shared/reports/pdf-edit.ts").replaceAll("\\", "/");
+    const result = await p.evaluate(async (pdfModule) => {
       const { buildReportPdf } = await import("/src/lib/reportPdf.tsx");
       const projectMark = () => ({ kind: "agriculture", version: 1 });
       const meta = {
@@ -89,11 +91,23 @@ const { chromium } = require("../node_modules/playwright"),
         },
       ];
       const v = await buildReportPdf(meta, sections);
+      const pdfBytes = new Uint8Array(await v.blob.arrayBuffer());
+      const { openPdf, pageText } = await import(/* @vite-ignore */ pdfModule);
+      const doc = await openPdf(pdfBytes);
+      try {
+        for (let n = 2; n <= doc.numPages; n++) {
+          const boxes = (await pageText(doc, n)).filter((b) => b.y < 775);
+          if (boxes.some((b) => b.y < 170 || b.y + b.height > 767))
+            throw Error("Header/footer overlap on page " + n);
+        }
+      } finally {
+        await doc.dispose();
+      }
       return {
-        bytes: Array.from(new Uint8Array(await v.blob.arrayBuffer())),
+        bytes: Array.from(pdfBytes),
         positions: v.positions,
       };
-    });
+    }, pdfModule);
     fs.writeFileSync(".local/reports-layout-check.pdf", Buffer.from(result.bytes));
     fs.writeFileSync(".local/reports-layout-check.json", JSON.stringify(result.positions));
     console.log("PDF generated. Physical section positions:", result.positions);

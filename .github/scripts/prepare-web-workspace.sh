@@ -30,6 +30,14 @@ if [ "$role" != student ]; then
   cp frontend/student/src/lib/departmentUrl.ts "$target/frontend/student/src/lib/"
 fi
 
+# Supervisor views and downloads reuse the original student PDF and slide engines.
+if [ "$role" = supervisor ]; then
+  mkdir -p "$target/frontend/student/src/components" "$target/frontend/student/src/lib" "$target/frontend/student/src/assets"
+  cp -a frontend/student/src/lib/. "$target/frontend/student/src/lib/"
+  cp frontend/student/src/components/PresentationCanvas.tsx "$target/frontend/student/src/components/"
+  cp frontend/student/src/assets/report-page-background.jpg "$target/frontend/student/src/assets/"
+fi
+
 # Shared React modules use the same locked React/lucide installation as the app.
 # The link can be created before the install and remains valid after npm ci.
 ln -s "$app/node_modules" "$target/node_modules"
