@@ -1,0 +1,3 @@
+import { defineConfig } from 'vitest/config'
+import path from 'node:path'
+export default defineConfig({ root: path.resolve(import.meta.dirname, '../..'), resolve: { alias: { react: path.resolve(import.meta.dirname, 'node_modules/react'), 'react-dom': path.resolve(import.meta.dirname, 'node_modules/react-dom') } }, test: { environment: 'jsdom', env: { TZ: 'UTC' }, include: ['tools/frontend-quality/sprint5-web-tests/**/*.test.tsx'], coverage: { provider: 'v8', thresholds: { statements: 80, branches: 70, functions: 80, lines: 80 }, reporter: ['text', 'json-summary', 'lcov'], reportsDirectory: 'tools/frontend-quality/coverage/sprint5-web', include: ['shared/meetings/**/*.{ts,tsx}', 'frontend/department/src/components/LiveDepartmentMessages.tsx'] } } })

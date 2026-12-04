@@ -1,5 +1,6 @@
 import { apiMode, webClient } from "../../../../shared/auth/web-session";
 import { useStudentSettings } from "@/lib/studentSettings";
+import { LiveMessagesPage } from "@/components/LiveMessagesPage";
 import { ConversationDetails } from "@/components/ConversationDetails";
 import { MessageTools } from "@/components/MessageTools";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
@@ -51,6 +52,14 @@ export const Route = createFileRoute("/messages")({
   component: MessagesPage,
 });
 function MessagesPage() {
+  const search = Route.useSearch();
+  return apiMode(import.meta.env) ? (
+    <LiveMessagesPage initialConversation={search.chat ?? ""} />
+  ) : (
+    <DemoMessagesPage />
+  );
+}
+function DemoMessagesPage() {
   const routeSearch = Route.useSearch();
   const { settings } = useStudentSettings();
   const navigate = useNavigate(),

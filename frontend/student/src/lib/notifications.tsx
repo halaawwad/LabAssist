@@ -1,6 +1,10 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { apiMode, webClient } from "../../../../shared/auth/web-session";
 import type { AttendanceNotice } from "../../../../shared/contracts/workshop-attendance";
+import {
+  isMeetingNotification,
+  meetingNotificationTitle,
+} from "../../../../shared/meetings/notifications";
 import { useMessages } from "@/lib/messages";
 import { thisWeek, useReports } from "@/lib/reports";
 import { usePartRequests } from "@/lib/partRequests";
@@ -58,8 +62,10 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   const [tableNotices, setTableNotices] = useState<
     {
       id: string;
+      kind?: string;
       body: string | null;
       category: string | null;
+      data?: Record<string, unknown>;
       title?: string | null;
       priority?: "URGENT" | "IMPORTANT" | "NORMAL" | null;
       createdAt: string;
@@ -102,7 +108,8 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
             (item) =>
               item.category === "table" ||
               item.category === "announcement" ||
-              item.category === "equipment",
+              item.category === "equipment" ||
+              isMeetingNotification(item.kind),
           );
           setTableNotices(notices);
           setRead((previous) => [
@@ -111,9 +118,15 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
                 (id) =>
                   !id.startsWith("table-") &&
                   !id.startsWith("announcement-") &&
-                  !id.startsWith("equipment-"),
+                  !id.startsWith("equipment-") &&
+                  !id.startsWith("meetingevent-"),
               ),
-              ...notices.filter((item) => item.readAt).map((item) => `${item.category}-${item.id}`),
+              ...notices
+                .filter((item) => item.readAt)
+                .map(
+                  (item) =>
+                    `${isMeetingNotification(item.kind) ? "meetingevent" : item.category}-${item.id}`,
+                ),
             ]),
           ]);
         }
@@ -124,7 +137,19 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     };
   }, [open, messageRevision]);
   const items: WorkspaceNotification[] = [];
-  for (const notice of tableNotices)
+  for (const notice of tableNotices.filter((item) => isMeetingNotification(item.kind)))
+    items.push({
+      id: `meetingevent-${notice.id}`,
+      category: "Meetings",
+      title: isMeetingNotification(notice.kind)
+        ? meetingNotificationTitle(notice.kind, "both", notice.data)
+        : "Meeting",
+      description: notice.body || "Open Meetings for details.",
+      caption: notice.createdAt.slice(0, 10),
+      target: "meetings",
+      createdAt: notice.createdAt,
+    });
+  for (const notice of tableNotices.filter((item) => !isMeetingNotification(item.kind)))
     items.push({
       id: `${notice.category}-${notice.id}`,
       category: "Workshop",
@@ -271,7 +296,8 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
           } else if (
             (id.startsWith("table-") ||
               id.startsWith("announcement-") ||
-              id.startsWith("equipment-")) &&
+              id.startsWith("equipment-") ||
+              id.startsWith("meetingevent-")) &&
             apiMode(import.meta.env)
           )
             void webClient(import.meta.env)

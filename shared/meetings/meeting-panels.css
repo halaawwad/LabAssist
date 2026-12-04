@@ -1,0 +1,77 @@
+/* Sprint 5 additions to the original meeting dialogs. The palette follows the original student meeting pages. */
+.lab-mt-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border: 1px solid #dfe5d7; border-radius: 12px; background: #fff; color: #5e6f4f; font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: none; }
+.lab-mt-btn:hover:not(:disabled) { border-color: #a7b491; }
+.lab-mt-btn:disabled { opacity: .5; cursor: default; }
+.lab-mt-btn.primary { background: #4f6a3c; border-color: #4f6a3c; color: #fff; }
+.lab-mt-btn.danger { color: #ae5f4b; border-color: #efd2c8; background: #fff8f5; }
+.lab-mt-link { display: inline-flex; align-items: center; gap: 3px; border: 0; background: none; padding: 0; font-size: 11px; color: #6b7f57; cursor: pointer; }
+.lab-mt-link.danger { color: #ae5f4b; }
+.lab-meeting-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.lab-meeting-badges .meeting-sample { display: inline-flex; align-items: center; gap: 4px; }
+.lab-state-pending { background: #f8efdd; color: #a48751; }
+.lab-state-confirmed { background: #e5eef7; color: #5d81a4; }
+.lab-state-completed { background: #e8efdc; color: #63784d; }
+.lab-state-cancelled { background: #f8e7e1; color: #ae7666; }
+.lab-meeting-alert { padding: 10px 12px; border-radius: 12px; background: #f8e7e1; color: #9e5f4e; font-size: 12px; }
+.lab-meeting-hint { font-size: 11px; color: #8e9784; }
+.lab-meeting-progress { height: 6px; border-radius: 3px; background: #e8eee4; margin: 0 0 10px; overflow: hidden; }
+.lab-meeting-progress i { display: block; height: 100%; background: #6f8a58; border-radius: 3px; }
+.meeting-participants.lab-meeting-responses span.lab-response-accepted { background: #e3eed8; color: #567045; }
+.meeting-participants.lab-meeting-responses span.lab-response-declined { background: #f8e7e1; color: #ae7666; }
+.meeting-participants.lab-meeting-responses span.lab-response-change_requested { background: #f8efdd; color: #a48751; }
+.lab-meeting-apologies { margin: 10px 0 6px; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 12px; color: #6f7766; }
+.lab-meeting-notes article { padding: 10px 12px; border-radius: 12px; background: #fff; border: 1px solid #eceee6; margin-top: 8px; }
+.lab-meeting-notes article header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; }
+.lab-meeting-notes article p { margin: 6px 0 0; font-size: 12px; line-height: 1.7; white-space: pre-wrap; }
+.lab-note-visibility { padding: 2px 8px; border-radius: 999px; font-size: 10px; }
+.lab-note-visibility.private { background: #eee7f7; color: #8c74aa; }
+.lab-note-visibility.public { background: #e6eef9; color: #6b88ac; }
+.lab-meeting-actions { display: inline-flex; flex-wrap: wrap; gap: 8px; margin-inline-start: auto; }
+section > .lab-meeting-actions { margin: 0; }
+.lab-meeting-note-row { display: flex; gap: 8px; align-items: center; }
+.lab-meeting-note-row select { flex: 1; min-width: 0; border: 1px solid #dfe5d7; border-radius: 12px; padding: 8px 10px; background: #fff; font-size: 12px; font-weight: 400; }
+.lab-meeting-history { font-size: 12px; color: #7e8a71; }
+.lab-meeting-history summary { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.lab-meeting-history ul { margin: 8px 0 0; padding-inline-start: 18px; display: grid; gap: 3px; }
+.lab-meeting-times { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 8px; }
+.lab-meeting-change { padding: 14px; border-radius: 16px; background: #f8efdd66; border: 1px solid #efe3c7; }
+.lab-meeting-form .meeting-form-pair.lab-meeting-pair { grid-template-columns: 1fr 1.25fr; }
+.lab-meeting-time-row { display: flex; align-items: center; gap: 6px; }
+.lab-meeting-time-row span { color: #9aa48f; }
+.lab-meeting-form .meeting-type-picker button svg { flex-shrink: 0; }
+.lab-meeting-form label small { font-weight: 400; color: #8e9784; }
+.lab-meeting-form label small a { text-decoration: underline; }
+.lab-meeting-form [aria-invalid=true] { border-color: #d79a87; }
+
+/* Portable copy of the original meeting dialog rules, for portals without the student stylesheet. */
+.lab-meeting-portable .meeting-form, .lab-meeting-portable .meeting-detail { display: grid; gap: 17px; color: #33402b; }
+.lab-meeting-portable .meeting-form label, .lab-meeting-portable .meeting-detail > label { display: grid; gap: 7px; font-size: 12px; font-weight: 600; min-width: 0; color: #687959; }
+.lab-meeting-portable .meeting-form input, .lab-meeting-portable .meeting-form select, .lab-meeting-portable .meeting-form textarea, .lab-meeting-portable .meeting-detail textarea { width: 100%; min-width: 0; border: 1px solid #dfe5d7; border-radius: 12px; padding: 11px; background: #fff; font: inherit; font-size: 13px; font-weight: 400; }
+.lab-meeting-portable .meeting-form textarea, .lab-meeting-portable .meeting-detail textarea { min-height: 95px; resize: vertical; }
+.lab-meeting-portable .meeting-form-pair { display: grid; grid-template-columns: 1fr 140px; gap: 12px; }
+.lab-meeting-portable .meeting-form-pair > label:first-child { padding: 12px; background: #eaf0f88c; border-radius: 15px; color: #6c82a2; }
+.lab-meeting-portable .meeting-form-pair > label:last-child { padding: 12px; background: #f7eedf8c; border-radius: 15px; color: #a28856; }
+.lab-meeting-portable .meeting-form footer, .lab-meeting-portable .meeting-detail > footer { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.lab-meeting-portable [role=alert] { color: #b46e56; font-size: 12px; flex-basis: 100%; margin: 0; }
+.lab-meeting-portable .meeting-detail-meta { display: grid; gap: 12px; font-size: 13px; padding: 16px; border-radius: 17px; background: linear-gradient(115deg, #eef3fb, #fffaf0); }
+.lab-meeting-portable .meeting-detail-meta p { display: flex; align-items: center; gap: 9px; margin: 0; }
+.lab-meeting-portable .meeting-detail-meta p:nth-child(1) { color: #748cb0; }
+.lab-meeting-portable .meeting-detail-meta p:nth-child(2) { color: #9a7bb2; }
+.lab-meeting-portable .meeting-detail-meta p:nth-child(3) { color: #b08c53; }
+.lab-meeting-portable .meeting-detail h3 { font-size: 13px; font-weight: 700; margin: 0 0 9px; }
+.lab-meeting-portable .meeting-detail > section { border: 1px solid #e7e8df; border-radius: 16px; padding: 14px; background: #fff9; }
+.lab-meeting-portable .meeting-detail > section > p { font-size: 13px; line-height: 1.8; white-space: pre-wrap; margin: 0; }
+.lab-meeting-portable .meeting-detail > label { padding: 14px; border-radius: 17px; background: #eee9f66b; color: #8a74a0; }
+.lab-meeting-portable .meeting-detail small { font-size: 10px; color: #8e9784; font-weight: 400; }
+.lab-meeting-portable .meeting-participants { display: flex; flex-wrap: wrap; gap: 6px; }
+.lab-meeting-portable .meeting-participants span { padding: 6px 10px; border-radius: 999px; background: #eef2e8; font-size: 11px; color: #697c55; }
+.lab-meeting-portable .meeting-join { display: flex; width: max-content; align-items: center; gap: 8px; background: #e8f0f7; padding: 10px 14px; border-radius: 12px; color: #5e82a0; font-size: 12px; text-decoration: none; }
+.lab-meeting-portable .meeting-state, .lab-meeting-portable .meeting-sample, .lab-meeting-portable .meeting-kind { display: inline-flex; width: max-content; border-radius: 999px; padding: 4px 8px; font-size: 10px; }
+.lab-meeting-portable .meeting-kind { background: #edf1e4; color: #7b8b5e; }
+.lab-meeting-portable .meeting-sample { background: #f5f0e5; color: #9c8c69; }
+.lab-meeting-portable .meeting-type-picker { display: flex; gap: 8px; flex-wrap: wrap; border: 0; padding: 0; margin: 0; }
+.lab-meeting-portable .meeting-type-picker legend { font-size: 12px; font-weight: 600; margin-bottom: 9px; color: #687959; }
+.lab-meeting-portable .meeting-type-picker button { display: flex; align-items: center; gap: 7px; padding: 11px 14px; border: 1px solid #e2e7db; border-radius: 13px; font-size: 12px; background: #fff; color: #7e8975; cursor: pointer; }
+.lab-meeting-portable .meeting-type-picker button[aria-pressed=true] { background: #e7eedd; border-color: #aabc94; color: #6a8051; }
+.lab-meeting-portable .meeting-form-attendees { font-size: 12px; padding: 12px; background: #f0f3e9; border-radius: 12px; color: #6f805d; margin: 0; }
+@media (max-width: 480px) { .lab-meeting-portable .meeting-form-pair, .lab-meeting-form .meeting-form-pair.lab-meeting-pair, .lab-meeting-times { grid-template-columns: 1fr; } }

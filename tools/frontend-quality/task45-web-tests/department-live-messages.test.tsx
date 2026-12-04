@@ -1,0 +1,31 @@
+﻿import React from 'react';
+import { afterEach, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+const state = vi.hoisted(() => ({ request: vi.fn() }));
+vi.mock('lucide-react', () => Object.fromEntries('ArrowLeft Bell BellOff Check CheckCheck Copy FileText Forward Info LogOut MessageCircle MessageSquarePlus Mic MoreHorizontal Paperclip Pencil Pin Reply Search Send Smile Square Star Trash2 UserMinus UserPlus Users X'.split(' ').map(x => [x, () => null])));
+vi.mock('../../../shared/auth/web-session', () => ({ webClient: () => client }));
+vi.mock('../../../shared/messaging/realtime', () => ({ MessagingRealtime: class { start() {} stop() {} subscribe() {} unsubscribe() {} typing() {} } }));
+const client = { authorizedRequest: state.request, getAccessToken: async () => 'token', getCurrentAccount: async () => ({ id: 'me' }) };
+import { LiveDepartmentMessages } from '../../../frontend/department/src/components/LiveDepartmentMessages';
+afterEach(() => { cleanup(); state.request.mockReset(); });
+it('renders department conversation cards and sends using the real messaging hook', async () => {
+  state.request.mockImplementation(async (path:string) => path === '/communication/conversations' ? [{id:'chat',kind:'DIRECT',name:'',peerName:'Noor',peerRole:'WORKSHOP_MANAGER',unread:1,lastMessage:'Reminder'}] : path === '/communication/direct/chat/messages' ? [{id:'m',senderId:'peer',body:'Reminder',createdAt:'2026-01-01',sequence:'1',reactions:[],attachments:[],readByAccountIds:[]}] : path.endsWith('/files') || path.endsWith('/pins') ? [] : {id:'request'});
+  render(<LiveDepartmentMessages/>);
+  fireEvent.click(await screen.findByRole('button', {name:/Noor/}));
+  await screen.findByText('Reminder', {selector:'p'});
+  fireEvent.change(screen.getByLabelText('Message'), {target:{value:'Thank you'}});
+  fireEvent.click(screen.getByRole('button', {name:'Send message'}));
+  await waitFor(() => expect(state.request).toHaveBeenCalledWith('/communication/direct/chat/messages','POST',{requestId:'request',body:'Thank you'}));
+});
+it('keeps original search and starred conversation controls', async () => {
+  state.request.mockImplementation(async (path:string) => path === '/communication/conversations' ? [{id:'chat',kind:'DIRECT',name:'',peerName:'Noor',peerRole:'WORKSHOP_MANAGER',unread:0,lastMessage:'Reminder'}] : path === '/communication/direct/chat/messages' ? [] : path.endsWith('/files') || path.endsWith('/pins') ? [] : {id:'request'});
+  render(<LiveDepartmentMessages/>);
+  fireEvent.click(await screen.findByRole('button', {name:/Noor/}));
+  expect(screen.queryByLabelText('Search message text')).toBeNull();
+  fireEvent.click(screen.getByRole('button',{name:'Search messages'}));
+  expect(screen.getByLabelText('Search message text')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button',{name:'Conversation info'}));
+  fireEvent.click(screen.getByRole('button',{name:'Star conversation'}));
+  fireEvent.click(screen.getByRole('button',{name:/^Starred/}));
+  expect(screen.getAllByText('Noor').length).toBeGreaterThan(0);
+});

@@ -1,3 +1,4 @@
+import { useMeetingAttention } from "../../../../shared/auth/useMeetingAttention";
 import { apiMode, logoutWeb } from "../../../../shared/auth/web-session";
 import { useUnreadMessages } from "../../../../shared/auth/useUnreadMessages";
 import { NotificationBell } from "@/components/NotificationsPanel";
@@ -55,6 +56,7 @@ export function WorkspaceSidebar({
 }) {
   const navigate = useNavigate();
   const unreadMessages = useUnreadMessages(import.meta.env);
+  const meetingAttention = useMeetingAttention(import.meta.env, "student");
   return (
     <aside
       className={`glass-panel glass-strong workspace-sidebar fixed inset-y-2.5 left-2.5 z-40 flex w-[220px] shrink-0 flex-col rounded-[18px] px-2.5 py-3 lg:translate-x-0 ${open ? "translate-x-0" : "-translate-x-[110%]"} ${className}`}
@@ -98,6 +100,14 @@ export function WorkspaceSidebar({
           >
             <Icon className="!size-[18px]" strokeWidth={2.2} />
             {label}
+            {label === "Meetings" && meetingAttention > 0 && (
+              <span
+                aria-label={`${meetingAttention} meetings need attention`}
+                className="ml-auto rounded-full bg-[#526443] px-2 text-xs text-white"
+              >
+                {meetingAttention}
+              </span>
+            )}
             {label === "Messages" && unreadMessages > 0 && (
               <span
                 aria-label={`${unreadMessages} unread messages`}

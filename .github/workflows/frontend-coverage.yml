@@ -10,6 +10,10 @@ on:
         "shared/equipment/**",
         "shared/reports/**",
         "shared/communication/**",
+        "shared/messaging/**",
+        "shared/meetings/**",
+        "shared/contracts/**",
+        "shared/ui/**",
         "shared/web/WorkshopMapViewer.tsx",
         "shared/web/workshop-map-viewer.css",
         "shared/web/AccessLogin.tsx",
@@ -27,6 +31,10 @@ on:
         "shared/equipment/**",
         "shared/reports/**",
         "shared/communication/**",
+        "shared/messaging/**",
+        "shared/meetings/**",
+        "shared/contracts/**",
+        "shared/ui/**",
         "shared/web/WorkshopMapViewer.tsx",
         "shared/web/workshop-map-viewer.css",
         "shared/web/AccessLogin.tsx",
@@ -104,6 +112,11 @@ jobs:
         run: |
           npx vitest run --config vitest.task45-web.config.ts --coverage
           npx vitest run --config vitest.task45-native.config.ts --coverage
+      - name: Sprint 5 Web and Mobile coverage gates
+        working-directory: tools/frontend-quality
+        run: |
+          npx vitest run --config vitest.sprint5-web.config.ts --coverage
+          npx vitest run --config vitest.sprint5-native.config.ts --coverage
       - name: Normalize source paths for Sonar
         run: node tools/frontend-quality/normalize-coverage.cjs
       - name: Check account-flow coverage and nonempty role reports

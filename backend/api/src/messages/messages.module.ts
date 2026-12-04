@@ -32,19 +32,26 @@ export class MessagesService {
   list(actor: Actor) {
     this.role(actor);
     return this.db.$queryRaw`SELECT c.id,peer.id AS "peerId",peer.full_name AS "peerName",peer.role AS "peerRole",
-      (SELECT body FROM labassist_student.chat_messages x WHERE x.conversation_id=c.id ORDER BY x.sequence DESC LIMIT 1) AS "lastMessage",
-      (SELECT count(*)::int FROM labassist_student.chat_messages x WHERE x.conversation_id=c.id AND x.sender_id<>${actor.id}::uuid AND x.sequence>m.last_read_sequence) AS unread
+      (SELECT CASE WHEN d.message_id IS NOT NULL THEN 'Message deleted' ELSE COALESCE(e.body,x.body) END FROM labassist_student.chat_messages x
+        LEFT JOIN labassist_student.chat_message_deletions d ON d.message_id=x.id
+        LEFT JOIN LATERAL (SELECT body FROM labassist_student.chat_message_edits WHERE message_id=x.id ORDER BY created_at DESC,id DESC LIMIT 1) e ON true
+        WHERE x.conversation_id=c.id AND NOT EXISTS(SELECT 1 FROM labassist_student.chat_message_hidden h WHERE h.message_id=x.id AND h.account_id=${actor.id}::uuid) ORDER BY x.sequence DESC LIMIT 1) AS "lastMessage",
+      (SELECT count(*)::int FROM labassist_student.chat_messages x WHERE x.conversation_id=c.id AND x.sender_id<>${actor.id}::uuid AND x.sequence>m.last_read_sequence AND NOT EXISTS(SELECT 1 FROM labassist_student.chat_message_hidden h WHERE h.message_id=x.id AND h.account_id=${actor.id}::uuid) AND NOT EXISTS(SELECT 1 FROM labassist_student.chat_message_deletions d WHERE d.message_id=x.id)) AS unread
       FROM labassist_student.conversations c JOIN labassist_student.conversation_members m ON m.conversation_id=c.id AND m.account_id=${actor.id}::uuid AND m.active
       JOIN labassist_student.accounts peer ON peer.id=CASE WHEN c.peer_low=${actor.id}::uuid THEN c.peer_high ELSE c.peer_low END
-      WHERE c.kind='DIRECT' AND labassist_student.conversation_access(${actor.id}::uuid,c.id)
+      WHERE c.kind='DIRECT' AND labassist_student.communication_active_member(${actor.id}::uuid,c.id)
       ORDER BY (SELECT max(x.sequence) FROM labassist_student.chat_messages x WHERE x.conversation_id=c.id) DESC NULLS LAST,c.created_at DESC`;
   }
   async read(actor: Actor, id: string) {
     this.role(actor);
     return this.db.$transaction(async tx => {
-      const allowed = await tx.$queryRaw<{ ok: boolean }[]>`SELECT labassist_student.conversation_access(${actor.id}::uuid,${id}::uuid) AS ok`;
+      const allowed = await tx.$queryRaw<{ ok: boolean }[]>`SELECT labassist_student.communication_active_member(${actor.id}::uuid,${id}::uuid) AND EXISTS(SELECT 1 FROM labassist_student.conversations WHERE id=${id}::uuid AND kind='DIRECT') AS ok`;
       if (!allowed[0]?.ok) throw new NotFoundException("Conversation not found.");
-      const messages = await tx.$queryRaw`SELECT id,sender_id AS "senderId",(sender_id=${actor.id}::uuid) AS mine,body,created_at AS "createdAt" FROM labassist_student.chat_messages WHERE conversation_id=${id}::uuid ORDER BY sequence`;
+      const messages = await tx.$queryRaw`SELECT m.id,m.sender_id AS "senderId",(m.sender_id=${actor.id}::uuid) AS mine,CASE WHEN d.message_id IS NOT NULL THEN NULL ELSE COALESCE(e.body,m.body) END AS body,(d.message_id IS NOT NULL) AS "deletedForEveryone",(e.id IS NOT NULL) AS edited,(m.forward_from IS NOT NULL) AS forwarded,
+        CASE WHEN d.message_id IS NULL THEN COALESCE((SELECT json_agg(json_build_object('fileId',f.file_id,'name',f.original_name,'mimeType',f.mime_type)) FROM labassist_student.chat_message_files f WHERE f.message_id=m.id),'[]'::json) ELSE '[]'::json END AS attachments,m.created_at AS "createdAt" FROM labassist_student.chat_messages m
+        LEFT JOIN labassist_student.chat_message_deletions d ON d.message_id=m.id
+        LEFT JOIN LATERAL (SELECT id,body FROM labassist_student.chat_message_edits WHERE message_id=m.id ORDER BY created_at DESC,id DESC LIMIT 1) e ON true
+        WHERE m.conversation_id=${id}::uuid AND NOT EXISTS(SELECT 1 FROM labassist_student.chat_message_hidden h WHERE h.message_id=m.id AND h.account_id=${actor.id}::uuid) ORDER BY m.sequence`;
       await tx.$executeRaw`UPDATE labassist_student.conversation_members SET last_read_sequence=GREATEST(last_read_sequence,COALESCE((SELECT max(sequence) FROM labassist_student.chat_messages WHERE conversation_id=${id}::uuid),0)) WHERE conversation_id=${id}::uuid AND account_id=${actor.id}::uuid AND active`;
       await tx.$executeRaw`UPDATE labassist_student.notification_inbox i SET read_at=COALESCE(i.read_at,clock_timestamp()) FROM labassist_student.notification_events e JOIN labassist_student.chat_messages m ON m.id=e.message_id WHERE i.event_id=e.id AND i.recipient_id=${actor.id}::uuid AND m.conversation_id=${id}::uuid`;
       return messages;

@@ -1,0 +1,52 @@
+import { PrismaClient } from '@prisma/client';
+import { randomUUID } from 'node:crypto';
+import { AdvancedMessagesService } from '../../src/communication/advanced-messages.module';
+import { CommunicationDirectoryService } from '../../src/communication/communication-directory.module';
+import { StaffMessagesService } from '../../src/communication/staff-messages.controller';
+import { Database } from '../../src/database/database.service';
+import { Actor } from '../../src/common/security/identity';
+import { attendanceFixture } from './attendance-fixture';
+
+describe('advanced message authorization and visibility',()=>{
+ const db=new PrismaClient(), cast=db as unknown as Database, advanced=new AdvancedMessagesService(cast), messages=new CommunicationDirectoryService(cast);
+ const actor=(id:string)=>({id} as Actor); afterAll(async()=>db.$disconnect());
+ it('replies, forwards, edits, reacts, pins, hides and deletes without leaking',async()=>{
+  const f=await db.$transaction(tx=>attendanceFixture(tx),{timeout:30000}); const head=actor(f.head), member=actor(f.supervisor), outsider=actor(f.foreign);
+  const group=await messages.createGroup(head,{name:'g',members:[f.supervisor]}); const dest=await messages.createGroup(head,{name:'dest',members:[f.supervisor]});
+  const original=await messages.sendGroup(head,group.id,{requestId:randomUUID(),body:'original'});
+  await expect(advanced.edit(member,group.id,original.id,{body:'forged'})).rejects.toThrow();
+  await expect(advanced.reaction(outsider,group.id,original.id,'x')).rejects.toThrow();
+  await advanced.edit(head,group.id,original.id,{body:'edited'});
+  const reply=await advanced.reply(member,group.id,{requestId:randomUUID(),body:'response',replyToId:original.id});
+  await advanced.reaction(member,group.id,original.id,'\u{1f44d}'); await advanced.reaction(member,group.id,original.id,'\u{2764}\ufe0f');
+  expect(await db.$queryRaw`SELECT reaction FROM labassist_student.chat_message_reactions WHERE message_id=${original.id}::uuid AND account_id=${f.supervisor}::uuid`).toEqual([{reaction:'\u{2764}\ufe0f'}]);
+  await advanced.pin(member,group.id,original.id,true); await advanced.pin(head,group.id,reply.id,true);
+  expect(await advanced.pins(head,group.id)).toHaveLength(2);
+  const forwarded=await advanced.forward(member,dest.id,{requestId:randomUUID(),sourceMessageId:original.id});
+  expect(await messages.readDirect(head,dest.id,undefined,'GROUP')).toEqual(expect.arrayContaining([expect.objectContaining({id:forwarded.id,body:'edited',forwarded:true})]));
+  await messages.markRead(member,group.id,original.id); expect(await advanced.receipts(head,group.id,original.id)).toEqual(expect.arrayContaining([expect.objectContaining({id:f.supervisor})]));
+  await advanced.hide(member,group.id,original.id,false); expect(await advanced.search(member,group.id,'edited')).toEqual([]); expect(await advanced.pins(member,group.id)).toHaveLength(1);
+  await expect(advanced.forward(member,dest.id,{requestId:randomUUID(),sourceMessageId:original.id})).rejects.toThrow();
+  await advanced.hide(head,group.id,original.id,true); expect(await messages.readDirect(head,group.id,undefined,'GROUP')).toEqual(expect.arrayContaining([expect.objectContaining({id:original.id,body:null,deletedForEveryone:true})]));
+  expect(await advanced.search(head,group.id,'edited')).toEqual([]); expect(await advanced.pins(head,group.id)).toHaveLength(1);
+  await advanced.mute(member,group.id,'8h'); const state=await db.$queryRaw<{muted:boolean; muted_until:Date}[]>`SELECT muted,muted_until FROM labassist_student.conversation_members WHERE conversation_id=${group.id}::uuid AND account_id=${f.supervisor}::uuid`;expect(state[0].muted).toBe(true); expect(state[0].muted_until).toBeTruthy();
+  const muted=await messages.sendGroup(head,group.id,{requestId:randomUUID(),body:'muted notification'});
+  expect(await db.$queryRaw`SELECT i.event_id FROM labassist_student.notification_inbox i JOIN labassist_student.notification_events e ON e.id=i.event_id WHERE e.message_id=${muted.id}::uuid AND i.recipient_id=${f.supervisor}::uuid`).toHaveLength(0);
+  await db.$executeRaw`UPDATE labassist_student.conversation_members SET muted_until=now()-interval '1 second' WHERE conversation_id=${group.id}::uuid AND account_id=${f.supervisor}::uuid`;
+  const unmuted=await messages.sendGroup(head,group.id,{requestId:randomUUID(),body:'expired mute'});
+  expect(await db.$queryRaw`SELECT i.event_id FROM labassist_student.notification_inbox i JOIN labassist_student.notification_events e ON e.id=i.event_id WHERE e.message_id=${unmuted.id}::uuid AND i.recipient_id=${f.supervisor}::uuid`).toHaveLength(1);
+ });
+ it('retains legacy project history through removal without exposing later messages',async()=>{
+  const f=await db.$transaction(tx=>attendanceFixture(tx),{timeout:30000});
+  const [c]=await db.$queryRaw<{id:string}[]>`SELECT id FROM labassist_student.conversations WHERE project_id=${f.project}::uuid`;
+  const [early]=await db.$queryRaw<{id:string}[]>`SELECT labassist_student.send_chat_message(${f.supervisor}::uuid,${c.id}::uuid,${randomUUID()}::uuid,'before removal') AS id`;
+  const third=randomUUID();
+  await db.$executeRaw`INSERT INTO labassist_student.accounts(id,role,full_name,email,university_number,status,password_hash,activated_at,created_by) SELECT ${third}::uuid,'STUDENT','Third','s'||n::text||'@stu.najah.edu',n::text,'ACTIVE',(SELECT password_hash FROM labassist_student.accounts WHERE id=${f.students[1]}::uuid),now(),${f.head}::uuid FROM generate_series(12000000,12999999) n WHERE NOT EXISTS(SELECT 1 FROM labassist_student.accounts WHERE university_number=n::text) LIMIT 1`;
+  await db.$executeRaw`INSERT INTO labassist_student.student_enrollments(student_id,term_id) VALUES(${third}::uuid,${f.term}::uuid)`;
+  await db.$executeRaw`INSERT INTO labassist_student.project_students(project_id,term_id,student_id,supervisor_id) VALUES(${f.project}::uuid,${f.term}::uuid,${third}::uuid,${f.supervisor}::uuid)`;
+  await db.$executeRaw`UPDATE labassist_student.project_students SET left_at=now() WHERE project_id=${f.project}::uuid AND student_id=${f.students[0]}::uuid`;
+  await db.$queryRaw`SELECT labassist_student.send_chat_message(${f.supervisor}::uuid,${c.id}::uuid,${randomUUID()}::uuid,'after removal')`;
+  expect(await messages.readDirect(actor(f.students[0]),c.id,undefined,'PROJECT')).toEqual([expect.objectContaining({id:early.id,body:'before removal'})]);
+  await expect(messages.readDirect(actor(f.foreign),c.id,undefined,'PROJECT')).rejects.toThrow();
+ });
+});

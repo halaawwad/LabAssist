@@ -67,8 +67,12 @@ model accounts {
   circuit_forks                                                               circuit_forks[]
   circuit_publications                                                        circuit_publications[]
   circuit_versions                                                            circuit_versions[]
+  communication_events                                                        communication_events[]
+  communication_official_group_members                                        communication_official_group_members[]
+  communication_project_history_access                                        communication_project_history_access[]
   conversation_members                                                        conversation_members[]
   conversations_conversations_created_byToaccounts                            conversations[]                               @relation("conversations_created_byToaccounts")
+  conversations_conversations_group_supervisor_idToaccounts                   conversations[]                               @relation("conversations_group_supervisor_idToaccounts")
   conversations_conversations_owner_idToaccounts                              conversations?                                @relation("conversations_owner_idToaccounts")
   conversations_conversations_peer_highToaccounts                             conversations[]                               @relation("conversations_peer_highToaccounts")
   conversations_conversations_peer_lowToaccounts                              conversations[]                               @relation("conversations_peer_lowToaccounts")
@@ -81,8 +85,18 @@ model accounts {
   market_offers                                                               market_offers[]
   market_price_observations                                                   market_price_observations[]
   market_sellers                                                              market_sellers[]
+  meeting_notes                                                               meeting_notes[]
   meeting_participants_meeting_participants_account_idToaccounts              meeting_participants[]                        @relation("meeting_participants_account_idToaccounts")
   meeting_participants_meeting_participants_invited_byToaccounts              meeting_participants[]                        @relation("meeting_participants_invited_byToaccounts")
+  meeting_reminders                                                           meeting_reminders[]
+  meeting_request_history                                                     meeting_request_history[]
+  meeting_requests_meeting_requests_requested_byToaccounts                    meeting_requests[]                            @relation("meeting_requests_requested_byToaccounts")
+  meeting_requests_meeting_requests_responded_byToaccounts                    meeting_requests[]                            @relation("meeting_requests_responded_byToaccounts")
+  meeting_requests_meeting_requests_supervisor_idToaccounts                   meeting_requests[]                            @relation("meeting_requests_supervisor_idToaccounts")
+  meeting_response_history                                                    meeting_response_history[]
+  meeting_revisions                                                           meeting_revisions[]
+  meeting_series                                                              meeting_series[]
+  meetings_meetings_cancelled_byToaccounts                                    meetings[]                                    @relation("meetings_cancelled_byToaccounts")
   meetings_meetings_organizer_idToaccounts                                    meetings[]                                    @relation("meetings_organizer_idToaccounts")
   meetings_meetings_updated_byToaccounts                                      meetings[]                                    @relation("meetings_updated_byToaccounts")
   notification_events                                                         notification_events[]
@@ -412,15 +426,17 @@ model catalog_pins {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model chat_message_files {
-  message_id    String        @db.Uuid
-  file_id       String        @db.Uuid
-  storage_key   String
-  original_name String
-  mime_type     String
-  byte_size     BigInt
-  sha256        String        @db.Char(64)
-  files         files         @relation(fields: [file_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  chat_messages chat_messages @relation(fields: [message_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  message_id      String        @db.Uuid
+  file_id         String        @db.Uuid
+  storage_key     String
+  original_name   String
+  mime_type       String
+  byte_size       BigInt
+  sha256          String        @db.Char(64)
+  attachment_kind String        @default("FILE")
+  duration_ms     Int?
+  files           files         @relation(fields: [file_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  chat_messages   chat_messages @relation(fields: [message_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@id([message_id, file_id])
 }
@@ -447,30 +463,36 @@ model chat_message_stars {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model chat_messages {
-  id                                                                        String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  sequence                                                                  BigInt                @unique @default(autoincrement())
-  conversation_id                                                           String                @db.Uuid
-  sender_id                                                                 String                @db.Uuid
-  request_key                                                               String                @db.Uuid
+  id                                                                        String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sequence                                                                  BigInt                   @unique @default(autoincrement())
+  conversation_id                                                           String                   @db.Uuid
+  sender_id                                                                 String                   @db.Uuid
+  request_key                                                               String                   @db.Uuid
   request_payload                                                           Json
-  body                                                                      String                @default("")
-  reply_to                                                                  String?               @db.Uuid
-  forward_from                                                              String?               @db.Uuid
-  created_at                                                                DateTime              @default(now()) @db.Timestamptz(6)
-  created_txid                                                              BigInt                @default(dbgenerated("txid_current()"))
+  body                                                                      String                   @default("")
+  reply_to                                                                  String?                  @db.Uuid
+  forward_from                                                              String?                  @db.Uuid
+  created_at                                                                DateTime                 @default(now()) @db.Timestamptz(6)
+  created_txid                                                              BigInt                   @default(dbgenerated("txid_current()"))
+  chat_message_deletions                                                    chat_message_deletions?
+  chat_message_edits                                                        chat_message_edits[]
   chat_message_files                                                        chat_message_files[]
+  chat_message_hidden                                                       chat_message_hidden[]
   chat_message_links                                                        chat_message_links[]
+  chat_message_pins                                                         chat_message_pins?
+  chat_message_reactions                                                    chat_message_reactions[]
   chat_message_stars                                                        chat_message_stars[]
-  conversations                                                             conversations         @relation(fields: [conversation_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  chat_messages_chat_messages_forward_fromTochat_messages                   chat_messages?        @relation("chat_messages_forward_fromTochat_messages", fields: [forward_from], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  other_chat_messages_chat_messages_forward_fromTochat_messages             chat_messages[]       @relation("chat_messages_forward_fromTochat_messages")
-  chat_messages_chat_messages_reply_to_conversation_idTochat_messages       chat_messages?        @relation("chat_messages_reply_to_conversation_idTochat_messages", fields: [reply_to, conversation_id], references: [id, conversation_id], onDelete: NoAction, onUpdate: NoAction)
-  other_chat_messages_chat_messages_reply_to_conversation_idTochat_messages chat_messages[]       @relation("chat_messages_reply_to_conversation_idTochat_messages")
-  accounts                                                                  accounts              @relation(fields: [sender_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  conversations                                                             conversations            @relation(fields: [conversation_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  chat_messages_chat_messages_forward_fromTochat_messages                   chat_messages?           @relation("chat_messages_forward_fromTochat_messages", fields: [forward_from], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  other_chat_messages_chat_messages_forward_fromTochat_messages             chat_messages[]          @relation("chat_messages_forward_fromTochat_messages")
+  chat_messages_chat_messages_reply_to_conversation_idTochat_messages       chat_messages?           @relation("chat_messages_reply_to_conversation_idTochat_messages", fields: [reply_to, conversation_id], references: [id, conversation_id], onDelete: NoAction, onUpdate: NoAction)
+  other_chat_messages_chat_messages_reply_to_conversation_idTochat_messages chat_messages[]          @relation("chat_messages_reply_to_conversation_idTochat_messages")
+  accounts                                                                  accounts                 @relation(fields: [sender_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   notification_events                                                       notification_events[]
 
   @@unique([id, conversation_id])
   @@unique([sender_id, request_key])
+  @@unique([id, sender_id], map: "chat_message_sender_identity")
   @@index([conversation_id, sequence(sort: Desc)], map: "chat_timeline")
 }
 
@@ -627,46 +649,98 @@ model circuit_versions {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model conversation_members {
-  conversation_id    String        @db.Uuid
-  account_id         String        @db.Uuid
-  active             Boolean       @default(true)
-  starred            Boolean       @default(false)
-  muted              Boolean       @default(false)
-  last_read_sequence BigInt        @default(0)
-  revision           Int           @default(0)
-  joined_at          DateTime      @default(now()) @db.Timestamptz(6)
-  accounts           accounts      @relation(fields: [account_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  conversations      conversations @relation(fields: [conversation_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  conversation_id        String                   @db.Uuid
+  account_id             String                   @db.Uuid
+  active                 Boolean                  @default(true)
+  starred                Boolean                  @default(false)
+  muted                  Boolean                  @default(false)
+  last_read_sequence     BigInt                   @default(0)
+  revision               Int                      @default(0)
+  joined_at              DateTime                 @default(now()) @db.Timestamptz(6)
+  muted_until            DateTime?                @db.Timestamptz(6)
+  chat_message_hidden    chat_message_hidden[]
+  chat_message_pins      chat_message_pins[]
+  chat_message_reactions chat_message_reactions[]
+  accounts               accounts                 @relation(fields: [account_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  conversations          conversations            @relation(fields: [conversation_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@id([conversation_id, account_id])
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model conversations {
-  id                                          String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  seed_key                                    String?                @unique
-  kind                                        String
-  project_id                                  String?                @unique @db.Uuid
-  owner_id                                    String?                @unique @db.Uuid
-  peer_low                                    String?                @db.Uuid
-  peer_high                                   String?                @db.Uuid
-  name                                        String                 @default("")
-  photo_file_id                               String?                @db.Uuid
-  created_by                                  String                 @db.Uuid
-  revision                                    Int                    @default(0)
-  created_at                                  DateTime               @default(now()) @db.Timestamptz(6)
-  updated_at                                  DateTime               @default(now()) @db.Timestamptz(6)
-  chat_messages                               chat_messages[]
-  conversation_members                        conversation_members[]
-  accounts_conversations_created_byToaccounts accounts               @relation("conversations_created_byToaccounts", fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  accounts_conversations_owner_idToaccounts   accounts?              @relation("conversations_owner_idToaccounts", fields: [owner_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  accounts_conversations_peer_highToaccounts  accounts?              @relation("conversations_peer_highToaccounts", fields: [peer_high], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  accounts_conversations_peer_lowToaccounts   accounts?              @relation("conversations_peer_lowToaccounts", fields: [peer_low], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  files                                       files?                 @relation(fields: [photo_file_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  projects                                    projects?              @relation(fields: [project_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  meetings                                    meetings[]
+  id                                                   String                                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  seed_key                                             String?                                @unique
+  kind                                                 String
+  project_id                                           String?                                @unique @db.Uuid
+  owner_id                                             String?                                @unique @db.Uuid
+  peer_low                                             String?                                @db.Uuid
+  peer_high                                            String?                                @db.Uuid
+  name                                                 String                                 @default("")
+  photo_file_id                                        String?                                @db.Uuid
+  created_by                                           String                                 @db.Uuid
+  revision                                             Int                                    @default(0)
+  created_at                                           DateTime                               @default(now()) @db.Timestamptz(6)
+  updated_at                                           DateTime                               @default(now()) @db.Timestamptz(6)
+  group_scope                                          String?
+  group_project_id                                     String?                                @db.Uuid
+  group_supervisor_id                                  String?                                @db.Uuid
+  chat_messages                                        chat_messages[]
+  communication_automatic_group_titles                 communication_automatic_group_titles?
+  communication_events                                 communication_events[]
+  communication_official_group_members                 communication_official_group_members[]
+  communication_project_history_access                 communication_project_history_access[]
+  conversation_members                                 conversation_members[]
+  accounts_conversations_created_byToaccounts          accounts                               @relation("conversations_created_byToaccounts", fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  projects_conversations_group_project_idToprojects    projects?                              @relation("conversations_group_project_idToprojects", fields: [group_project_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  accounts_conversations_group_supervisor_idToaccounts accounts?                              @relation("conversations_group_supervisor_idToaccounts", fields: [group_supervisor_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  accounts_conversations_owner_idToaccounts            accounts?                              @relation("conversations_owner_idToaccounts", fields: [owner_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  accounts_conversations_peer_highToaccounts           accounts?                              @relation("conversations_peer_highToaccounts", fields: [peer_high], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  accounts_conversations_peer_lowToaccounts            accounts?                              @relation("conversations_peer_lowToaccounts", fields: [peer_low], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  files                                                files?                                 @relation(fields: [photo_file_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  projects                                             projects?                              @relation(fields: [project_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  meetings                                             meetings[]
 
   @@unique([peer_low, peer_high])
+}
+
+model communication_official_group_members {
+  conversation_id String        @db.Uuid
+  account_id      String        @db.Uuid
+  accounts        accounts      @relation(fields: [account_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  conversations   conversations @relation(fields: [conversation_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([conversation_id, account_id])
+}
+
+model communication_automatic_group_titles {
+  conversation_id String        @id @db.Uuid
+  title           String
+  conversations   conversations @relation(fields: [conversation_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model communication_project_history_access {
+  conversation_id String        @db.Uuid
+  account_id      String        @db.Uuid
+  cutoff_sequence BigInt?
+  accounts        accounts      @relation(fields: [account_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  conversations   conversations @relation(fields: [conversation_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([conversation_id, account_id])
+}
+
+model communication_events {
+  id                 BigInt        @id @default(autoincrement())
+  conversation_id    String        @db.Uuid
+  kind               String
+  subject_id         String?       @db.Uuid
+  private_account_id String?       @db.Uuid
+  created_at         DateTime      @default(now()) @db.Timestamptz(6)
+  created_txid       BigInt        @default(dbgenerated("txid_current()"))
+  conversations      conversations @relation(fields: [conversation_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  accounts           accounts?     @relation(fields: [private_account_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([conversation_id, id], map: "communication_events_thread_id")
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
@@ -861,6 +935,11 @@ model meeting_participants {
   responded_at                                       DateTime? @db.Timestamptz(6)
   revision                                           Int       @default(0)
   invited_at                                         DateTime  @default(now()) @db.Timestamptz(6)
+  response_note                                      String    @default("")
+  responded_schedule_revision                        Int?
+  proposed_starts_at                                 DateTime? @db.Timestamptz(6)
+  proposed_ends_at                                   DateTime? @db.Timestamptz(6)
+  proposed_type                                      String?
   accounts_meeting_participants_account_idToaccounts accounts  @relation("meeting_participants_account_idToaccounts", fields: [account_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   accounts_meeting_participants_invited_byToaccounts accounts  @relation("meeting_participants_invited_byToaccounts", fields: [invited_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
   meetings                                           meetings  @relation(fields: [meeting_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
@@ -871,31 +950,47 @@ model meeting_participants {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model meetings {
-  id                                       String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  seed_key                                 String?                @unique
-  organizer_id                             String                 @db.Uuid
-  project_id                               String?                @db.Uuid
-  conversation_id                          String?                @db.Uuid
-  request_key                              String                 @db.Uuid
-  request_payload                          Json
-  title                                    String
-  agenda                                   String                 @default("")
-  starts_at                                DateTime               @db.Timestamptz(6)
-  ends_at                                  DateTime               @db.Timestamptz(6)
-  location                                 String                 @default("")
-  meeting_url                              String?
-  status                                   String                 @default("SCHEDULED")
-  notes                                    String                 @default("")
-  revision                                 Int                    @default(0)
-  updated_by                               String                 @db.Uuid
-  created_at                               DateTime               @default(now()) @db.Timestamptz(6)
-  updated_at                               DateTime               @default(now()) @db.Timestamptz(6)
-  meeting_participants                     meeting_participants[]
-  conversations                            conversations?         @relation(fields: [conversation_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  accounts_meetings_organizer_idToaccounts accounts               @relation("meetings_organizer_idToaccounts", fields: [organizer_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  projects                                 projects?              @relation(fields: [project_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  accounts_meetings_updated_byToaccounts   accounts               @relation("meetings_updated_byToaccounts", fields: [updated_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  notification_events                      notification_events[]
+  id                                                     String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  seed_key                                               String?                    @unique
+  organizer_id                                           String                     @db.Uuid
+  project_id                                             String?                    @db.Uuid
+  conversation_id                                        String?                    @db.Uuid
+  request_key                                            String                     @db.Uuid
+  request_payload                                        Json
+  title                                                  String
+  agenda                                                 String                     @default("")
+  starts_at                                              DateTime                   @db.Timestamptz(6)
+  ends_at                                                DateTime                   @db.Timestamptz(6)
+  location                                               String                     @default("")
+  meeting_url                                            String?
+  status                                                 String                     @default("SCHEDULED")
+  notes                                                  String                     @default("")
+  revision                                               Int                        @default(0)
+  updated_by                                             String                     @db.Uuid
+  created_at                                             DateTime                   @default(now()) @db.Timestamptz(6)
+  updated_at                                             DateTime                   @default(now()) @db.Timestamptz(6)
+  meeting_type                                           String?
+  series_id                                              String?                    @db.Uuid
+  series_index                                           Int?
+  request_id                                             String?                    @db.Uuid
+  schedule_revision                                      Int                        @default(0)
+  cancelled_at                                           DateTime?                  @db.Timestamptz(6)
+  cancelled_by                                           String?                    @db.Uuid
+  cancel_reason                                          String                     @default("")
+  meeting_notes                                          meeting_notes[]
+  meeting_participants                                   meeting_participants[]
+  meeting_reminders                                      meeting_reminders[]
+  meeting_requests_meeting_requests_meeting_idTomeetings meeting_requests[]         @relation("meeting_requests_meeting_idTomeetings")
+  meeting_response_history                               meeting_response_history[]
+  meeting_revisions                                      meeting_revisions[]
+  accounts_meetings_cancelled_byToaccounts               accounts?                  @relation("meetings_cancelled_byToaccounts", fields: [cancelled_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  conversations                                          conversations?             @relation(fields: [conversation_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  accounts_meetings_organizer_idToaccounts               accounts                   @relation("meetings_organizer_idToaccounts", fields: [organizer_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  projects                                               projects?                  @relation(fields: [project_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  meeting_requests_meetings_request_idTomeeting_requests meeting_requests?          @relation("meetings_request_idTomeeting_requests", fields: [request_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "meetings_request_fk")
+  meeting_series                                         meeting_series?            @relation(fields: [series_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "meetings_series_fk")
+  accounts_meetings_updated_byToaccounts                 accounts                   @relation("meetings_updated_byToaccounts", fields: [updated_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  notification_events                                    notification_events[]
 
   @@unique([organizer_id, request_key])
 }
@@ -914,10 +1009,12 @@ model notification_events {
   data               Json                 @default("{}")
   created_at         DateTime             @default(now()) @db.Timestamptz(6)
   workshop_record_id String?              @db.Uuid
+  meeting_request_id String?              @db.Uuid
   accounts           accounts             @relation(fields: [actor_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   report_documents   report_documents?    @relation(fields: [document_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   report_feedback    report_feedback?     @relation(fields: [feedback_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   meetings           meetings?            @relation(fields: [meeting_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  meeting_requests   meeting_requests?    @relation(fields: [meeting_request_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   chat_messages      chat_messages?       @relation(fields: [message_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   report_submissions report_submissions?  @relation(fields: [submission_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   workshop_records   workshop_records?    @relation(fields: [workshop_record_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
@@ -1190,37 +1287,40 @@ model project_work_events {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model projects {
-  id                         String                      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  seed_key                   String?                     @unique
-  term_id                    String                      @db.Uuid
-  name                       String                      @default("")
-  subtitle                   String                      @default("")
-  abstract                   String                      @default("")
-  cover_file_id              String?                     @db.Uuid
-  formed_by                  String                      @db.Uuid
-  status                     String                      @default("DRAFT")
-  created_at                 DateTime                    @default(now()) @db.Timestamptz(6)
-  updated_at                 DateTime                    @default(now()) @db.Timestamptz(6)
-  project_number             String?
-  ai_conversations           ai_conversations[]
-  circuit_documents          circuit_documents[]
-  conversations              conversations?
-  meetings                   meetings[]
-  project_budgets            project_budgets?
-  project_issues             project_issues[]
-  project_students           project_students[]
-  project_supervisors        project_supervisors[]
-  project_tasks              project_tasks[]
-  project_work_events        project_work_events[]
-  files                      files?                      @relation(fields: [cover_file_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  accounts                   accounts                    @relation(fields: [formed_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  academic_terms             academic_terms              @relation(fields: [term_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  report_documents           report_documents[]
-  report_submission_windows  report_submission_windows[]
-  workshop_handovers         workshop_handovers[]
-  workshop_records           workshop_records[]
-  workshop_table_assignments workshop_table_assignments?
-  workshop_table_history     workshop_table_history[]
+  id                                                     String                      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  seed_key                                               String?                     @unique
+  term_id                                                String                      @db.Uuid
+  name                                                   String                      @default("")
+  subtitle                                               String                      @default("")
+  abstract                                               String                      @default("")
+  cover_file_id                                          String?                     @db.Uuid
+  formed_by                                              String                      @db.Uuid
+  status                                                 String                      @default("DRAFT")
+  created_at                                             DateTime                    @default(now()) @db.Timestamptz(6)
+  updated_at                                             DateTime                    @default(now()) @db.Timestamptz(6)
+  project_number                                         String?
+  ai_conversations                                       ai_conversations[]
+  circuit_documents                                      circuit_documents[]
+  conversations_conversations_group_project_idToprojects conversations[]             @relation("conversations_group_project_idToprojects")
+  conversations                                          conversations?
+  meeting_requests                                       meeting_requests[]
+  meeting_series                                         meeting_series[]
+  meetings                                               meetings[]
+  project_budgets                                        project_budgets?
+  project_issues                                         project_issues[]
+  project_students                                       project_students[]
+  project_supervisors                                    project_supervisors[]
+  project_tasks                                          project_tasks[]
+  project_work_events                                    project_work_events[]
+  files                                                  files?                      @relation(fields: [cover_file_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  accounts                                               accounts                    @relation(fields: [formed_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  academic_terms                                         academic_terms              @relation(fields: [term_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  report_documents                                       report_documents[]
+  report_submission_windows                              report_submission_windows[]
+  workshop_handovers                                     workshop_handovers[]
+  workshop_records                                       workshop_records[]
+  workshop_table_assignments                             workshop_table_assignments?
+  workshop_table_history                                 workshop_table_history[]
 
   @@unique([id, term_id])
   @@unique([term_id, project_number], map: "project_number_per_term")
@@ -1996,3 +2096,206 @@ model term_account_memberships {
   @@id([term_id, account_id])
   @@index([account_id, term_id], map: "term_account_membership_account")
 }
+
+model chat_message_deletions {
+  message_id    String        @id @db.Uuid
+  sender_id     String        @db.Uuid
+  created_at    DateTime      @default(now()) @db.Timestamptz(6)
+  chat_messages chat_messages @relation(fields: [message_id, sender_id], references: [id, sender_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([message_id, sender_id], map: "chat_deletion_message_sender_key")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model chat_message_edits {
+  id            String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  message_id    String        @db.Uuid
+  sender_id     String        @db.Uuid
+  body          String
+  created_at    DateTime      @default(now()) @db.Timestamptz(6)
+  chat_messages chat_messages @relation(fields: [message_id, sender_id], references: [id, sender_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([message_id, created_at(sort: Desc), id(sort: Desc)], map: "chat_message_edit_history")
+}
+
+model chat_message_hidden {
+  message_id           String               @db.Uuid
+  conversation_id      String               @db.Uuid
+  account_id           String               @db.Uuid
+  created_at           DateTime             @default(now()) @db.Timestamptz(6)
+  conversation_members conversation_members @relation(fields: [conversation_id, account_id], references: [conversation_id, account_id], onDelete: NoAction, onUpdate: NoAction)
+  chat_messages        chat_messages        @relation(fields: [message_id, conversation_id], references: [id, conversation_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([message_id, account_id])
+  @@index([account_id, conversation_id], map: "chat_hidden_account")
+}
+
+model chat_message_pins {
+  message_id           String               @id @db.Uuid
+  conversation_id      String               @db.Uuid
+  pinned_by            String               @db.Uuid
+  created_at           DateTime             @default(now()) @db.Timestamptz(6)
+  conversation_members conversation_members @relation(fields: [conversation_id, pinned_by], references: [conversation_id, account_id], onDelete: NoAction, onUpdate: NoAction)
+  chat_messages        chat_messages        @relation(fields: [message_id, conversation_id], references: [id, conversation_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([message_id, conversation_id], map: "chat_pin_message_conversation_key")
+  @@index([conversation_id, created_at(sort: Desc)], map: "chat_pins_conversation")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model chat_message_reactions {
+  message_id           String               @db.Uuid
+  conversation_id      String               @db.Uuid
+  account_id           String               @db.Uuid
+  reaction             String
+  created_at           DateTime             @default(now()) @db.Timestamptz(6)
+  conversation_members conversation_members @relation(fields: [conversation_id, account_id], references: [conversation_id, account_id], onDelete: NoAction, onUpdate: NoAction)
+  chat_messages        chat_messages        @relation(fields: [message_id, conversation_id], references: [id, conversation_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([message_id, account_id, reaction])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model meeting_notes {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  meeting_id String    @db.Uuid
+  author_id  String    @db.Uuid
+  visibility String
+  body       String
+  revision   Int       @default(0)
+  created_at DateTime  @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  updated_at DateTime  @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  deleted_at DateTime? @db.Timestamptz(6)
+  accounts   accounts  @relation(fields: [author_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  meetings   meetings  @relation(fields: [meeting_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model meeting_reminders {
+  id                String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  meeting_id        String    @db.Uuid
+  account_id        String    @db.Uuid
+  kind              String
+  schedule_revision Int
+  due_at            DateTime  @db.Timestamptz(6)
+  status            String    @default("PENDING")
+  processed_at      DateTime? @db.Timestamptz(6)
+  created_at        DateTime  @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  accounts          accounts  @relation(fields: [account_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  meetings          meetings  @relation(fields: [meeting_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([meeting_id, account_id, kind, schedule_revision])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model meeting_request_history {
+  id               BigInt           @id @default(autoincrement())
+  request_id       String           @db.Uuid
+  actor_id         String           @db.Uuid
+  action           String
+  note             String           @default("")
+  data             Json             @default("{}")
+  created_at       DateTime         @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  accounts         accounts         @relation(fields: [actor_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  meeting_requests meeting_requests @relation(fields: [request_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([request_id, id], map: "meeting_request_history_request")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model meeting_requests {
+  id                                                String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  project_id                                        String                    @db.Uuid
+  requested_by                                      String                    @db.Uuid
+  supervisor_id                                     String                    @db.Uuid
+  request_key                                       String                    @db.Uuid
+  title                                             String
+  agenda                                            String                    @default("")
+  meeting_type                                      String
+  starts_at                                         DateTime                  @db.Timestamptz(6)
+  ends_at                                           DateTime                  @db.Timestamptz(6)
+  recurrence_occurrences                            Int?
+  status                                            String                    @default("PENDING")
+  response_note                                     String                    @default("")
+  proposed_starts_at                                DateTime?                 @db.Timestamptz(6)
+  proposed_ends_at                                  DateTime?                 @db.Timestamptz(6)
+  proposed_type                                     String?
+  meeting_id                                        String?                   @db.Uuid
+  series_id                                         String?                   @db.Uuid
+  responded_by                                      String?                   @db.Uuid
+  responded_at                                      DateTime?                 @db.Timestamptz(6)
+  revision                                          Int                       @default(0)
+  created_at                                        DateTime                  @default(now()) @db.Timestamptz(6)
+  updated_at                                        DateTime                  @default(now()) @db.Timestamptz(6)
+  meeting_request_history                           meeting_request_history[]
+  meetings_meeting_requests_meeting_idTomeetings    meetings?                 @relation("meeting_requests_meeting_idTomeetings", fields: [meeting_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  projects                                          projects                  @relation(fields: [project_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  accounts_meeting_requests_requested_byToaccounts  accounts                  @relation("meeting_requests_requested_byToaccounts", fields: [requested_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  accounts_meeting_requests_responded_byToaccounts  accounts?                 @relation("meeting_requests_responded_byToaccounts", fields: [responded_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  meeting_series                                    meeting_series?           @relation(fields: [series_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  accounts_meeting_requests_supervisor_idToaccounts accounts                  @relation("meeting_requests_supervisor_idToaccounts", fields: [supervisor_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  meetings_meetings_request_idTomeeting_requests    meetings[]                @relation("meetings_request_idTomeeting_requests")
+  notification_events                               notification_events[]
+
+  @@unique([requested_by, request_key])
+  @@index([project_id, created_at(sort: Desc)], map: "meeting_request_project")
+  @@index([supervisor_id, status, created_at(sort: Desc)], map: "meeting_request_supervisor")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model meeting_response_history {
+  id                 BigInt    @id @default(autoincrement())
+  meeting_id         String    @db.Uuid
+  account_id         String    @db.Uuid
+  schedule_revision  Int
+  response           String
+  note               String    @default("")
+  proposed_starts_at DateTime? @db.Timestamptz(6)
+  proposed_ends_at   DateTime? @db.Timestamptz(6)
+  proposed_type      String?
+  created_at         DateTime  @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  accounts           accounts  @relation(fields: [account_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  meetings           meetings  @relation(fields: [meeting_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([meeting_id, id], map: "meeting_response_history_meeting")
+}
+
+model meeting_revisions {
+  meeting_id        String   @db.Uuid
+  revision          Int
+  schedule_revision Int
+  title             String
+  agenda            String
+  meeting_type      String?
+  starts_at         DateTime @db.Timestamptz(6)
+  ends_at           DateTime @db.Timestamptz(6)
+  location          String
+  meeting_url       String?
+  status            String
+  changed_by        String   @db.Uuid
+  created_at        DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  accounts          accounts @relation(fields: [changed_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  meetings          meetings @relation(fields: [meeting_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([meeting_id, revision])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model meeting_series {
+  id               String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizer_id     String             @db.Uuid
+  project_id       String             @db.Uuid
+  request_key      String             @db.Uuid
+  request_payload  Json
+  occurrences      Int
+  time_zone        String             @default("Asia/Hebron")
+  created_at       DateTime           @default(now()) @db.Timestamptz(6)
+  meeting_requests meeting_requests[]
+  accounts         accounts           @relation(fields: [organizer_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  projects         projects           @relation(fields: [project_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  meetings         meetings[]
+
+  @@unique([organizer_id, request_key])
+}
+
+

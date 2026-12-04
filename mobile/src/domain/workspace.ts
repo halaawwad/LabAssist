@@ -90,7 +90,8 @@ export type Message = {
   starredBy: string[];
   seenBy?: string[];
   replyTo?: string;
-  attachment?: { uri: string; name: string; mime: string };
+  attachment?: { uri: string; name: string; mime: string; size?: number };
+  attachments?: NonNullable<Message["attachment"]>[];
   forwarded?: boolean;
 };
 export type Thread = {
@@ -483,6 +484,7 @@ export type Action =
       replyTo?: string;
       forwarded?: boolean;
       attachment?: Message["attachment"];
+      attachments?: NonNullable<Message["attachment"]>[];
     }
   | { type: "message.star"; id: string }
   | { type: "message.read"; threadId: string }

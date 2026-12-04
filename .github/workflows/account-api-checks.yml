@@ -6,6 +6,8 @@ on:
       [
         "backend/**",
         "shared/contracts/**",
+        "shared/meetings/attention.ts",
+        "shared/meetings/visible-read.ts",
         "compose.yaml",
         ".env.example",
         ".github/workflows/account-api-checks.yml",
@@ -16,6 +18,8 @@ on:
       [
         "backend/**",
         "shared/contracts/**",
+        "shared/meetings/attention.ts",
+        "shared/meetings/visible-read.ts",
         "compose.yaml",
         ".env.example",
         ".github/workflows/account-api-checks.yml",
@@ -76,6 +80,10 @@ jobs:
         run: npm test -- --config jest.sprint43.config.cjs
       - name: Sprint 4.5 equipment and messaging minimum 90 percent coverage
         run: npm test -- --config jest.sprint45.config.cjs
+      - name: Sprint 5 meetings coverage
+        run: npm run test:sprint5
+      - name: Validate meetings k6 scenario syntax
+        run: node --check test/load/meetings.k6.js
       - name: Upload API coverage
         if: always()
         uses: actions/upload-artifact@v4

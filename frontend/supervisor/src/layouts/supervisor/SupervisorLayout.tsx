@@ -1,3 +1,5 @@
+import { useMeetingAttention } from '../../../../../shared/auth/useMeetingAttention'
+import { useUnreadMessages } from '../../../../../shared/auth/useUnreadMessages'
 import { LocalStorageNotice } from "../../../../../shared/web/LocalStorageNotice";
 import { apiMode } from '../../../../../shared/auth/web-session'
 import { useEffect, useState, type ReactNode } from 'react'
@@ -23,6 +25,8 @@ export function SupervisorLayout({ children }: SupervisorLayoutProps) {
   const { t, tp } = useI18n()
   const { unreadCount: demoUnreadCount } = useNotifications()
   const unreadCount = apiMode(import.meta.env) ? 0 : demoUnreadCount
+  const unreadMessages = useUnreadMessages(import.meta.env)
+  const meetingAttention = useMeetingAttention(import.meta.env, 'supervisor')
   const [confirmLogout, setConfirmLogout] = useState(false)
 
   const routeClass = {
@@ -57,11 +61,12 @@ export function SupervisorLayout({ children }: SupervisorLayoutProps) {
 
   const renderItem = (item: SidebarItem) => {
     const label = t(`nav.${item.id}`)
-    const showBadge = item.id === 'notifications' && unreadCount > 0
+    const badgeCount = item.id === 'messages' ? unreadMessages : item.id === 'meetings' ? meetingAttention : item.id === 'notifications' ? unreadCount : 0
+    const showBadge = badgeCount > 0
     const icon = showBadge ? (
       <span className="nav-icon-with-badge">
         <item.icon size={21} />
-        <small aria-hidden="true">{unreadCount}</small>
+        <small aria-hidden="true">{badgeCount}</small>
       </span>
     ) : (
       <item.icon size={21} />
@@ -73,7 +78,7 @@ export function SupervisorLayout({ children }: SupervisorLayoutProps) {
           className={({ isActive }) => `nav-item ${isActive ? 'is-active' : ''}`}
           key={item.id}
           to={item.route}
-          aria-label={showBadge ? tp('topbar.notificationsUnread', unreadCount) : undefined}
+          aria-label={showBadge ? item.id === 'messages' ? `${label}, ${badgeCount} unread` : item.id === 'meetings' ? `${label}, ${badgeCount} need attention` : tp('topbar.notificationsUnread', badgeCount) : undefined}
         >
           {icon}
           <span>{label}</span>

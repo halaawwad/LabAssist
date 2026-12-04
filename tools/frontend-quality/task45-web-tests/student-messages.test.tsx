@@ -2,7 +2,10 @@ import React from 'react'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 const state = vi.hoisted(() => ({ request: vi.fn(), real: true, previews: true, enter: true, localChats: [] as any[] }))
-vi.mock('../../../shared/auth/web-session', () => ({ apiMode: () => state.real, webClient: () => ({ authorizedRequest: state.request }) }))
+const modes = vi.hoisted(() => ({ apiMode: vi.fn() }))
+vi.mock('../../../shared/auth/web-session', () => ({ apiMode: modes.apiMode, webClient: () => ({ authorizedRequest: state.request }) }))
+// The route renders the shared MessagingWeb client in API mode (covered by shared-messaging.test.tsx).
+vi.mock('@/components/LiveMessagesPage', () => ({ LiveMessagesPage: ({ initialConversation }: { initialConversation: string }) => <div>Live messaging {initialConversation}</div> }))
 vi.mock('@/lib/studentSettings', () => ({ useStudentSettings: () => ({ settings: { enterToSend: state.enter, messagePreviews: state.previews } }) }))
 vi.mock('@/lib/studentProfile', () => ({ useStudentProfile: () => ({ profile: { name: 'Student' } }) }))
 vi.mock('@/lib/messages', () => ({ people: [{ id: 'p', name: 'Directory Student', detail: 'Student', initials: 'DS', kind: 'Student' }], useMessages: () => { const [chats, setChats] = React.useState(state.localChats); return { chats, setChats } } }))
@@ -13,8 +16,13 @@ vi.mock('@/components/ui/button', () => ({ Button: ({ children, onClick, ...prop
 vi.mock('@/components/ui/dialog', () => ({ Dialog: ({ children }: any) => <div>{children}</div>, DialogContent: ({ children }: any) => <div>{children}</div>, DialogHeader: ({ children }: any) => <div>{children}</div>, DialogTitle: ({ children }: any) => <div>{children}</div>, DialogDescription: ({ children }: any) => <div>{children}</div> }))
 import { Route } from '../../../frontend/student/src/routes/messages'
 const Page = (Route as any).options.component
-beforeEach(() => { state.real = true; state.enter = true; state.previews = false; state.localChats = []; state.request.mockReset(); state.request.mockImplementation(async (path: string) => path === '/messages' ? [{ id: 'chat', peerName: 'Manager', peerRole: 'WORKSHOP_MANAGER', unread: 1, lastMessage: 'Please return kit' }] : path === '/messages/chat' ? [{ id: 'm', body: 'Please return kit', mine: false, createdAt: '2026-01-01' }] : path === '/messages/request-id' ? { id: 'request' } : {}); window.matchMedia = vi.fn().mockReturnValue({ matches: false }); Element.prototype.scrollIntoView = vi.fn() })
+beforeEach(() => { modes.apiMode.mockReset(); modes.apiMode.mockImplementation(() => state.real); modes.apiMode.mockReturnValueOnce(false); state.real = true; state.enter = true; state.previews = false; state.localChats = []; state.request.mockReset(); state.request.mockImplementation(async (path: string) => path === '/messages' ? [{ id: 'chat', peerName: 'Manager', peerRole: 'WORKSHOP_MANAGER', unread: 1, lastMessage: 'Please return kit' }] : path === '/messages/chat' ? [{ id: 'm', body: 'Please return kit', mine: false, createdAt: '2026-01-01' }] : path === '/messages/request-id' ? { id: 'request' } : {}); window.matchMedia = vi.fn().mockReturnValue({ matches: false }); Element.prototype.scrollIntoView = vi.fn() })
 afterEach(cleanup)
+it('renders the shared live messaging client in API mode', () => {
+  modes.apiMode.mockReset(); modes.apiMode.mockReturnValue(true)
+  render(<Page />)
+  expect(screen.getByText(/Live messaging/)).toBeTruthy()
+})
 it('student reads the real conversation and sends a reply', async () => { render(<Page />); const chat = await screen.findByText('Manager'); fireEvent.click(chat); await screen.findByText('Please return kit'); const input = screen.getByPlaceholderText(/message/i); fireEvent.change(input, { target: { value: 'I will return it' } }); fireEvent.keyDown(input, { key: 'Enter', code: 'Enter' }); await waitFor(() => expect(state.request).toHaveBeenCalledWith('/messages/chat', 'POST', { requestId: 'request', body: 'I will return it' })) })
 it('filters unread conversations, searches their history and marks the opened thread read', async () => {
   const read = vi.fn(); window.addEventListener('labassist:messages-read', read)
