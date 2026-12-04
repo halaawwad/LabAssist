@@ -33,6 +33,7 @@ model academic_terms {
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 /// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
 model accounts {
+  report_imports report_imports[]
   id                                                                          String                                        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   seed_key                                                                    String?                                       @unique
   role                                                                        String
@@ -1189,6 +1190,7 @@ model project_work_events {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model projects {
+  report_imports report_imports[]
   id                         String                      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   seed_key                   String?                     @unique
   term_id                    String                      @db.Uuid
@@ -1201,6 +1203,8 @@ model projects {
   created_at                 DateTime                    @default(now()) @db.Timestamptz(6)
   updated_at                 DateTime                    @default(now()) @db.Timestamptz(6)
   project_number             String?
+  weekly_reports_start_on    DateTime?                   @db.Date
+  project_source_documents   project_source_documents[]
   ai_conversations           ai_conversations[]
   circuit_documents          circuit_documents[]
   conversations              conversations?
@@ -1989,4 +1993,45 @@ model term_account_memberships {
 
   @@id([term_id, account_id])
   @@index([account_id, term_id], map: "term_account_membership_account")
+}
+
+model project_source_documents {
+ project_id String @db.Uuid
+ kind String
+ source_url String
+ original_name String
+ mime_type String
+ sha256 String @db.Char(64)
+ byte_size Int
+ page_count Int
+ content Bytes
+ text_content String
+ created_at DateTime @default(now()) @db.Timestamptz(6)
+ projects projects @relation(fields:[project_id], references:[id], onDelete:NoAction,onUpdate:NoAction)
+ @@id([project_id,kind])
+}
+
+model report_imports {
+ id String @id @db.Uuid
+ project_id String @db.Uuid
+ kind String
+ uploaded_by String @db.Uuid
+ original_name String
+ mime_type String
+ sha256 String @db.Char(64)
+ byte_size Int
+ page_count Int
+ content Bytes
+ text_content String
+ sections Json @default("[]")
+ created_at DateTime @default(now()) @db.Timestamptz(6)
+ project projects @relation(fields:[project_id],references:[id],onDelete:NoAction,onUpdate:NoAction)
+ uploader accounts @relation(fields:[uploaded_by],references:[id],onDelete:NoAction,onUpdate:NoAction)
+}
+
+model project_template_permissions {
+ project_id String @id @db.Uuid
+ allowed Boolean @default(false)
+ consented_by String @db.Uuid
+ updated_at DateTime @default(now()) @db.Timestamptz(6)
 }

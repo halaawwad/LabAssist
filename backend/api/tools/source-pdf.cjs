@@ -1,0 +1,2 @@
+const fs=require('node:fs');
+exports.readPdf=async(bytes)=>{const {getDocument}=await import('pdfjs-dist/legacy/build/pdf.mjs');const task=getDocument({data:new Uint8Array(bytes),useSystemFonts:true,disableFontFace:true});try{const doc=await task.promise;const pages=[];for(let i=1;i<=doc.numPages;i++){const p=await doc.getPage(i),text=await p.getTextContent();pages.push(text.items.map(x=>(x.str||'')+(x.hasEOL?'\n':' ')).join(''));}return {pages,text:pages.map((p,i)=>'[Page '+(i+1)+'] '+p).join('\n')};}finally{await task.destroy?.()}};

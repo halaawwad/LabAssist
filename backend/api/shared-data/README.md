@@ -47,3 +47,19 @@ Verification: `npm --prefix backend/api run test:shared-data` checks snapshot in
 and private-field exclusions. Set `SHARED_TEST_DATABASE_URL` to a prepared, isolated
 local `labassist_*_test` database with the shared snapshots already applied to also
 verify idempotent replay, conflict rollback and trigger restoration.
+
+## Completed-project preview: ShopMate
+
+`20261204001000_shopmate_completed_demo` enriches the existing two-person archived group, supervised by Ashraf 7013. Original project/authorship/source links are preserved. Added workflow records, approvals, quantities and prices are explicitly synthetic. It adds new immutable report versions, supersedes prior active submissions without deleting them, and supplies eight BOM items and eight purchases (ILS 1,299 against an ILS 1,900 budget). Existing completed tasks remain intact.
+
+Apply through the existing development db-update runner with SHARED_PROJECT_DATA=true. Account activation is separate: set DEMO_ACCOUNT_PASSWORD privately and run `node backend/api/tools/completed-demo-logins.cjs` from the root. This activates only the two pending ShopMate students, preserves existing active passwords and invokes no mail transport. Passwords are never part of the shared snapshot. Student IDs 99000076 and 99000077 are the existing synthetic demo identifiers, not verified university IDs.
+
+Archived students can reopen their own most recent project read-only when they have no current project. Current-term projects remain preferred. The supervisor selects the archive semester to view ShopMate.
+
+## Optional weekly reporting
+
+The project may have an explicit weekly_reports_start_on date. Visible reporting periods begin in that project week and exclude unopened/future periods; existing report periods remain visible regardless of the start date. Skipping a week creates no report and is not treated as a missing submission. The shared CropBot development update sets its first reporting week to 2026-11-30, without changing the semester, creation timestamp, other projects or existing reports. Both web and mobile use the same API period list.
+
+
+## Historical tasks and template consent
+`20261204235500_shopmate_tasks_and_template_consent.cjs` adds a 16-week synthetic completed task history to the existing ShopMate group (99 DONE tasks including the three preserved seeds). Dates are September 2025–January 2026. It also records the user-authorised consent for existing completed demo teams with published presentations. New projects default to no consent. The consent table and larger upload check are deployed by migration `20261204235000_report_upload_capacity_and_template_consent`. Run the standard Compose db-update workflow; no local-only template assets or passwords are required.
