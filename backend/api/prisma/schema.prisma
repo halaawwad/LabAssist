@@ -67,10 +67,10 @@ model accounts {
   circuit_forks                                                               circuit_forks[]
   circuit_publications                                                        circuit_publications[]
   circuit_versions                                                            circuit_versions[]
-  conversation_members                                                        conversation_members[]
+  communication_events                                                        communication_events[]
   communication_official_group_members                                        communication_official_group_members[]
   communication_project_history_access                                        communication_project_history_access[]
-  communication_events                                                       communication_events[]
+  conversation_members                                                        conversation_members[]
   conversations_conversations_created_byToaccounts                            conversations[]                               @relation("conversations_created_byToaccounts")
   conversations_conversations_group_supervisor_idToaccounts                   conversations[]                               @relation("conversations_group_supervisor_idToaccounts")
   conversations_conversations_owner_idToaccounts                              conversations?                                @relation("conversations_owner_idToaccounts")
@@ -85,9 +85,9 @@ model accounts {
   market_offers                                                               market_offers[]
   market_price_observations                                                   market_price_observations[]
   market_sellers                                                              market_sellers[]
+  meeting_notes                                                               meeting_notes[]
   meeting_participants_meeting_participants_account_idToaccounts              meeting_participants[]                        @relation("meeting_participants_account_idToaccounts")
   meeting_participants_meeting_participants_invited_byToaccounts              meeting_participants[]                        @relation("meeting_participants_invited_byToaccounts")
-  meeting_notes                                                               meeting_notes[]
   meeting_reminders                                                           meeting_reminders[]
   meeting_request_history                                                     meeting_request_history[]
   meeting_requests_meeting_requests_requested_byToaccounts                    meeting_requests[]                            @relation("meeting_requests_requested_byToaccounts")
@@ -654,10 +654,10 @@ model conversation_members {
   active                 Boolean                  @default(true)
   starred                Boolean                  @default(false)
   muted                  Boolean                  @default(false)
-  muted_until            DateTime?                @db.Timestamptz(6)
   last_read_sequence     BigInt                   @default(0)
   revision               Int                      @default(0)
   joined_at              DateTime                 @default(now()) @db.Timestamptz(6)
+  muted_until            DateTime?                @db.Timestamptz(6)
   chat_message_hidden    chat_message_hidden[]
   chat_message_pins      chat_message_pins[]
   chat_message_reactions chat_message_reactions[]
@@ -669,74 +669,77 @@ model conversation_members {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model conversations {
-  id                                                   String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  seed_key                                             String?                @unique
+  id                                                   String                                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  seed_key                                             String?                                @unique
   kind                                                 String
-  project_id                                           String?                @unique @db.Uuid
-  owner_id                                             String?                @unique @db.Uuid
-  peer_low                                             String?                @db.Uuid
-  peer_high                                            String?                @db.Uuid
-  name                                                 String                 @default("")
-  photo_file_id                                        String?                @db.Uuid
-  created_by                                           String                 @db.Uuid
-  revision                                             Int                    @default(0)
-  created_at                                           DateTime               @default(now()) @db.Timestamptz(6)
-  updated_at                                           DateTime               @default(now()) @db.Timestamptz(6)
+  project_id                                           String?                                @unique @db.Uuid
+  owner_id                                             String?                                @unique @db.Uuid
+  peer_low                                             String?                                @db.Uuid
+  peer_high                                            String?                                @db.Uuid
+  name                                                 String                                 @default("")
+  photo_file_id                                        String?                                @db.Uuid
+  created_by                                           String                                 @db.Uuid
+  revision                                             Int                                    @default(0)
+  created_at                                           DateTime                               @default(now()) @db.Timestamptz(6)
+  updated_at                                           DateTime                               @default(now()) @db.Timestamptz(6)
   group_scope                                          String?
-  group_project_id                                     String?                @db.Uuid
-  group_supervisor_id                                  String?                @db.Uuid
+  group_project_id                                     String?                                @db.Uuid
+  group_supervisor_id                                  String?                                @db.Uuid
   chat_messages                                        chat_messages[]
-  conversation_members                                 conversation_members[]
-  communication_official_group_members                 communication_official_group_members[]
   communication_automatic_group_titles                 communication_automatic_group_titles?
+  communication_events                                 communication_events[]
+  communication_official_group_members                 communication_official_group_members[]
   communication_project_history_access                 communication_project_history_access[]
-  communication_events                                  communication_events[]
-  accounts_conversations_created_byToaccounts          accounts               @relation("conversations_created_byToaccounts", fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  projects_conversations_group_project_idToprojects    projects?              @relation("conversations_group_project_idToprojects", fields: [group_project_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  accounts_conversations_group_supervisor_idToaccounts accounts?              @relation("conversations_group_supervisor_idToaccounts", fields: [group_supervisor_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  accounts_conversations_owner_idToaccounts            accounts?              @relation("conversations_owner_idToaccounts", fields: [owner_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  accounts_conversations_peer_highToaccounts           accounts?              @relation("conversations_peer_highToaccounts", fields: [peer_high], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  accounts_conversations_peer_lowToaccounts            accounts?              @relation("conversations_peer_lowToaccounts", fields: [peer_low], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  files                                                files?                 @relation(fields: [photo_file_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  projects                                             projects?              @relation(fields: [project_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  conversation_members                                 conversation_members[]
+  accounts_conversations_created_byToaccounts          accounts                               @relation("conversations_created_byToaccounts", fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  projects_conversations_group_project_idToprojects    projects?                              @relation("conversations_group_project_idToprojects", fields: [group_project_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  accounts_conversations_group_supervisor_idToaccounts accounts?                              @relation("conversations_group_supervisor_idToaccounts", fields: [group_supervisor_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  accounts_conversations_owner_idToaccounts            accounts?                              @relation("conversations_owner_idToaccounts", fields: [owner_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  accounts_conversations_peer_highToaccounts           accounts?                              @relation("conversations_peer_highToaccounts", fields: [peer_high], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  accounts_conversations_peer_lowToaccounts            accounts?                              @relation("conversations_peer_lowToaccounts", fields: [peer_low], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  files                                                files?                                 @relation(fields: [photo_file_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  projects                                             projects?                              @relation(fields: [project_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   meetings                                             meetings[]
 
   @@unique([peer_low, peer_high])
 }
 
 model communication_official_group_members {
-  conversation_id String @db.Uuid
-  account_id String @db.Uuid
-  conversations conversations @relation(fields: [conversation_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  accounts accounts @relation(fields: [account_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  conversation_id String        @db.Uuid
+  account_id      String        @db.Uuid
+  accounts        accounts      @relation(fields: [account_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  conversations   conversations @relation(fields: [conversation_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
   @@id([conversation_id, account_id])
 }
 
 model communication_automatic_group_titles {
-  conversation_id String @id @db.Uuid
-  title String
-  conversations conversations @relation(fields: [conversation_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  conversation_id String        @id @db.Uuid
+  title           String
+  conversations   conversations @relation(fields: [conversation_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
 }
 
 model communication_project_history_access {
-  conversation_id String @db.Uuid
-  account_id String @db.Uuid
+  conversation_id String        @db.Uuid
+  account_id      String        @db.Uuid
   cutoff_sequence BigInt?
-  conversations conversations @relation(fields: [conversation_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  accounts accounts @relation(fields: [account_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  accounts        accounts      @relation(fields: [account_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  conversations   conversations @relation(fields: [conversation_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
   @@id([conversation_id, account_id])
 }
 
 model communication_events {
-  id BigInt @id @default(autoincrement())
-  conversation_id String @db.Uuid
-  kind String
-  subject_id String? @db.Uuid
-  private_account_id String? @db.Uuid
-  created_at DateTime @default(now()) @db.Timestamptz(6)
-  created_txid BigInt @default(dbgenerated("txid_current()"))
-  conversations conversations @relation(fields: [conversation_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  accounts accounts? @relation(fields: [private_account_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  id                 BigInt        @id @default(autoincrement())
+  conversation_id    String        @db.Uuid
+  kind               String
+  subject_id         String?       @db.Uuid
+  private_account_id String?       @db.Uuid
+  created_at         DateTime      @default(now()) @db.Timestamptz(6)
+  created_txid       BigInt        @default(dbgenerated("txid_current()"))
+  conversations      conversations @relation(fields: [conversation_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  accounts           accounts?     @relation(fields: [private_account_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
   @@index([conversation_id, id], map: "communication_events_thread_id")
 }
 
@@ -1300,9 +1303,9 @@ model projects {
   circuit_documents                                      circuit_documents[]
   conversations_conversations_group_project_idToprojects conversations[]             @relation("conversations_group_project_idToprojects")
   conversations                                          conversations?
-  meetings                                               meetings[]
   meeting_requests                                       meeting_requests[]
   meeting_series                                         meeting_series[]
+  meetings                                               meetings[]
   project_budgets                                        project_budgets?
   project_issues                                         project_issues[]
   project_students                                       project_students[]
@@ -2294,3 +2297,5 @@ model meeting_series {
 
   @@unique([organizer_id, request_key])
 }
+
+

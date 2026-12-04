@@ -1,4 +1,4 @@
-import { useMeetingAttention } from '../../../../shared/auth/useMeetingAttention';
+import { useMeetingAttention } from "../../../../shared/auth/useMeetingAttention";
 import { apiMode, logoutWeb } from "../../../../shared/auth/web-session";
 import { useUnreadMessages } from "../../../../shared/auth/useUnreadMessages";
 import { NotificationBell } from "@/components/NotificationsPanel";
@@ -100,7 +100,14 @@ export function WorkspaceSidebar({
           >
             <Icon className="!size-[18px]" strokeWidth={2.2} />
             {label}
-            {label === "Meetings" && meetingAttention > 0 && <span aria-label={`${meetingAttention} meetings need attention`} className="ml-auto rounded-full bg-[#526443] px-2 text-xs text-white">{meetingAttention}</span>}
+            {label === "Meetings" && meetingAttention > 0 && (
+              <span
+                aria-label={`${meetingAttention} meetings need attention`}
+                className="ml-auto rounded-full bg-[#526443] px-2 text-xs text-white"
+              >
+                {meetingAttention}
+              </span>
+            )}
             {label === "Messages" && unreadMessages > 0 && (
               <span
                 aria-label={`${unreadMessages} unread messages`}

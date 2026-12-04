@@ -1,4 +1,4 @@
-import { useMeetingUnread } from '../../../../shared/auth/useMeetingAttention';
+import { useMeetingUnread } from "../../../../shared/auth/useMeetingAttention";
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import {
@@ -39,7 +39,8 @@ import { useVisibleMeetingUpdates } from "../../../../shared/meetings/visible-up
 
 type Filter = "Upcoming" | "Invitations" | "Requests" | "Past" | "Cancelled" | "All";
 const dayKey = (iso: string) => palestineParts(iso).date;
-const meetingNotificationsChanged = () => window.dispatchEvent(new Event('labassist:notifications-changed'));
+const meetingNotificationsChanged = () =>
+  window.dispatchEvent(new Event("labassist:notifications-changed"));
 const minutes = (m: { startsAt: string; endsAt: string }) =>
   Math.round((new Date(m.endsAt).getTime() - new Date(m.startsAt).getTime()) / 60000);
 const tile = (iso: string, part: "month" | "day") =>
@@ -94,7 +95,14 @@ export function LiveMeetingsPage() {
               : [];
   const visible = list.filter(matches);
   const requests = mt.requests.filter(matches);
-  useVisibleMeetingUpdates(mt.client, !mt.loading && !mt.error, filter, filter === 'Requests' ? [] : visible.map(m => m.id), filter === 'Requests' ? requests.map(r => r.id) : [], meetingNotificationsChanged);
+  useVisibleMeetingUpdates(
+    mt.client,
+    !mt.loading && !mt.error,
+    filter,
+    filter === "Requests" ? [] : visible.map((m) => m.id),
+    filter === "Requests" ? requests.map((r) => r.id) : [],
+    meetingNotificationsChanged,
+  );
   const [y = 1970, mo = 1] = month.split("-").map(Number);
   const offset = (new Date(Date.UTC(y, mo - 1, 1)).getUTCDay() + 6) % 7,
     daysInMonth = new Date(Date.UTC(y, mo, 0)).getUTCDate();
@@ -103,7 +111,14 @@ export function LiveMeetingsPage() {
     month: "long",
     year: "numeric",
   });
-  const counts: Record<Filter, number> = { Upcoming: unread.upcoming, Invitations: unread.invitations, Requests: unread.requests, Past: unread.past, Cancelled: unread.cancelled, All: unread.all };
+  const counts: Record<Filter, number> = {
+    Upcoming: unread.upcoming,
+    Invitations: unread.invitations,
+    Requests: unread.requests,
+    Past: unread.past,
+    Cancelled: unread.cancelled,
+    All: unread.all,
+  };
 
   return (
     <div className="meetings-background min-h-screen">
