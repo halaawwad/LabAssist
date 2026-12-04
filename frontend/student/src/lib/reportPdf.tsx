@@ -32,8 +32,8 @@ Font.register({
 Font.registerHyphenationCallback((word) => [word]);
 const styles = StyleSheet.create({
   page: {
-    paddingTop: 84,
-    paddingBottom: 80,
+    paddingTop: 175,
+    paddingBottom: 84,
     paddingHorizontal: 99,
     fontFamily: "ReportTinos",
     fontSize: 12,
