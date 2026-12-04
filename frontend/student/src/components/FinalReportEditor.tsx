@@ -1,4 +1,10 @@
-﻿import { useEffect, useRef, useState } from "react";
+import { ReportImportPanel } from "../../../../shared/reports/ReportImportPanel";
+import { SourceReportPanel } from "../../../../shared/reports/SourceReportPanel";
+import { webClient } from "../../../../shared/auth/web-session";
+import { COVER, coverYear } from "../../../../shared/reports/cover-layout";
+import { projectMarkUrl } from "../../../../shared/reports/project-mark";
+import { ReportHistoryDialog } from "./ReportHistoryDialog";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowDown,
   ArrowUp,
@@ -10,6 +16,7 @@ import {
   List,
   Plus,
   Save,
+  Send,
   Table2,
   Trash2,
   Type,
@@ -53,7 +60,27 @@ const guidance: Record<string, string> = {
     "Supporting calculations, raw data or derivations that do not belong in the main chapters.",
 };
 export function FinalReportEditor() {
-  const { meta, setMeta, sections, setSections, saveFinal, finalSavedAt } = useReports();
+  const {
+    meta,
+    setMeta,
+    sections,
+    setSections,
+    saveFinal,
+    finalSavedAt,
+    finalEditable,
+    finalLoading,
+    finalSaving,
+    finalError,
+    finalLive,
+    finalProjectId,
+    finalArchived,
+    finalCanSubmit,
+    finalSubmissionPending,
+    submitFinal,
+    finalHistory,
+    finalFeedback,
+    restoreFinal,
+  } = useReports();
   const [selected, setSelected] = useState("cover"),
     [notice, setNotice] = useState(""),
     [busy, setBusy] = useState(false),
@@ -61,6 +88,10 @@ export function FinalReportEditor() {
     [showPreview, setShowPreview] = useState(false),
     [positions, setPositions] = useState<Record<string, number> | null>(null),
     [exportResult, setExportResult] = useState("");
+  const [aiReviewOpen, setAiReviewOpen] = useState(false),
+    [convertAfterUpload, setConvertAfterUpload] = useState(false);
+  const showSource = false;
+  const [confirmSubmit, setConfirmSubmit] = useState(false);
   const imageInput = useRef<HTMLInputElement>(null);
   const section = sections.find((s) => s.id === selected),
     checks = checkFinal(meta, sections),
@@ -155,6 +186,36 @@ export function FinalReportEditor() {
   };
   const generate = async (download: boolean) => {
     if (busy) return;
+    if (finalProjectId && (finalArchived || document.querySelector("[data-imported-final]"))) {
+      setBusy(true);
+      try {
+        const file = await webClient(import.meta.env).authorizedRequest<{
+          base64: string;
+          name: string;
+        }>("/projects/" + finalProjectId + "/report-sources/FINAL");
+        const url = URL.createObjectURL(
+          new Blob([Uint8Array.from(atob(file.base64), (c) => c.charCodeAt(0))], {
+            type: "application/pdf",
+          }),
+        );
+        if (download) {
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = file.name;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        } else {
+          setPdfUrl(url);
+          setShowPreview(true);
+        }
+        setNotice("Original submitted PDF · unmodified.");
+      } catch {
+        setNotice("Could not load the original PDF. Retry.");
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
     setBusy(true);
     setNotice("Laying out pages and updating the contents, figures and tables…");
     try {
@@ -198,21 +259,63 @@ export function FinalReportEditor() {
       <div className="final-report-banner">
         <span>
           <CheckCircle2 size={15} />
-          Final Report · Open for editing
+          Final Report · {finalEditable ? "Open for editing" : "Read only"}
         </span>
-        <p>Supervisor unlocking will be connected later. This local version is always open.</p>
+        <p>
+          {finalError ||
+            (finalLive
+              ? "Drafts are saved to your project. Your supervisor controls editing access."
+              : "This local version is always open.")}
+        </p>
         <div>
           <Button
             variant="secondary"
             size="sm"
-            onClick={() => {
-              saveFinal();
-              setNotice("Final report draft saved on this device.");
+            disabled={!finalEditable || finalSaving}
+            onClick={async () => {
+              if (await saveFinal())
+                setNotice(
+                  finalLive
+                    ? "Final report draft saved to the project."
+                    : "Final report draft saved on this device.",
+                );
             }}
           >
             <Save size={13} />
             Save Draft
           </Button>
+          {finalLive && (
+            <Button variant="secondary" size="sm" onClick={() => setAiReviewOpen(true)}>
+              AI report review
+            </Button>
+          )}
+          {finalLive && (
+            <ReportHistoryDialog
+              load={finalHistory}
+              restore={restoreFinal}
+              canRestore={finalEditable}
+              onRestored={() => {
+                setNotice("Earlier version restored as a new project draft.");
+                setShowPreview(false);
+                setPdfUrl(null);
+                window.dispatchEvent(
+                  new CustomEvent("labassist-report-restored", {
+                    detail: { projectId: finalProjectId, kind: "FINAL" },
+                  }),
+                );
+              }}
+            />
+          )}
+          {finalLive && (
+            <Button
+              size="sm"
+              disabled={!finalCanSubmit || finalSaving || busy}
+              onClick={() => setConfirmSubmit(true)}
+            >
+              <Send size={13} />
+              {finalSubmissionPending ? "Retry submission" : "Submit report"}
+            </Button>
+          )}
           <Button variant="secondary" size="sm" disabled={busy} onClick={() => generate(false)}>
             <Eye size={13} />
             Preview PDF
@@ -228,583 +331,779 @@ export function FinalReportEditor() {
           {notice}
         </p>
       )}
-      <div className="final-editor-layout" inert={busy}>
-        <aside className="final-outline">
-          <h2>
-            <List size={15} />
-            Report structure
-          </h2>
-          <button
-            className={selected === "cover" ? "is-active" : ""}
-            onClick={() => setSelected("cover")}
-          >
-            <span>Cover page</span>
-            <small>Title & team details</small>
-          </button>
-          {sections.slice(0, 3).map((s) => (
-            <button
-              key={s.id}
-              className={selected === s.id ? "is-active" : ""}
-              onClick={() => setSelected(s.id)}
-            >
-              <span>{s.title}</span>
-              {s.optional && <small>Optional</small>}
-            </button>
+      {!!finalFeedback.length && (
+        <section className="reports-notice" aria-label="Supervisor feedback">
+          <h3>Supervisor feedback</h3>
+          {finalFeedback.map((item) => (
+            <p key={item.id}>
+              <strong>{item.name}</strong> · {new Date(item.createdAt).toLocaleString()}
+              <br />
+              {item.body}
+            </p>
           ))}
-          <button
-            className={selected === "indexes" ? "is-active" : ""}
-            onClick={() => setSelected("indexes")}
+        </section>
+      )}
+      <Dialog open={confirmSubmit} onOpenChange={setConfirmSubmit}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Submit final report?</DialogTitle>
+            <DialogDescription>
+              The current project draft will be saved and submitted as an immutable version. Only
+              your supervisor can reopen it for editing.
+            </DialogDescription>
+          </DialogHeader>
+          <Button
+            disabled={finalSaving}
+            onClick={async () => {
+              if (await submitFinal()) {
+                setConfirmSubmit(false);
+                setNotice("Final report submitted to the project.");
+              }
+            }}
           >
-            <span>Contents, figures & tables</span>
-            <small>Generated automatically</small>
-          </button>
-          {sections.slice(3).map((s) => (
-            <button
-              key={s.id}
-              className={selected === s.id ? "is-active" : ""}
-              onClick={() => setSelected(s.id)}
-            >
-              <span>
-                {s.chapter && <b>{s.chapter}.</b>}
-                {s.title}
-              </span>
-              {s.optional && <small>Optional</small>}
-            </button>
-          ))}
-          <p>
-            {finalSavedAt
-              ? `Saved ${new Date(finalSavedAt).toLocaleTimeString("en-US", { timeZone: "Asia/Hebron", hour: "numeric", minute: "2-digit" })}`
-              : "Draft kept for this session"}
-          </p>
-        </aside>
-        <div className="final-writing-area">
-          <div className="final-editor-toolbar">
-            <span>
-              {selected === "cover"
-                ? "Cover details"
-                : selected === "indexes"
-                  ? "Automatic indexes"
-                  : section?.title}
-            </span>
-            {section && section.id !== "disclaimer" && (
-              <div>
-                <button
-                  title="Add paragraph"
-                  aria-label="Add paragraph"
-                  onClick={() => addBlock("paragraph")}
-                >
-                  <Type size={15} />
-                  <span>Text</span>
-                </button>
-                <button
-                  title="Add subsection"
-                  aria-label="Add subsection"
-                  onClick={() => addBlock("heading")}
-                >
-                  <Plus size={14} />
-                  <span>Heading</span>
-                </button>
-                <button
-                  title="Add image"
-                  aria-label="Add report image"
-                  onClick={() => imageInput.current?.click()}
-                >
-                  <ImageIcon size={15} />
-                </button>
-                <button
-                  title="Add table"
-                  aria-label="Add report table"
-                  onClick={() => addBlock("table")}
-                >
-                  <Table2 size={15} />
-                </button>
-              </div>
-            )}
-            <input
-              ref={imageInput}
-              type="file"
-              aria-label="Final report image"
-              accept="image/jpeg,image/png,image/webp"
-              className="sr-only"
-              onChange={(e) => {
-                upload(e.target.files?.[0]);
-                e.target.value = "";
+            Confirm submission
+          </Button>
+        </DialogContent>
+      </Dialog>
+      {finalLive && finalProjectId && (
+        <ReportImportPanel
+          client={webClient(import.meta.env)}
+          projectId={finalProjectId}
+          kind="FINAL"
+          archived={finalArchived}
+          onSaved={() => {
+            setConvertAfterUpload(true);
+          }}
+          showSections={false}
+        />
+      )}
+      {finalLive && finalProjectId && (
+        <SourceReportPanel
+          client={webClient(import.meta.env)}
+          projectId={finalProjectId}
+          archived={finalArchived}
+          mode="document"
+          nativeEditor
+          autoConvert={convertAfterUpload}
+          onConvertStarted={() => setConvertAfterUpload(false)}
+          onSection={setSelected}
+        />
+      )}
+      <Dialog open={aiReviewOpen} onOpenChange={setAiReviewOpen}>
+        <DialogContent className="report-ai-page-dialog">
+          <DialogHeader>
+            <DialogTitle>Report review · مراجعة التقرير</DialogTitle>
+            <DialogDescription>
+              Evidence and suggestions for your saved report. Your writing stays unchanged.
+            </DialogDescription>
+          </DialogHeader>
+          {finalProjectId && (
+            <SourceReportPanel
+              client={webClient(import.meta.env)}
+              projectId={finalProjectId}
+              archived={finalArchived}
+              mode="review"
+              onSection={(id) => {
+                setSelected(id);
+                setAiReviewOpen(false);
               }}
             />
-          </div>
-          {selected === "cover" ? (
-            <div className="final-cover-editor">
-              <div className="final-cover-mini" style={{ backgroundImage: `url(${background})` }}>
-                <strong>{meta.title || "Project title"}</strong>
-                <span>Graduation Project Report</span>
-                <p>{meta.students.map((s) => s.name).join(" · ")}</p>
-                <p>{meta.supervisor || "Supervisor name"}</p>
-              </div>
-              <div className="report-cover-fields">
-                <label htmlFor="final-project-title">
-                  Project title
-                  <input
-                    id="final-project-title"
-                    value={meta.title}
-                    maxLength={160}
-                    onChange={(e) => setMeta({ ...meta, title: e.target.value })}
-                  />
-                </label>
+          )}
+        </DialogContent>
+      </Dialog>
+      {!showSource && (
+        <div className="final-editor-layout" inert={busy}>
+          <aside className="final-outline">
+            <h2>
+              <List size={15} />
+              Report structure
+            </h2>
+            <button
+              className={selected === "cover" ? "is-active" : ""}
+              onClick={() => setSelected("cover")}
+            >
+              <span>Cover page</span>
+              <small>Title & team details</small>
+            </button>
+            {sections.slice(0, 3).map((s) => (
+              <button
+                key={s.id}
+                className={selected === s.id ? "is-active" : ""}
+                onClick={() => setSelected(s.id)}
+              >
+                <span>{s.title}</span>
+                {s.optional && <small>Optional</small>}
+              </button>
+            ))}
+            <button
+              className={selected === "indexes" ? "is-active" : ""}
+              onClick={() => setSelected("indexes")}
+            >
+              <span>Contents, figures & tables</span>
+              <small>Generated automatically</small>
+            </button>
+            {sections.slice(3).map((s) => (
+              <button
+                key={s.id}
+                className={selected === s.id ? "is-active" : ""}
+                onClick={() => setSelected(s.id)}
+              >
+                <span>
+                  {s.chapter && <b>{s.chapter}.</b>}
+                  {s.title}
+                </span>
+                {s.optional && <small>Optional</small>}
+              </button>
+            ))}
+            <p>
+              {finalSavedAt
+                ? `Saved ${new Date(finalSavedAt).toLocaleTimeString("en-US", { timeZone: "Asia/Hebron", hour: "numeric", minute: "2-digit" })}`
+                : "Draft kept for this session"}
+            </p>
+          </aside>
+          <div className="final-writing-area">
+            <div className="final-editor-toolbar">
+              <span>
+                {selected === "cover"
+                  ? "Cover details"
+                  : selected === "indexes"
+                    ? "Automatic indexes"
+                    : section?.title}
+              </span>
+              {section && section.id !== "disclaimer" && (
                 <div>
-                  <label htmlFor="final-specialization">
-                    Specialization
-                    <input
-                      id="final-specialization"
-                      value={meta.specialization}
-                      maxLength={100}
-                      onChange={(e) => setMeta({ ...meta, specialization: e.target.value })}
-                    />
-                  </label>
-                  <label htmlFor="final-department">
-                    Engineering department
-                    <input
-                      id="final-department"
-                      value={meta.department}
-                      maxLength={100}
-                      onChange={(e) => setMeta({ ...meta, department: e.target.value })}
-                    />
-                  </label>
-                </div>
-                <div>
-                  <label htmlFor="final-supervisor">
-                    Supervisor name
-                    <input
-                      id="final-supervisor"
-                      value={meta.supervisor}
-                      maxLength={100}
-                      onChange={(e) => setMeta({ ...meta, supervisor: e.target.value })}
-                    />
-                  </label>
-                  <label htmlFor="final-date">
-                    Report date
-                    <input
-                      id="final-date"
-                      type="date"
-                      value={meta.date}
-                      onChange={(e) => setMeta({ ...meta, date: e.target.value })}
-                    />
-                  </label>
-                </div>
-                <h3>Students · 2–3 equal teammates</h3>
-                {meta.students.map((s, i) => (
-                  <div className="final-student-fields" key={i}>
-                    <label htmlFor={`final-student-${i}`}>
-                      Name
-                      <input
-                        id={`final-student-${i}`}
-                        value={s.name}
-                        maxLength={100}
-                        onChange={(e) =>
-                          setMeta({
-                            ...meta,
-                            students: meta.students.map((p, j) =>
-                              j === i ? { ...p, name: e.target.value } : p,
-                            ),
-                          })
-                        }
-                      />
-                    </label>
-                    <label htmlFor={`final-number-${i}`}>
-                      Student number
-                      <input
-                        id={`final-number-${i}`}
-                        value={s.number}
-                        maxLength={30}
-                        onChange={(e) =>
-                          setMeta({
-                            ...meta,
-                            students: meta.students.map((p, j) =>
-                              j === i ? { ...p, number: e.target.value } : p,
-                            ),
-                          })
-                        }
-                      />
-                    </label>
-                    {meta.students.length > 2 && (
-                      <button
-                        aria-label={`Remove student ${i + 1}`}
-                        onClick={() =>
-                          setMeta({ ...meta, students: meta.students.filter((_, j) => j !== i) })
-                        }
-                      >
-                        <Trash2 size={13} />
-                      </button>
-                    )}
-                  </div>
-                ))}
-                {meta.students.length < 3 && (
                   <button
-                    className="insight-text-link"
-                    onClick={() =>
-                      setMeta({ ...meta, students: [...meta.students, { name: "", number: "" }] })
-                    }
+                    title="Add paragraph"
+                    aria-label="Add paragraph"
+                    onClick={() => addBlock("paragraph")}
                   >
-                    <Plus size={13} />
-                    Add third student
+                    <Type size={15} />
+                    <span>Text</span>
                   </button>
-                )}
-                <p className="final-cover-statement">
-                  Presented in partial fulfilment of the requirements for Bachelor degree in{" "}
-                  {meta.specialization || "[Name of Specialization]"}.
-                </p>
-              </div>
+                  <button
+                    title="Add subsection"
+                    aria-label="Add subsection"
+                    onClick={() => addBlock("heading")}
+                  >
+                    <Plus size={14} />
+                    <span>Heading</span>
+                  </button>
+                  <button
+                    title="Add image"
+                    aria-label="Add report image"
+                    onClick={() => imageInput.current?.click()}
+                  >
+                    <ImageIcon size={15} />
+                  </button>
+                  <button
+                    title="Add table"
+                    aria-label="Add report table"
+                    onClick={() => addBlock("table")}
+                  >
+                    <Table2 size={15} />
+                  </button>
+                </div>
+              )}
+              <input
+                ref={imageInput}
+                type="file"
+                aria-label="Final report image"
+                accept="image/jpeg,image/png,image/webp"
+                className="sr-only"
+                onChange={(e) => {
+                  upload(e.target.files?.[0]);
+                  e.target.value = "";
+                }}
+              />
             </div>
-          ) : selected === "indexes" ? (
-            <div className="final-index-preview">
-              <span className="final-auto-tag">Generated from your headings and captions</span>
-              <h2>Table of contents</h2>
-              {sections
-                .filter((s) => !s.optional || s.blocks.length)
-                .map((s) => (
-                  <div key={s.id}>
-                    <button onClick={() => setSelected(s.id)}>
-                      {s.chapter ? `${s.chapter}. ` : ""}
-                      {s.title}
+            {selected === "cover" ? (
+              <div className="final-cover-editor">
+                <div
+                  className="final-cover-mini"
+                  style={{
+                    backgroundImage: `url(${background})`,
+                    containerType: "inline-size",
+                    position: "relative",
+                    padding: 0,
+                    display: "block",
+                    width: "100%",
+                    maxWidth: COVER.width,
+                    aspectRatio: "595.28/841.89",
+                    color: "#111",
+                    fontFamily: '"ReportTinos", "Times New Roman", serif',
+                    textAlign: "left",
+                  }}
+                >
+                  <strong
+                    style={{
+                      position: "absolute",
+                      top: (COVER.titleTop / COVER.height) * 100 + "%",
+                      left: 0,
+                      width: "100%",
+                      fontSize: "4.166cqw",
+                      lineHeight: 1.15,
+                      textAlign: "center",
+                    }}
+                  >
+                    {meta.title || "Project title"}
+                  </strong>
+                  <span
+                    style={{
+                      position: "absolute",
+                      top: (COVER.subtitleTop / COVER.height) * 100 + "%",
+                      left: 0,
+                      width: "100%",
+                      fontSize: "2.89cqw",
+                      lineHeight: 1.2,
+                      textAlign: "center",
+                    }}
+                  >
+                    Graduation Project Report
+                  </span>
+                  {meta.projectMark && (
+                    <img
+                      src={projectMarkUrl(meta.projectMark)}
+                      alt="Project symbol based on the project abstract"
+                      style={{
+                        position: "absolute",
+                        top: (COVER.markTop / COVER.height) * 100 + "%",
+                        left: "47.15%",
+                        width: "5.7%",
+                        height: "4.04%",
+                        objectFit: "contain",
+                      }}
+                    />
+                  )}
+                  <div
+                    style={{
+                      position: "absolute",
+                      top: (COVER.peopleTop / COVER.height) * 100 + "%",
+                      left: (COVER.peopleLeft / COVER.width) * 100 + "%",
+                      right: "13%",
+                      fontSize: "2.016cqw",
+                      lineHeight: 1.5,
+                    }}
+                  >
+                    <b style={{ fontSize: "inherit" }}>Prepared by:</b>
+                    <div style={{ marginTop: "3.03cqw", paddingLeft: "2.385cqw" }}>
+                      {meta.students.map((student, i) => (
+                        <p
+                          key={i}
+                          dir="auto"
+                          style={{ fontSize: "inherit", lineHeight: 1.5, margin: 0 }}
+                        >
+                          {student.name} <bdi>{student.number}</bdi>
+                        </p>
+                      ))}
+                    </div>
+                    <b style={{ display: "block", fontSize: "inherit", marginTop: "4.1cqw" }}>
+                      Supervisor:
+                    </b>
+                    <p
+                      style={{
+                        fontSize: "inherit",
+                        lineHeight: 1.5,
+                        margin: "3.03cqw 0 0",
+                        paddingLeft: "2.385cqw",
+                      }}
+                    >
+                      {meta.supervisor || "Supervisor name"}
+                    </p>
+                  </div>
+                  {meta.specialization && (
+                    <p
+                      style={{
+                        position: "absolute",
+                        top: "76%",
+                        left: "14%",
+                        width: "72%",
+                        fontSize: "1.68cqw",
+                        textAlign: "center",
+                      }}
+                    >
+                      Presented in partial fulfilment of the requirements for Bachelor degree in{" "}
+                      {meta.specialization}.
+                    </p>
+                  )}
+                  <b
+                    style={{
+                      position: "absolute",
+                      top: (COVER.yearTop / COVER.height) * 100 + "%",
+                      left: 0,
+                      width: "100%",
+                      fontSize: "2.41cqw",
+                      textAlign: "center",
+                    }}
+                  >
+                    {coverYear(meta.date)}
+                  </b>
+                </div>
+                <div className="report-cover-fields" inert={!finalEditable}>
+                  <label htmlFor="final-project-title">
+                    Project title
+                    <input
+                      id="final-project-title"
+                      value={meta.title}
+                      maxLength={160}
+                      onChange={(e) => setMeta({ ...meta, title: e.target.value })}
+                    />
+                  </label>
+                  <div>
+                    <label htmlFor="final-specialization">
+                      Specialization
+                      <input
+                        id="final-specialization"
+                        value={meta.specialization}
+                        maxLength={100}
+                        onChange={(e) => setMeta({ ...meta, specialization: e.target.value })}
+                      />
+                    </label>
+                    <label htmlFor="final-department">
+                      Engineering department
+                      <input
+                        id="final-department"
+                        value={meta.department}
+                        maxLength={100}
+                        onChange={(e) => setMeta({ ...meta, department: e.target.value })}
+                      />
+                    </label>
+                  </div>
+                  <div>
+                    <label htmlFor="final-supervisor">
+                      Supervisor name
+                      <input
+                        id="final-supervisor"
+                        value={meta.supervisor}
+                        maxLength={100}
+                        onChange={(e) => setMeta({ ...meta, supervisor: e.target.value })}
+                      />
+                    </label>
+                    <label htmlFor="final-date">
+                      Report date
+                      <input
+                        id="final-date"
+                        type="date"
+                        value={meta.date}
+                        onChange={(e) => setMeta({ ...meta, date: e.target.value })}
+                      />
+                    </label>
+                  </div>
+                  <h3>Students · 2–3 equal teammates</h3>
+                  {meta.students.map((s, i) => (
+                    <div className="final-student-fields" key={i}>
+                      <label htmlFor={`final-student-${i}`}>
+                        Name
+                        <input
+                          id={`final-student-${i}`}
+                          value={s.name}
+                          maxLength={100}
+                          onChange={(e) =>
+                            setMeta({
+                              ...meta,
+                              students: meta.students.map((p, j) =>
+                                j === i ? { ...p, name: e.target.value } : p,
+                              ),
+                            })
+                          }
+                        />
+                      </label>
+                      <label htmlFor={`final-number-${i}`}>
+                        Student number
+                        <input
+                          id={`final-number-${i}`}
+                          value={s.number}
+                          maxLength={30}
+                          onChange={(e) =>
+                            setMeta({
+                              ...meta,
+                              students: meta.students.map((p, j) =>
+                                j === i ? { ...p, number: e.target.value } : p,
+                              ),
+                            })
+                          }
+                        />
+                      </label>
+                      {meta.students.length > 2 && (
+                        <button
+                          aria-label={`Remove student ${i + 1}`}
+                          onClick={() =>
+                            setMeta({ ...meta, students: meta.students.filter((_, j) => j !== i) })
+                          }
+                        >
+                          <Trash2 size={13} />
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                  {meta.students.length < 3 && (
+                    <button
+                      className="insight-text-link"
+                      onClick={() =>
+                        setMeta({ ...meta, students: [...meta.students, { name: "", number: "" }] })
+                      }
+                    >
+                      <Plus size={13} />
+                      Add third student
                     </button>
+                  )}
+                  <p className="final-cover-statement">
+                    Presented in partial fulfilment of the requirements for Bachelor degree in{" "}
+                    {meta.specialization || "[Name of Specialization]"}.
+                  </p>
+                </div>
+              </div>
+            ) : selected === "indexes" ? (
+              <div className="final-index-preview">
+                <span className="final-auto-tag">Generated from your headings and captions</span>
+                <h2>Table of contents</h2>
+                {sections
+                  .filter((s) => !s.optional || s.blocks.length)
+                  .map((s) => (
+                    <div key={s.id}>
+                      <button onClick={() => setSelected(s.id)}>
+                        {s.chapter ? `${s.chapter}. ` : ""}
+                        {s.title}
+                      </button>
+                      <span>
+                        {positions?.[s.id]
+                          ? reportFolio(positions[s.id]!, positions["introduction"] || 1)
+                          : "At export"}
+                      </span>
+                    </div>
+                  ))}
+                <h2>List of figures · {figures.length}</h2>
+                {figures.map((b, i) => (
+                  <div key={b.id}>
                     <span>
-                      {positions?.[s.id]
-                        ? reportFolio(positions[s.id]!, positions["introduction"] || 1)
+                      {i + 1}. {b.text || "Add a figure caption"}
+                    </span>
+                    <span>
+                      {positions?.[b.id]
+                        ? reportFolio(positions[b.id]!, positions["introduction"] || 1)
                         : "At export"}
                     </span>
                   </div>
                 ))}
-              <h2>List of figures · {figures.length}</h2>
-              {figures.map((b, i) => (
-                <div key={b.id}>
-                  <span>
-                    {i + 1}. {b.text || "Add a figure caption"}
-                  </span>
-                  <span>
-                    {positions?.[b.id]
-                      ? reportFolio(positions[b.id]!, positions["introduction"] || 1)
-                      : "At export"}
-                  </span>
-                </div>
-              ))}
-              {!figures.length && (
-                <p>Add images and captions in your chapters to build this list.</p>
-              )}
-              <h2>List of tables · {tables.length}</h2>
-              {tables.map((b, i) => (
-                <div key={b.id}>
-                  <span>
-                    {i + 1}. {b.text || "Add a table caption"}
-                  </span>
-                  <span>
-                    {positions?.[b.id]
-                      ? reportFolio(positions[b.id]!, positions["introduction"] || 1)
-                      : "At export"}
-                  </span>
-                </div>
-              ))}
-              {!tables.length && <p>Add tables with captions to build this list.</p>}
-              <p>
-                Cover has no page number. Front matter uses Roman numerals; the main body starts at
-                1. Page numbers update after PDF layout.
-              </p>
-            </div>
-          ) : (
-            section && (
-              <>
-                <p className="final-section-guidance">
-                  {guidance[section.id] ||
-                    "Write your own report content. This section is optional."}
+                {!figures.length && (
+                  <p>Add images and captions in your chapters to build this list.</p>
+                )}
+                <h2>List of tables · {tables.length}</h2>
+                {tables.map((b, i) => (
+                  <div key={b.id}>
+                    <span>
+                      {i + 1}. {b.text || "Add a table caption"}
+                    </span>
+                    <span>
+                      {positions?.[b.id]
+                        ? reportFolio(positions[b.id]!, positions["introduction"] || 1)
+                        : "At export"}
+                    </span>
+                  </div>
+                ))}
+                {!tables.length && <p>Add tables with captions to build this list.</p>}
+                <p>
+                  Cover has no page number. Front matter uses Roman numerals; the main body starts
+                  at 1. Page numbers update after PDF layout.
                 </p>
-                <article
-                  className="final-section-paper"
-                  style={{ backgroundImage: `url(${background})` }}
-                >
-                  <div className="final-paper-content">
-                    <h2>
-                      {section.chapter ? `${section.chapter}  ` : ""}
-                      {section.title.toUpperCase()}
-                    </h2>
-                    {section.id === "disclaimer" ? (
-                      <>
-                        <p className="final-disclaimer-copy">{disclaimerText(meta.department)}</p>
-                        <small className="final-paper-note">
-                          This statement is generated from your Word form. Set the department in
-                          Cover details.
-                        </small>
-                      </>
-                    ) : (
-                      <>
-                        {section.blocks.map((b, index) => (
-                          <div key={b.id} className={`final-block block-${b.kind}`}>
-                            <div className="final-block-controls">
-                              <span>{b.kind}</span>
-                              <button
-                                aria-label={`Move block ${index + 1} up`}
-                                disabled={index === 0}
-                                onClick={() => move(b.id, -1)}
-                              >
-                                <ArrowUp size={11} />
-                              </button>
-                              <button
-                                aria-label={`Move block ${index + 1} down`}
-                                disabled={index === section.blocks.length - 1}
-                                onClick={() => move(b.id, 1)}
-                              >
-                                <ArrowDown size={11} />
-                              </button>
-                              <button
-                                aria-label={`Remove block ${index + 1}`}
-                                onClick={() =>
-                                  setSections((list) =>
-                                    list.map((s) =>
-                                      s.id === selected
-                                        ? {
-                                            ...s,
-                                            blocks: s.blocks.filter((item) => item.id !== b.id),
-                                          }
-                                        : s,
-                                    ),
-                                  )
-                                }
-                              >
-                                <Trash2 size={11} />
-                              </button>
-                            </div>
-                            {b.kind === "paragraph" ? (
-                              <textarea
-                                aria-label={`Paragraph ${index + 1}`}
-                                dir="auto"
-                                placeholder="Write your report in your own words…"
-                                value={b.text}
-                                maxLength={20000}
-                                onChange={(e) => updateBlock(b.id, { text: e.target.value })}
-                              />
-                            ) : b.kind === "heading" ? (
-                              <label className="final-subheading">
-                                <span>
-                                  {section.chapter ? `${section.chapter}.` : ""}
-                                  {
-                                    section.blocks
-                                      .slice(0, index + 1)
-                                      .filter((block) => block.kind === "heading").length
-                                  }
-                                </span>
-                                <input
-                                  aria-label={`Subsection heading ${index + 1}`}
-                                  value={b.text}
-                                  placeholder="Subsection title"
-                                  maxLength={160}
-                                  onChange={(e) => updateBlock(b.id, { text: e.target.value })}
-                                />
-                              </label>
-                            ) : b.kind === "image" ? (
-                              <>
-                                <img
-                                  src={b.url}
-                                  alt={b.text || "Report figure"}
-                                  className={`final-image-${b.size || "medium"}`}
-                                />
-                                <label className="final-caption-field">
-                                  Figure {figures.findIndex((f) => f.id === b.id) + 1}
-                                  <input
-                                    aria-label={`Figure caption ${figures.findIndex((f) => f.id === b.id) + 1}`}
-                                    value={b.text}
-                                    maxLength={300}
-                                    onChange={(e) => updateBlock(b.id, { text: e.target.value })}
-                                    placeholder="Describe this image…"
-                                  />
-                                </label>
-                                <select
-                                  aria-label="Image size"
-                                  value={b.size || "medium"}
-                                  onChange={(e) =>
-                                    updateBlock(b.id, {
-                                      size: e.target.value as "small" | "medium" | "large",
-                                    })
+              </div>
+            ) : (
+              section && (
+                <>
+                  <p className="final-section-guidance">
+                    {guidance[section.id] ||
+                      "Write your own report content. This section is optional."}
+                  </p>
+                  <article
+                    className="final-section-paper"
+                    style={{ backgroundImage: `url(${background})` }}
+                  >
+                    <div className="final-paper-content">
+                      <h2>
+                        {section.chapter ? `${section.chapter}  ` : ""}
+                        {section.title.toUpperCase()}
+                      </h2>
+                      {section.id === "disclaimer" ? (
+                        <>
+                          <p className="final-disclaimer-copy">{disclaimerText(meta.department)}</p>
+                          <small className="final-paper-note">
+                            This statement is generated from your Word form. Set the department in
+                            Cover details.
+                          </small>
+                        </>
+                      ) : (
+                        <>
+                          {section.blocks.map((b, index) => (
+                            <div key={b.id} className={`final-block block-${b.kind}`}>
+                              <div className="final-block-controls">
+                                <span>{b.kind}</span>
+                                <button
+                                  aria-label={`Move block ${index + 1} up`}
+                                  disabled={index === 0}
+                                  onClick={() => move(b.id, -1)}
+                                >
+                                  <ArrowUp size={11} />
+                                </button>
+                                <button
+                                  aria-label={`Move block ${index + 1} down`}
+                                  disabled={index === section.blocks.length - 1}
+                                  onClick={() => move(b.id, 1)}
+                                >
+                                  <ArrowDown size={11} />
+                                </button>
+                                <button
+                                  aria-label={`Remove block ${index + 1}`}
+                                  onClick={() =>
+                                    setSections((list) =>
+                                      list.map((s) =>
+                                        s.id === selected
+                                          ? {
+                                              ...s,
+                                              blocks: s.blocks.filter((item) => item.id !== b.id),
+                                            }
+                                          : s,
+                                      ),
+                                    )
                                   }
                                 >
-                                  {["small", "medium", "large"].map((size) => (
-                                    <option key={size}>{size}</option>
-                                  ))}
-                                </select>
-                              </>
-                            ) : (
-                              <>
-                                <div className="final-table-scroll">
-                                  <table>
-                                    <tbody>
-                                      {b.rows?.map((row, i) => (
-                                        <tr key={i}>
-                                          {row.map((cell, j) => (
-                                            <td key={j}>
-                                              <input
-                                                aria-label={`Table cell ${i + 1}-${j + 1}`}
-                                                value={cell}
-                                                maxLength={300}
-                                                onChange={(e) =>
-                                                  updateBlock(b.id, {
-                                                    rows: b.rows!.map((r, ri) =>
-                                                      ri === i
-                                                        ? r.map((c, ci) =>
-                                                            ci === j ? e.target.value : c,
-                                                          )
-                                                        : r,
-                                                    ),
-                                                  })
-                                                }
-                                              />
-                                            </td>
-                                          ))}
-                                        </tr>
-                                      ))}
-                                    </tbody>
-                                  </table>
-                                </div>
-                                <div className="final-table-actions">
-                                  <button
-                                    onClick={() =>
+                                  <Trash2 size={11} />
+                                </button>
+                              </div>
+                              {b.kind === "paragraph" ? (
+                                <textarea
+                                  aria-label={`Paragraph ${index + 1}`}
+                                  dir="auto"
+                                  placeholder="Write your report in your own words…"
+                                  value={b.text}
+                                  maxLength={20000}
+                                  onChange={(e) => updateBlock(b.id, { text: e.target.value })}
+                                />
+                              ) : b.kind === "heading" ? (
+                                <label className="final-subheading">
+                                  <span>
+                                    {section.chapter ? `${section.chapter}.` : ""}
+                                    {
+                                      section.blocks
+                                        .slice(0, index + 1)
+                                        .filter((block) => block.kind === "heading").length
+                                    }
+                                  </span>
+                                  <input
+                                    aria-label={`Subsection heading ${index + 1}`}
+                                    value={b.text}
+                                    placeholder="Subsection title"
+                                    maxLength={160}
+                                    onChange={(e) => updateBlock(b.id, { text: e.target.value })}
+                                  />
+                                </label>
+                              ) : b.kind === "image" ? (
+                                <>
+                                  <img
+                                    src={b.url}
+                                    alt={b.text || "Report figure"}
+                                    className={`final-image-${b.size || "medium"}`}
+                                  />
+                                  <label className="final-caption-field">
+                                    Figure {figures.findIndex((f) => f.id === b.id) + 1}
+                                    <input
+                                      aria-label={`Figure caption ${figures.findIndex((f) => f.id === b.id) + 1}`}
+                                      value={b.text}
+                                      maxLength={300}
+                                      onChange={(e) => updateBlock(b.id, { text: e.target.value })}
+                                      placeholder="Describe this image…"
+                                    />
+                                  </label>
+                                  <select
+                                    aria-label="Image size"
+                                    value={b.size || "medium"}
+                                    onChange={(e) =>
                                       updateBlock(b.id, {
-                                        rows: [...b.rows!, b.rows![0]!.map(() => "")],
+                                        size: e.target.value as "small" | "medium" | "large",
                                       })
                                     }
-                                    disabled={b.rows!.length >= 30}
                                   >
-                                    + Row
-                                  </button>
-                                  <button
-                                    onClick={() =>
-                                      updateBlock(b.id, { rows: b.rows!.map((r) => [...r, ""]) })
-                                    }
-                                    disabled={b.rows![0]!.length >= 6}
-                                  >
-                                    + Column
-                                  </button>
-                                  {b.rows!.length > 2 && (
-                                    <button
-                                      onClick={() =>
-                                        updateBlock(b.id, { rows: b.rows!.slice(0, -1) })
-                                      }
-                                    >
-                                      − Row
-                                    </button>
-                                  )}
-                                  {b.rows![0]!.length > 2 && (
+                                    {["small", "medium", "large"].map((size) => (
+                                      <option key={size}>{size}</option>
+                                    ))}
+                                  </select>
+                                </>
+                              ) : (
+                                <>
+                                  <div className="final-table-scroll">
+                                    <table>
+                                      <tbody>
+                                        {b.rows?.map((row, i) => (
+                                          <tr key={i}>
+                                            {row.map((cell, j) => (
+                                              <td key={j}>
+                                                <input
+                                                  aria-label={`Table cell ${i + 1}-${j + 1}`}
+                                                  value={cell}
+                                                  maxLength={300}
+                                                  onChange={(e) =>
+                                                    updateBlock(b.id, {
+                                                      rows: b.rows!.map((r, ri) =>
+                                                        ri === i
+                                                          ? r.map((c, ci) =>
+                                                              ci === j ? e.target.value : c,
+                                                            )
+                                                          : r,
+                                                      ),
+                                                    })
+                                                  }
+                                                />
+                                              </td>
+                                            ))}
+                                          </tr>
+                                        ))}
+                                      </tbody>
+                                    </table>
+                                  </div>
+                                  <div className="final-table-actions">
                                     <button
                                       onClick={() =>
                                         updateBlock(b.id, {
-                                          rows: b.rows!.map((r) => r.slice(0, -1)),
+                                          rows: [...b.rows!, b.rows![0]!.map(() => "")],
                                         })
                                       }
+                                      disabled={b.rows!.length >= 30}
                                     >
-                                      − Column
+                                      + Row
                                     </button>
-                                  )}
-                                </div>
-                                <label className="final-caption-field">
-                                  Table {tables.findIndex((t) => t.id === b.id) + 1}
-                                  <input
-                                    aria-label={`Table caption ${tables.findIndex((t) => t.id === b.id) + 1}`}
-                                    value={b.text}
-                                    maxLength={300}
-                                    onChange={(e) => updateBlock(b.id, { text: e.target.value })}
-                                    placeholder="Describe this table…"
-                                  />
-                                </label>
-                              </>
-                            )}
-                          </div>
-                        ))}
-                        {!section.blocks.length && (
-                          <div className="final-empty-section">
-                            <FileText size={30} />
-                            <p>Start this section with your own writing.</p>
+                                    <button
+                                      onClick={() =>
+                                        updateBlock(b.id, { rows: b.rows!.map((r) => [...r, ""]) })
+                                      }
+                                      disabled={b.rows![0]!.length >= 6}
+                                    >
+                                      + Column
+                                    </button>
+                                    {b.rows!.length > 2 && (
+                                      <button
+                                        onClick={() =>
+                                          updateBlock(b.id, { rows: b.rows!.slice(0, -1) })
+                                        }
+                                      >
+                                        − Row
+                                      </button>
+                                    )}
+                                    {b.rows![0]!.length > 2 && (
+                                      <button
+                                        onClick={() =>
+                                          updateBlock(b.id, {
+                                            rows: b.rows!.map((r) => r.slice(0, -1)),
+                                          })
+                                        }
+                                      >
+                                        − Column
+                                      </button>
+                                    )}
+                                  </div>
+                                  <label className="final-caption-field">
+                                    Table {tables.findIndex((t) => t.id === b.id) + 1}
+                                    <input
+                                      aria-label={`Table caption ${tables.findIndex((t) => t.id === b.id) + 1}`}
+                                      value={b.text}
+                                      maxLength={300}
+                                      onChange={(e) => updateBlock(b.id, { text: e.target.value })}
+                                      placeholder="Describe this table…"
+                                    />
+                                  </label>
+                                </>
+                              )}
+                            </div>
+                          ))}
+                          {!section.blocks.length && (
+                            <div className="final-empty-section">
+                              <FileText size={30} />
+                              <p>Start this section with your own writing.</p>
+                              <button onClick={() => addBlock("paragraph")}>
+                                <Plus size={13} />
+                                Add first paragraph
+                              </button>
+                            </div>
+                          )}
+                          <div className="final-inline-tools">
                             <button onClick={() => addBlock("paragraph")}>
+                              <Type size={13} />
+                              Text
+                            </button>
+                            <button onClick={() => addBlock("heading")}>
                               <Plus size={13} />
-                              Add first paragraph
+                              Heading
+                            </button>
+                            <button onClick={() => imageInput.current?.click()}>
+                              <ImageIcon size={13} />
+                              Image
+                            </button>
+                            <button onClick={() => addBlock("table")}>
+                              <Table2 size={13} />
+                              Table
                             </button>
                           </div>
-                        )}
-                        <div className="final-inline-tools">
-                          <button onClick={() => addBlock("paragraph")}>
-                            <Type size={13} />
-                            Text
-                          </button>
-                          <button onClick={() => addBlock("heading")}>
-                            <Plus size={13} />
-                            Heading
-                          </button>
-                          <button onClick={() => imageInput.current?.click()}>
-                            <ImageIcon size={13} />
-                            Image
-                          </button>
-                          <button onClick={() => addBlock("table")}>
-                            <Table2 size={13} />
-                            Table
-                          </button>
-                        </div>
-                      </>
+                        </>
+                      )}
+                    </div>
+                  </article>
+                  <p className="final-paper-note">
+                    Section editor · Long sections flow onto additional A4 pages in the PDF. Use
+                    Preview PDF to see exact page breaks.
+                  </p>
+                </>
+              )
+            )}
+          </div>
+          <aside className="final-checklist">
+            <div>
+              <span className="final-review-icon">
+                <CheckCircle2 size={21} />
+              </span>
+              <h2>Requirement Review</h2>
+              <p>Based on your supplied university Word form.</p>
+            </div>
+            <div className="final-coverage">
+              <strong>
+                {started}/{required.length}
+              </strong>
+              <span>Required sections started</span>
+            </div>
+            <p className="final-review-disclosure">
+              Local structure checks are separate from the advisory AI review. Finding a keyword is
+              not evidence of compliance or ABET approval.
+            </p>
+            <div className="final-checklist-items">
+              {checks.map((check) => (
+                <button
+                  key={check.id}
+                  onClick={() => setSelected(check.section)}
+                  className={`check-${check.state}`}
+                >
+                  <span>
+                    {check.state === "present" ? (
+                      <CheckCircle2 size={13} />
+                    ) : check.state === "review" ? (
+                      <Eye size={13} />
+                    ) : (
+                      <Plus size={13} />
                     )}
+                  </span>
+                  <div>
+                    <strong>{check.title}</strong>
+                    <small>
+                      {check.state === "present"
+                        ? "Format check passed"
+                        : check.state === "review"
+                          ? "Needs content review"
+                          : "Missing"}
+                    </small>
+                    <p>{check.detail}</p>
                   </div>
-                </article>
-                <p className="final-paper-note">
-                  Section editor · Long sections flow onto additional A4 pages in the PDF. Use
-                  Preview PDF to see exact page breaks.
-                </p>
-              </>
-            )
-          )}
+                </button>
+              ))}
+            </div>
+            {exportResult && <p className="final-review-disclosure">{exportResult}</p>}
+          </aside>
         </div>
-        <aside className="final-checklist">
-          <div>
-            <span className="final-review-icon">
-              <CheckCircle2 size={21} />
-            </span>
-            <h2>Requirement Review</h2>
-            <p>Based on your supplied university Word form.</p>
-          </div>
-          <div className="final-coverage">
-            <strong>
-              {started}/{required.length}
-            </strong>
-            <span>Required sections started</span>
-          </div>
-          <p className="final-review-disclosure">
-            Local structure checks only. AI content review is not connected; finding a keyword is
-            not evidence of compliance or ABET approval.
-          </p>
-          <div className="final-checklist-items">
-            {checks.map((check) => (
-              <button
-                key={check.id}
-                onClick={() => setSelected(check.section)}
-                className={`check-${check.state}`}
-              >
-                <span>
-                  {check.state === "present" ? (
-                    <CheckCircle2 size={13} />
-                  ) : check.state === "review" ? (
-                    <Eye size={13} />
-                  ) : (
-                    <Plus size={13} />
-                  )}
-                </span>
-                <div>
-                  <strong>{check.title}</strong>
-                  <small>
-                    {check.state === "present"
-                      ? "Format check passed"
-                      : check.state === "review"
-                        ? "Needs content review"
-                        : "Missing"}
-                  </small>
-                  <p>{check.detail}</p>
-                </div>
-              </button>
-            ))}
-          </div>
-          {exportResult && <p className="final-review-disclosure">{exportResult}</p>}
-        </aside>
-      </div>
+      )}
       <Dialog open={showPreview} onOpenChange={setShowPreview}>
         <DialogContent className="final-pdf-dialog">
           <DialogHeader>

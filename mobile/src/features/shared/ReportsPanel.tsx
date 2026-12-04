@@ -1,3 +1,4 @@
+import { LiveProjectReports } from "@/native/reports/liveProjectReports";
 import {
   LiveWeeklyStudent,
   LiveWeeklySupervisor,
@@ -50,10 +51,12 @@ export function ReportsPanel({
   supervisor = false,
   onlyFinal = false,
   liveData,
+  initialKind,
   onKindChange,
 }: {
   onKindChange?: (kind: ReportKind) => void;
   liveData?: LiveReportsData;
+  initialKind?: ReportKind;
   supervisor?: boolean;
   onlyFinal?: boolean;
 }) {
@@ -63,7 +66,9 @@ export function ReportsPanel({
     act = liveData?.act ?? local.act;
   const t = useCopy();
   const statusLabel = useStatusLabel();
-  const [kind, setLocalKind] = useState<ReportKind>(onlyFinal ? "final" : "weekly");
+  const [kind, setLocalKind] = useState<ReportKind>(
+    initialKind ?? (onlyFinal ? "final" : "weekly"),
+  );
   const setKind = (next: ReportKind) => {
     setLocalKind(next);
     onKindChange?.(next);
@@ -142,6 +147,22 @@ export function ReportsPanel({
       </AppText>
     </View>
   );
+  if (kind !== "weekly" && !demoMode && !liveData) {
+    return (
+      <LiveProjectReports
+        kind={kind}
+        render={(data) => (
+          <ReportsPanel
+            key={kind}
+            supervisor={supervisor}
+            liveData={data}
+            initialKind={kind}
+            onKindChange={setKind}
+          />
+        )}
+      />
+    );
+  }
   if (kind === "weekly" && !demoMode && !liveData) {
     if (supervisor)
       return (

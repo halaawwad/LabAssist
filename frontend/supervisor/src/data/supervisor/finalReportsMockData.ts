@@ -106,6 +106,10 @@ export type FinalReportFeedback = {
 }
 
 export type FinalReportProject = {
+  originalReportAvailable?: boolean;
+  originalPresentationAvailable?: boolean;
+  deck?:import('../../../../student/src/lib/presentations').Deck;
+  finalDocument?:{meta:import('../../../../student/src/lib/reports').FinalMeta;sections:import('../../../../student/src/lib/reports').ReportSection[]};
   canonicalId?: string;
   supervisorIds: string[];
   id: string

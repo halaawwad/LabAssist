@@ -232,6 +232,12 @@ export function LiveWeeklyStudent() {
     );
   return (
     <View style={kit.stack}>
+      <AppText variant="caption">
+        {t(
+          "Weekly updates are optional. Share an update when you have progress to report.",
+          "التقارير الأسبوعية اختيارية؛ ارفعوا تحديثًا لما يكون عندكم تقدم تشاركوه.",
+        )}
+      </AppText>
       <WeeklyReportEditor
         key={report.id}
         report={report}

@@ -1,3 +1,4 @@
+import { linkedPresentation } from "./linkedPresentation";
 import {
   validObject,
   validCanvasImage,
@@ -22,6 +23,7 @@ export type Slide = {
   background?: string | undefined;
 };
 export type ImportedPresentation = {
+  template?: boolean;
   name: string;
   package: string;
   width: number;
@@ -358,6 +360,7 @@ export function validDeck(data: unknown): data is Deck {
   );
 }
 export function readDeck(title: string): Deck {
+  if (linkedPresentation()) return starterDeck(title);
   try {
     const data: unknown = JSON.parse(localStorage.getItem(DECK_STORAGE) || "null");
     if (validDeck(data)) return data;

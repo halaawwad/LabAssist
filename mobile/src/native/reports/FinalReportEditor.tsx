@@ -1,3 +1,7 @@
+import {ReportImportNative} from './ReportImportNative';
+import { authClient } from "@/features/auth/client";
+import { SourceReportPanelNative } from "./SourceReportPanelNative";
+import { ReportHistory } from "./ReportHistory";
 import { MobileInput as TextInput } from "@/components/MobileInput";
 import { TouchTarget as Pressable } from "@/components/TouchTarget";
 import { Disclosure } from "@/components/Disclosure";
@@ -24,7 +28,7 @@ import {
 import * as ImagePicker from "expo-image-picker";
 import { AppText, Button } from "@/components";
 import { Chips, Field, Panel, kit, useCopy } from "@/components/MobileKit";
-import { useWorkspace } from "@/state/WorkspaceProvider";
+import { useReportEditorWorkspace } from "./liveProjectReports";
 import { useStatusLabel } from "@/features/shared/reportLabels";
 import {
   checkFinal,
@@ -95,7 +99,7 @@ export function FinalReportEditor({
   supervisor?: boolean;
   onClose: () => void;
 }) {
-  const { state, act } = useWorkspace();
+  const { state, act } = useReportEditorWorkspace(report.id);
   const t = useCopy();
   const statusLabel = useStatusLabel();
   const project = state.projects.find((p) => p.id === report.projectId)!;
@@ -144,6 +148,9 @@ export function FinalReportEditor({
     [exportMode, setExportMode] = useState<"preview" | "download" | "submit">("preview"),
     [positions, setPositions] = useState<Record<string, number>>({}),
     [generatedSignature, setGeneratedSignature] = useState("");
+  useEffect(() => {
+    if (report.document && !dirty) setDocument(report.document);
+  }, [report.document, dirty]);
   const [feedback, setFeedback] = useState(""),
     [feedbackSection, setFeedbackSection] = useState("");
   useEffect(() => {
@@ -297,6 +304,24 @@ export function FinalReportEditor({
     }
   }
   async function generate(mode: "preview" | "download" | "submit") {
+    if (((project as any).readOnly || (report.document as any)?.importedSourceId) && mode !== "submit") {
+      if (busy) return;
+      setBusy(true);
+      try {
+        const f = await authClient.authorizedRequest<{ base64: string; name: string }>(
+          "/projects/" + report.projectId + "/report-sources/FINAL",
+        );
+        const uri = await storePDF("data:application/pdf;base64," + f.base64, f.name);
+        setPdfURI(uri);
+        if (mode === "download") await sharePDF(uri);
+        else setPreview(true);
+      } catch {
+        setNotice("Could not open the original report. Retry.");
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
     if (busy) return;
     if (editable && !(await save())) return;
     setBusy(true);
@@ -393,12 +418,23 @@ export function FinalReportEditor({
   );
   return (
     <View style={kit.stack}>
+      <ReportImportNative projectId={report.projectId} kind="FINAL" archived={(project as any).readOnly} onSaved={onClose}/>
       <PdfEngine request={request} onResult={result} />
       <Button
         title={t("All reports", "كل التقارير")}
         variant="ghost"
         onPress={async () => {
           if (!dirty || !editable || (await save())) onClose();
+        }}
+      />
+      <ReportHistory
+        reportId={report.id}
+        editable={editable}
+        onRestored={() => {
+          setDirty(false);
+          setNotice(
+            t("Earlier version restored as a new draft.", "تم استرجاع النسخة كمسودة جديدة."),
+          );
         }}
       />
       <Panel tint="#edf2e5">
@@ -439,6 +475,10 @@ export function FinalReportEditor({
               : t("Team report workspace", "مساحة تقرير الفريق")}
         </AppText>
       </Panel>
+      <SourceReportPanelNative
+        projectId={report.projectId}
+        archived={(project as typeof project & { readOnly?: boolean }).readOnly === true}
+      />
       {!!notice && (
         <AppText accessibilityRole="alert" style={s.notice}>
           {notice}

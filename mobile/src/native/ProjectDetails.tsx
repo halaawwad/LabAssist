@@ -1,3 +1,5 @@
+import { taskWeek, taskWeekOptions, tasksForWeek } from "../../../shared/project-work/task-weeks";
+import { SelectField as SemesterSelectField } from "@/components/MobileKit";
 import { displayPercent } from "../../../shared/project-work/percent";
 import { LiveBudgetSummary, LiveFinancePanel } from "./ProjectFinance";
 import { LiveTaskForm, NativeProjectIssue } from "./ProjectWorkForms";
@@ -7,7 +9,7 @@ import { Disclosure } from "@/components/Disclosure";
 import { TouchTarget as Pressable } from "@/components/TouchTarget";
 import { ReportsPanel } from "@/features/shared/ReportsPanel";
 import { router } from "./router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { useLanguage } from "@/i18n";
 import { AppText, Button } from "@/components";
@@ -25,6 +27,15 @@ export function ReferenceProject({ initial = "Overview" }: { initial?: string })
   const [tab, setTab] = useState(initial),
     [edit, setEdit] = useState(false),
     [issue, setIssue] = useState("");
+  const [selectedWeek, setSelectedWeek] = useState(taskWeek());
+  const historical = !!workspace.project?.readOnly;
+  useEffect(() => {
+    if (historical) {
+      const weeks = taskWeekOptions(workspace.teamTasks, true);
+      if (weeks.length && !weeks.some((w) => w.id === selectedWeek)) setSelectedWeek(weeks[0].id);
+    }
+  }, [historical, workspace.teamTasks, selectedWeek]);
+  const weeklyTasks = tasksForWeek(workspace.teamTasks, selectedWeek);
   const [titleDraft, setTitleDraft] = useState(workspace.details.title);
   const [abstractDraft, setAbstractDraft] = useState(workspace.abstract);
   const [subtitleDraft, setSubtitleDraft] = useState("");
@@ -85,7 +96,8 @@ export function ReferenceProject({ initial = "Overview" }: { initial?: string })
             · {workspace.members.length} {copy("teammates", "زملاء")}
           </AppText>
           <AppText weight="bold">
-            {ltr(`${displayPercent(workspace.progress)}%`)} {copy("overall progress", "التقدم الكلي")}
+            {ltr(`${displayPercent(workspace.progress)}%`)}{" "}
+            {copy("overall progress", "التقدم الكلي")}
           </AppText>
           <AppText variant="caption" tone="muted">
             {workspace.completedCount} {copy("of", "من")} {workspace.taskCount}{" "}
@@ -264,6 +276,14 @@ export function ReferenceProject({ initial = "Overview" }: { initial?: string })
           )}
         </>
       )}
+      {tab === "Team & Tasks" && (
+        <SemesterSelectField
+          label={copy("Task week", "أسبوع المهام")}
+          value={selectedWeek}
+          options={taskWeekOptions(workspace.teamTasks, historical)}
+          onChange={setSelectedWeek}
+        />
+      )}
       {tab === "Team & Tasks" && workspace.liveMode && workspace.project && <LiveTaskForm />}
       {tab === "Team & Tasks" &&
         workspace.project?.supervisors.map((person) => (
@@ -288,10 +308,10 @@ export function ReferenceProject({ initial = "Overview" }: { initial?: string })
             </AppText>
             <Ring
               value={Math.round(
-                (workspace.teamTasks.filter(
+                (weeklyTasks.filter(
                   (task) => task.owner === index && workspace.completed.includes(task.id),
                 ).length /
-                  Math.max(1, workspace.teamTasks.filter((task) => task.owner === index).length)) *
+                  Math.max(1, weeklyTasks.filter((task) => task.owner === index).length)) *
                   100,
               )}
               color={["#839b68", "#709ab8", "#bc9368"][index % 3]}
@@ -299,11 +319,11 @@ export function ReferenceProject({ initial = "Overview" }: { initial?: string })
             <AppText weight="semibold">{copy("Personal progress", "التقدم الشخصي")}</AppText>
             <AppText variant="caption">
               {
-                workspace.teamTasks.filter(
+                weeklyTasks.filter(
                   (task) => task.owner === index && workspace.completed.includes(task.id),
                 ).length
               }{" "}
-              {copy("of", "من")} {workspace.teamTasks.filter((task) => task.owner === index).length}{" "}
+              {copy("of", "من")} {weeklyTasks.filter((task) => task.owner === index).length}{" "}
               {copy("tasks complete", "مهام مكتملة")}
             </AppText>
             <AppText weight="semibold">
@@ -311,7 +331,7 @@ export function ReferenceProject({ initial = "Overview" }: { initial?: string })
                 ? copy("Assigned tasks", "المهام المسندة")
                 : copy("Today’s Tasks", "مهام اليوم")}
             </AppText>
-            {workspace.teamTasks
+            {weeklyTasks
               .filter((x) => x.owner === index)
               .map((task) => {
                 const done = workspace.completed.includes(task.id);

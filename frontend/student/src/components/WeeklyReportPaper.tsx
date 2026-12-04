@@ -1,3 +1,4 @@
+import '../../../../shared/reports/report-panels.css';
 import { useEffect, useState } from "react";
 import { CheckCircle2, Clock3, Download, FileText, Paperclip } from "lucide-react";
 import { ProgressRing } from "@/components/ProjectVisuals";
@@ -34,6 +35,8 @@ export function WeeklyReportPaper({ report }: { report: WeeklyReport }) {
     const frame = requestAnimationFrame(() => setAnimatedProgress(report.fields.progress));
     return () => cancelAnimationFrame(frame);
   }, [report.fields.progress]);
+  const feedback =
+    report.feedbackHistory ?? (report.feedback ? [{ ...report.feedback, id: "legacy" }] : []);
   const tasks = report.fields.tasks.split("\n").filter((line) => line.trim());
   return (
     <article className="weekly-report-paper">
@@ -176,13 +179,18 @@ export function WeeklyReportPaper({ report }: { report: WeeklyReport }) {
             <p>No attachments added.</p>
           )}
         </section>
-        {report.feedback && (
-          <section>
+        {feedback.length > 0 && (
+          <section className="supervisor-feedback-note" aria-label="Supervisor notes">
+            <span className="supervisor-note-label">FROM YOUR SUPERVISOR</span>
             <h3>Supervisor Feedback</h3>
-            <blockquote>{report.feedback.text}</blockquote>
-            <small>
-              {report.feedback.name} · {report.feedback.date}
-            </small>
+            {feedback.map((item) => (
+              <div key={item.id} className="weekly-feedback-entry">
+                <blockquote>{item.text}</blockquote>
+                <small>
+                  {item.name} · {item.date}
+                </small>
+              </div>
+            ))}
           </section>
         )}
       </div>

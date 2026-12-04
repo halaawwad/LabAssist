@@ -435,7 +435,7 @@ export function WeeklyReportEditor() {
             <span
               className={`report-status status-${(reports.weekly[key]?.status || "Draft").replace(" ", "-").toLowerCase()}`}
             >
-              {reports.weekly[key]?.status || "Not started"}
+              {reports.weekly[key]?.status || "Optional"}
             </span>
           </button>
         ))}
@@ -445,7 +445,7 @@ export function WeeklyReportEditor() {
             Keep the story of your progress.
             <small>
               {workspace.live
-                ? "Saved drafts stay with your team and project."
+                ? "Weekly updates are optional. Saved drafts stay with your team and project."
                 : "Drafts stay while you move between pages in this session."}
             </small>
           </p>

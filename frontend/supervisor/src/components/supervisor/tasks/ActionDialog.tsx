@@ -1,3 +1,4 @@
+import {StyledSelect} from "../../StyledSelect";
 import { useEffect, useId, useRef, type FormEvent, type ReactNode } from 'react'
 import { X, type LucideIcon } from 'lucide-react'
 import { progressProjects } from '../../../data/supervisor/progressMockData'
@@ -127,7 +128,7 @@ export function ProjectSelect({ value, defaultValue, onChange }: ProjectSelectPr
   return (
     <label className="dialog-field">
       <span>{t('tasks.dialogs.project')}</span>
-      <select
+      <StyledSelect
         name="project"
         required
         value={value}
@@ -142,7 +143,7 @@ export function ProjectSelect({ value, defaultValue, onChange }: ProjectSelectPr
             {project.code} · {project.name}
           </option>
         ))}
-      </select>
+      </StyledSelect>
     </label>
   )
 }

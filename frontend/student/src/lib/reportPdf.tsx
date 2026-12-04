@@ -1,5 +1,9 @@
-﻿import {
+import { COVER, coverYear, engineeringDepartment } from "../../../../shared/reports/cover-layout";
+import { projectMarkPaths } from "../../../../shared/reports/project-mark";
+import {
   Document,
+  Svg,
+  Path,
   Page,
   View,
   Text,
@@ -9,13 +13,8 @@
   StyleSheet,
   pdf,
 } from "@react-pdf/renderer";
-import background from "@/assets/report-page-background.jpg";
-import {
-  disclaimerText,
-  type FinalMeta,
-  type ReportSection,
-  type ReportBlock,
-} from "@/lib/reports";
+import background from "../assets/report-page-background.jpg";
+import { disclaimerText, type FinalMeta, type ReportSection } from "./reports";
 Font.register({
   family: "ReportSerif",
   fonts: [
@@ -23,20 +22,27 @@ Font.register({
     { src: "/report-fonts/amiri-bold.ttf", fontWeight: 700 },
   ],
 });
+Font.register({
+  family: "ReportTinos",
+  fonts: [
+    { src: "/report-fonts/Tinos-Regular.ttf", fontWeight: 400 },
+    { src: "/report-fonts/Tinos-Bold.ttf", fontWeight: 700 },
+  ],
+});
 Font.registerHyphenationCallback((word) => [word]);
 const styles = StyleSheet.create({
   page: {
-    paddingTop: 132,
-    paddingBottom: 58,
-    paddingHorizontal: 56,
-    fontFamily: "ReportSerif",
+    paddingTop: 84,
+    paddingBottom: 80,
+    paddingHorizontal: 99,
+    fontFamily: "ReportTinos",
     fontSize: 12,
     color: "#171717",
   },
   background: { position: "absolute", top: 0, left: 0, width: 595.28, height: 841.89 },
-  title: { fontSize: 19, fontWeight: 700, marginBottom: 16 },
-  heading: { fontSize: 14, fontWeight: 700, marginTop: 14, marginBottom: 8 },
-  paragraph: { marginBottom: 12, textAlign: "justify", lineHeight: 1.5 },
+  title: { fontSize: 17.2, fontWeight: 700, marginTop: 80, marginBottom: 64, textAlign: "center" },
+  heading: { fontSize: 14.35, fontWeight: 700, marginTop: 14, marginBottom: 8 },
+  paragraph: { marginBottom: 12, textAlign: "justify", lineHeight: 1 },
   caption: { fontSize: 10, marginTop: 7, marginBottom: 14, textAlign: "center" },
   coverTitle: {
     fontSize: 27,
@@ -56,9 +62,16 @@ const styles = StyleSheet.create({
   coverLabel: { fontWeight: 700, marginBottom: 6 },
   coverDate: { textAlign: "center", marginTop: 35 },
   folio: { position: "absolute", bottom: 45, left: 0, right: 0, textAlign: "center", fontSize: 10 },
-  tocRow: { flexDirection: "row", marginBottom: 6 },
-  tocLabel: { flex: 1, fontSize: 10, color: "#171717", textDecoration: "none" },
-  tocNumber: { fontSize: 10, width: 32, textAlign: "right" },
+  tocRow: {
+    flexDirection: "row",
+    marginBottom: 6,
+    borderBottomWidth: 0.4,
+    borderBottomColor: "#b8b8b8",
+    borderStyle: "dotted",
+    paddingBottom: 2,
+  },
+  tocLabel: { flex: 1, fontSize: 12, color: "#171717", textDecoration: "none" },
+  tocNumber: { fontSize: 12, width: 32, textAlign: "right" },
   figure: { marginTop: 8, marginBottom: 6 },
   table: { marginTop: 9, marginBottom: 10 },
   row: { flexDirection: "row", borderBottomWidth: 0.5, borderBottomColor: "#b8b8b8" },
@@ -146,7 +159,22 @@ function ReportDocument({
   const mark = (id: string, title: string) => (
     <Text
       id={id}
-      style={styles.title}
+      style={[
+        styles.title,
+        ...([
+          "contents",
+          "figures",
+          "tables",
+          "dedication",
+          "acknowledgment",
+          "disclaimer",
+          "nomenclature",
+          "abbreviations",
+          "abstract",
+        ].includes(id)
+          ? [{ marginTop: 160, marginBottom: 58 }]
+          : []),
+      ]}
       render={({ pageNumber }) => {
         capture(id, pageNumber);
         return title;
@@ -177,7 +205,15 @@ function ReportDocument({
               );
             if (b.kind === "paragraph")
               return (
-                <Text key={b.id} style={styles.paragraph} orphans={2} widows={2}>
+                <Text
+                  key={b.id}
+                  style={[
+                    styles.paragraph,
+                    ...(/[\u0600-\u06ff]/.test(b.text) ? [{ fontFamily: "ReportSerif" }] : []),
+                  ]}
+                  orphans={2}
+                  widows={2}
+                >
                   {b.text}
                 </Text>
               );
@@ -235,12 +271,14 @@ function ReportDocument({
   const contents = (kind: "contents" | "figures" | "tables") => {
     const rows =
       kind === "contents"
-        ? included.flatMap((s) => [
-            { id: s.id, label: `${s.chapter ? `${s.chapter} ` : ""}${s.title}`, sub: false },
-            ...entries
-              .filter((e) => e.section.id === s.id && e.block.kind === "heading")
-              .map((e) => ({ id: e.block.id, label: e.label, sub: true })),
-          ])
+        ? included
+            .filter((s) => !!s.chapter || s.id === "references" || s.id === "appendices")
+            .flatMap((s) => [
+              { id: s.id, label: `${s.chapter ? `${s.chapter} ` : ""}${s.title}`, sub: false },
+              ...entries
+                .filter((e) => e.section.id === s.id && e.block.kind === "heading")
+                .map((e) => ({ id: e.block.id, label: e.label, sub: true })),
+            ])
         : entries
             .filter((e) => e.block.kind === (kind === "figures" ? "image" : "table"))
             .map((e) => ({ id: e.block.id, label: e.label, sub: false }));
@@ -265,28 +303,126 @@ function ReportDocument({
     >
       <Page size="A4" style={styles.page}>
         {backgroundImage}
-        <Text style={styles.coverTitle}>{meta.title || "[Project title]"}</Text>
-        <Text style={styles.coverSubtitle}>Graduation Project Report</Text>
-        <Text style={{ textAlign: "center", marginBottom: 22 }}>
-          {meta.department || "[Department]"} Engineering Department
+        <Text
+          style={{
+            position: "absolute",
+            top: COVER.titleTop,
+            left: 56,
+            right: 56,
+            fontSize: COVER.titleSize,
+            fontWeight: 700,
+            textAlign: "center",
+          }}
+        >
+          {meta.title || "[Project title]"}
         </Text>
-        <View style={styles.coverGroup}>
-          <Text style={styles.coverLabel}>Prepared by:</Text>
-          {meta.students.map((s, i) => (
-            <Text key={i}>
-              {s.name || "[Student name]"} {s.number}
-            </Text>
-          ))}
-        </View>
-        <View style={styles.coverGroup}>
-          <Text style={styles.coverLabel}>Supervisor:</Text>
-          <Text>{meta.supervisor || "[Supervisor name]"}</Text>
-        </View>
-        <Text>
-          Presented in partial fulfilment of the requirements for Bachelor degree in{" "}
-          {meta.specialization || "[Name of Specialization]"}.
+        <Text
+          style={{
+            position: "absolute",
+            top: COVER.subtitleTop,
+            left: 56,
+            right: 56,
+            fontSize: COVER.subtitleSize,
+            fontWeight: 700,
+            textAlign: "center",
+          }}
+        >
+          Graduation Project Report
         </Text>
-        <Text style={styles.coverDate}>{meta.date || "[Date]"}</Text>
+        {meta.projectMark && (
+          <Svg
+            style={{
+              position: "absolute",
+              top: COVER.markTop,
+              left: (COVER.width - COVER.markSize) / 2,
+            }}
+            width={COVER.markSize}
+            height={COVER.markSize}
+            viewBox="0 0 64 64"
+          >
+            {projectMarkPaths(meta.projectMark).map((d, i) => (
+              <Path
+                key={i}
+                d={d}
+                fill="none"
+                stroke="#496542"
+                strokeWidth={2.5}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            ))}
+          </Svg>
+        )}
+        <View
+          style={{
+            position: "absolute",
+            top: COVER.peopleTop,
+            left: COVER.peopleLeft,
+            right: 76,
+            fontSize: COVER.bodySize,
+            lineHeight: 1.5,
+          }}
+        >
+          <Text style={{ fontWeight: 700 }}>Prepared by:</Text>
+          <View style={{ marginTop: COVER.nameGap, paddingLeft: COVER.nameIndent }}>
+            {meta.students.map((student, i) => (
+              <Text
+                key={i}
+                style={{
+                  fontFamily: /[\u0600-\u06ff]/.test(student.name) ? "ReportSerif" : "ReportTinos",
+                }}
+              >
+                {student.name || "[Student name]"} {student.number}
+              </Text>
+            ))}
+          </View>
+          <Text style={{ fontWeight: 700, marginTop: 24 }}>Supervisor:</Text>
+          <Text style={{ marginTop: 18, paddingLeft: COVER.nameIndent }}>
+            {meta.supervisor || "[Supervisor name]"}
+          </Text>
+        </View>
+        {meta.department && (
+          <Text
+            style={{
+              position: "absolute",
+              top: 610,
+              left: 85,
+              right: 85,
+              fontSize: 10,
+              textAlign: "center",
+            }}
+          >
+            {engineeringDepartment(meta.department)}
+          </Text>
+        )}
+        {meta.specialization && (
+          <Text
+            style={{
+              position: "absolute",
+              top: 640,
+              left: 85,
+              right: 85,
+              fontSize: 10,
+              textAlign: "center",
+            }}
+          >
+            Presented in partial fulfilment of the requirements for Bachelor degree in{" "}
+            {meta.specialization}.
+          </Text>
+        )}
+        <Text
+          style={{
+            position: "absolute",
+            top: COVER.yearTop,
+            left: 56,
+            right: 56,
+            fontSize: 14.35,
+            fontWeight: 700,
+            textAlign: "center",
+          }}
+        >
+          {coverYear(meta.date)}
+        </Text>
       </Page>
       {included
         .filter((s) => ["dedication", "acknowledgment", "disclaimer"].includes(s.id))

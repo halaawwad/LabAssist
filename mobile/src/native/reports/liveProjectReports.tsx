@@ -1,0 +1,312 @@
+import {onReportImported} from '../../../../shared/reports/import-events';
+import { projectMark } from "../../../../shared/reports/project-mark";
+import {
+  normalizeFinalDocument,
+  normalizePresentation,
+} from "../../../../shared/reports/report-content";
+import { starterDeck, newSlide } from "@/domain/presentation/presentations";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { useWorkspace } from "@/state/WorkspaceProvider";
+import { useNativeSession } from "@/state/NativeSession";
+import { authClient } from "@/features/auth/client";
+import {
+  ReportWorkspaceClient,
+  reportFailure,
+  type ReportKind,
+} from "../../../../shared/reports/useReportWorkspace";
+import type { ProjectWorkspace } from "../../../../shared/contracts/project-work";
+import type { Workspace, Report, Action, Project, User } from "@/domain/workspace";
+import type { LiveReportsData } from "./liveWeekly";
+type EditorContext = {
+  history: (
+    reportId: string,
+    before?: number,
+  ) => Promise<import("../../../../shared/reports/useReportWorkspace").ReportVersionPage>;
+  restore: (reportId: string, versionId: string) => Promise<boolean>;
+  actorId: string;
+  state: Workspace;
+  act: (action: Action) => Promise<boolean>;
+};
+const Context = createContext<EditorContext | null>(null);
+export function useLiveReportHistory() {
+  return useContext(Context);
+}
+export function useReportEditorWorkspace(reportId: string) {
+  const local = useWorkspace(),
+    context = useContext(Context),
+    opened = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (!context || opened.current === reportId) return;
+    const actor = context.state.users.find((u) => u.id === context.actorId);
+    if (actor?.role === "supervisor") {
+      opened.current = reportId;
+      void context.act({ type: "report.view", id: reportId });
+    }
+  }, [context, reportId]);
+  return context ?? local;
+}
+
+export function LiveProjectReports({
+  kind,
+  render,
+}: {
+  kind: "final" | "presentation";
+  render: (data: LiveReportsData) => ReactNode;
+}) {
+  const local = useWorkspace(),
+    { account } = useNativeSession();
+  const [importRevision,setImportRevision]=useState(0);
+  useEffect(()=>onReportImported(()=>setImportRevision(n=>n+1)),[]);
+  const [records, setRecords] = useState<{
+    accountId: string;
+    kind: string;
+    projects: ProjectWorkspace[];
+    stores: Map<string, ReportWorkspaceClient<any>>;
+    opened: Map<string, any>;
+  }>();
+  const [error, setError] = useState("");
+  const [, redraw] = useState(0);
+  const epoch = useRef(0),
+    busy = useRef(false),
+    reviewKeys = useRef(new Map<string, string>());
+  useEffect(() => {
+    const generation = ++epoch.current;
+    busy.current = false;
+    setError("");
+    if (!account) return;
+    void (async () => {
+      try {
+        const projects =
+          account.role === "SUPERVISOR"
+            ? await authClient.authorizedRequest<ProjectWorkspace[]>("/projects/supervised")
+            : [await authClient.authorizedRequest<ProjectWorkspace>("/projects/mine")];
+        const stores = new Map<string, ReportWorkspaceClient<any>>();
+        await Promise.all(
+          projects.map(async (project) => {
+            const store = new ReportWorkspaceClient<any>(
+              authClient,
+              account.id,
+              project.id,
+              kind.toUpperCase() as ReportKind,
+            );
+            await store.load();
+            stores.set(project.id, store);
+          }),
+        );
+        const opened = new Map<string, any>();
+        if (account.role === "STUDENT")
+          await Promise.all(
+            projects.map(async (project) => {
+              const store = stores.get(project.id)!,
+                submission =
+                  store.document?.submissions.find((s) => s.state === "SUBMITTED") ??
+                  store.document?.submissions[0];
+              if (submission)
+                opened.set(
+                  project.id,
+                  await authClient.authorizedRequest(
+                    `/projects/${project.id}/report-workspaces/${kind.toUpperCase()}/submissions/${submission.id}`,
+                  ),
+                );
+            }),
+          );
+        if (epoch.current === generation)
+          setRecords({ accountId: account.id, kind, projects, stores, opened: new Map() });
+      } catch (cause) {
+        if (epoch.current === generation) setError(reportFailure(cause));
+      }
+    })();
+    return () => {
+      epoch.current++;
+    };
+  }, [account?.id, account?.role, kind,importRevision]);
+  const current =
+    records && records.accountId === account?.id && records.kind === kind ? records : undefined;
+  const projects: Project[] = (current?.projects ?? []).map((p) => {
+    const store = current!.stores.get(p.id)!;
+    const open =
+      !p.readOnly &&
+      store.window.isOpen &&
+      (!store.window.closesAt || Date.parse(store.window.closesAt) >= Date.now());
+    return {
+      id: p.id,
+      readOnly:p.readOnly,
+      title: p.name,
+              ...(!p.readOnly?{projectMark:projectMark(p.name,p.abstract)}:{}),
+      description: p.abstract,
+      termId: p.term.id,
+      studentIds: p.students.map((m) => m.id),
+      supervisorIds: p.supervisors.map((m) => m.id),
+      table: "",
+      budget: 0,
+      finalOpen: kind === "final" && open,
+      presentationOpen: kind === "presentation" && open,
+    };
+  });
+  const users: User[] = [
+    ...new Map(
+      (current?.projects ?? [])
+        .flatMap((p) => [
+          ...p.students.map((m) => ({
+            id: m.id,
+            name: m.name,
+            role: "student" as const,
+            email: "",
+            bio: "",
+            universityNumber: m.universityNumber ?? "",
+          })),
+          ...p.supervisors.map((m) => ({
+            id: m.id,
+            name: m.name,
+            role: "supervisor" as const,
+            email: "",
+            bio: "",
+          })),
+        ])
+        .map((u) => [u.id, u]),
+    ).values(),
+  ];
+  const reports: Report[] = (current?.projects ?? []).flatMap((p) => {
+    const store = current!.stores.get(p.id)!,
+      doc = store.document;
+    if (account?.role === "SUPERVISOR" && !doc) return [];
+    const opened = current!.opened.get(p.id),
+      rawContent = account?.role === "SUPERVISOR" ? opened?.content : doc?.content;
+    const content = rawContent
+      ? kind === "final"
+        ? normalizeFinalDocument(rawContent, {
+            meta: {
+              title: p.name,
+              supervisor: p.supervisors.map((s) => s.name).join(" / "),
+              students: p.students.map((s) => ({ name: s.name, number: s.universityNumber ?? "" })),
+              specialization: "",
+              department: "",
+              date: "",
+            },
+            sections: [],
+          })
+        : normalizePresentation(rawContent, starterDeck(p.name), newSlide)
+      : undefined;
+    const latest = doc?.submissions.find((s) => s.state === "SUBMITTED") ?? doc?.submissions[0];
+    return [
+      {
+        id: p.id + ":" + kind,
+        projectId: p.id,
+        kind,
+        week: 0,
+        status: doc?.state === "SUBMITTED" ? "submitted" : "draft",
+        fields: {},
+        template: "margin",
+        color: "#526443",
+        savedAt: doc?.savedAt,
+        ...(kind === "final" && content ? { document: content as Report["document"] } : {}),
+        ...(kind === "presentation" && content ? { deck: content as Report["deck"] } : {}),
+        openedBy: opened ? [account!.id] : [],
+        feedback: (opened?.feedback ?? []).map((f: any) => ({
+          id: f.id,
+          authorId: f.createdBy,
+          body: f.body,
+          section: "",
+          createdAt: f.createdAt,
+          submissionId: latest?.id,
+        })),
+        history: (doc?.submissions ?? [])
+          .slice()
+          .reverse()
+          .map((s) => ({
+            id: s.id,
+            state: s.state as "SUBMITTED" | "WITHDRAWN" | "SUPERSEDED",
+            fields: {},
+            template: "margin",
+            color: "#526443",
+            submittedAt: s.submittedAt,
+          })),
+      },
+    ];
+  });
+  async function act(action: Action) {
+    if (!current || busy.current) return false;
+    const projectId = "id" in action ? String(action.id).split(":")[0] : "";
+    const store = current.stores.get(projectId);
+    if (!store) return false;
+    const generation = epoch.current;
+    busy.current = true;
+    try {
+      const path = `/projects/${projectId}/report-workspaces/${kind.toUpperCase()}`;
+      if (action.type === "report.save")
+        await store.save(kind === "final" ? action.document : action.deck);
+      else if (action.type === "report.submit") await store.submit();
+      else if (action.type === "report.view") {
+        const submission =
+          store.document?.submissions.find((s) => s.state === "SUBMITTED") ??
+          store.document?.submissions[0];
+        if (submission) {
+          const opened = await authClient.authorizedRequest<any>(
+            path + "/submissions/" + submission.id,
+          );
+          if (epoch.current === generation) current.opened.set(projectId, opened);
+        }
+      } else if (action.type === "report.review") {
+        const input = {
+          body: action.body,
+          decision: action.status === "changes" ? "NEEDS_CHANGES" : "REVIEWED",
+        };
+        const fingerprint = JSON.stringify([projectId, action.submissionId, input]);
+        if (!reviewKeys.current.has(fingerprint))
+          reviewKeys.current.set(fingerprint, globalThis.crypto.randomUUID());
+        await authClient.authorizedRequest(
+          path + "/submissions/" + action.submissionId + "/feedback",
+          "POST",
+          { ...input, requestKey: reviewKeys.current.get(fingerprint) },
+        );
+        const opened = await authClient.authorizedRequest<any>(
+          path + "/submissions/" + action.submissionId,
+        );
+        if (epoch.current === generation) current.opened.set(projectId, opened);
+      } else if (action.type === "report.reopen") {
+        await authClient.authorizedRequest(path + "/reopen", "POST", {
+          expectedRevision: store.document?.revision,
+        });
+        await store.load();
+      } else return false;
+      if (epoch.current !== generation) return false;
+      setError("");
+      redraw((v) => v + 1);
+      return true;
+    } catch (cause) {
+      if (epoch.current === generation) setError(reportFailure(cause));
+      return false;
+    } finally {
+      if (epoch.current === generation) busy.current = false;
+    }
+  }
+  async function history(reportId: string, before?: number) {
+    const store = current?.stores.get(reportId.split(":")[0]);
+    if (!store) throw Error("Project reports are not loaded.");
+    return store.history(before);
+  }
+  async function restore(reportId: string, versionId: string) {
+    const store = current?.stores.get(reportId.split(":")[0]);
+    if (!store || busy.current) return false;
+    busy.current = true;
+    const generation = epoch.current;
+    try {
+      await store.restore(versionId);
+      if (epoch.current !== generation) return false;
+      redraw((v) => v + 1);
+      setError("");
+      return true;
+    } catch (cause) {
+      if (epoch.current === generation) setError(reportFailure(cause));
+      return false;
+    } finally {
+      if (epoch.current === generation) busy.current = false;
+    }
+  }
+  const state = { ...local.state, projects, users, reports, tasks: [] };
+  return (
+    <Context.Provider value={{ actorId: account?.id ?? "", state, act, history, restore }}>
+      {render({ state, actorId: account?.id ?? "", error, act })}
+    </Context.Provider>
+  );
+}

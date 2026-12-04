@@ -5,10 +5,10 @@ import { exportDeckPptx } from "@/lib/presentationExport";
 import { templates, composeSlide } from "@/lib/presentationTemplates";
 import { deckPalette, themes, layouts } from "@/lib/presentations";
 describe("presentation studio", () => {
-  it("provides twenty structural designs independently of palette, with safe drawing bounds", () => {
+  it("provides reusable structural designs independently of palette, with safe drawing bounds", () => {
     const d = starterDeck("Test"),
       signatures = new Set<string>();
-    expect(templates).toHaveLength(20);
+    expect(templates).toHaveLength(21);
     for (const t of templates) {
       const c = composeSlide(t.id, d.slides[0]!, deckPalette(d));
       signatures.add(
@@ -34,7 +34,7 @@ describe("presentation studio", () => {
       );
       expect(validDeck({ ...d, template: t.id, accent: "#123abc" })).toBe(true);
     }
-    expect(signatures.size).toBe(20);
+    expect(signatures.size).toBe(templates.length);
     expect(themes.length).toBeGreaterThan(3);
     expect(validDeck({ ...d, template: "missing" })).toBe(false);
     expect(validDeck({ ...d, accent: "red;display:none" })).toBe(false);
@@ -68,7 +68,7 @@ describe("presentation studio", () => {
       expect(slide).toContain('name="title"');
       signatures.add(slide);
     }
-    expect(signatures.size).toBe(20);
+    expect(signatures.size).toBe(templates.length);
   });
   it("responds to content, image captions and deck structure", () => {
     const d = starterDeck("Test");

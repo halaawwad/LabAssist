@@ -1,3 +1,4 @@
+import "./scrollbars.css";
 import iconUrl from "./labassist-mark.svg";
 
 // Import through Vite so both development and built apps resolve the shared asset.

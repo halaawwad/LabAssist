@@ -1,8 +1,20 @@
+import {OriginalPresentationNative} from "@/native/reports/OriginalPresentationNative";
+import {SourceReportPanelNative} from "@/native/reports/SourceReportPanelNative";
+import { ReportCoverPreview } from "@/native/reports/ReportCoverPreview";
+import { SlidePage } from "@/native/reports/PresentationEditor";
+import {
+  semesterProjects,
+  supervisedTerms,
+  currentProjectTerm,
+} from "../../../../../shared/project-work/semesters";
+import { demoMode } from "@/features/auth/client";
+import { useNativeReportReviews } from "@/native/reports/useNativeReportReviews";
+import { useNativeSession } from "@/state/NativeSession";
 import { MobileModal as Modal } from "@/components/MobileModal";
 import { demoSupervisor } from "../../../../../shared/web/domain";
 import { useWorkspace } from "@/state/WorkspaceProvider";
 import { useState } from "react";
-import { Image, ScrollView, StyleSheet, View } from "react-native";
+import { Image, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { ChevronLeft, ChevronRight } from "lucide-react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { AppText, Button } from "@/components";
@@ -115,6 +127,54 @@ function Block({ block }: { block: ReportBlock }) {
   );
 }
 export function FinalReviewScreen() {
+  return demoMode ? <DemoFinalReviewScreen /> : <LiveFinalReviewScreen />;
+}
+function LiveFinalReviewScreen() {
+  const [selected, setSelected] = useState<string | null>(null),
+    [term, setTerm] = useState("current"),
+    live = useNativeReportReviews(selected, term);
+  const source = live.rows.map((r) => r.project),
+    visible = new Set(semesterProjects(source, term).map((p) => p.id));
+  const projects = live.projectOptions.filter((p) => visible.has(p.id));
+  const selector = (
+    <Panel>
+      <SelectField
+        label="Semester"
+        value={term}
+        options={[
+          { id: "current", label: "Current semester" },
+          ...supervisedTerms(source)
+            .filter((t) => !source.some((p) => p.term.id === t.id && currentProjectTerm(p)))
+            .map((t) => ({ id: t.id, label: t.name, detail: "Previous semester · Read only" })),
+        ]}
+        onChange={(value) => {
+          setTerm(value);
+          setSelected(null);
+        }}
+      />
+    </Panel>
+  );
+  if (live.loading) return <AppText>Loading project reports…</AppText>;
+  if (!projects.length)
+    return (
+      <AppText accessibilityRole="alert">{live.error || "No assigned project groups."}</AppText>
+    );
+  return (
+    <View style={{ flex: 1 }}>
+      {selector}
+      <LinkedFinalReviewScreen
+        key={term}
+        projects={projects}
+        reviews={live.reviews}
+        setReviews={live.setReviews}
+        saveError={live.error}
+        onSelect={setSelected}
+        live={live}
+      />
+    </View>
+  );
+}
+function DemoFinalReviewScreen() {
   const t = useCopy();
   const { state, actorId, retryLoading } = useWorkspace();
   const {
@@ -173,10 +233,14 @@ function LinkedFinalReviewScreen({
   reviews,
   setReviews,
   saveError,
+  onSelect,
+  live,
 }: {
   projects: typeof finalReportProjects;
   reviews: typeof finalReportReviews;
   saveError: string;
+  onSelect?: (id: string) => void;
+  live?: ReturnType<typeof useNativeReportReviews>;
   setReviews: (
     value:
       | typeof finalReportReviews
@@ -187,6 +251,7 @@ function LinkedFinalReviewScreen({
   const t = useCopy();
   const { language } = useLanguage();
   const statusLabel = useStatusLabel();
+  const { account } = useNativeSession();
   const [chosen, setChosen] = useState(projects[0].id),
     [tab, setTab] = useState("Report"),
     [page, setPage] = useState(0),
@@ -227,8 +292,9 @@ function LinkedFinalReviewScreen({
                   ...r.feedback,
                   {
                     id: String(Date.now()),
-                    supervisorId:
-                      state.users.find((user) => user.id === actorId)?.canonicalId ?? actorId,
+                    supervisorId: demoMode
+                      ? (state.users.find((user) => user.id === actorId)?.canonicalId ?? actorId)
+                      : (account?.id ?? ""),
                     text: body.trim() || "Approved.",
                     kind,
                     date: new Date().toISOString().slice(0, 10),
@@ -248,7 +314,14 @@ function LinkedFinalReviewScreen({
         : t("Feedback saved.", "تم حفظ الملاحظات."),
     );
   }
-  const slideView = (
+  const slideWidth = Math.max(200, Math.min(500, useWindowDimensions().width - 72));
+  const slideView = p.originalPresentationAvailable ? (<OriginalPresentationNative key={p.id} projectId={p.canonicalId??p.id} width={slideWidth}/>) : !p.slides.length ? (
+    <Panel>
+      <AppText>{t("No presentation has been submitted.", "لم يتم تسليم عرض بعد.")}</AppText>
+    </Panel>
+  ) : p.deck ? (
+    <SlidePage deck={p.deck} index={Math.min(slide, p.deck.slides.length - 1)} width={slideWidth} />
+  ) : (
     <Panel tint="#eaf0e3">
       <AppText variant="caption">
         {p.name} · {t("Slide", "الشريحة")} {isolateLtr(`${slide + 1}/${p.slides.length}`)}
@@ -269,11 +342,11 @@ function LinkedFinalReviewScreen({
         icon={ChevronLeft}
         flipInRTL
         label={t(`Previous ${unit.toLowerCase()}`, `${unit} السابقة`)}
-        disabled={!index}
+        disabled={!count || !index}
         onPress={() => set(index - 1)}
       />
       <AppText weight="semibold" align="center" accessibilityLiveRegion="polite" style={kit.grow}>
-        {unit} {index + 1} / {count}
+        {unit} {count ? index + 1 : 0} / {count}
       </AppText>
       <IconButton
         icon={ChevronRight}
@@ -289,6 +362,7 @@ function LinkedFinalReviewScreen({
       <AppText variant="caption" tone="muted">
         {isolateLtr(submission.fileName)} · {isolateLtr(submission.version)}
       </AppText>
+      {p.originalReportAvailable && <SourceReportPanelNative projectId={p.canonicalId??p.id} archived />}
       <Field
         label={t("Page / section and feedback", "الصفحة / القسم والملاحظات")}
         value={body}
@@ -337,6 +411,7 @@ function LinkedFinalReviewScreen({
         value={chosen}
         onChange={(v) => {
           setChosen(v);
+          onSelect?.(v);
           setPage(0);
           setSlide(0);
           setBody("");
@@ -350,6 +425,40 @@ function LinkedFinalReviewScreen({
           };
         })}
       />
+      {live && (
+        <Panel title={t("Submission windows", "فتح التسليم")}>
+          {(["FINAL", "PRESENTATION"] as const).map((kind) => {
+            const row = live.rows.find((r) => r.project.id === p.id)!;
+            const doc = kind === "FINAL" ? row.final : row.presentation;
+            return (
+              <View key={kind} style={kit.row}>
+                <AppText style={kit.grow}>
+                  {kind === "FINAL"
+                    ? t("Final report", "التقرير النهائي")
+                    : t("Presentation", "العرض")}
+                </AppText>
+                <ToggleSwitch
+                  accessibilityLabel={kind}
+                  value={row.windows[kind].isOpen}
+                  disabled={!!row.project.readOnly || live.saving}
+                  onValueChange={async (open) => {
+                    await live.window(p.id, kind, open);
+                  }}
+                />
+                {doc?.state === "SUBMITTED" && (
+                  <Button
+                    title={t("Reopen", "إعادة فتح")}
+                    disabled={!!row.project.readOnly || !row.windows[kind].isOpen || live.saving}
+                    onPress={async () => {
+                      await live.reopen(p.id, kind);
+                    }}
+                  />
+                )}
+              </View>
+            );
+          })}
+        </Panel>
+      )}
       <View style={styles.summary}>
         <Image source={p.image as unknown as number} style={styles.thumb} />
         <View style={kit.grow}>
@@ -408,20 +517,26 @@ function LinkedFinalReviewScreen({
                   }))}
                 />
                 <View style={styles.paper}>
-                  <AppText variant="caption" tone="muted">
-                    {reportPage.section.toLowerCase() === "cover"
-                      ? t("Cover", "الغلاف")
-                      : reportPage.section}{" "}
-                    · {t("Page", "صفحة")} {reportPage.number || t("Cover", "الغلاف")}
-                  </AppText>
-                  {reportPage.title && (
-                    <AppText variant="title" align="center">
-                      {reportPage.title}
-                    </AppText>
+                  {reportPage.section === "cover" && p.finalDocument ? (
+                    <ReportCoverPreview meta={p.finalDocument.meta} />
+                  ) : (
+                    <>
+                      <AppText variant="caption" tone="muted">
+                        {reportPage.section.toLowerCase() === "cover"
+                          ? t("Cover", "الغلاف")
+                          : reportPage.section}{" "}
+                        · {t("Page", "صفحة")} {reportPage.number || t("Cover", "الغلاف")}
+                      </AppText>
+                      {reportPage.title && (
+                        <AppText variant="title" align="center">
+                          {reportPage.title}
+                        </AppText>
+                      )}
+                      {reportPage.blocks.map((b) => (
+                        <Block key={b.id} block={b} />
+                      ))}
+                    </>
                   )}
-                  {reportPage.blocks.map((b) => (
-                    <Block key={b.id} block={b} />
-                  ))}
                 </View>
                 {pager(page, p.pages.length, setPage, t("Page", "الصفحة"))}
               </View>
@@ -438,6 +553,18 @@ function LinkedFinalReviewScreen({
                 {slideView}
                 {pager(slide, p.slides.length, setSlide, t("Slide", "الشريحة"))}
               </View>
+              {live &&
+                !!live.rows.find((row) => row.project.id === p.id)?.presentationOpened?.feedback
+                  ?.length && (
+                  <Panel title={t("Presentation feedback", "ملاحظات العرض")}>
+                    {live.rows
+                      .find((row) => row.project.id === p.id)
+                      ?.presentationOpened?.feedback.map((item: any) => (
+                        <AppText key={item.id}>{item.body}</AppText>
+                      ))}
+                  </Panel>
+                )}
+
               <Button
                 title={t("Present full screen", "عرض بملء الشاشة")}
                 variant="secondary"
@@ -462,6 +589,13 @@ function LinkedFinalReviewScreen({
                 fullWidth
                 disabled={!body.trim()}
                 onPress={async () => {
+                  if (live) {
+                    if (!(await live.commentPresentation(chosen, `Slide ${slide + 1}: ${body}`)))
+                      return false;
+                    setBody("");
+                    setNotice(t("Slide comment saved.", "تم حفظ تعليق الشريحة."));
+                    return true;
+                  }
                   if (
                     (await setReviews(
                       reviews.map((r) =>
@@ -500,6 +634,12 @@ function LinkedFinalReviewScreen({
                   </View>
                   <ToggleSwitch
                     accessibilityLabel={id}
+                    disabled={
+                      !!live &&
+                      (!!live.rows.find((row) => row.project.id === p.id)?.project.readOnly ||
+                        live.saving ||
+                        !submitted)
+                    }
                     value={review.criteria[id] ?? !review.missing.includes(id)}
                     onValueChange={async (v) => {
                       await setReviews(

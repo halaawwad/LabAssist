@@ -25,6 +25,11 @@ window.addEventListener('message',e=>receive(e.data));document.addEventListener(
       {
         name: "report-assets",
         setup(build) {
+          build.onResolve({ filter: /^\.\/reports$/ }, (args) =>
+            args.importer.endsWith("reportPdf.tsx")
+              ? { path: path.join(root, "src/domain/finalReport.ts") }
+              : undefined,
+          );
           build.onResolve({ filter: /^@\/lib\/reports$/ }, () => ({
             path: path.join(root, "src/domain/finalReport.ts"),
           }));

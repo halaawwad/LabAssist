@@ -508,8 +508,8 @@ test("native catalog, floor and presentation templates retain the web source str
       (p) => hardware.models.some((m) => m.id === p.model) && p.def.pins.length > 0,
     ),
   );
-  assert.equal(templates.length, 20);
-  assert.equal(new Set(templates.map((t) => JSON.stringify(t.composition.shapes))).size, 20);
+  assert.equal(templates.length, 21);
+  assert.equal(new Set(templates.map((t) => JSON.stringify(t.composition.shapes))).size, 21);
   assert.equal(floor.tables.filter((t) => t.shape === "rect").length, 25);
   assert.equal(floor.tables.filter((t) => t.shape === "round").length, 3);
 });

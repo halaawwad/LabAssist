@@ -1,3 +1,18 @@
+import { Button } from "@/components/ui/button";
+import {
+  applyCompletedTemplate,
+  blankTemplateSlide,
+} from "../../../../shared/reports/presentation-template";
+import { ReportImportPanel } from "../../../../shared/reports/ReportImportPanel";
+import { webClient } from "../../../../shared/auth/web-session";
+import { ReportHistoryDialog } from "./ReportHistoryDialog";
+import {
+  linkedPresentation,
+  presentationWritable,
+  presentationStore,
+  presentationFeedback,
+  presentationArchived,
+} from "@/lib/linkedPresentation";
 import { PresentationCanvas } from "./PresentationCanvas";
 import { PresentationObjectTools } from "./PresentationObjectTools";
 import {
@@ -24,14 +39,12 @@ import {
   Download,
   ImagePlus,
   LayoutTemplate,
-  Lightbulb,
   LoaderCircle,
   Minimize2,
   MonitorPlay,
   Plus,
   Save,
   Send,
-  Sparkles,
   Trash2,
   X,
 } from "lucide-react";
@@ -49,7 +62,6 @@ import {
   newSlide,
   readDeck,
   slideId,
-  slideTips,
   starterDeck,
   themes,
   validDeck,
@@ -110,7 +122,6 @@ export function PresentationEditor() {
     [notice, setNotice] = useState(""),
     [busy, setBusy] = useState(""),
     [saved, setSaved] = useState(false),
-    [tipsLanguage, setTipsLanguage] = useState<"en" | "ar">("en"),
     [selectedObject, setSelectedObject] = useState<string | null>(null),
     [pendingImport, setPendingImport] = useState<Deck | null>(null),
     [initialized, setInitialized] = useState(false);
@@ -124,11 +135,15 @@ export function PresentationEditor() {
           !cancelled &&
           value &&
           validDeck(value) &&
-          (!fallback.savedAt || (value.savedAt ?? "") >= fallback.savedAt)
+          (linkedPresentation() || !fallback.savedAt || (value.savedAt ?? "") >= fallback.savedAt)
         )
           setDeck(value);
       })
-      .catch(() => {})
+      .catch(() =>
+        setNotice(
+          "Could not load the project presentation. Reload and retry; no changes were saved.",
+        ),
+      )
       .finally(() => {
         if (!cancelled) setInitialized(true);
       });
@@ -136,6 +151,158 @@ export function PresentationEditor() {
       cancelled = true;
     };
   }, []);
+  const [importProject, setImportProject] = useState<{ id: string; readOnly?: boolean }>();
+  useEffect(() => {
+    if (linkedPresentation()) void presentationStore().then((x) => setImportProject(x.project));
+  }, []);
+  const [completedTemplates, setCompletedTemplates] = useState<
+    { id: string; name: string; slides: number }[]
+  >([]);
+  useEffect(() => {
+    let active = true;
+    if (linkedPresentation())
+      webClient(import.meta.env)
+        .authorizedRequest<typeof completedTemplates>("/report-templates/presentations")
+        .then((value) => {
+          if (active) setCompletedTemplates(value);
+        })
+        .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
+  async function useCompletedTemplate(item: { id: string; name: string }) {
+    setBusy("Loading template…");
+    try {
+      const file = await webClient(import.meta.env).authorizedRequest<{
+        base64: string;
+        fileName: string;
+      }>("/report-templates/presentations/" + item.id);
+      const { importPowerPoint } = await import("@/lib/presentationImport");
+      const source = await importPowerPoint(
+        Uint8Array.from(atob(file.base64), (c) => c.charCodeAt(0)),
+        file.fileName,
+      );
+      updateDeck((d) => applyCompletedTemplate(d, source, item.name));
+      setGallery(false);
+      setSelected(0);
+      setSelectedObject(null);
+      setNotice(
+        item.name + " template applied. Your writing is preserved; save your draft when ready.",
+      );
+    } catch {
+      setNotice("Could not load this template. Your presentation is unchanged.");
+    } finally {
+      setBusy("");
+    }
+  }
+  const [templatePreviews, setTemplatePreviews] = useState<Record<string, Deck>>({});
+  const [sharing, setSharing] = useState(false),
+    [sharingReady, setSharingReady] = useState(false);
+  useEffect(() => {
+    let active = true;
+    if (importProject?.id)
+      webClient(import.meta.env)
+        .authorizedRequest<{ allowed: boolean }>(
+          "/report-templates/presentations/permission/" + importProject.id,
+        )
+        .then((value) => {
+          if (active) {
+            setSharing(value.allowed);
+            setSharingReady(true);
+          }
+        })
+        .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [importProject?.id]);
+  async function shareDesign(allowed: boolean) {
+    if (!importProject?.id) return;
+    setSharingReady(false);
+    try {
+      await webClient(import.meta.env).authorizedRequest(
+        "/report-templates/presentations/permission/" + importProject.id,
+        "PATCH",
+        { allowed },
+      );
+      setSharing(allowed);
+      setNotice(
+        allowed
+          ? "Design sharing allowed after project completion. Your report text and photos are not shared."
+          : "Design sharing disabled.",
+      );
+    } catch {
+      setNotice("Could not save design sharing. Retry.");
+    } finally {
+      setSharingReady(true);
+    }
+  }
+  useEffect(() => {
+    let active = true;
+    if (!gallery) return;
+    const client = webClient(import.meta.env);
+    client
+      .authorizedRequest<typeof completedTemplates>("/report-templates/presentations")
+      .then(async (rows) => {
+        if (active) setCompletedTemplates(rows);
+        for (const item of rows) {
+          try {
+            const file = await client.authorizedRequest<{ base64: string; fileName: string }>(
+              "/report-templates/presentations/" + item.id,
+            );
+            const { importPowerPoint } = await import("@/lib/presentationImport");
+            const preview = await importPowerPoint(
+              Uint8Array.from(atob(file.base64), (c) => c.charCodeAt(0)),
+              file.fileName,
+            );
+            if (active) setTemplatePreviews((old) => ({ ...old, [item.id]: preview }));
+          } catch {
+            /* A failed thumbnail does not hide the design card. */
+          }
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [gallery]);
+  const [templateLayouts, setTemplateLayouts] = useState<Deck | null>(null),
+    [layoutPicker, setLayoutPicker] = useState(false);
+  useEffect(() => {
+    let active = true;
+    if (!deck.imported?.template) {
+      setTemplateLayouts(null);
+      return;
+    }
+    const value = deck.imported;
+    import("@/lib/presentationImport")
+      .then(({ importPowerPoint }) =>
+        importPowerPoint(
+          Uint8Array.from(atob(value.package), (c) => c.charCodeAt(0)),
+          value.name.replace(/\.pptx$/i, "") + ".pptx",
+          { template: true },
+        ),
+      )
+      .then((value) => {
+        if (active) setTemplateLayouts(value);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [deck.imported?.package, deck.imported?.template]);
+  function addTemplateLayout(layout: Slide) {
+    if (locked || deck.slides.length >= 40) return;
+    const next = blankTemplateSlide(layout);
+    updateDeck((d) => ({
+      ...d,
+      slides: [...d.slides.slice(0, selected + 1), next, ...d.slides.slice(selected + 1)],
+    }));
+    setSelected(selected + 1);
+    setSelectedObject(null);
+    setLayoutPicker(false);
+  }
   const ownsFullscreen = useRef(false);
   const undo = useRef<Deck[]>([]),
     redo = useRef<Deck[]>([]),
@@ -146,8 +313,7 @@ export function PresentationEditor() {
     titleInput = useRef<HTMLInputElement>(null),
     notesInput = useRef<HTMLTextAreaElement>(null);
   const slide = deck.slides[selected] ?? deck.slides[0]!,
-    locked = deck.status === "Submitted",
-    tips = slideTips(slide, deck),
+    locked = deck.status === "Submitted" || !presentationWritable(),
     words = slide.body.trim().split(/\s+/).filter(Boolean).length;
   const updateDeck = (fn: (d: Deck) => Deck) => {
     undo.current = [...undo.current.slice(-29), deck];
@@ -223,6 +389,10 @@ export function PresentationEditor() {
   const persist = async (next: Deck) => {
     try {
       await storePresentation(next);
+      if (linkedPresentation()) {
+        setSaved(true);
+        return true;
+      }
       try {
         if (!next.imported) localStorage.setItem(DECK_STORAGE, JSON.stringify(next));
         else localStorage.removeItem(DECK_STORAGE);
@@ -232,6 +402,12 @@ export function PresentationEditor() {
       setSaved(true);
       return true;
     } catch {
+      if (linkedPresentation()) {
+        setNotice(
+          "Could not save the project presentation. It may have changed or been locked. Reload before retrying; your edits remain on screen.",
+        );
+        return false;
+      }
       try {
         localStorage.setItem(DECK_STORAGE, JSON.stringify(next));
         setSaved(true);
@@ -251,26 +427,28 @@ export function PresentationEditor() {
   };
   const add = (layout = slide.layout) => {
     if (locked || deck.slides.length >= 40) return;
-    const next = deck.imported
-      ? {
-          ...newSlide(layout),
-          background: slide.background,
-          objects: [
-            {
-              id: slideId(),
-              kind: "text" as const,
-              x: 60,
-              y: 70,
-              w: 700,
-              h: 100,
-              text: "Your next idea",
-              size: 40,
-              color: "#263c46",
-              font: "Arial",
-            },
-          ],
-        }
-      : newSlide(layout);
+    const next = deck.imported?.template
+      ? blankTemplateSlide(slide)
+      : deck.imported
+        ? {
+            ...newSlide(layout),
+            background: slide.background,
+            objects: [
+              {
+                id: slideId(),
+                kind: "text" as const,
+                x: 60,
+                y: 70,
+                w: 700,
+                h: 100,
+                text: "Your next idea",
+                size: 40,
+                color: "#263c46",
+                font: "Arial",
+              },
+            ],
+          }
+        : newSlide(layout);
     updateDeck((d) => ({
       ...d,
       slides: [...d.slides.slice(0, selected + 1), next, ...d.slides.slice(selected + 1)],
@@ -304,6 +482,21 @@ export function PresentationEditor() {
     if (busy) return;
     setBusy(kind);
     try {
+      if (
+        kind === "pptx" &&
+        linkedPresentation() &&
+        (await presentationStore()).project.readOnly &&
+        deck.imported
+      ) {
+        download(
+          new Blob([Uint8Array.from(atob(deck.imported.package), (c) => c.charCodeAt(0))], {
+            type: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+          }),
+          deck.imported.name,
+        );
+        setNotice("Original submitted PowerPoint downloaded without changes.");
+        return;
+      }
       const { exportDeckPdf, exportDeckPptx } = await import("@/lib/presentationExport");
       const blob = await (kind === "pptx" ? exportDeckPptx(deck) : exportDeckPdf(deck));
       download(
@@ -403,10 +596,26 @@ export function PresentationEditor() {
       submittedAt: new Date().toISOString(),
       savedAt: new Date().toISOString(),
     };
-    if (await persist(next)) {
+    const pending = linkedPresentation() && (await presentationStore()).store.submissionPending;
+    if (pending || (await persist(next))) {
+      if (linkedPresentation()) {
+        try {
+          const { store } = await presentationStore();
+          await store.submit();
+        } catch {
+          setNotice(
+            "Submission was not confirmed. Retry with the same draft; your work is preserved.",
+          );
+          return;
+        }
+      }
       setDeck(next);
       setReview(false);
-      setNotice("Presentation submission saved on this device.");
+      setNotice(
+        linkedPresentation()
+          ? "Presentation submitted to the project."
+          : "Presentation submission saved on this device.",
+      );
     }
   };
   const ready =
@@ -415,33 +624,6 @@ export function PresentationEditor() {
     deck.slides.every((s) =>
       deck.imported ? s.objects?.some((o) => o.kind === "text" && o.text?.trim()) : s.title.trim(),
     );
-  const arabic: Record<string, [string, string]> = {
-    title: ["خلّي للسلايد فكرة واضحة", "أضيفي عنوان قصير يحكي شو أهم فكرة."],
-    "title-long": ["اختصري العنوان شوي", "خلي الشرح بالتفاصيل أو ملاحظات المتحدث."],
-    text: [
-      "النص كثير على سلايد واحد",
-      `${words} كلمة. جرّبي تخففي النص لحوالي 30–60 كلمة وتنقلي التفاصيل للملاحظات.`,
-    ],
-    lines: ["قسّمي الفكرة", "أكثر من خمس نقاط بصير صعب قراءتها؛ ممكن تضيفي سلايد ثانية."],
-    image: [
-      "ورّينا الدليل",
-      "أضيفي صورة للمشروع أو مخطط أو نتائج حقيقية، مع الوحدات والمصدر إذا لزم.",
-    ],
-    caption: ["الصورة بدها شرح", "أضيفي وصف قصير للصورة ومصدرها إذا احتاجت."],
-    units: [
-      "وضّحي النتيجة بالأرقام",
-      "اكتبي ظروف التجربة ووحدة القياس والمقارنة، باستخدام نتائجكم الفعلية.",
-    ],
-    notes: [
-      "التفاصيل خليها لحكيك",
-      "استخدمي ملاحظات المتحدث للشرح اللي بدك تحكيه، بدل تحطيه كله على السلايد.",
-    ],
-    results: ["العرض بده نتائج", "أضيفي سلايد Results قبل الخاتمة."],
-    ready: [
-      "السلايد واضحة ومرتبة",
-      "تأكدي إن الصورة مقروءة، وتدرّبي على الانتقال للسلايد اللي بعدها.",
-    ],
-  };
   if (!initialized)
     return (
       <div className="deck-loading" role="status">
@@ -451,6 +633,29 @@ export function PresentationEditor() {
     );
   return (
     <div className="presentation-studio">
+      {importProject && (
+        <ReportImportPanel
+          client={webClient(import.meta.env)}
+          projectId={importProject.id}
+          kind="PRESENTATION"
+          archived={!!importProject.readOnly}
+          onSaved={() => location.reload()}
+        />
+      )}
+      {importProject?.id && (
+        <div className="reports-notice">
+          <Button
+            variant="secondary"
+            size="sm"
+            aria-pressed={sharing}
+            disabled={!sharingReady}
+            onClick={() => void shareDesign(!sharing)}
+          >
+            {sharing ? "Sharing allowed · Stop sharing" : "Allow others to use my template"}
+          </Button>
+          <span> مشاركة التصميم فقط بعد اكتمال المشروع · بدون نصوص المشروع وصوره </span>
+        </div>
+      )}
       <header className="deck-studio-heading">
         <div>
           <span>
@@ -495,7 +700,13 @@ export function PresentationEditor() {
         </label>
         <span className={`deck-status ${locked ? "is-submitted" : ""}`}>
           <i />
-          {locked ? "Submitted" : saved ? "Saved draft" : "Draft"}
+          {deck.status === "Submitted"
+            ? "Submitted"
+            : locked
+              ? "Read only"
+              : saved
+                ? "Saved draft"
+                : "Draft"}
         </span>
         <div>
           <button disabled={locked || !!busy} onClick={() => pptxInput.current?.click()}>
@@ -526,16 +737,47 @@ export function PresentationEditor() {
             )}
             PDF
           </button>
+          {linkedPresentation() && (
+            <ReportHistoryDialog
+              load={async (before) => (await presentationStore()).store.history(before)}
+              canRestore={!locked}
+              restore={async (id) => {
+                try {
+                  await (await presentationStore()).store.restore(id);
+                  const value = await loadPresentation();
+                  if (value && validDeck(value)) {
+                    setDeck(value);
+                    setSaved(true);
+                    undo.current = [];
+                    redo.current = [];
+                  }
+                  return true;
+                } catch {
+                  return false;
+                }
+              }}
+              onRestored={() => setNotice("Earlier version restored as a new project draft.")}
+            />
+          )}
           {locked ? (
             <button
               className="deck-submit"
+              disabled={presentationArchived()}
               onClick={() => {
+                if (linkedPresentation()) {
+                  setNotice(
+                    deck.status === "Submitted"
+                      ? "Your supervisor must reopen this presentation before you can edit it."
+                      : "Your supervisor must open the editing window before you can edit this draft.",
+                  );
+                  return;
+                }
                 updateDeck((d) => ({ ...d }));
                 setNotice("Submission reopened for editing. Save or submit again when ready.");
               }}
             >
               <ArrowLeft size={14} />
-              Edit submission
+              {presentationArchived() ? "Read-only archive" : "Edit submission"}
             </button>
           ) : (
             <button className="deck-submit" onClick={() => setReview(true)}>
@@ -588,6 +830,16 @@ export function PresentationEditor() {
           <span className="deck-import-label">Original PowerPoint design · preserved</span>
         )}
       </div>
+      {!!presentationFeedback().length && (
+        <section className="reports-notice" aria-label="Supervisor feedback">
+          <h3>Supervisor feedback</h3>
+          {presentationFeedback().map((item) => (
+            <p key={item.id}>
+              {new Date(item.createdAt).toLocaleString()} · {item.body}
+            </p>
+          ))}
+        </section>
+      )}
       {notice && (
         <div className="deck-notice" role="status">
           <CheckCircle2 size={15} />
@@ -635,7 +887,7 @@ export function PresentationEditor() {
             onClick={() => add("bullets")}
           >
             <Plus size={15} />
-            Add slide
+            {deck.imported?.template ? "New slide in this style" : "Add slide"}
           </button>
         </aside>
         <main className="deck-editing">
@@ -870,57 +1122,14 @@ export function PresentationEditor() {
         <aside className="deck-coach">
           <div className="deck-coach-heading">
             <span>
-              <Sparkles size={19} />
+              <Download size={19} />
             </span>
             <div>
-              <small>A SECOND PAIR OF EYES</small>
-              <h3>A little guidance.</h3>
+              <small>YOUR PRESENTATION</small>
+              <h3>Files & backups</h3>
             </div>
           </div>
-          <p>Make the slide clearer, while keeping the story yours.</p>
-          <div className="deck-coach-language">
-            <button aria-pressed={tipsLanguage === "en"} onClick={() => setTipsLanguage("en")}>
-              EN
-            </button>
-            <button aria-pressed={tipsLanguage === "ar"} onClick={() => setTipsLanguage("ar")}>
-              عربي
-            </button>
-            <small>Layout checks</small>
-          </div>
-          <div className="deck-tips">
-            {tips.map((t) => (
-              <article key={t.id} className={t.level} dir={tipsLanguage === "ar" ? "rtl" : "ltr"}>
-                <Lightbulb size={15} />
-                <h4>{tipsLanguage === "ar" ? arabic[t.id]?.[0] || t.title : t.title}</h4>
-                <p>{tipsLanguage === "ar" ? arabic[t.id]?.[1] || t.detail : t.detail}</p>
-                {t.id === "notes" && (
-                  <button disabled={locked} onClick={() => notesInput.current?.focus()}>
-                    {tipsLanguage === "ar" ? "أضيفي ملاحظات" : "Add speaker notes"}
-                    <ArrowRight size={12} />
-                  </button>
-                )}
-                {t.id === "image" && (
-                  <button disabled={locked} onClick={() => input.current?.click()}>
-                    {tipsLanguage === "ar" ? "أضيفي صورة" : "Add an image"}
-                    <ImagePlus size={12} />
-                  </button>
-                )}
-                {t.id === "title" && (
-                  <button disabled={locked} onClick={() => titleInput.current?.focus()}>
-                    Write a heading
-                    <ArrowRight size={12} />
-                  </button>
-                )}
-              </article>
-            ))}
-          </div>
-          <div className="deck-story-map">
-            <span>A CLEAR STORY ARC</span>
-            <p>
-              Problem <ChevronRight size={10} /> Design <ChevronRight size={10} /> Evidence{" "}
-              <ChevronRight size={10} /> Next steps
-            </p>
-          </div>
+          <p>Keep a copy of your slides or restore your own presentation backup.</p>
           <div className="deck-backup">
             <button
               onClick={() =>
@@ -1029,13 +1238,35 @@ export function PresentationEditor() {
           </div>
         </DialogContent>
       </Dialog>
+      <Dialog open={layoutPicker} onOpenChange={setLayoutPicker}>
+        <DialogContent className="deck-template-dialog">
+          <DialogHeader>
+            <DialogTitle>Choose a slide from this template</DialogTitle>
+            <DialogDescription>
+              Original layouts, ready for your own writing and images.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="deck-template-grid">
+            {templateLayouts?.slides.map((s, i) => (
+              <button
+                key={s.id}
+                aria-label={"Add template layout " + (i + 1)}
+                onClick={() => addTemplateLayout(s)}
+              >
+                <SlideCanvas deck={templateLayouts} slide={s} theme={templateLayouts.theme} mini />
+                <span>Layout {i + 1}</span>
+              </button>
+            ))}
+          </div>
+        </DialogContent>
+      </Dialog>
       <Dialog open={gallery} onOpenChange={setGallery}>
         <DialogContent className="deck-template-dialog">
           <DialogHeader>
             <DialogTitle>A design for every story.</DialogTitle>
             <DialogDescription>
-              20 distinct designs. Choose a structure here, then make the colors your own. Your
-              content stays.
+              {templates.length + completedTemplates.length} distinct designs. Choose a structure
+              here, then make the colors your own. Your content stays.
             </DialogDescription>
           </DialogHeader>
           <div className="deck-gallery-tools">
@@ -1045,11 +1276,14 @@ export function PresentationEditor() {
               value={templateSearch}
               onChange={(e) => setTemplateSearch(e.target.value)}
             />
-            <span>{templates.length} designs · 5 slide layouts each</span>
+            <span>
+              {templates.length + completedTemplates.length} designs · Browse slide layouts
+            </span>
           </div>
           <div className="deck-category-tabs">
             {[
               "All",
+              "Student projects",
               "Minimal",
               "Modern",
               "Editorial",
@@ -1068,6 +1302,40 @@ export function PresentationEditor() {
             ))}
           </div>
           <div className="deck-template-grid">
+            {completedTemplates
+              .filter(
+                (t) =>
+                  (templateCategory === "All" || templateCategory === "Student projects") &&
+                  t.name.toLowerCase().includes(templateSearch.toLowerCase()),
+              )
+              .map((t) => (
+                <button
+                  key={t.id}
+                  aria-label={"Apply " + t.name}
+                  disabled={!!busy}
+                  onClick={() => void useCompletedTemplate(t)}
+                >
+                  {templatePreviews[t.id] ? (
+                    <SlideCanvas
+                      deck={templatePreviews[t.id]!}
+                      theme={templatePreviews[t.id]!.theme}
+                      slide={templatePreviews[t.id]!.slides[0]!}
+                      mini
+                    />
+                  ) : (
+                    <div className="deck-gallery-empty">Loading design preview…</div>
+                  )}
+                  <div>
+                    <small>Student projects · Shared with permission</small>
+                    <h3>{t.name}</h3>
+                    <p>{t.slides} original layouts · Colours, typography and editable shapes.</p>
+                    <span>
+                      Use this design <ArrowRight size={13} />
+                    </span>
+                  </div>
+                </button>
+              ))}
+
             {templates
               .filter(
                 (t) =>
@@ -1113,13 +1381,20 @@ export function PresentationEditor() {
                 </button>
               ))}
           </div>
-          {!templates.some(
+          {!completedTemplates.some(
             (t) =>
-              (templateCategory === "All" || t.category === templateCategory) &&
-              (t.name + " " + t.description).toLowerCase().includes(templateSearch.toLowerCase()),
-          ) && (
-            <p className="deck-gallery-empty">No designs match. Try another search or category.</p>
-          )}
+              (templateCategory === "All" || templateCategory === "Student projects") &&
+              t.name.toLowerCase().includes(templateSearch.toLowerCase()),
+          ) &&
+            !templates.some(
+              (t) =>
+                (templateCategory === "All" || t.category === templateCategory) &&
+                (t.name + " " + t.description).toLowerCase().includes(templateSearch.toLowerCase()),
+            ) && (
+              <p className="deck-gallery-empty">
+                No designs match. Try another search or category.
+              </p>
+            )}
         </DialogContent>
       </Dialog>
       <Dialog open={review} onOpenChange={setReview}>
@@ -1127,7 +1402,9 @@ export function PresentationEditor() {
           <DialogHeader>
             <DialogTitle>One last look.</DialogTitle>
             <DialogDescription>
-              Check your slides before recording this submission on this device.
+              {linkedPresentation()
+                ? "Check your slides before submitting this version to your project."
+                : "Check your slides before recording this submission on this device."}
             </DialogDescription>
           </DialogHeader>
           <SlideCanvas

@@ -1,4 +1,10 @@
-import { useState } from "react";
+import { TaskWeekSelect } from "@/components/TaskWeekSelect";
+import {
+  taskWeek,
+  taskWeekOptions,
+  tasksForWeek,
+} from "../../../../shared/project-work/task-weeks";
+import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { ArrowUpRight, Check, Circle, Clock3, ListTodo, Plus, Users } from "lucide-react";
 import { TeamPersonalProgress } from "@/components/TeamPersonalProgress";
@@ -11,8 +17,17 @@ export function ProjectTeamTasks() {
     { profile } = useStudentProfile(),
     navigate = useNavigate(),
     [filter, setFilter] = useState("All");
+  const [selectedWeek, setSelectedWeek] = useState(taskWeek());
+  const historical = !!workspace.project?.readOnly;
+  useEffect(() => {
+    if (historical) {
+      const weeks = taskWeekOptions(workspace.teamTasks, true);
+      if (weeks.length && !weeks.some((w) => w.id === selectedWeek)) setSelectedWeek(weeks[0]!.id);
+    }
+  }, [historical, workspace.teamTasks, selectedWeek]);
+  const weeklyTasks = tasksForWeek(workspace.teamTasks, selectedWeek);
   const members = workspace.members.map((person, index) => {
-    const tasks = workspace.teamTasks.filter((task) => task.owner === index),
+    const tasks = weeklyTasks.filter((task) => task.owner === index),
       done = tasks.filter((task) => workspace.completed.includes(task.id)).length,
       total = tasks.length;
     return {
@@ -39,6 +54,12 @@ export function ProjectTeamTasks() {
           <ArrowUpRight size={13} />
         </Button>
       </header>
+      <TaskWeekSelect
+        historical={historical}
+        tasks={workspace.teamTasks}
+        value={selectedWeek}
+        onChange={setSelectedWeek}
+      />
       <div className="project-studio-toolbar">
         <span>
           <Users size={15} />

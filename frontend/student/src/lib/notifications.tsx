@@ -150,7 +150,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
         report?.status === "Submitted"
           ? "Your report is recorded in this session. You can edit it until supervisor review."
           : report?.feedback?.text || "Capture this week’s work, blockers and next steps.",
-      caption: report?.status || "Not started",
+      caption: report?.status || "Optional",
       target: "reports",
       sample: !!report?.sample,
     });
