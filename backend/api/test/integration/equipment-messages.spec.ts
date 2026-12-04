@@ -11,11 +11,16 @@ import { attendanceFixture } from "./attendance-fixture";
 import { WorkshopEquipmentService } from "../../src/workshop-equipment/workshop-equipment.module";
 import { MessagesService } from "../../src/messages/messages.module";
 import { Role } from "../../src/common/security/identity";
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 describe("equipment reminder messages PostgreSQL", () => {
   const db = new PrismaClient(), equipment = new WorkshopEquipmentService(db as never), service = new MessagesService(db as never);
   afterAll(async () => { await db.$disconnect(); });
   it("serves an authenticated manager and student round trip over HTTP", async () => {
+    const oldRoot=process.env.REPORT_FILES_ROOT, testRoot=await mkdtemp(join(tmpdir(),'labassist-message-files-'));
+    process.env.REPORT_FILES_ROOT=testRoot;
     const f = await db.$transaction(tx => attendanceFixture(tx), { timeout: 30000 });
     const password = "Acceptance123!", hash = await argon2.hash(password);
     await db.$executeRaw`UPDATE labassist_student.accounts SET password_hash=${hash} WHERE id IN (${f.manager}::uuid,${f.students[0]}::uuid,${f.students[1]}::uuid)`;
@@ -42,7 +47,35 @@ describe("equipment reminder messages PostgreSQL", () => {
       await request(app.getHttpServer()).post(`/v1/messages/${id}`).set('Authorization', auth(student)).send({ requestId: randomUUID(), body: 'I will return it.' }).expect(201);
       const reply = await request(app.getHttpServer()).get(`/v1/messages/${id}`).set('Authorization', auth(manager)).expect(200);
       expect(reply.body.map((item: { body: string }) => item.body)).toEqual(['Please return the kit.', 'I will return it.']);
-    } finally { await app.close(); }
+      await request(app.getHttpServer()).get(`/v1/communication/direct/${id}/messages`).expect(401);
+      await request(app.getHttpServer()).get(`/v1/communication/direct/${id}/messages`).set('Authorization', auth(other)).expect(404);
+      const sent = await request(app.getHttpServer()).post(`/v1/communication/direct/${id}/messages`).set('Authorization', auth(manager)).send({requestId:randomUUID(),body:'Protected'}).expect(201);
+      await request(app.getHttpServer()).patch(`/v1/communication/conversations/${id}/messages/${sent.body.id}`).set('Authorization',auth(student)).send({body:'forged'}).expect(404);
+      await request(app.getHttpServer()).delete(`/v1/communication/conversations/${id}/messages/${sent.body.id}/everyone`).set('Authorization',auth(manager)).expect(200);
+      const legacy = await request(app.getHttpServer()).get(`/v1/messages/${id}`).set('Authorization',auth(student)).expect(200);
+      expect(legacy.body.find((x:{id:string})=>x.id===sent.body.id)).toMatchObject({body:null,deletedForEveryone:true});
+      const upload=await request(app.getHttpServer()).post(`/v1/communication/conversations/${id}/files`).set('Authorization',auth(manager)).attach('file',Buffer.from('hello document'),'note.txt').expect(201);
+      const upload2=await request(app.getHttpServer()).post(`/v1/communication/conversations/${id}/files`).set('Authorization',auth(manager)).attach('file',Buffer.from('%PDF-1.4\n%%EOF'),'note.pdf').expect(201);
+      await request(app.getHttpServer()).get(`/v1/communication/conversations/${id}/files/${upload.body.id}`).set('Authorization',auth(student)).expect(404);
+      const withFile=await request(app.getHttpServer()).post(`/v1/communication/conversations/${id}/files/messages`).set('Authorization',auth(manager)).send({requestId:randomUUID(),files:[upload.body.id,upload2.body.id]}).expect(201);
+      await request(app.getHttpServer()).get(`/v1/communication/conversations/${id}/files/${upload.body.id}`).set('Authorization',auth(student)).expect(200);
+      const media=await request(app.getHttpServer()).get(`/v1/communication/conversations/${id}/files`).set('Authorization',auth(student)).expect(200);
+      expect(media.body).toHaveLength(2);
+      await request(app.getHttpServer()).get(`/v1/communication/conversations/${id}/files/${upload.body.id}`).set('Authorization',auth(other)).expect(404);
+      const group=await request(app.getHttpServer()).post('/v1/communication/groups').set('Authorization',auth(manager)).send({name:'Forward test',members:[f.students[0]]}).expect(201);
+      await request(app.getHttpServer()).post(`/v1/communication/conversations/${group.body.id}/forwards`).set('Authorization',auth(student)).send({requestId:randomUUID(),sourceMessageId:withFile.body.id}).expect(201);
+      await request(app.getHttpServer()).get(`/v1/communication/conversations/${group.body.id}/files/${upload.body.id}`).set('Authorization',auth(student)).expect(200);
+      const voice=await request(app.getHttpServer()).post(`/v1/communication/conversations/${id}/files`).set('Authorization',auth(manager)).attach('file',Buffer.from('RIFF0000WAVEvoice'),'voice.wav').expect(201);
+      const voiced=await request(app.getHttpServer()).post(`/v1/communication/conversations/${id}/files/messages`).set('Authorization',auth(manager)).send({requestId:randomUUID(),files:[voice.body.id],voiceFileId:voice.body.id,durationMs:1200}).expect(201);
+      const voiceHistory=await request(app.getHttpServer()).get(`/v1/communication/direct/${id}/messages`).set('Authorization',auth(student)).expect(200);
+      expect(voiceHistory.body.find((x:{id:string})=>x.id===voiced.body.id).attachments).toEqual([expect.objectContaining({kind:'VOICE',durationMs:1200})]);
+      await request(app.getHttpServer()).post(`/v1/communication/conversations/${id}/files`).set('Authorization',auth(manager)).attach('file',Buffer.from('not a PDF'),'bad.pdf').expect(400);
+      await request(app.getHttpServer()).post(`/v1/communication/conversations/${id}/files`).set('Authorization',auth(manager)).attach('file',Buffer.from([80,75,3,4,0,0,0,0]),'fake.docx').expect(400);
+      await request(app.getHttpServer()).post(`/v1/communication/conversations/${id}/files`).set('Authorization',auth(manager)).attach('file',Buffer.alloc(25*1024*1024+1),'large.txt').expect(413);
+      await request(app.getHttpServer()).delete(`/v1/communication/conversations/${id}/messages/${withFile.body.id}/everyone`).set('Authorization',auth(manager)).expect(200);
+      await request(app.getHttpServer()).get(`/v1/communication/conversations/${id}/files/${upload.body.id}`).set('Authorization',auth(student)).expect(404);
+      await request(app.getHttpServer()).get(`/v1/communication/conversations/${group.body.id}/files/${upload.body.id}`).set('Authorization',auth(student)).expect(200);
+    } finally { await app.close(); if(oldRoot===undefined) delete process.env.REPORT_FILES_ROOT; else process.env.REPORT_FILES_ROOT=oldRoot; await rm(testRoot,{recursive:true,force:true}); }
   }, 60000);
   it("permits historical eligible students and persists isolated, bidirectional messages", async () => {
     const f = await db.$transaction(tx => attendanceFixture(tx), { timeout: 30000 });

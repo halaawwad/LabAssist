@@ -1,0 +1,15 @@
+.lab-action-menu { position:relative; display:inline-flex; }
+.lab-action-menu-popover { position:absolute; top:calc(100% + 6px); z-index:50; min-width:196px; display:flex; flex-direction:column; padding:6px; background:#fffffc; border:1px solid #e1e7d8; border-radius:12px; box-shadow:0 12px 32px rgba(53,67,36,.16); }
+.lab-action-menu-popover.is-end { right:0; }
+.lab-action-menu-popover.is-start { left:0; }
+.lab-action-menu-popover>button { display:flex; align-items:center; gap:9px; width:100%; padding:8px 10px; border:0; background:none; border-radius:8px; font:inherit; font-size:13px; color:#3f4f35; text-align:left; cursor:pointer; white-space:nowrap; }
+.lab-action-menu-popover>button:hover,.lab-action-menu-popover>button:focus-visible { background:#eef3e7; outline:none; }
+.lab-action-menu-popover>button.is-danger { color:#b2432f; }
+.lab-action-menu-popover>button svg { flex-shrink:0; color:currentColor; }
+.lab-action-menu-header { display:block; padding:2px 2px 6px; margin-bottom:4px; border-bottom:1px solid #edf0e6; }
+.lab-reaction-picker { display:flex; gap:2px; }
+.lab-reaction-picker button { font-size:18px; line-height:1; padding:5px 6px; border:0; background:none; border-radius:8px; cursor:pointer; }
+.lab-reaction-picker button:hover,.lab-reaction-picker button[aria-pressed="true"] { background:#e6eddc; }
+[dir="rtl"] .lab-action-menu-popover.is-end { right:auto; left:0; }
+[dir="rtl"] .lab-action-menu-popover.is-start { left:auto; right:0; }
+[dir="rtl"] .lab-action-menu-popover>button { text-align:right; }

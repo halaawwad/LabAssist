@@ -1,0 +1,62 @@
+/* Small additions for Sprint 5 messaging. They reuse the original Messages palette and sizes. */
+.live-messages-main .messages-header-tools { align-items:center; }
+.live-reconnecting { font-size:9px; color:#8b6d3f; background:#f6efe1; padding:5px 9px; border-radius:20px; white-space:nowrap; }
+.live-typing-line { color:#6d8557 !important; font-style:italic; }
+.live-menu { min-width:190px; font-size:12px; }
+.live-menu [role="menuitem"] { gap:8px; font-size:12px; color:#4f5f43; }
+.live-menu .live-danger { color:#a4513f; }
+.live-reaction-row { display:flex; gap:2px; padding:4px 4px 6px; border-bottom:1px solid #edf0e6; margin-bottom:4px; }
+.live-reaction-row button { font-size:17px; padding:4px 6px; border-radius:8px; }
+.live-reaction-row button:hover,.live-reaction-row button[aria-pressed="true"] { background:#e6eddc; }
+.live-reactions { display:flex; flex-wrap:wrap; gap:4px; margin-top:7px; }
+.live-reactions span { font-size:11px; background:#f1f5e9; border:1px solid #e3eadb; padding:2px 7px; border-radius:999px; }
+.live-reactions span.is-mine { border-color:#a9bb92; }
+.live-seen { color:#5f86a8; }
+.live-seen-by { display:block; text-align:right; font-size:8px; color:#9ba58e; margin-top:3px; }
+.live-deleted { font-style:italic; color:#9aa38f; }
+.message-bubble.is-deleted { background:#f7f8f3; }
+button.message-file { background:none; text-align:left; align-items:flex-start; padding:0; }
+button.message-file:hover span { text-decoration:underline; }
+.live-voice-note { display:flex; align-items:center; gap:8px; margin-top:8px; color:#6d8557; font-size:10px; }
+.live-voice-note audio,.live-voice-draft audio { height:32px; max-width:240px; }
+.messages-compose-row>button.live-mic { color:#8a977e; padding:8px; }
+.messages-compose-row>button.live-mic.is-recording { color:#a4513f; }
+.messages-compose-row>button:disabled { opacity:.45; }
+.live-recording { color:#a4513f; }
+.live-voice-draft { align-items:center; }
+.live-search-results { display:flex; flex-direction:column; gap:4px; margin:6px 14px 0; padding:8px; border:1px solid #e6ebde; border-radius:12px; background:#fbfcf8; max-height:140px; overflow:auto; }
+.live-search-results button { text-align:left; font-size:11px; color:#58694a; padding:6px 8px; border-radius:8px; }
+.live-search-results button:hover { background:#eef3e7; }
+.live-read-only { margin:0; padding:14px 20px; font-size:11px; color:#7e8c6e; border-top:1px solid #edf0e6; background:#fafbf6; }
+.live-toast { position:fixed; bottom:22px; left:50%; transform:translateX(-50%); z-index:60; display:flex; gap:10px; align-items:center; background:#f2f6ec; color:#4f6141; border:1px solid #dbe4cf; padding:9px 14px; border-radius:12px; font-size:12px; box-shadow:0 8px 24px #3543241a; }
+.live-toast.is-error { background:#fbefec; color:#8f4334; border-color:#efd3cb; }
+.live-toast button { text-decoration:underline; }
+.live-icon-button { margin-left:auto; color:#8b987e; padding:6px; border-radius:8px; }
+.live-icon-button:hover { background:#eef3e7; color:#a4513f; }
+.conversation-members li { width:100%; }
+.live-people-picker { display:grid; gap:10px; }
+.live-people-picker .messages-search button { color:#8b987e; }
+.live-person-row { display:flex; align-items:center; gap:8px; border-bottom:1px solid #edf0e6; }
+.live-person-row>button { display:flex; flex:1; min-width:0; gap:11px; padding:12px 4px; align-items:center; text-align:left; }
+.live-person-row>button:hover { background:#f1f5eb; }
+.live-person-row>button>span:nth-child(2) { flex:1; min-width:0; }
+.live-person-row strong { display:block; font-size:12px; }
+.live-person-row small { display:block; font-size:10px; color:#929b89; margin-top:4px; }
+.live-person-row b { font-size:9px; font-weight:400; color:#8c9980; }
+.live-person-row input { accent-color:#647954; width:16px; height:16px; margin-right:6px; }
+.live-preview iframe { width:100%; height:70vh; border:0; border-radius:10px; background:#fff; }
+.live-preview audio { width:100%; }
+.live-messages-main .messages-list-filters { flex-wrap:nowrap; gap:5px; overflow-x:auto; scrollbar-width:none; }
+.live-messages-main .messages-list-filters button { padding:6px 8px; font-size:11px; gap:4px; flex-shrink:0; }
+.live-messages-main .messages-list-filters small { font-size:10px; padding:2px 5px; }
+.conversation-members li>span:nth-child(2) { display:grid; gap:3px; flex:1; min-width:0; }
+
+/* Live meetings (Sprint 5) additions in the original meetings palette */
+.lab-request-card { align-items: flex-start; cursor: default; }
+.lab-request-card:hover { transform: none; }
+.lab-request-proposal { color: #a48751 !important; }
+.lab-request-actions { display: flex !important; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+.meeting-calendar-grid i.lab-request-dot { background: #d1b37a; }
+.meeting-card-labels .meeting-kind svg { display: inline; vertical-align: -1px; }
+.lab-meetings-error { color: #a8543d; }
+.lab-meetings-error button { text-decoration: underline; margin-inline-start: 6px; }

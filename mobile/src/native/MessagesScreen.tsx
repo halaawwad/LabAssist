@@ -36,6 +36,12 @@ import {
   MoreHorizontal,
   Paperclip,
   Pencil,
+  Pin,
+  BellOff,
+  Bell,
+  LogOut,
+  UserMinus,
+  UserPlus,
   Plus,
   Reply,
   Search,
@@ -54,8 +60,9 @@ import { useWorkspace } from "@/state/WorkspaceProvider";
 import { persistPickedFile } from "@/lib/files";
 import type { Message, Thread } from "@/domain/workspace";
 import { router } from "./router";
+import { REACTIONS, useLiveMessaging, type LiveMember } from "./liveMessaging";
 
-type Tool = "actions" | "forward" | "starred" | "attach" | null;
+type Tool = "actions" | "forward" | "starred" | "attach" | "pinned" | null;
 export function NativeMessages({
   embedded = false,
   onConversationChange,
@@ -67,6 +74,11 @@ export function NativeMessages({
   const { preferences } = usePreferences();
   const { isRTL, language, ltr } = useLanguage();
   const { state, actorId, act } = useWorkspace();
+  const live = useLiveMessaging();
+  const [memberQuery, setMemberQuery] = useState(""),
+    [memberResults, setMemberResults] = useState<LiveMember[]>([]);
+  const [groupPick, setGroupPick] = useState<string[]>([]),
+    [newGroupName, setNewGroupName] = useState("");
   const t = useCopy();
   const me = state.users.find((x) => x.id === actorId)!;
   const { chat: requestedChat } = useLocalSearchParams<{ chat?: string }>();
@@ -83,7 +95,7 @@ export function NativeMessages({
     [personQuery, setPersonQuery] = useState("");
   const [text, setText] = useState(""),
     [reply, setReply] = useState<Message | null>(null),
-    [attachment, setAttachment] = useState<Message["attachment"]>();
+    [attachments, setAttachments] = useState<NonNullable<Message["attachment"]>[]>([]);
   const [info, setInfo] = useState(false),
     [editGroup, setEditGroup] = useState(false),
     [groupName, setGroupName] = useState("");
@@ -138,7 +150,7 @@ export function NativeMessages({
     setSelected(null);
     setReply(null);
     setText("");
-    setAttachment(undefined);
+    setAttachments([]);
   }, []);
   useFocusEffect(
     useCallback(() => {
@@ -187,7 +199,7 @@ export function NativeMessages({
   const name = (id: string) =>
     id === actorId ? t("You", "أنت") : (state.users.find((x) => x.id === id)?.name ?? "");
   const visibleMessages = messages.filter((x) =>
-    `${x.body} ${x.attachment?.name ?? ""}`.toLowerCase().includes(messageQuery.toLowerCase()),
+    `${x.body} ${(x.attachments ?? (x.attachment ? [x.attachment] : [])).map(file => file.name).join(" ")}`.toLowerCase().includes(messageQuery.toLowerCase()),
   );
   const starred = messages.filter((x) => x.starredBy.includes(actorId));
   const visibleThreads = threads
@@ -208,7 +220,7 @@ export function NativeMessages({
     setInfo(false);
     setText("");
     setReply(null);
-    setAttachment(undefined);
+    setAttachments([]);
     setMessageQuery("");
     setSearchOpen(false);
     setError("");
@@ -223,13 +235,13 @@ export function NativeMessages({
       setSelected("person:" + userId);
       setText("");
       setReply(null);
-      setAttachment(undefined);
+      setAttachments([]);
     }
     setNewChat(false);
     setPersonQuery("");
   }
   async function send() {
-    if (!thread || sending.current || (!text.trim() && !attachment)) return;
+    if (!thread || sending.current || (!text.trim() && !attachments.length && !live?.voiceReady)) return;
     sending.current = true;
     setSendingMessage(true);
     try {
@@ -239,12 +251,13 @@ export function NativeMessages({
           threadId: thread.id,
           body: text.trim(),
           replyTo: reply?.id,
-          attachment,
+          attachment: attachments[0],
+          ...(live ? { attachments } : {}),
         })
       ) {
         setText("");
         setReply(null);
-        setAttachment(undefined);
+        setAttachments([]);
         setError("");
         nearBottom.current = true;
         setNewMessages(false);
@@ -279,23 +292,23 @@ export function NativeMessages({
         const result = await ImagePicker.launchImageLibraryAsync({
           mediaTypes: ["images"],
           quality: 0.85,
+          allowsMultipleSelection: !!live,
         });
         if (result.canceled) return;
-        const a = result.assets[0];
-        setAttachment({
+        if (result.assets.length + attachments.length + (live?.voiceReady ? 1 : 0) > 10 || result.assets.some(a => (a.fileSize ?? 0) > 25 * 1024 * 1024)) throw Error("File limit");
+        const picked = await Promise.all(result.assets.map(async a => ({
           uri: await persistPickedFile(a.uri, a.fileName ?? "photo.jpg"),
-          name: a.fileName ?? "photo.jpg",
-          mime: a.mimeType ?? "image/jpeg",
-        });
+          name: a.fileName ?? "photo.jpg", mime: a.mimeType ?? "image/jpeg", size: a.fileSize,
+        })));
+        setAttachments(old => live ? [...old, ...picked] : picked.slice(0, 1));
       } else {
-        const result = await DocumentPicker.getDocumentAsync({ copyToCacheDirectory: true });
+        const result = await DocumentPicker.getDocumentAsync({ copyToCacheDirectory: true, multiple: !!live });
         if (result.canceled) return;
-        const a = result.assets[0];
-        setAttachment({
-          uri: await persistPickedFile(a.uri, a.name),
-          name: a.name,
-          mime: a.mimeType ?? "application/octet-stream",
-        });
+        if (result.assets.length + attachments.length + (live?.voiceReady ? 1 : 0) > 10 || result.assets.some(a => (a.size ?? 0) > 25 * 1024 * 1024)) throw Error("File limit");
+        const picked = await Promise.all(result.assets.map(async a => ({
+          uri: await persistPickedFile(a.uri, a.name), name: a.name, mime: a.mimeType ?? "application/octet-stream", size: a.size,
+        })));
+        setAttachments(old => live ? [...old, ...picked] : picked.slice(0, 1));
       }
     } catch {
       setError(
@@ -305,6 +318,10 @@ export function NativeMessages({
   }
   async function openFile(file: NonNullable<Message["attachment"]>) {
     try {
+      if (live && file.uri.startsWith("live:")) {
+        await live.openFile(file);
+        return;
+      }
       if (Platform.OS === "web") {
         await Linking.openURL(file.uri);
         return;
@@ -522,7 +539,7 @@ export function NativeMessages({
                       setSelected(null);
                       setReply(null);
                       setText("");
-                      setAttachment(undefined);
+                      setAttachments([]);
                     },
                     <ArrowLeft size={20} color="#526443" />,
                   )}
@@ -537,7 +554,11 @@ export function NativeMessages({
                       {displayName(thread)}
                     </AppText>
                     <AppText numberOfLines={1} style={s.headerDetail}>
-                      {detail(thread)}
+                      {live?.typing
+                        ? t("typing…", "يكتب…")
+                        : live && !live.connected
+                          ? t("Reconnecting…", "جارٍ إعادة الاتصال…")
+                          : detail(thread)}
                     </AppText>
                   </Pressable>
                   {icon(
@@ -603,6 +624,41 @@ export function NativeMessages({
                           () => setTool("starred"),
                           <Star size={18} color="#687957" />,
                         )}
+                        {live &&
+                          menuAction(
+                            t("Pinned messages", "الرسائل المثبتة"),
+                            () => setTool("pinned"),
+                            <Pin size={18} color="#687957" />,
+                          )}
+                        {live &&
+                          !live.readOnly &&
+                          (live.muted
+                            ? menuAction(
+                                t("Unmute conversation", "إلغاء كتم المحادثة"),
+                                () => void live.mute("off"),
+                                <Bell size={18} color="#687957" />,
+                              )
+                            : [
+                                ["8h", t("Mute for 8 hours", "كتم لمدة 8 ساعات")],
+                                ["1w", t("Mute for 1 week", "كتم لمدة أسبوع")],
+                                ["indefinite", t("Mute until I unmute", "كتم حتى أُلغيه")],
+                              ].map(([duration, label]) => (
+                                <View key={duration} style={{ width: "100%" }}>
+                                  {menuAction(
+                                    label,
+                                    () => void live.mute(duration as "8h" | "1w" | "indefinite"),
+                                    <BellOff size={18} color="#687957" />,
+                                  )}
+                                </View>
+                              )))}
+                        {live?.isGroup &&
+                          menuAction(
+                            t("Leave group", "مغادرة المجموعة"),
+                            () => {
+                              void live.leave().then((ok) => ok && closeConversation());
+                            },
+                            <LogOut size={18} color="#b15b4e" />,
+                          )}
                       </View>
                     </SafeAreaView>
                   </View>
@@ -689,10 +745,12 @@ export function NativeMessages({
                     </View>
                   ) : (
                     <AppText style={s.dateLabel}>
-                      {t(
-                        "Sample conversation · current session",
-                        "محادثة تجريبية · الجلسة الحالية",
-                      )}
+                      {live
+                        ? t("Your conversation history", "سجل محادثتك")
+                        : t(
+                            "Sample conversation · current session",
+                            "محادثة تجريبية · الجلسة الحالية",
+                          )}
                     </AppText>
                   )}
                   {!!messageQuery && !visibleMessages.length && (
@@ -780,19 +838,24 @@ export function NativeMessages({
                               </AppText>
                             </Pressable>
                           ))}
-                          {m.attachment && (
+                          {(m.attachments ?? (m.attachment ? [m.attachment] : [])).map((file, index) => (
                             <Pressable
+                              key={`${file.uri}:${index}`}
                               accessibilityRole="button"
-                              accessibilityLabel={m.attachment.name}
+                              accessibilityLabel={file.name}
                               onPress={(event) => {
                                 event.stopPropagation();
-                                openFile(m.attachment!);
+                                openFile(file);
                               }}
                               style={s.file}
                             >
-                              {m.attachment.mime.startsWith("image/") ? (
+                              {file.mime.startsWith("image/") ? (
                                 <Image
-                                  source={{ uri: m.attachment.uri }}
+                                  source={
+                                    live
+                                      ? live.imageSource(file)
+                                      : { uri: file.uri }
+                                  }
                                   resizeMode="cover"
                                   style={s.messagePhoto}
                                 />
@@ -800,16 +863,55 @@ export function NativeMessages({
                                 <FileText size={25} color="#7089a0" />
                               )}
                               <AppText numberOfLines={2} style={s.fileName}>
-                                {m.attachment.name}
+                                {file.name}
                               </AppText>
                             </Pressable>
-                          )}
+                          ))}
                           <View style={s.messageFooter}>
+                            {live?.pinned(m.id) && (
+                              <Pin
+                                size={10}
+                                color="#8b9d73"
+                                accessibilityLabel={t("Pinned", "مثبتة")}
+                              />
+                            )}
                             {m.starredBy.includes(actorId) && (
                               <Star size={10} fill="#8b9d73" color="#8b9d73" />
                             )}
+                            {live?.edited(m.id) && (
+                              <AppText style={s.time}>{t("Edited", "معدلة")}</AppText>
+                            )}
                             <AppText style={s.time}>{time(m.createdAt)}</AppText>
+                            {live && mine && !!m.seenBy?.some((id) => id !== actorId) && (
+                              <AppText
+                                style={s.time}
+                                accessibilityLabel={t("Seen", "تمت المشاهدة")}
+                              >
+                                ✓✓
+                              </AppText>
+                            )}
                           </View>
+                          {!!live?.reactions(m.id).length && (
+                            <View style={s.reactionRow}>
+                              {live.reactions(m.id).map((r) => (
+                                <Pressable
+                                  key={r.emoji}
+                                  accessibilityRole="button"
+                                  accessibilityLabel={`${r.emoji} ${r.count}`}
+                                  accessibilityState={{ selected: r.mine }}
+                                  onPress={(event) => {
+                                    event.stopPropagation();
+                                    void live.react(m.id, r.mine ? null : r.emoji);
+                                  }}
+                                  style={[s.reactionChip, r.mine && s.reactionMine]}
+                                >
+                                  <AppText style={s.time}>
+                                    {r.emoji} {r.count}
+                                  </AppText>
+                                </Pressable>
+                              ))}
+                            </View>
+                          )}
                         </MessageBubble>
                       </View>
                     );
@@ -827,6 +929,30 @@ export function NativeMessages({
                   />
                 )}
                 <ConversationComposer>
+                  {live?.readOnly && (
+                    <AppText tone="muted" style={s.preview}>
+                      {t(
+                        "Project conversations are read-only here.",
+                        "محادثات المشروع للقراءة فقط هنا.",
+                      )}
+                    </AppText>
+                  )}
+                  {live?.editingId && (
+                    <View style={s.replyDraft}>
+                      <Pencil size={16} color="#708756" />
+                      <AppText numberOfLines={1} style={[s.copy, s.replyName]}>
+                        {t("Editing message", "تعديل الرسالة")}
+                      </AppText>
+                      {icon(
+                        t("Cancel editing", "إلغاء التعديل"),
+                        () => {
+                          live.cancelEdit();
+                          setText("");
+                        },
+                        <X size={16} color="#718164" />,
+                      )}
+                    </View>
+                  )}
                   {reply && (
                     <View style={s.replyDraft}>
                       <Reply size={18} color="#708756" />
@@ -845,59 +971,70 @@ export function NativeMessages({
                       )}
                     </View>
                   )}
-                  {attachment && (
-                    <View style={s.replyDraft}>
+                  {attachments.map((attachment, index) => (
+                    <View key={`${attachment.uri}:${index}`} style={s.replyDraft}>
                       <Paperclip size={16} color="#708756" />
                       <AppText numberOfLines={1} style={s.copy}>
                         {attachment.name}
                       </AppText>
                       {icon(
-                        t("Remove attachment", "إزالة المرفق"),
-                        () => setAttachment(undefined),
+                        `${t("Remove attachment", "إزالة المرفق")}: ${attachment.name}`,
+                        () => setAttachments(old => old.filter((_, i) => i !== index)),
                         <X size={16} color="#718164" />,
                       )}
                     </View>
-                  )}
+                  ))}
                   {!!error && (
                     <AppText accessibilityRole="alert" style={s.error}>
                       {error}
                     </AppText>
                   )}
-                  <ConversationComposerRow>
-                    {icon(
-                      t("Attach a file", "إرفاق ملف"),
-                      () => setTool("attach"),
-                      <Paperclip size={22} color="#839173" />,
-                    )}
-                    <TextInput
-                      ref={input}
-                      accessibilityLabel={t("Message text", "نص الرسالة")}
-                      placeholder={
-                        self
-                          ? t("Save a thought, a link, a reminder…", "احفظ فكرة، رابطًا، تذكيرًا…")
-                          : t("Write a message…", "اكتب رسالة…")
-                      }
-                      multiline={!preferences.enterToSend}
-                      onSubmitEditing={async () => preferences.enterToSend && (await send())}
-                      submitBehavior={preferences.enterToSend ? "submit" : "newline"}
-                      maxLength={4000}
-                      value={text}
-                      onChangeText={setText}
-                      placeholderTextColor="#626b5b"
-                      style={s.messageInput}
-                    />
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityLabel={
-                        self ? t("Save message", "حفظ الرسالة") : t("Send message", "إرسال الرسالة")
-                      }
-                      disabled={sendingMessage || (!text.trim() && !attachment)}
-                      onPress={send}
-                      style={[s.send, !text.trim() && !attachment && { opacity: 0.45 }]}
-                    >
-                      <Send size={20} color="white" />
-                    </Pressable>
-                  </ConversationComposerRow>
+                  {!live?.readOnly && (
+                    <ConversationComposerRow>
+                      {!live?.editingId &&
+                        icon(
+                          t("Attach a file", "إرفاق ملف"),
+                          () => setTool("attach"),
+                          <Paperclip size={22} color="#839173" />,
+                        )}
+                      {!live?.editingId && live?.voice}
+                      <TextInput
+                        ref={input}
+                        accessibilityLabel={t("Message text", "نص الرسالة")}
+                        placeholder={
+                          self
+                            ? t("Save a thought, a link, a reminder…", "احفظ فكرة، رابطًا، تذكيرًا…")
+                            : t("Write a message…", "اكتب رسالة…")
+                        }
+                        multiline={!preferences.enterToSend}
+                        onSubmitEditing={async () => preferences.enterToSend && (await send())}
+                        submitBehavior={preferences.enterToSend ? "submit" : "newline"}
+                        maxLength={4000}
+                        value={text}
+                        onChangeText={setText}
+                        placeholderTextColor="#626b5b"
+                        style={s.messageInput}
+                      />
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={
+                          self
+                            ? t("Save message", "حفظ الرسالة")
+                            : t("Send message", "إرسال الرسالة")
+                        }
+                        disabled={
+                          sendingMessage || (!text.trim() && !attachments.length && !live?.voiceReady)
+                        }
+                        onPress={send}
+                        style={[
+                          s.send,
+                          !text.trim() && !attachments.length && !live?.voiceReady && { opacity: 0.45 },
+                        ]}
+                      >
+                        <Send size={20} color="white" />
+                      </Pressable>
+                    </ConversationComposerRow>
+                  )}
                 </ConversationComposer>
               </>
             )}
@@ -998,10 +1135,50 @@ export function NativeMessages({
                             : t("Workshop Manager", "مدير الورشة")}
                     </AppText>
                   </View>
-                  <ChevronRight size={17} color="#91a07e" />
+                  {live ? (
+                    <Pressable
+                      accessibilityRole="checkbox"
+                      accessibilityLabel={`${t("Add to a new group", "إضافة إلى مجموعة جديدة")}: ${u.name}`}
+                      accessibilityState={{ checked: groupPick.includes(u.id) }}
+                      onPress={(event) => {
+                        event.stopPropagation();
+                        setGroupPick((list) =>
+                          list.includes(u.id) ? list.filter((x) => x !== u.id) : [...list, u.id],
+                        );
+                      }}
+                      style={[s.icon, groupPick.includes(u.id) && s.activeIcon]}
+                    >
+                      <Users size={18} color={groupPick.includes(u.id) ? "#425238" : "#91a07e"} />
+                    </Pressable>
+                  ) : (
+                    <ChevronRight size={17} color="#91a07e" />
+                  )}
                 </Pressable>
               ))}
           </ScrollView>
+          {live && groupPick.length > 0 && (
+            <View style={[s.replyDraft, { marginHorizontal: 16, marginBottom: 12 }]}>
+              <TextInput
+                accessibilityLabel={t("Group name", "اسم المجموعة")}
+                placeholder={t("Group name", "اسم المجموعة")}
+                value={newGroupName}
+                maxLength={80}
+                onChangeText={setNewGroupName}
+                style={s.searchInput}
+              />
+              <Button
+                title={`${t("Create group", "إنشاء مجموعة")} (${groupPick.length})`}
+                disabled={!newGroupName.trim()}
+                onPress={async () => {
+                  if (await live.createGroup(newGroupName, groupPick)) {
+                    setGroupPick([]);
+                    setNewGroupName("");
+                    setNewChat(false);
+                  }
+                }}
+              />
+            </View>
+          )}
         </SafeAreaView>
       </Modal>
       <Modal visible={info && !!thread} animationType="slide" onRequestClose={() => setInfo(false)}>
@@ -1093,8 +1270,60 @@ export function NativeMessages({
                         {state.users.find((u) => u.id === id)?.bio}
                       </AppText>
                     </View>
+                    {live?.isGroup &&
+                      id !== actorId &&
+                      icon(
+                        `${t("Remove", "إزالة")} ${state.users.find((u) => u.id === id)?.name ?? ""}`,
+                        () => void live.removeMember(id),
+                        <UserMinus size={17} color="#b15b4e" />,
+                      )}
                   </View>
                 ))}
+                {live?.isGroup && (
+                  <>
+                    <View style={s.listSearch}>
+                      <UserPlus size={17} color="#8b997e" />
+                      <TextInput
+                        accessibilityLabel={t("Add people", "إضافة أشخاص")}
+                        placeholder={t(
+                          "Add people by name or number…",
+                          "أضف أشخاصًا بالاسم أو الرقم…",
+                        )}
+                        value={memberQuery}
+                        onChangeText={(value) => {
+                          setMemberQuery(value);
+                          if (value.trim())
+                            void live
+                              .searchPeople(value)
+                              .then(setMemberResults)
+                              .catch(() => setMemberResults([]));
+                          else setMemberResults([]);
+                        }}
+                        style={s.searchInput}
+                      />
+                    </View>
+                    {memberResults
+                      .filter((p) => !thread.memberIds.includes(p.id))
+                      .slice(0, 6)
+                      .map((p) => (
+                        <Pressable
+                          key={p.id}
+                          accessibilityRole="button"
+                          accessibilityLabel={`${t("Add", "إضافة")} ${p.name}`}
+                          onPress={async () => {
+                            if (await live.addMember(p.id)) {
+                              setMemberQuery("");
+                              setMemberResults([]);
+                            }
+                          }}
+                          style={s.member}
+                        >
+                          <UserPlus size={17} color="#6d8057" />
+                          <AppText style={s.copy}>{p.name}</AppText>
+                        </Pressable>
+                      ))}
+                  </>
+                )}
               </View>
               <Button
                 title={
@@ -1124,39 +1353,33 @@ export function NativeMessages({
                   mediaTab,
                   setMediaTab,
                 )}
-                {messages
-                  .filter((m) =>
-                    mediaTab === "images"
-                      ? m.attachment?.mime.startsWith("image/")
-                      : mediaTab === "files"
-                        ? m.attachment && !m.attachment.mime.startsWith("image/")
-                        : mediaTab === "links"
-                          ? /https?:\/\//.test(m.body)
-                          : m.attachment || /https?:\/\//.test(m.body),
-                  )
-                  .map((m) => (
+                {messages.flatMap((m) => [
+                  ...(m.attachments ?? (m.attachment ? [m.attachment] : [])).map((file, index) => ({ m, file, key: `${m.id}:file:${index}` })),
+                  ...(/https?:\/\//.test(m.body) ? [{ m, file: undefined, key: `${m.id}:link` }] : []),
+                ]).filter(({ file }) => mediaTab === "images" ? !!file?.mime.startsWith("image/") : mediaTab === "files" ? !!file && !file.mime.startsWith("image/") : mediaTab === "links" ? !file : true)
+                  .map(({ m, file, key }) => (
                     <Pressable
-                      key={m.id}
+                      key={key}
                       accessibilityRole="button"
                       onPress={() =>
-                        m.attachment
-                          ? openFile(m.attachment)
+                        file
+                          ? openFile(file)
                           : Linking.openURL(m.body.match(/https?:\/\/[^\s]+/)?.[0] ?? "").catch(
                               () => {},
                             )
                       }
                       style={s.mediaItem}
                     >
-                      {m.attachment?.mime.startsWith("image/") ? (
+                      {file?.mime.startsWith("image/") ? (
                         <Image
-                          source={{ uri: m.attachment.uri }}
+                          source={live ? live.imageSource(file) : { uri: file.uri }}
                           style={{ width: 65, height: 65, borderRadius: 12 }}
                         />
                       ) : (
                         <FileText size={25} color="#7b8e69" />
                       )}
                       <AppText style={s.copy} numberOfLines={3}>
-                        {m.attachment?.name ?? m.body}
+                        {file?.name ?? m.body}
                       </AppText>
                     </Pressable>
                   ))}
@@ -1223,11 +1446,13 @@ export function NativeMessages({
               <AppText variant="heading" style={s.copy}>
                 {tool === "starred"
                   ? t("Starred messages", "الرسائل المميزة")
-                  : tool === "forward"
-                    ? t("Forward to", "إعادة التوجيه إلى")
-                    : tool === "attach"
-                      ? t("Attach", "إرفاق")
-                      : t("Message actions", "خيارات الرسالة")}
+                  : tool === "pinned"
+                    ? t("Pinned messages", "الرسائل المثبتة")
+                    : tool === "forward"
+                      ? t("Forward to", "إعادة التوجيه إلى")
+                      : tool === "attach"
+                        ? t("Attach", "إرفاق")
+                        : t("Message actions", "خيارات الرسالة")}
               </AppText>
               {icon(
                 t("Close tools", "إغلاق الأدوات"),
@@ -1276,6 +1501,31 @@ export function NativeMessages({
                     {t("No starred messages yet.", "لا توجد رسائل مميزة بعد.")}
                   </AppText>
                 )
+              ) : tool === "pinned" ? (
+                messages.filter((m) => live?.pinned(m.id)).length ? (
+                  messages
+                    .filter((m) => live?.pinned(m.id))
+                    .map((m) => (
+                      <Pressable
+                        key={m.id}
+                        accessibilityRole="button"
+                        onPress={() => jump(m)}
+                        style={s.mediaItem}
+                      >
+                        <Pin size={18} color="#81966a" />
+                        <View style={s.copy}>
+                          <AppText>{m.body || m.attachment?.name}</AppText>
+                          <AppText style={s.time}>
+                            {name(m.senderId)} · {time(m.createdAt)}
+                          </AppText>
+                        </View>
+                      </Pressable>
+                    ))
+                ) : (
+                  <AppText tone="muted">
+                    {t("No pinned messages yet.", "لا توجد رسائل مثبتة بعد.")}
+                  </AppText>
+                )
               ) : tool === "forward" ? (
                 threads.map((th) => (
                   <Pressable
@@ -1284,13 +1534,15 @@ export function NativeMessages({
                     onPress={async () => {
                       if (
                         actionMessage &&
-                        (await act({
-                          type: "message.send",
-                          threadId: th.id,
-                          body: actionMessage.body,
-                          attachment: actionMessage.attachment,
-                          forwarded: true,
-                        }))
+                        (live
+                          ? await live.forward(actionMessage.id, th.id)
+                          : await act({
+                              type: "message.send",
+                              threadId: th.id,
+                              body: actionMessage.body,
+                              attachment: actionMessage.attachment,
+                              forwarded: true,
+                            }))
                       ) {
                         setTool(null);
                         await open(th);
@@ -1306,6 +1558,30 @@ export function NativeMessages({
               ) : (
                 actionMessage && (
                   <>
+                    {live && !live.readOnly && !live.deleted(actionMessage.id) && (
+                      <View style={s.reactionPicker} accessibilityLabel={t("React", "تفاعل")}>
+                        {REACTIONS.map((emoji) => {
+                          const mineReaction = live
+                            .reactions(actionMessage.id)
+                            .some((r) => r.mine && r.emoji === emoji);
+                          return (
+                            <Pressable
+                              key={emoji}
+                              accessibilityRole="button"
+                              accessibilityLabel={`${t("React", "تفاعل")} ${emoji}`}
+                              accessibilityState={{ selected: mineReaction }}
+                              onPress={async () => {
+                                await live.react(actionMessage.id, mineReaction ? null : emoji);
+                                setTool(null);
+                              }}
+                              style={[s.reactionOption, mineReaction && s.reactionMine]}
+                            >
+                              <AppText style={{ fontSize: 22 }}>{emoji}</AppText>
+                            </Pressable>
+                          );
+                        })}
+                      </View>
+                    )}
                     <Action
                       icon={<Reply color="#6d8057" size={21} />}
                       title={t("Reply", "رد")}
@@ -1338,16 +1614,61 @@ export function NativeMessages({
                         setTool(null);
                       }}
                     />
-                    {actionMessage.senderId === actorId && (
+                    {live &&
+                      !live.readOnly &&
+                      actionMessage.senderId === actorId &&
+                      !live.deleted(actionMessage.id) && (
+                        <Action
+                          icon={<Pencil color="#6d8057" size={21} />}
+                          title={t("Edit message", "تعديل الرسالة")}
+                          onPress={() => {
+                            setText(live.startEdit(actionMessage.id));
+                            setReply(null);
+                            setAttachments([]);
+                            setTool(null);
+                            input.current?.focus();
+                          }}
+                        />
+                      )}
+                    {live && !live.readOnly && (
+                      <Action
+                        icon={<Pin color="#6d8057" size={21} />}
+                        title={
+                          live.pinned(actionMessage.id)
+                            ? t("Unpin message", "إلغاء تثبيت الرسالة")
+                            : t("Pin message", "تثبيت الرسالة")
+                        }
+                        onPress={async () => {
+                          await live.togglePin(actionMessage.id);
+                          setTool(null);
+                        }}
+                      />
+                    )}
+                    {(live ? !live.readOnly : actionMessage.senderId === actorId) && (
                       <Action
                         icon={<Trash2 color="#b15b4e" size={21} />}
-                        title={t("Delete message", "حذف الرسالة")}
+                        title={
+                          live ? t("Delete for me", "حذف لدي") : t("Delete message", "حذف الرسالة")
+                        }
                         onPress={async () => {
                           await act({ type: "message.delete", id: actionMessage.id });
                           setTool(null);
                         }}
                       />
                     )}
+                    {live &&
+                      !live.readOnly &&
+                      actionMessage.senderId === actorId &&
+                      !live.deleted(actionMessage.id) && (
+                        <Action
+                          icon={<Trash2 color="#b15b4e" size={21} />}
+                          title={t("Delete for everyone", "حذف لدى الجميع")}
+                          onPress={async () => {
+                            await live.remove(actionMessage.id, true);
+                            setTool(null);
+                          }}
+                        />
+                      )}
                   </>
                 )
               )}
@@ -1519,6 +1840,29 @@ const s = StyleSheet.create({
   },
   messageText: { fontSize: 15, lineHeight: 23, color: "#1e293b" },
   sender: { fontSize: 12, color: "#405c73", fontWeight: "600" },
+  reactionRow: { flexDirection: "row", flexWrap: "wrap", gap: 4, marginTop: 6 },
+  reactionChip: {
+    borderRadius: 12,
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    backgroundColor: "#f1f4ea",
+    borderWidth: 1,
+    borderColor: "#dfe6d3",
+  },
+  reactionMine: { backgroundColor: "#e3ecd4", borderColor: "#8ba965" },
+  reactionPicker: {
+    flexDirection: "row",
+    justifyContent: "space-around",
+    paddingVertical: 8,
+    marginBottom: 6,
+  },
+  reactionOption: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   messageFooter: {
     flexDirection: "row",
     alignItems: "center",

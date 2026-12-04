@@ -1,3 +1,6 @@
+import { apiMode } from "../../../../shared/auth/web-session";
+import { LiveMeetingsPage } from "@/components/LiveMeetingsPage";
+import "@/components/live-messages.css";
 import { MeetingCalendarVisual } from "@/components/MeetingCalendarVisual";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -54,6 +57,9 @@ const timeLabel = (value: string) =>
     minute: "2-digit",
   });
 function MeetingsPage() {
+  return apiMode(import.meta.env) ? <LiveMeetingsPage /> : <DemoMeetingsPage />;
+}
+function DemoMeetingsPage() {
   const navigate = useNavigate(),
     { meetings, setMeetings, chats, setChats } = useMessages(),
     { profile } = useStudentProfile();

@@ -1,4 +1,7 @@
 import { StaffMessagesModule } from "./communication/staff-messages.controller";
+import { CommunicationDirectoryModule } from "./communication/communication-directory.module";
+import { AdvancedMessagesModule } from "./communication/advanced-messages.module";
+import { CommunicationFilesModule } from "./communication/communication-files.module";
 import { ReportsModule } from "./reports/reports.module";
 import { ProjectFinanceModule } from "./project-finance/project-finance.module";
 import { Module } from "@nestjs/common";
@@ -17,6 +20,7 @@ import { WorkshopTablesModule } from "./workshop-tables/workshop-tables.module";
 import { WorkshopAnnouncementsModule } from "./notifications/workshop-announcements";
 import { WorkshopEquipmentModule } from "./workshop-equipment/workshop-equipment.module";
 import { MessagesModule } from "./messages/messages.module";
+import { MeetingsModule } from "./meetings/meetings.module";
 @Module({
   imports: [
     DatabaseModule,
@@ -26,6 +30,9 @@ import { MessagesModule } from "./messages/messages.module";
     ProjectWorkModule,
     ReportsModule,
     StaffMessagesModule,
+    CommunicationDirectoryModule,
+    AdvancedMessagesModule,
+    CommunicationFilesModule,
     SuggestModule,
     ProjectFinanceModule,
     WorkshopAttendanceModule,
@@ -34,6 +41,7 @@ import { MessagesModule } from "./messages/messages.module";
     WorkshopAnnouncementsModule,
     WorkshopEquipmentModule,
     MessagesModule,
+    MeetingsModule,
     ThrottlerModule.forRoot([{ ttl: 60000, limit: process.env.NODE_ENV === "test" ? 1000 : 60 }]),
   ],
   controllers: [HealthController],

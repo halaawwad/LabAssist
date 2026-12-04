@@ -1,3 +1,5 @@
+import { apiMode } from '../../../../../shared/auth/web-session'
+import { LiveMeetings } from './LiveMeetings'
 import { useEffect, useState } from 'react'
 import { CalendarDays, Plus } from 'lucide-react'
 import { SupervisorTopBar } from '../../components/supervisor/SupervisorTopBar'
@@ -43,6 +45,9 @@ const firstUpcomingId = () =>
     .sort((a, b) => compareMeetings(a, b, 'upcoming'))[0]?.id ?? null
 
 export function Meetings() {
+  return apiMode(import.meta.env) ? <LiveMeetings /> : <DemoMeetings />
+}
+function DemoMeetings() {
   const { t, formatDate, formatTime } = useI18n()
   const [meetings, setMeetings] = useLocalState('meetings.v1', supervisorMeetings)
   const [tab, setTab] = useState<MeetingTab>('upcoming')

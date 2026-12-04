@@ -35,10 +35,12 @@ export async function removeAttendanceFixture(tx: Prisma.TransactionClient, f: A
   if (!process.env.DATABASE_URL || !new URL(process.env.DATABASE_URL).pathname.endsWith("_test")) throw new Error("Fixture cleanup requires a dedicated _test database");
   await tx.$executeRaw`DELETE FROM labassist_student.project_students WHERE project_id=${f.project}::uuid`;
   await tx.$executeRaw`DELETE FROM labassist_student.project_supervisors WHERE project_id=${f.project}::uuid`;
-  await tx.$executeRaw`DELETE FROM labassist_student.conversation_members WHERE conversation_id IN (SELECT id FROM labassist_student.conversations WHERE project_id=${f.project}::uuid)`;
+  await tx.$executeRaw`DELETE FROM labassist_student.conversation_members WHERE conversation_id IN (SELECT id FROM labassist_student.conversations WHERE project_id=${f.project}::uuid OR group_project_id=${f.project}::uuid)`;
+  // Sprint 5 messaging keeps realtime events and project history access per conversation.
+  for (const table of ['communication_events', 'communication_project_history_access', 'communication_official_group_members', 'communication_automatic_group_titles']) await tx.$executeRawUnsafe(`DELETE FROM labassist_student.${table} WHERE conversation_id IN (SELECT id FROM labassist_student.conversations WHERE project_id=$1::uuid OR group_project_id=$1::uuid)`, f.project);
   // Only the test fixture's auto-created conversation is removed; the DDL rolls back on failure.
   await tx.$executeRawUnsafe("ALTER TABLE labassist_student.conversations DISABLE TRIGGER conversation_scope");
-  await tx.$executeRaw`DELETE FROM labassist_student.conversations WHERE project_id=${f.project}::uuid`;
+  await tx.$executeRaw`DELETE FROM labassist_student.conversations WHERE project_id=${f.project}::uuid OR group_project_id=${f.project}::uuid`;
   await tx.$executeRawUnsafe("ALTER TABLE labassist_student.conversations ENABLE TRIGGER conversation_scope");
   await tx.$executeRaw`DELETE FROM labassist_student.projects WHERE id=${f.project}::uuid`;
   await tx.$executeRaw`DELETE FROM labassist_student.student_enrollments WHERE term_id=${f.term}::uuid`;

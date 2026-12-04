@@ -5,6 +5,7 @@ export type Message = {
   fromMe: boolean
   text: string
   at: string
+  attachments?: { fileId: string; name: string; mimeType: string }[]
 }
 
 export type Conversation = {

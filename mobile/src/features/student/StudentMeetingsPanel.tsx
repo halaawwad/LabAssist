@@ -34,6 +34,10 @@ import { type Meeting } from "@/domain/workspace";
 import { meetingDay, meetingInstant, meetingZone } from "@/domain/meetingTime";
 import { router } from "@/native/router";
 import { MeetingCalendar, MeetingClock } from "./MeetingCalendar";
+import { useLiveMeetings } from "@/native/liveMeetings";
+import { authClient } from "@/features/auth/client";
+import { notificationsChanged } from "@/features/shared/notificationInbox";
+import { useVisibleMeetingUpdates } from "../../../../shared/meetings/visible-updates";
 
 function start(m: Meeting) {
   return meetingInstant(m.date, m.time);
@@ -58,6 +62,9 @@ type FieldKey = "title" | "date" | "time" | "duration" | "person" | "location";
 const fieldOrder: FieldKey[] = ["title", "date", "time", "duration", "person", "location"];
 export function StudentMeetingsPanel() {
   const { state, actorId, act } = useWorkspace();
+  const live = useLiveMeetings();
+  const [noteDraft, setNoteDraft] = useState(""),
+    [cancelReason, setCancelReason] = useState("");
   const t = useCopy();
   const { formatLongDate, language } = useLanguage();
   const statusText = (m: Meeting) =>
@@ -171,6 +178,7 @@ export function StudentMeetingsPanel() {
         `${m.title} ${m.location} ${m.agenda}`.toLowerCase().includes(query.trim().toLowerCase()),
     )
     .sort((a, b) => (filter === "Past" ? start(b) - start(a) : start(a) - start(b)));
+  useVisibleMeetingUpdates(authClient, !!live && !live.loading && !live.error, `${filter}:${selectedDay}:${query}`, visible.map(m => m.id), [], notificationsChanged);
   const active = meetings.find((m) => m.id === selected);
   const selectedPerson = state.users.find((u) => u.id === person);
   const people = state.users.filter(
@@ -313,6 +321,7 @@ export function StudentMeetingsPanel() {
       );
   }
   async function openChat(m?: Meeting) {
+    if (live) return live.openChat();
     const ids = m ? [m.creatorId, ...m.inviteeIds] : (project?.studentIds ?? []);
     const team = !m || meetingType(m) === "team";
     const target = team
@@ -516,7 +525,7 @@ export function StudentMeetingsPanel() {
               style={[s.filter, filter === value && s.selectedFilter]}
             >
               <AppText style={[s.filterText, filter === value && s.white]}>
-                {filterText[value]}
+                {filterText[value]}{live?.unread[value.toLowerCase() as "upcoming" | "past" | "all" | "cancelled"] ? ` (${live.unread[value.toLowerCase() as "upcoming" | "past" | "all" | "cancelled"]})` : ""}
               </AppText>
             </Pressable>
           ))}
@@ -1014,22 +1023,70 @@ export function StudentMeetingsPanel() {
                 </View>
                 <AppText style={s.sectionTitle}>{t("Agenda", "جدول الأعمال")}</AppText>
                 <AppText style={s.copy}>{active.agenda || "No agenda added yet."}</AppText>
+                {live && (
+                  <AppText style={s.small}>
+                    {t("Meeting type", "نوع الاجتماع")}: {live.typeLabel(active.id)}
+                  </AppText>
+                )}
+                {live?.notes(active.id).map((n) => (
+                  <View key={n.id} style={s.liveNote}>
+                    <AppText style={s.small}>
+                      {n.author.fullName} ·{" "}
+                      {n.visibility === "PUBLIC"
+                        ? t("Shared with participants", "مشتركة مع المشاركين")
+                        : t("Private", "خاصة")}
+                    </AppText>
+                    <AppText style={s.copy}>{n.body}</AppText>
+                    {n.mine && (
+                      <Button
+                        title={t("Delete note", "حذف الملاحظة")}
+                        variant="ghost"
+                        size="sm"
+                        onPress={() => void live.deleteNote(active.id, n)}
+                      />
+                    )}
+                  </View>
+                ))}
                 <Field
                   label={t("Meeting notes & next steps", "ملاحظات الاجتماع والخطوات التالية")}
                   placeholder={t(
                     "Capture decisions, action items, and what happens next…",
                     "سجّل القرارات والمهام وما سيحدث لاحقًا…",
                   )}
-                  value={active.notes ?? ""}
+                  value={live ? noteDraft : (active.notes ?? "")}
                   onChangeText={async (notes) =>
-                    await act({ type: "meeting.notes", id: active.id, notes })
+                    live
+                      ? setNoteDraft(notes)
+                      : await act({ type: "meeting.notes", id: active.id, notes })
                   }
                   maxLength={5000}
                   multiline
                 />
-                <AppText style={s.small}>
-                  {t("Notes are saved on this device.", "تُحفظ الملاحظات على هذا الجهاز.")}
-                </AppText>
+                {live ? (
+                  <View style={s.actions}>
+                    {(["PRIVATE", "PUBLIC"] as const).map((visibility) => (
+                      <Button
+                        key={visibility}
+                        title={
+                          visibility === "PRIVATE"
+                            ? t("Save private note", "حفظ ملاحظة خاصة")
+                            : t("Share note", "مشاركة الملاحظة")
+                        }
+                        size="sm"
+                        variant={visibility === "PRIVATE" ? "soft" : "primary"}
+                        disabled={!noteDraft.trim()}
+                        onPress={async () => {
+                          if (await live.addNote(active.id, noteDraft.trim(), visibility))
+                            setNoteDraft("");
+                        }}
+                      />
+                    ))}
+                  </View>
+                ) : (
+                  <AppText style={s.small}>
+                    {t("Notes are saved on this device.", "تُحفظ الملاحظات على هذا الجهاز.")}
+                  </AppText>
+                )}
                 <View style={s.actions}>
                   <Button
                     title={t("Open Chat", "فتح المحادثة")}
@@ -1053,16 +1110,18 @@ export function StudentMeetingsPanel() {
                           size="sm"
                           onPress={() => setSheet("cancel")}
                         />
-                        <Button
-                          title={t("Mark Completed", "تعليم كمكتمل")}
-                          size="sm"
-                          onPress={async () => {
-                            if (await act({ type: "meeting.complete", id: active.id }))
-                              setNotice(
-                                t("Meeting marked completed.", "تم تعليم الاجتماع كمكتمل."),
-                              );
-                          }}
-                        />
+                        {!live && (
+                          <Button
+                            title={t("Mark Completed", "تعليم كمكتمل")}
+                            size="sm"
+                            onPress={async () => {
+                              if (await act({ type: "meeting.complete", id: active.id }))
+                                setNotice(
+                                  t("Meeting marked completed.", "تم تعليم الاجتماع كمكتمل."),
+                                );
+                            }}
+                          />
+                        )}
                       </>
                     ) : (
                       <>
@@ -1109,6 +1168,19 @@ export function StudentMeetingsPanel() {
                     "سيظل هذا الاجتماع ظاهرًا ضمن الاجتماعات الملغاة.",
                   )}
                 </AppText>
+                {live && (
+                  <Field
+                    label={t("Reason for cancelling", "سبب الإلغاء")}
+                    placeholder={t(
+                      "Participants will see this reason.",
+                      "سيرى المشاركون هذا السبب.",
+                    )}
+                    value={cancelReason}
+                    onChangeText={setCancelReason}
+                    maxLength={500}
+                    multiline
+                  />
+                )}
                 <Button
                   title={t("Keep meeting", "الإبقاء على الاجتماع")}
                   variant="soft"
@@ -1118,7 +1190,12 @@ export function StudentMeetingsPanel() {
                   title={t("Confirm cancellation", "تأكيد الإلغاء")}
                   variant="danger"
                   onPress={async () => {
-                    if (await act({ type: "meeting.cancel", id: active.id })) {
+                    if (
+                      live
+                        ? cancelReason.trim() && (await live.cancel(active.id, cancelReason.trim()))
+                        : await act({ type: "meeting.cancel", id: active.id })
+                    ) {
+                      setCancelReason("");
                       setSheet(null);
                       setNotice(t("Meeting cancelled.", "تم إلغاء الاجتماع."));
                     }
@@ -1155,6 +1232,7 @@ export function StudentMeetingsPanel() {
   );
 }
 const s = StyleSheet.create({
+  liveNote: { gap: 4, padding: 10, borderRadius: 12, backgroundColor: "#f4f6ef" },
   fieldGroup: { gap: 8 },
   invalid: { borderColor: "#d4402f", borderWidth: 1.5 },
   footerMessage: { fontSize: 14 },

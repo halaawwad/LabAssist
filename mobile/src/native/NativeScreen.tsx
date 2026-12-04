@@ -1,4 +1,5 @@
-import { LiveMessages } from "./LiveMessages";
+import { LiveNativeMessages } from "./LiveNativeMessages";
+import { LiveMeetingsPanel } from "./LiveMeetingsPanel";
 import { EquipmentPanel } from "@/features/workshop/EquipmentPanel";
 import { SupervisedProjects } from "./SupervisedProjects";
 import { LiveStudentsAttendance } from "@/features/supervisor/screens/LiveStudentsAttendance";
@@ -115,9 +116,13 @@ export function NativeScreen({ role, page }: { role: Role; page: string }) {
           onOpen={(id) => router.push(pageHref(role, id) as import("expo-router").Href)}
         />
       ) : page === "messages" ? (
-        demoMode || (role !== "student" && role !== "workshop") ? <NativeMessages embedded onConversationChange={setConversation} /> : <LiveMessages onConversationChange={setConversation} />
+        demoMode ? <NativeMessages embedded onConversationChange={setConversation} /> : <LiveNativeMessages onConversationChange={setConversation} />
       ) : page === "notifications" ? (
         <NotificationCenter />
+      ) : page === "meetings" && !demoMode && (role === "student" || role === "supervisor") ? (
+        <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
+          <LiveMeetingsPanel role={role} />
+        </ScrollView>
       ) : page === "map" && !demoMode ? (
         <LiveWorkshopMap role={role} />
       ) : role === "student" ? (
