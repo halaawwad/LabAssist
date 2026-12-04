@@ -1,3 +1,4 @@
+import { Throttle } from "@nestjs/throttler";
 import {
   BadRequestException,
   Body,
@@ -38,6 +39,7 @@ export function fileType(bytes: Buffer, name: string) {
     return "text/plain";
   throw new BadRequestException("Choose a valid JPG, PNG, WebP, PDF or UTF-8 text file.");
 }
+@Throttle({ default: { limit: 360, ttl: 60000 } })
 @UseGuards(SessionGuard)
 @Controller("projects/:projectId/report-files")
 export class ReportFilesController {

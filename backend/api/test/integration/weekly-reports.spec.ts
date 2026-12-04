@@ -101,6 +101,23 @@ describe("Sprint 3A weekly drafts", () => {
   afterAll(async () => {
     await app?.close();
   });
+  it("starts the project at week one and hides future and pre-project empty periods", async () => {
+    const hidden = await db.$queryRaw<
+      { id: string }[]
+    >`INSERT INTO labassist_student.reporting_periods(term_id,week_number,week_start,opens_at,due_at,late_until)
+      SELECT term_id,500,week_start+7,now()+interval '7 days',now()+interval '8 days',now()+interval '9 days' FROM labassist_student.reporting_periods WHERE id=${period}::uuid RETURNING id`;
+    try {
+      await db.$executeRaw`UPDATE labassist_student.projects SET weekly_reports_start_on=(now() AT TIME ZONE 'Asia/Hebron')::date WHERE id=${pid}::uuid`;
+      const list = await call("get").expect(200);
+      expect(list.body.periods).toHaveLength(1);
+      expect(list.body.periods[0]).toMatchObject({ id: period, weekNumber: 1 });
+      expect(list.body.documents).toEqual([]);
+    } finally {
+      await db.$executeRaw`DELETE FROM labassist_student.reporting_periods WHERE id=${hidden[0]!.id}::uuid`;
+      await db.$executeRaw`UPDATE labassist_student.projects SET weekly_reports_start_on=NULL WHERE id=${pid}::uuid`;
+    }
+  });
+
   it("creates one shared draft for the team period without overwriting it on retry", async () => {
     const created = await call("post", "", "a", { periodId: period, content }).expect(201);
     document = created.body.id;
@@ -418,24 +435,362 @@ describe("Sprint 3A weekly drafts", () => {
     }).expect(201);
     await download("sup").expect(200);
   });
-  it('keeps completed and past-semester reports readable but rejects new feedback and draft changes', async () => {
-    const {document:d}=await freshDraft(8);
-    const submission=(await call('post','/'+d.id+'/submissions','a',{expectedRevision:d.revision,requestKey:randomUUID(),note:'Archive check'}).expect(201)).body;
-    const [term]=await db.$queryRaw<{id:string}[]>`SELECT term_id AS id FROM labassist_student.projects WHERE id=${pid}::uuid`;
-    for(const ended of [false,true]) {
-      if(ended) await db.$executeRaw`UPDATE labassist_student.academic_terms SET starts_on=current_date-90,ends_on=current_date-1 WHERE id=${term.id}::uuid`;
-      else await db.$executeRaw`UPDATE labassist_student.projects SET status='COMPLETED' WHERE id=${pid}::uuid`;
+  it("keeps completed and past-semester reports readable but rejects new feedback and draft changes", async () => {
+    const { document: d } = await freshDraft(8);
+    const submission = (
+      await call("post", "/" + d.id + "/submissions", "a", {
+        expectedRevision: d.revision,
+        requestKey: randomUUID(),
+        note: "Archive check",
+      }).expect(201)
+    ).body;
+    const [term] = await db.$queryRaw<
+      { id: string }[]
+    >`SELECT term_id AS id FROM labassist_student.projects WHERE id=${pid}::uuid`;
+    for (const ended of [false, true]) {
+      if (ended)
+        await db.$executeRaw`UPDATE labassist_student.academic_terms SET starts_on=current_date-90,ends_on=current_date-1 WHERE id=${term.id}::uuid`;
+      else
+        await db.$executeRaw`UPDATE labassist_student.projects SET status='COMPLETED' WHERE id=${pid}::uuid`;
       try {
-        await call('get','/'+d.id,'sup').expect(200);
-        await call('get','/'+d.id+'/submissions/'+submission.id,'sup').expect(200);
-        await call('post','/'+d.id+'/submissions/'+submission.id+'/feedback','sup',{requestKey:randomUUID(),body:'Must not save',decision:'REVIEWED'}).expect(409);
-        await call('patch','/'+d.id,'a',{expectedRevision:d.revision,content}).expect(409);
+        await call("get", "/" + d.id, "sup").expect(200);
+        await call("get", "/" + d.id + "/submissions/" + submission.id, "sup").expect(200);
+        await call("post", "/" + d.id + "/submissions/" + submission.id + "/feedback", "sup", {
+          requestKey: randomUUID(),
+          body: "Must not save",
+          decision: "REVIEWED",
+        }).expect(409);
+        await call("patch", "/" + d.id, "a", { expectedRevision: d.revision, content }).expect(409);
       } finally {
         await db.$executeRaw`UPDATE labassist_student.projects SET status='IN_PROGRESS' WHERE id=${pid}::uuid`;
         await db.$executeRaw`UPDATE labassist_student.academic_terms SET starts_on=current_date,ends_on=NULL WHERE id=${term.id}::uuid`;
       }
     }
-    const [count]=await db.$queryRaw<{n:number}[]>`SELECT count(*)::int n FROM labassist_student.report_feedback WHERE submission_id=${submission.id}::uuid`;
+    const [count] = await db.$queryRaw<
+      { n: number }[]
+    >`SELECT count(*)::int n FROM labassist_student.report_feedback WHERE submission_id=${submission.id}::uuid`;
     expect(count.n).toBe(0);
+  });
+  describe.each(["FINAL", "PRESENTATION"])("Connected %s workspace", (kind) => {
+    let sharedAsset: string | undefined;
+    const baseData = () =>
+      kind === "FINAL"
+        ? {
+            meta: { title: "CropBot" },
+            sections: [{ id: "abstract", blocks: [{ kind: "paragraph", text: "Team abstract" }] }],
+          }
+        : { title: "CropBot", slides: [{ id: "slide-1", objects: [] }] };
+    const data = () => ({
+      ...baseData(),
+      ...(sharedAsset
+        ? { media: "labassist-report-asset:v1:" + JSON.stringify([sharedAsset]) }
+        : {}),
+    });
+    const base = () => `/v1/projects/${pid}/report-workspaces/${kind}`;
+    const api = (method: string, suffix = "", who = "a", body?: any) => {
+      if (
+        body?.content &&
+        sharedAsset &&
+        body.assetIds === undefined &&
+        JSON.stringify(body.content).includes(sharedAsset)
+      )
+        body = { ...body, assetIds: [sharedAsset] };
+      const r = (request(app.getHttpServer()) as any)[method](base() + suffix);
+      if (who) r.set("Authorization", "Bearer " + tokens[who]);
+      return body === undefined ? r : r.send(body);
+    };
+    let saved: any, submitted: any;
+    it("requires authentication, valid kind and membership", async () => {
+      await api("get", "", "").expect(401);
+      await api("get", "", "c").expect(404);
+      await request(app.getHttpServer())
+        .get(`/v1/projects/${pid}/report-workspaces/WEEKLY`)
+        .set("Authorization", "Bearer " + tokens.a)
+        .expect(400);
+      await api("put", "", "sup", { expectedRevision: -1, content: data() }).expect(403);
+      await api("put", "/window", "a", { expectedRevision: -1, isOpen: true }).expect(403);
+    });
+    it("opens the supervisor window and atomically creates one shared team draft", async () => {
+      sharedAsset = randomUUID();
+      await request(app.getHttpServer())
+        .post(`/v1/projects/${pid}/report-files`)
+        .set("Authorization", "Bearer " + tokens.a)
+        .send({
+          id: sharedAsset,
+          name: "report-asset-" + sharedAsset + ".txt",
+          base64: Buffer.from("data:image/png;base64,iVBORw0KGgo=").toString("base64"),
+        })
+        .expect(201);
+      await request(app.getHttpServer())
+        .get(`/v1/projects/${pid}/report-files/${sharedAsset}`)
+        .set("Authorization", "Bearer " + tokens.sup)
+        .expect(404);
+
+      await api("get", "/window", "sup")
+        .expect(200)
+        .then((r: any) => expect(r.body).toMatchObject({ revision: -1, isOpen: false }));
+      await api("put", "/window", "sup", { expectedRevision: -1, isOpen: true }).expect(200);
+      const results = await Promise.all(
+        ["a", "b"].map((who) => api("put", "", who, { expectedRevision: -1, content: data() })),
+      );
+      expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
+      saved = results.find((r) => r.status === 200)!.body;
+      const other = (await api("get", "", "b").expect(200)).body;
+      expect(other.content).toEqual(data());
+      expect(other.id).toBe(saved.id);
+      await api("get", "", "sup")
+        .expect(200)
+        .then((r: any) => expect(r.body?.content).toBeFalsy());
+    });
+    it("rejects malformed and stale updates without losing the shared draft", async () => {
+      await api("put", "", "a", {
+        expectedRevision: saved.revision,
+        content: data(),
+        assetIds: [],
+      }).expect(400);
+      const absent = randomUUID();
+      await api("put", "", "a", {
+        expectedRevision: saved.revision,
+        content: { ...data(), media: "labassist-report-asset:v1:" + JSON.stringify([absent]) },
+        assetIds: [absent],
+      }).expect(404);
+      await api("put", "", "a", {
+        expectedRevision: saved.revision,
+        content: { ...data(), media: "labassist-report-asset:v1:invalid" },
+        assetIds: [],
+      }).expect(400);
+      await api("put", "", "a", {
+        expectedRevision: saved.revision,
+        content: data(),
+        assetIds: [sharedAsset!, randomUUID()],
+      }).expect(400);
+
+      await api("put", "", "a", {
+        expectedRevision: saved.revision,
+        content: { invalid: true },
+      }).expect(400);
+      const updated = await api("put", "", "b", {
+        expectedRevision: saved.revision,
+        content: data(),
+      }).expect(200);
+      await api("put", "", "a", { expectedRevision: saved.revision, content: data() }).expect(409);
+      saved = updated.body;
+      expect((await api("get").expect(200)).body.revision).toBe(saved.revision);
+    });
+    it("pages through immutable draft history and restores into a new revision only", async () => {
+      const listed = (await api("get", "/versions?limit=1").expect(200)).body;
+      expect(listed.items).toHaveLength(1);
+      expect(listed.nextBefore).toBeGreaterThan(0);
+      const older = (await api("get", "/versions?limit=1&before=" + listed.nextBefore).expect(200))
+        .body.items[0];
+      expect(older.id).not.toBe(listed.items[0].id);
+      expect((await api("get", "/versions/" + older.id).expect(200)).body.content).toEqual(data());
+      await api("get", "/versions/" + older.id, "sup").expect(404);
+      await api("get", "/versions?limit=99").expect(400);
+      await api("post", "/restore", "sup", {
+        expectedRevision: saved.revision,
+        versionId: older.id,
+      }).expect(403);
+      await api("post", "/restore", "a", {
+        expectedRevision: saved.revision,
+        versionId: randomUUID(),
+      }).expect(404);
+      await api("post", "/restore", "a", {
+        expectedRevision: saved.revision,
+        versionId: older.id,
+      }).expect(201);
+      await api("post", "/restore", "b", {
+        expectedRevision: saved.revision,
+        versionId: older.id,
+      }).expect(409);
+      saved = (await api("get").expect(200)).body;
+      expect(saved.content).toMatchObject(data());
+      expect((await api("get", "/versions").expect(200)).body.items).toHaveLength(3);
+    });
+    it("retains appearance and private image references across saves and restores", async () => {
+      const image = randomUUID();
+      await request(app.getHttpServer())
+        .post(`/v1/projects/${pid}/report-files`)
+        .set("Authorization", "Bearer " + tokens.a)
+        .send({
+          id: image,
+          name: "diagram.png",
+          base64:
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jq1sAAAAASUVORK5CYII=",
+        })
+        .expect(201);
+      await db.$queryRaw`SELECT labassist_student.save_report_draft(${ids.a}::uuid,${saved.id}::uuid,${saved.revision}::int,${JSON.stringify(data())}::jsonb,'{"paper":"A4","theme":"olive"}'::jsonb,NULL,NULL,NULL,${JSON.stringify(
+        [
+          { file_id: image, purpose: "IMAGE", content_key: "diagram" },
+          { file_id: sharedAsset, purpose: "ATTACHMENT", content_key: "labassist-report-asset-v1" },
+        ],
+      )}::jsonb)`;
+      saved = (await api("get").expect(200)).body;
+      const original = (await api("get", "/versions?limit=1").expect(200)).body.items[0];
+      saved = (
+        await api("put", "", "b", { expectedRevision: saved.revision, content: data() }).expect(200)
+      ).body;
+      const latest = (await api("get", "/versions?limit=1").expect(200)).body.items[0];
+      expect((await api("get", "/versions/" + latest.id).expect(200)).body.appearance).toEqual({
+        paper: "A4",
+        theme: "olive",
+      });
+      const [copy] = await db.$queryRaw<
+        { n: number }[]
+      >`SELECT count(*)::int n FROM labassist_student.report_version_files WHERE version_id=${latest.id}::uuid AND file_id=${image}::uuid`;
+      expect(copy.n).toBe(1);
+      await api("post", "/restore", "a", {
+        expectedRevision: saved.revision,
+        versionId: original.id,
+      }).expect(201);
+      saved = (await api("get").expect(200)).body;
+      const restored = (await api("get", "/versions?limit=1").expect(200)).body.items[0];
+      expect((await api("get", "/versions/" + restored.id).expect(200)).body.appearance).toEqual({
+        paper: "A4",
+        theme: "olive",
+      });
+      const [restoredAsset] = await db.$queryRaw<
+        { n: number }[]
+      >`SELECT count(*)::int n FROM labassist_student.report_version_files WHERE version_id=${restored.id}::uuid AND file_id=${image}::uuid`;
+      expect(restoredAsset.n).toBe(1);
+    });
+    it("submits once, preserves retry identity and locks student edits", async () => {
+      const input = { expectedRevision: saved.revision, requestKey: randomUUID(), note: "Ready" };
+      submitted = (await api("post", "/submissions", "a", input).expect(201)).body;
+      expect((await api("post", "/submissions", "a", input).expect(201)).body.id).toBe(
+        submitted.id,
+      );
+      await api("post", "/submissions", "a", { ...input, note: "changed" }).expect(409);
+      const current = (await api("get").expect(200)).body;
+      await api("put", "", "b", { expectedRevision: current.revision, content: data() }).expect(
+        409,
+      );
+      await api("get", "/submissions/" + submitted.id, "c").expect(404);
+      const wrong = kind === "FINAL" ? "PRESENTATION" : "FINAL";
+      await request(app.getHttpServer())
+        .get(`/v1/projects/${pid}/report-workspaces/${wrong}/submissions/${submitted.id}`)
+        .set("Authorization", "Bearer " + tokens.sup)
+        .expect(404);
+    });
+    it("opens the immutable snapshot, reviews and reopens without replacing history", async () => {
+      const opened = (await api("get", "/submissions/" + submitted.id, "sup").expect(200)).body;
+      expect(opened.content).toEqual(data());
+      await request(app.getHttpServer())
+        .get(`/v1/projects/${pid}/report-files/${sharedAsset}`)
+        .set("Authorization", "Bearer " + tokens.sup)
+        .expect(200);
+      await request(app.getHttpServer())
+        .get(`/v1/projects/${pid}/report-files/${sharedAsset}`)
+        .set("Authorization", "Bearer " + tokens.c)
+        .expect(404);
+
+      const checklist = {
+        requestKey: randomUUID(),
+        criteria: { problem: true },
+        expectedRunId: null,
+      };
+      await api("put", "/submissions/" + submitted.id + "/checklist", "a", checklist).expect(403);
+      const checked = (
+        await api("put", "/submissions/" + submitted.id + "/checklist", "sup", checklist).expect(
+          200,
+        )
+      ).body;
+      expect(
+        (
+          await api("put", "/submissions/" + submitted.id + "/checklist", "sup", checklist).expect(
+            200,
+          )
+        ).body,
+      ).toEqual(checked);
+      await api("put", "/submissions/" + submitted.id + "/checklist", "sup", {
+        ...checklist,
+        requestKey: randomUUID(),
+      }).expect(409);
+      await api("put", "/submissions/" + submitted.id + "/checklist", "sup", {
+        ...checklist,
+        requestKey: randomUUID(),
+        expectedRunId: checked.runId,
+        criteria: { invented: true },
+      }).expect(400);
+      const checklistRead = (await api("get", "/submissions/" + submitted.id, "sup").expect(200))
+        .body;
+      expect(checklistRead.checklist).toEqual(checked);
+      await api("put", "/submissions/" + submitted.id + "/checklist", "sup", {
+        ...checklist,
+        criteria: { problem: false },
+      }).expect(409);
+      const nextChecklist = {
+        requestKey: randomUUID(),
+        expectedRunId: checked.runId,
+        criteria: { problem: true, results: false },
+      };
+      const newChecklist = (
+        await api(
+          "put",
+          "/submissions/" + submitted.id + "/checklist",
+          "sup",
+          nextChecklist,
+        ).expect(200)
+      ).body;
+      expect(newChecklist.runId).not.toBe(checked.runId);
+      await expect(
+        db.$executeRaw`UPDATE labassist_student.report_check_runs SET result='{}'::jsonb WHERE id=${checked.runId}::uuid`,
+      ).rejects.toThrow();
+
+      const comment = { requestKey: randomUUID(), body: "Keep this evidence in the discussion." };
+      await api("post", "/submissions/" + submitted.id + "/comments", "a", comment).expect(403);
+      const firstComment = (
+        await api("post", "/submissions/" + submitted.id + "/comments", "sup", comment).expect(201)
+      ).body;
+      expect(
+        (
+          await api("post", "/submissions/" + submitted.id + "/comments", "sup", comment).expect(
+            201,
+          )
+        ).body.id,
+      ).toBe(firstComment.id);
+      await api("post", "/submissions/" + submitted.id + "/comments", "sup", {
+        ...comment,
+        body: "Different",
+      }).expect(409);
+
+      const review = {
+        requestKey: randomUUID(),
+        body: "Please add measured results.",
+        decision: "NEEDS_CHANGES",
+      };
+      await api("post", "/submissions/" + submitted.id + "/feedback", "sup", review).expect(201);
+      await api("post", "/submissions/" + submitted.id + "/feedback", "a", review).expect(403);
+      const current = (await api("get").expect(200)).body;
+      await api("post", "/reopen", "sup", { expectedRevision: current.revision }).expect(201);
+      const reopened = (await api("get").expect(200)).body;
+      expect(reopened.state).toBe("DRAFT");
+      saved = (
+        await api("put", "", "a", { expectedRevision: reopened.revision, content: data() }).expect(
+          200,
+        )
+      ).body;
+      expect(
+        (await api("get", "/submissions/" + submitted.id, "b").expect(200)).body.content,
+      ).toEqual(data());
+    });
+    it("keeps archived data readable and rejects window, review and save changes", async () => {
+      await db.$executeRaw`UPDATE labassist_student.projects SET status='COMPLETED' WHERE id=${pid}::uuid`;
+      try {
+        await api("get").expect(200);
+        await api("put", "", "a", { expectedRevision: saved.revision, content: data() }).expect(
+          409,
+        );
+        await api("put", "/window", "sup", { expectedRevision: 0, isOpen: false }).expect(409);
+        await api("post", "/reopen", "sup", { expectedRevision: saved.revision }).expect(409);
+        await api("post", "/submissions/" + submitted.id + "/feedback", "sup", {
+          requestKey: randomUUID(),
+          body: "No",
+          decision: "REVIEWED",
+        }).expect(409);
+      } finally {
+        await db.$executeRaw`UPDATE labassist_student.projects SET status='IN_PROGRESS' WHERE id=${pid}::uuid`;
+      }
+    });
   });
 });
