@@ -1,3 +1,4 @@
+import { StarredMessages } from "../../../../../shared/messaging/StarredMessages";
 import { Fragment, useEffect, useRef, useState, type FormEvent } from 'react'
 import {
   Bell,
@@ -105,6 +106,7 @@ export function LiveMessages({ initialConversation = '', initialDraft = '' }: { 
           </button>
         </header>
 
+        <StarredMessages chat={chat} />
         <div className={`messages-layout ${infoOpen && active ? 'is-info-open' : ''}`}>
           <section className="glass-panel messages-list-panel" aria-label={t('messages.listAria')}>
             <label className="messages-search">
@@ -429,6 +431,7 @@ function LiveChatPanel({ chat, conversation, infoOpen, l, subtitle, onToggleInfo
                         items={[
                           { label: l.removeReaction, icon: <X size={15} />, onSelect: () => void chat.react(message, null), hidden: !myReaction },
                           { label: l.copy, icon: <Copy size={15} />, onSelect: () => void chat.copy(message).then((ok) => ok && onNotice(l.copied)), hidden: !message.body },
+                          { label: message.starred ? 'Unstar' : 'Star', icon: <span>&#9733;</span>, onSelect: () => void chat.toggleStar(message) },
                           { label: pinned ? l.unpin : l.pin, icon: <Pin size={15} />, onSelect: () => void chat.togglePin(message) },
                           { label: l.edit, icon: <Pencil size={15} />, onSelect: () => { chat.startEdit(message); draftRef.current?.focus() }, hidden: !mine || !message.body },
                           { label: l.deleteMe, icon: <Trash2 size={15} />, onSelect: () => void chat.remove(message, false) },
@@ -472,6 +475,7 @@ function LiveChatPanel({ chat, conversation, infoOpen, l, subtitle, onToggleInfo
                     </span>
                   ) : null}
                   <time dateTime={message.createdAt}>
+                    {message.starred ? <span aria-label="Starred">&#9733;</span> : null}
                     {pinned ? <Pin size={11} aria-label={l.pin} /> : null}
                     {message.edited && !message.deletedForEveryone ? `${l.edited} · ` : ''}
                     {formatTime(hhmm(message.createdAt))}

@@ -1,6 +1,8 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { LiveFinancePanel, LiveBudgetSummary } from "../../../mobile/src/native/ProjectFinance";
+vi.mock("../../../mobile/src/native/BomPlanningControls", () => ({ BomPlanningControls: () => null }));
+vi.mock("@/components/Controls", () => ({ IconButton: ({ label, onPress }: { label: string; onPress: () => void }) => <button aria-label={label} onClick={onPress} /> }));
 const state = vi.hoisted(() => ({ finance: null as any, push: vi.fn() }));
 vi.mock("../../../mobile/src/native/StudentReference", () => ({
   useProjectWorkspace: () => ({ finance: state.finance }),

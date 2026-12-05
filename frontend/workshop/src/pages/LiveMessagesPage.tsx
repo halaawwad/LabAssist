@@ -1,3 +1,4 @@
+import { StarredMessages } from "../../../../shared/messaging/StarredMessages";
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import {
   Bell,
@@ -109,6 +110,7 @@ export function LiveMessagesPage({ initialConversation = '', initialDraft = '' }
   return (
     <div className="page live-workshop-messages">
       <PageHeader title={t('messages.title')} subtitle={t('messages.subtitle')} search={{ value: query, onChange: setQuery }} />
+      <StarredMessages chat={chat} />
       <div className="page-toolbar">
         <FilterChips
           label={t('messages.title')}
@@ -229,6 +231,7 @@ export function LiveMessagesPage({ initialConversation = '', initialDraft = '' }
                               items={[
                                 { label: l.removeReaction, icon: <X size={15} />, onSelect: () => void chat.react(message, null), hidden: !myReaction },
                                 { label: l.copy, icon: <Copy size={15} />, onSelect: () => void chat.copy(message).then((ok) => ok && setToast(l.copied)), hidden: !message.body },
+                                { label: message.starred ? 'Unstar' : 'Star', icon: <span>&#9733;</span>, onSelect: () => void chat.toggleStar(message) },
                                 { label: pinned ? l.unpin : l.pin, icon: <Pin size={15} />, onSelect: () => void chat.togglePin(message) },
                                 { label: l.edit, icon: <Pencil size={15} />, onSelect: () => { chat.startEdit(message); draftRef.current?.focus() }, hidden: !mine || !message.body },
                                 { label: l.deleteMe, icon: <Trash2 size={15} />, onSelect: () => void chat.remove(message, false) },
@@ -267,7 +270,8 @@ export function LiveMessagesPage({ initialConversation = '', initialDraft = '' }
                         ) : null}
                       </div>
                       <time dateTime={message.createdAt}>
-                        {pinned ? <Pin size={11} aria-label={l.pin} /> : null}
+                        {message.starred ? <span aria-label="Starred">&#9733;</span> : null}
+                    {pinned ? <Pin size={11} aria-label={l.pin} /> : null}
                         {mine ? `${t('messages.you')} · ` : ''}
                         {message.edited && !message.deletedForEveryone ? `${l.edited} · ` : ''}
                         {formatRelative(message.createdAt)}

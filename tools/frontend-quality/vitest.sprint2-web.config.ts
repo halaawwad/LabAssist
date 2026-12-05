@@ -8,6 +8,7 @@ export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: {
+      "@tanstack/react-router": path.join(root, "frontend/student/node_modules/@tanstack/react-router"),
       "@testing-library/react": path.resolve(
         import.meta.dirname,
         "node_modules/@testing-library/react",

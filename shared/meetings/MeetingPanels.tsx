@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { CalendarDays, Check, Clock3, History, MapPin, MessageCircle, Pencil, Repeat, Share2, Users, Video, X } from "lucide-react";
 import type { MeetingNote, MeetingSummary, MeetingType } from "../contracts/meetings";
 import { useTextDialog } from "../ui/useTextDialog";
-import { MEETING_TYPE_LABELS, MEET_URL_PATTERN, formatMeetingTime, palestineParts, palestineToIso } from "./time";
+import { MEETING_TYPE_LABELS, MEET_URL_PATTERN, formatMeetingTime, palestineParts, palestineToIso, workshopAccessNotice, WORKSHOP_ACCESS_NOTICE } from "./time";
 import { draftFrom, type Meetings, type ScheduleDraft } from "./useMeetings";
 import "./meeting-panels.css";
 
@@ -36,6 +36,7 @@ export function MeetingDetailBody({ mt, meeting: m, onOpenChat, onClose }: { mt:
         <p><Clock3 size={17} />{s.time} – {e.time} · Palestine time</p>
         <p><MapPin size={17} />{m.type === "ONLINE" ? "Online · Google Meet" : m.location || meetingTypeLabel(m.type)} · {m.projectName}</p>
       </div>
+      {workshopAccessNotice(m.type, m.startsAt) && <p className="lab-meeting-alert" role="status">{WORKSHOP_ACCESS_NOTICE.en}</p>}
       {m.status === "CANCELLED" && <p className="lab-meeting-alert" role="status">Cancelled{m.cancelReason ? `: ${m.cancelReason}` : "."}</p>}
       {m.type === "ONLINE" && m.status !== "CANCELLED" && (m.meetingUrl ? (
         <a className="meeting-join" href={m.meetingUrl} target="_blank" rel="noopener noreferrer"><Video size={16} />Join online meeting</a>
@@ -181,6 +182,7 @@ export function MeetingFormBody({ mt, onCancel }: { mt: Meetings; onCancel: () =
         <label>Date (Palestine time)<input type="date" required value={d.date} onChange={(e) => set({ date: e.target.value })} /></label>
         <label>Time<span className="lab-meeting-time-row"><input aria-label="Start" type="time" required value={d.start} onChange={(e) => set({ start: e.target.value })} /><span>–</span><input aria-label="End" type="time" required value={d.end} onChange={(e) => set({ end: e.target.value })} /></span></label>
       </div>
+      {workshopAccessNotice(d.type, palestineToIso(d.date, d.start)) && <p className="lab-meeting-alert" role="status">{WORKSHOP_ACCESS_NOTICE.en}</p>}
       {(form.mode === "create" || form.mode === "accept" || form.mode === "request") && (
         <label>Repeat weekly<select value={d.occurrences} onChange={(e) => set({ occurrences: e.target.value })}>{[1, 2, 3, 4, 6, 8, 10, 12, 14, 16, 20, 26].map((n) => <option key={n} value={String(n)}>{n === 1 ? "Does not repeat" : `Every week · ${n} meetings`}</option>)}</select></label>
       )}

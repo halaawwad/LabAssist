@@ -103,6 +103,8 @@ export type Thread = {
   photo?: string;
 };
 export type Meeting = {
+  venueType?: import("../../../shared/contracts/meetings").MeetingType;
+  workshopAccessNotice?: boolean;
   duration?: number;
   notes?: string;
   completed?: boolean;
@@ -491,6 +493,7 @@ export type Action =
   | { type: "message.delete"; id: string }
   | {
       type: "meeting.create";
+      venueType?: import("../../../shared/contracts/meetings").MeetingType;
       duration?: number;
       meetingType?: "team" | "individual";
       projectId?: string;
@@ -503,6 +506,7 @@ export type Action =
     }
   | {
       type: "meeting.update";
+      venueType?: import("../../../shared/contracts/meetings").MeetingType;
       id: string;
       title: string;
       inviteeIds: string[];

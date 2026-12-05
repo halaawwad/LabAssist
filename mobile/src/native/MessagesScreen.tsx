@@ -1479,7 +1479,11 @@ export function NativeMessages({
                   />
                 </>
               ) : tool === "starred" ? (
-                starred.length ? (
+                live ? (live.starredMessages.length ? live.starredMessages.map((m) => (
+                  <Pressable key={m.id} accessibilityRole="button" onPress={() => { const target = threads.find((th) => th.id === m.conversationId); if (target) void open(target); setTool(null); }} style={s.mediaItem}>
+                    <Star size={18} fill="#81966a" color="#81966a" /><View style={s.copy}><AppText>{m.body || t("Attachment", "Attachment")}</AppText><AppText style={s.time}>{time(m.createdAt)}</AppText></View>
+                  </Pressable>
+                )) : <AppText tone="muted">{t("No starred messages yet.", "No starred messages yet.")}</AppText>) : starred.length ? (
                   starred.map((m) => (
                     <Pressable
                       key={m.id}
@@ -1610,7 +1614,9 @@ export function NativeMessages({
                           : t("Star message", "تمييز الرسالة")
                       }
                       onPress={async () => {
-                        await act({ type: "message.star", id: actionMessage.id });
+                        const ok = await act({ type: "message.star", id: actionMessage.id });
+                        if (!ok) setError(t("Could not update the star. Please retry.", "\u062a\u0639\u0630\u0631 \u062a\u062d\u062f\u064a\u062b \u0627\u0644\u062a\u0645\u064a\u064a\u0632. \u062d\u0627\u0648\u0644 \u0645\u062c\u062f\u062f\u064b\u0627."));
+                        else setError("");
                         setTool(null);
                       }}
                     />

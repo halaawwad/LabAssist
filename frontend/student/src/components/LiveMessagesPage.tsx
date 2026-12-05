@@ -1,3 +1,4 @@
+import { StarredMessages } from "../../../../shared/messaging/StarredMessages";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import {
@@ -166,6 +167,7 @@ export function LiveMessagesPage({
   return (
     <div className="messages-background min-h-screen">
       <div className="insight-shell">
+        <StarredMessages chat={chat} />
         {menu && (
           <button
             className="fixed inset-0 z-30 bg-foreground/20 lg:hidden"
@@ -729,6 +731,9 @@ function LiveBubble({
                     <Copy size={14} /> Copy
                   </DropdownMenuItem>
                 )}
+                <DropdownMenuItem onSelect={() => void chat.toggleStar(m)}>
+                  {m.starred ? "Unstar" : "Star"}
+                </DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => void chat.togglePin(m)}>
                   <Pin size={14} /> {pinned ? "Unpin" : "Pin"}
                 </DropdownMenuItem>
@@ -797,6 +802,7 @@ function LiveBubble({
           </div>
         )}
         <footer>
+          {m.starred && <span aria-label="Starred">&#9733;</span>}
           {pinned && <Pin size={10} className="message-star-marker" aria-label="Pinned" />}
           {m.edited && !m.deletedForEveryone && <span>Edited ·</span>}
           <time>{formatTime(m.createdAt)}</time>

@@ -22,6 +22,10 @@ class ReadInput { @IsUUID() messageId!: string; }
 @Injectable()
 export class CommunicationDirectoryService {
   constructor(private readonly db: Database) {}
+  async openSelf(actor: Actor) {
+    const rows = await this.db.$queryRaw<{id:string}[]>`SELECT labassist_student.open_self_conversation(${actor.id}::uuid) AS id`;
+    return rows[0];
+  }
   async openDirect(actor: Actor, peerId: string) {
     if (actor.id === peerId) throw new NotFoundException('Active recipient required.');
     return this.db.$transaction(async tx => {
@@ -40,7 +44,7 @@ export class CommunicationDirectoryService {
   async sendDirect(actor: Actor, id: string, input: DirectMessage) {
     return this.db.$transaction(async tx => {
       const rows = await tx.$queryRaw<{id: string}[]>`SELECT id FROM labassist_student.conversations
-        WHERE id=${id}::uuid AND kind='DIRECT' AND labassist_student.communication_active_member(${actor.id}::uuid,id) FOR UPDATE`;
+        WHERE id=${id}::uuid AND kind IN ('DIRECT','SELF') AND labassist_student.communication_active_member(${actor.id}::uuid,id) FOR UPDATE`;
       if (!rows.length) throw new NotFoundException('Conversation not found.');
       const result = await tx.$queryRaw<{id: string}[]>`SELECT labassist_student.send_chat_message(${actor.id}::uuid,${id}::uuid,${input.requestId}::uuid,${input.body}) AS id`;
       return result[0];
@@ -49,12 +53,13 @@ export class CommunicationDirectoryService {
   async readDirect(actor: Actor, id: string, before?: string, kind: 'DIRECT' | 'GROUP' | 'PROJECT' = 'DIRECT') {
     if (before && BigInt(before) > 9223372036854775807n) throw new BadRequestException('Invalid history cursor.');
     const allowed = await this.db.$queryRaw<{ok: boolean}[]>`SELECT EXISTS(SELECT 1 FROM labassist_student.conversations
-      WHERE id=${id}::uuid AND kind=${kind} AND labassist_student.communication_history_access(${actor.id}::uuid,id)) AS ok`;
+      WHERE id=${id}::uuid AND (kind=${kind} OR (${kind}='DIRECT' AND kind='SELF')) AND labassist_student.communication_history_access(${actor.id}::uuid,id)) AS ok`;
     if (!allowed[0]?.ok) throw new NotFoundException('Conversation not found.');
     return this.db.$queryRaw`SELECT m.id,m.sender_id AS "senderId",m.sequence::text AS sequence,m.created_at AS "createdAt",
       CASE WHEN d.message_id IS NOT NULL THEN NULL ELSE COALESCE(e.body,m.body) END AS body,
       (d.message_id IS NOT NULL) AS "deletedForEveryone", (e.id IS NOT NULL) AS edited,
       (m.forward_from IS NOT NULL) AS forwarded,
+      (d.message_id IS NULL AND EXISTS(SELECT 1 FROM labassist_student.chat_message_stars s WHERE s.message_id=m.id AND s.account_id=${actor.id}::uuid)) AS starred,
       CASE WHEN d.message_id IS NULL AND NOT EXISTS(SELECT 1 FROM labassist_student.chat_message_hidden h WHERE h.message_id=m.reply_to AND h.account_id=${actor.id}::uuid) AND NOT EXISTS(SELECT 1 FROM labassist_student.chat_message_deletions rd WHERE rd.message_id=m.reply_to) THEN m.reply_to END AS "replyToId",
       CASE WHEN d.message_id IS NULL THEN COALESCE((SELECT json_agg(json_build_object('accountId',r.account_id,'reaction',r.reaction)) FROM labassist_student.chat_message_reactions r WHERE r.message_id=m.id),'[]'::json) ELSE '[]'::json END AS reactions,
       CASE WHEN d.message_id IS NULL THEN COALESCE((SELECT json_agg(json_build_object('fileId',f.file_id,'kind',f.attachment_kind,'name',f.original_name,'mimeType',f.mime_type,'durationMs',f.duration_ms)) FROM labassist_student.chat_message_files f WHERE f.message_id=m.id),'[]'::json) ELSE '[]'::json END AS attachments,
@@ -68,21 +73,21 @@ export class CommunicationDirectoryService {
       ORDER BY m.sequence DESC LIMIT 50`;
   }
   async list(actor: Actor) {
-    return this.db.$queryRaw`SELECT c.id,c.kind,c.name,peer.full_name AS "peerName",peer.role AS "peerRole",(cm.muted AND (cm.muted_until IS NULL OR cm.muted_until>now())) AS muted,cm.muted_until AS "mutedUntil",
-      CASE WHEN c.kind='DIRECT' THEN CASE WHEN c.peer_low=${actor.id}::uuid THEN c.peer_high ELSE c.peer_low END END AS "peerId",
+    return this.db.$queryRaw`SELECT c.id,CASE WHEN c.kind='SELF' THEN 'DIRECT' ELSE c.kind END AS kind,c.name,peer.full_name AS "peerName",peer.role AS "peerRole",(cm.muted AND (cm.muted_until IS NULL OR cm.muted_until>now())) AS muted,cm.muted_until AS "mutedUntil",
+      CASE WHEN c.kind='SELF' THEN c.owner_id WHEN c.kind='DIRECT' THEN CASE WHEN c.peer_low=${actor.id}::uuid THEN c.peer_high ELSE c.peer_low END END AS "peerId",
       COALESCE(latest.body,CASE WHEN latest.deleted THEN 'Message deleted' END) AS "lastMessage",latest.created_at AS "lastActivity",
       (SELECT count(*)::int FROM labassist_student.chat_messages x WHERE x.conversation_id=c.id AND x.sender_id<>${actor.id}::uuid AND x.sequence>cm.last_read_sequence
         AND labassist_student.communication_message_in_history(${actor.id}::uuid,c.id,x.sequence)
         AND NOT EXISTS(SELECT 1 FROM labassist_student.chat_message_hidden h WHERE h.message_id=x.id AND h.account_id=${actor.id}::uuid)
         AND NOT EXISTS(SELECT 1 FROM labassist_student.chat_message_deletions d WHERE d.message_id=x.id)) AS unread
       FROM labassist_student.conversation_members cm JOIN labassist_student.conversations c ON c.id=cm.conversation_id
-      LEFT JOIN labassist_student.accounts peer ON c.kind='DIRECT' AND peer.id=CASE WHEN c.peer_low=${actor.id}::uuid THEN c.peer_high ELSE c.peer_low END
+      LEFT JOIN labassist_student.accounts peer ON peer.id=CASE WHEN c.kind='SELF' THEN c.owner_id WHEN c.kind='DIRECT' THEN CASE WHEN c.peer_low=${actor.id}::uuid THEN c.peer_high ELSE c.peer_low END END
       LEFT JOIN LATERAL (SELECT x.created_at,x.sequence,CASE WHEN d.message_id IS NULL THEN COALESCE(e.body,x.body) END AS body,(d.message_id IS NOT NULL) AS deleted
        FROM labassist_student.chat_messages x LEFT JOIN labassist_student.chat_message_deletions d ON d.message_id=x.id
        LEFT JOIN LATERAL (SELECT body FROM labassist_student.chat_message_edits WHERE message_id=x.id ORDER BY created_at DESC,id DESC LIMIT 1) e ON true
        WHERE x.conversation_id=c.id AND labassist_student.communication_message_in_history(${actor.id}::uuid,c.id,x.sequence) AND NOT EXISTS(SELECT 1 FROM labassist_student.chat_message_hidden h WHERE h.message_id=x.id AND h.account_id=${actor.id}::uuid)
        ORDER BY x.sequence DESC LIMIT 1) latest ON true
-      WHERE cm.account_id=${actor.id}::uuid AND c.kind IN ('DIRECT','GROUP','PROJECT') AND labassist_student.communication_history_access(${actor.id}::uuid,c.id)
+      WHERE cm.account_id=${actor.id}::uuid AND c.kind IN ('DIRECT','GROUP','PROJECT','SELF') AND labassist_student.communication_history_access(${actor.id}::uuid,c.id)
       ORDER BY latest.sequence DESC NULLS LAST,c.created_at DESC,c.id`;
   }
   async markRead(actor: Actor, id: string, message: string) {
@@ -91,7 +96,7 @@ export class CommunicationDirectoryService {
       SET last_read_sequence=greatest(cm.last_read_sequence,m.sequence),revision=cm.revision+1
       FROM labassist_student.chat_messages m JOIN labassist_student.conversations c ON c.id=m.conversation_id
       WHERE cm.conversation_id=${id}::uuid AND cm.account_id=${actor.id}::uuid AND m.id=${message}::uuid AND m.conversation_id=cm.conversation_id
-       AND c.kind IN ('DIRECT','GROUP','PROJECT') AND labassist_student.communication_history_access(${actor.id}::uuid,cm.conversation_id)
+       AND c.kind IN ('DIRECT','GROUP','PROJECT','SELF') AND labassist_student.communication_history_access(${actor.id}::uuid,cm.conversation_id)
        AND labassist_student.communication_message_in_history(${actor.id}::uuid,cm.conversation_id,m.sequence)
       RETURNING cm.last_read_sequence::text AS sequence`;
     if (!result.length) throw new NotFoundException('Message not found.');
@@ -196,6 +201,7 @@ export class CommunicationDirectController {
 export class CommunicationController {
   constructor(private readonly service: CommunicationDirectoryService) {}
   @Get('request-id') requestId() { return { id:randomUUID() }; }
+  @Post('self') self(@Req() req: {actor:Actor}) { return this.service.openSelf(req.actor); }
   @Get('conversations') list(@Req() req: {actor:Actor}) { return this.service.list(req.actor); }
   @Get('unread') async unread(@Req() req: {actor:Actor}) { const rows = await this.service.list(req.actor) as { unread:number }[]; return { total: rows.reduce((n,r) => n+r.unread,0) }; }
   @Post('conversations/:id/read') read(@Req() req: {actor:Actor}, @Param('id',ParseUUIDPipe) id:string, @Body() body:ReadInput) { return this.service.markRead(req.actor,id,body.messageId); }

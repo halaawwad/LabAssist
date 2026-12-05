@@ -17,7 +17,7 @@ import type {
   MeetingType,
 } from "../../../shared/contracts/meetings";
 import { meetingErrorText, toWindow, useMeetings } from "../../../shared/meetings/useMeetings";
-import { MEET_URL_PATTERN, formatMeetingTime, palestineParts } from "../../../shared/meetings/time";
+import { formatMeetingTime, palestineParts, workshopAccessNotice } from "../../../shared/meetings/time";
 import { useVisibleMeetingUpdates } from "../../../shared/meetings/visible-updates";
 
 type LiveRole = "student" | "supervisor";
@@ -27,12 +27,6 @@ const TYPE_LABEL: Record<MeetingType, [string, string]> = {
   WORKSHOP: ["Workshop", "الورشة"],
   SUPERVISOR_OFFICE: ["Supervisor office", "مكتب المشرف"],
 };
-const typeFor = (location: string): MeetingType =>
-  MEET_URL_PATTERN.test(location.trim())
-    ? "ONLINE"
-    : /workshop|lab|ورشة|مختبر/i.test(location)
-      ? "WORKSHOP"
-      : "SUPERVISOR_OFFICE";
 const endTime = (time: string, minutes: number) => {
   const [h, m] = time.split(":").map(Number);
   const total = Math.min(h * 60 + m + minutes, 23 * 60 + 59);
@@ -98,6 +92,8 @@ export function LiveMeetingsPanel({ role }: { role: LiveRole }) {
       });
       return {
         id: m.id,
+        workshopAccessNotice: workshopAccessNotice(m.type, m.startsAt),
+        venueType: m.type,
         title: m.title,
         creatorId: m.organizer.id,
         inviteeIds: m.participants.map((p) => p.accountId).filter((id) => id !== m.organizer.id),
@@ -130,7 +126,7 @@ export function LiveMeetingsPanel({ role }: { role: LiveRole }) {
 
   const schedule = async (a: Extract<Action, { type: "meeting.create" | "meeting.update" }>) => {
     const duration = "duration" in a && a.duration ? a.duration : 30;
-    const type = typeFor(a.location);
+    const type = a.venueType ?? "SUPERVISOR_OFFICE";
     const window = toWindow({ date: a.date, start: a.time, end: endTime(a.time, duration) });
     const meetingUrl = type === "ONLINE" ? a.location.trim() : undefined;
     const location = type === "ONLINE" ? "" : a.location.trim();

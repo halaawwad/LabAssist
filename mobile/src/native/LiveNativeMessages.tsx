@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, Linking, Platform } from "react-native";
+import { ActivityIndicator, Linking, Platform, View } from "react-native";
 import { colors } from "@/theme";
+import { AppText, Button } from "@/components";
 import { useLocalSearchParams } from "expo-router";
 import { File, Paths } from "expo-file-system";
 import * as Sharing from "expo-sharing";
@@ -120,7 +121,7 @@ export function LiveNativeMessages({
         return {
           id: th.id,
           name: th.peerName ?? th.name,
-          memberIds: [actorId, th.peerId],
+          memberIds: [...new Set([actorId, th.peerId])],
           starredBy: stars.threads.includes(th.id) ? [actorId] : [],
         };
       }
@@ -170,7 +171,7 @@ export function LiveNativeMessages({
           ? t("This message was deleted", "تم حذف هذه الرسالة")
           : (m.body ?? ""),
         createdAt: m.createdAt,
-        starredBy: stars.messages.includes(m.id) ? [actorId] : [],
+        starredBy: m.starred ? [actorId] : [],
         seenBy: m.senderId === actorId ? m.readByAccountIds : [...m.readByAccountIds, actorId],
         replyTo: m.replyToId ?? undefined,
         forwarded: m.forwarded,
@@ -299,14 +300,10 @@ export function LiveNativeMessages({
             : [...s.threads, action.id],
         }));
         return true;
-      case "message.star":
-        setStars((s) => ({
-          ...s,
-          messages: s.messages.includes(action.id)
-            ? s.messages.filter((x) => x !== action.id)
-            : [...s.messages, action.id],
-        }));
-        return true;
+      case "message.star": {
+        const m = findMessage(action.id);
+        return m ? chat.toggleStar(m) : false;
+      }
       case "message.delete": {
         const m = findMessage(action.id);
         return m ? chat.remove(m, false) : false;
@@ -356,6 +353,7 @@ export function LiveNativeMessages({
     editingId,
     pinned: (id) => chat.pins.includes(id),
     pinnedIds: chat.pins,
+    starredMessages: chat.starredMessages,
     edited: (id) => !!findMessage(id)?.edited,
     deleted: (id) => !!findMessage(id)?.deletedForEveryone,
     reactions: (id) => {
@@ -422,10 +420,13 @@ export function LiveNativeMessages({
 
   if (!me) return <ActivityIndicator style={{ marginTop: 40 }} color={colors.primary} />;
   return (
+    <View style={{ flex: 1 }}>
+      {chat.error ? <View><AppText accessibilityRole="alert">{chat.error}</AppText><Button title={t("Retry", "\u0625\u0639\u0627\u062f\u0629 \u0627\u0644\u0645\u062d\u0627\u0648\u0644\u0629")} onPress={() => void chat.reload()} /></View> : null}
     <WorkspaceOverride state={workspace} actorId={actorId} act={act}>
       <LiveMessagingContext.Provider value={extras}>
         <NativeMessages embedded onConversationChange={onConversationChange} />
       </LiveMessagingContext.Provider>
     </WorkspaceOverride>
+    </View>
   );
 }

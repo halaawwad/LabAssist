@@ -37,6 +37,8 @@ import { MeetingCalendar, MeetingClock } from "./MeetingCalendar";
 import { useLiveMeetings } from "@/native/liveMeetings";
 import { authClient } from "@/features/auth/client";
 import { notificationsChanged } from "@/features/shared/notificationInbox";
+import type { MeetingType as VenueType } from "../../../../shared/contracts/meetings";
+import { palestineToIso, workshopAccessNotice, WORKSHOP_ACCESS_NOTICE } from "../../../../shared/meetings/time";
 import { useVisibleMeetingUpdates } from "../../../../shared/meetings/visible-updates";
 
 function start(m: Meeting) {
@@ -103,6 +105,7 @@ export function StudentMeetingsPanel() {
     [duration, setDuration] = useState("30"),
     [location, setLocation] = useState(""),
     [agenda, setAgenda] = useState("");
+  const [venueType, setVenueType] = useState<VenueType>("SUPERVISOR_OFFICE");
   const [type, setType] = useState<"team" | "individual">("team"),
     [person, setPerson] = useState(""),
     [personDraft, setPersonDraft] = useState(""),
@@ -202,6 +205,7 @@ export function StudentMeetingsPanel() {
     setTime(m?.time ?? "13:00");
     setDuration(String(m?.duration ?? 30));
     setLocation(m?.location ?? "");
+    setVenueType(m?.venueType ?? "SUPERVISOR_OFFICE");
     setAgenda(m?.agenda ?? "");
     setType(m ? meetingType(m) : "team");
     setPerson(
@@ -290,6 +294,7 @@ export function StudentMeetingsPanel() {
       location: location.trim(),
       agenda: agenda.trim(),
       meetingType: type,
+      venueType,
       ...(type === "team" && project ? { projectId: project.id } : {}),
     };
     if (
@@ -858,6 +863,12 @@ export function StudentMeetingsPanel() {
                     {fieldErrors.person}
                   </AppText>
                 )}
+                <AppText style={s.label}>{t("Meeting type", "\u0646\u0648\u0639 \u0627\u0644\u0627\u062c\u062a\u0645\u0627\u0639")}</AppText>
+                <Chips value={venueType} onChange={(value) => setVenueType(value as VenueType)} options={[
+                  { id: "ONLINE", label: t("Online", "\u0639\u0628\u0631 \u0627\u0644\u0625\u0646\u062a\u0631\u0646\u062a") },
+                  { id: "WORKSHOP", label: t("Workshop", "\u0627\u0644\u0648\u0631\u0634\u0629") },
+                  { id: "SUPERVISOR_OFFICE", label: t("Supervisor office", "\u0645\u0643\u062a\u0628 \u0627\u0644\u0645\u0634\u0631\u0641") },
+                ]} />
                 <View
                   testID="meeting-field-location"
                   onLayout={(event) => recordY("location", event)}
@@ -875,6 +886,7 @@ export function StudentMeetingsPanel() {
                     maxLength={300}
                   />
                 </View>
+                {workshopAccessNotice(venueType, palestineToIso(date, time)) && <AppText style={s.copy}>{t(WORKSHOP_ACCESS_NOTICE.en, WORKSHOP_ACCESS_NOTICE.ar)}</AppText>}
                 <Field
                   label={t("Agenda", "جدول الأعمال")}
                   placeholder={t("What should everyone prepare?", "ما الذي يجب أن يحضّره الجميع؟")}
@@ -1001,6 +1013,7 @@ export function StudentMeetingsPanel() {
                     <AppText style={[s.copy, s.flex]}>{active.location}</AppText>
                   </View>
                 </View>
+                {active.workshopAccessNotice && <AppText style={s.copy}>{t(WORKSHOP_ACCESS_NOTICE.en, WORKSHOP_ACCESS_NOTICE.ar)}</AppText>}
                 {/^https:\/\//i.test(active.location) && !active.cancelled && !active.completed && (
                   <Button
                     title={t("Open Meeting Link ↗", "فتح رابط الاجتماع ↗")}

@@ -52,6 +52,7 @@ export function useMessaging({ client, base, initialConversation = '', initialDr
   const [connected, setConnected] = useState(true);
   const [typing, setTyping] = useState(false);
   const [members, setMembers] = useState<MessagingMember[]>([]);
+  const [starredMessages, setStarredMessages] = useState<{ id: string; conversationId: string; senderId: string; createdAt: string; body: string | null }[]>([]);
   const [pins, setPins] = useState<string[]>([]);
   const [media, setMedia] = useState<CommunicationMediaFile[]>([]);
   const [results, setResults] = useState<{ id: string; body: string }[] | null>(null);
@@ -77,6 +78,7 @@ export function useMessaging({ client, base, initialConversation = '', initialDr
   const load = useCallback(async () => {
     if (!enabled) return;
     try {
+      await client.authorizedRequest('/communication/self', 'POST');
       const [rows, me] = await Promise.all([
         client.authorizedRequest<Thread[]>('/communication/conversations'),
         client.getCurrentAccount(),
@@ -98,6 +100,7 @@ export function useMessaging({ client, base, initialConversation = '', initialDr
           setPins(pinned.map((pin) => pin.messageId));
         }
       }
+      setStarredMessages(await client.authorizedRequest('/communication/starred-messages'));
       setAccount(me?.id ?? '');
       setThreads(rows.filter((row) => row.kind !== 'PROJECT' || row.id === active).map((row) => (row.id === active ? { ...row, unread: 0 } : row)));
       setMessages([...history].reverse());
@@ -287,6 +290,7 @@ export function useMessaging({ client, base, initialConversation = '', initialDr
     setPins((list) => (pinned ? list.filter((id) => id !== message.id) : [...list, message.id]));
     return perform(() => client.authorizedRequest(`/communication/conversations/${active}/messages/${message.id}/pin`, pinned ? 'DELETE' : 'PUT'));
   };
+  const toggleStar = (message: Message) => perform(() => client.authorizedRequest(`/communication/conversations/${active}/messages/${message.id}/star`, message.starred ? 'DELETE' : 'PUT'), 'Unable to update the star. Please retry.');
   const copy = async (message: Message) => {
     try { await navigator.clipboard.writeText(message.body ?? ''); return true; }
     catch { setError('Unable to copy this message.'); return false; }
@@ -353,7 +357,7 @@ export function useMessaging({ client, base, initialConversation = '', initialDr
     members, loadMembers, rename, addMember, removeMember, leave, searchUsers, openUser, createGroup,
     draft, setDraft, reply, setReply, editing, startEdit, cancelCompose, files, addFiles, removeFile,
     voice, recording, startRecording, stopRecording, cancelVoice, sending, canSend, send,
-    forward, remove, react, togglePin, pins, copy, mute, search, results, clearResults,
+    forward, remove, react, togglePin, pins, toggleStar, starredMessages, copy, mute, search, results, clearResults,
     media, openFile, preview, closePreview: () => setPreview(null), fileUrl, nameOf, seenBy, replyTo,
     readOnly: current?.kind === 'PROJECT',
   };

@@ -15,7 +15,7 @@ class SearchDto { @IsString() @Matches(/\S/u) @MaxLength(100) q!: string; @IsOpt
 export class AdvancedMessagesService {
  constructor(private readonly db: Database) {}
  private async lock(tx: Prisma.TransactionClient, actor: Actor, thread: string) {
-  const c=await tx.$queryRaw<{id:string}[]>`SELECT id FROM labassist_student.conversations WHERE id=${thread}::uuid AND kind IN ('DIRECT','GROUP') FOR UPDATE`;
+  const c=await tx.$queryRaw<{id:string}[]>`SELECT id FROM labassist_student.conversations WHERE id=${thread}::uuid AND kind IN ('DIRECT','GROUP','SELF') FOR UPDATE`;
   const a=await tx.$queryRaw<{ok:boolean}[]>`SELECT labassist_student.communication_active_member(${actor.id}::uuid,${thread}::uuid) AS ok`;
   if (!c.length || !a[0]?.ok) throw new NotFoundException('Conversation not found.');
  }
@@ -26,6 +26,26 @@ export class AdvancedMessagesService {
     AND NOT EXISTS(SELECT 1 FROM labassist_student.chat_message_deletions d WHERE d.message_id=m.id)`;
   if(!rows.length) throw new NotFoundException('Message not found.'); return rows[0];
  }
+ async star(actor:Actor,thread:string,id:string,star:boolean) { return this.db.$transaction(async tx=>{
+  // Serialize membership changes and competing star operations on the conversation.
+  const rows=await tx.$queryRaw<{id:string}[]>`SELECT id FROM labassist_student.conversations WHERE id=${thread}::uuid FOR UPDATE`;
+  if (!rows.length) throw new NotFoundException('Conversation not found.');
+  const visible=await tx.$queryRaw<{id:string}[]>`SELECT m.id FROM labassist_student.chat_messages m WHERE m.id=${id}::uuid AND m.conversation_id=${thread}::uuid
+   AND labassist_student.communication_message_in_history(${actor.id}::uuid,m.conversation_id,m.sequence)
+   AND NOT EXISTS(SELECT 1 FROM labassist_student.chat_message_hidden h WHERE h.message_id=m.id AND h.account_id=${actor.id}::uuid)
+   AND NOT EXISTS(SELECT 1 FROM labassist_student.chat_message_deletions d WHERE d.message_id=m.id)`;
+  if (!visible.length) throw new NotFoundException('Message not found.');
+  if (star) await tx.$executeRaw`INSERT INTO labassist_student.chat_message_stars(message_id,account_id) VALUES(${id}::uuid,${actor.id}::uuid) ON CONFLICT DO NOTHING`;
+  else await tx.$executeRaw`DELETE FROM labassist_student.chat_message_stars WHERE message_id=${id}::uuid AND account_id=${actor.id}::uuid`;
+  return {id,starred:star};
+ }); }
+ async stars(actor:Actor) { return this.db.$queryRaw`SELECT m.id,m.conversation_id AS "conversationId",m.sender_id AS "senderId",m.created_at AS "createdAt",COALESCE(e.body,m.body) AS body
+  FROM labassist_student.chat_message_stars s JOIN labassist_student.chat_messages m ON m.id=s.message_id
+  LEFT JOIN LATERAL (SELECT body FROM labassist_student.chat_message_edits WHERE message_id=m.id ORDER BY created_at DESC,id DESC LIMIT 1) e ON true
+  WHERE s.account_id=${actor.id}::uuid AND labassist_student.communication_message_in_history(${actor.id}::uuid,m.conversation_id,m.sequence)
+   AND NOT EXISTS(SELECT 1 FROM labassist_student.chat_message_hidden h WHERE h.message_id=m.id AND h.account_id=${actor.id}::uuid)
+   AND NOT EXISTS(SELECT 1 FROM labassist_student.chat_message_deletions d WHERE d.message_id=m.id)
+  ORDER BY s.created_at DESC,m.id`; }
  async reply(actor: Actor, thread:string, dto:ReplyDto) { return this.db.$transaction(async tx=>{
   await this.lock(tx,actor,thread); await this.message(tx,actor,thread,dto.replyToId);
   const r=await tx.$queryRaw<{id:string}[]>`SELECT labassist_student.send_chat_message(${actor.id}::uuid,${thread}::uuid,${dto.requestId}::uuid,${dto.body},${dto.replyToId}::uuid) AS id`; return r[0];
@@ -88,6 +108,8 @@ export class AdvancedMessagesService {
 @Controller('communication/conversations/:thread') @UseGuards(SessionGuard)
 export class AdvancedMessagesController {
  constructor(private readonly s:AdvancedMessagesService) {}
+ @Put('messages/:id/star') star(@Req() r:{actor:Actor},@Param('thread',ParseUUIDPipe) t:string,@Param('id',ParseUUIDPipe) id:string){return this.s.star(r.actor,t,id,true)}
+ @Delete('messages/:id/star') unstar(@Req() r:{actor:Actor},@Param('thread',ParseUUIDPipe) t:string,@Param('id',ParseUUIDPipe) id:string){return this.s.star(r.actor,t,id,false)}
  @Post('replies') reply(@Req() r:{actor:Actor},@Param('thread',ParseUUIDPipe) t:string,@Body() d:ReplyDto){return this.s.reply(r.actor,t,d)}
  @Post('forwards') forward(@Req() r:{actor:Actor},@Param('thread',ParseUUIDPipe) t:string,@Body() d:ForwardDto){return this.s.forward(r.actor,t,d)}
  @Patch('messages/:id') edit(@Req() r:{actor:Actor},@Param('thread',ParseUUIDPipe) t:string,@Param('id',ParseUUIDPipe) id:string,@Body() d:TextDto){return this.s.edit(r.actor,t,id,d)}
@@ -102,4 +124,9 @@ export class AdvancedMessagesController {
  @Get('search') search(@Req() r:{actor:Actor},@Param('thread',ParseUUIDPipe) t:string,@Query() d:SearchDto){return this.s.search(r.actor,t,d.q,d.before)}
  @Get('messages/:id/receipts') receipts(@Req() r:{actor:Actor},@Param('thread',ParseUUIDPipe) t:string,@Param('id',ParseUUIDPipe) id:string){return this.s.receipts(r.actor,t,id)}
 }
-@Module({imports:[AuthModule],providers:[AdvancedMessagesService],controllers:[AdvancedMessagesController]}) export class AdvancedMessagesModule {}
+@Controller('communication/starred-messages') @UseGuards(SessionGuard)
+export class StarredMessagesController {
+ constructor(private readonly s:AdvancedMessagesService) {}
+ @Get() list(@Req() r:{actor:Actor}) { return this.s.stars(r.actor); }
+}
+@Module({imports:[AuthModule],providers:[AdvancedMessagesService],controllers:[AdvancedMessagesController,StarredMessagesController]}) export class AdvancedMessagesModule {}

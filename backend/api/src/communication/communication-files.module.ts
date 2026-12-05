@@ -42,7 +42,7 @@ export class CommunicationFilesService {
  constructor(private db:Database) {}
  private root(){return resolve(process.env.REPORT_FILES_ROOT||'.local/report-files');}
  private async check(tx:Prisma.TransactionClient,actor:Actor,thread:string) {
-  const rows=await tx.$queryRaw<{id:string}[]>`SELECT id FROM labassist_student.conversations WHERE id=${thread}::uuid AND kind IN ('DIRECT','GROUP') FOR UPDATE`;
+  const rows=await tx.$queryRaw<{id:string}[]>`SELECT id FROM labassist_student.conversations WHERE id=${thread}::uuid AND kind IN ('DIRECT','GROUP','SELF') FOR UPDATE`;
   const a=await tx.$queryRaw<{ok:boolean}[]>`SELECT labassist_student.communication_active_member(${actor.id}::uuid,${thread}::uuid) AS ok`;
   if(!rows.length||!a[0]?.ok) throw new NotFoundException('Conversation not found.');
  }

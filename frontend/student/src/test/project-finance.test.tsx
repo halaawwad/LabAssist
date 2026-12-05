@@ -38,8 +38,8 @@ describe("shared project finance drafts", () => {
     let server = structuredClone(data);
     const client = {
       authorizedRequest: vi.fn(
-        async (_path: string, method?: string, body?: { amount: number }) => {
-          if (method === "PUT")
+        async (_path: string, method?: string, body?: { amount: string }) => {
+          if (method === "PUT" && body)
             server = { ...server, budget: { ...server.budget!, amount: body.amount, revision: 3 } };
           return structuredClone(server);
         },

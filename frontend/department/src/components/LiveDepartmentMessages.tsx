@@ -1,3 +1,4 @@
+import { StarredMessages } from "../../../../shared/messaging/StarredMessages";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
@@ -139,6 +140,7 @@ export function LiveDepartmentMessages() {
   return (
     <section className={"dh-messages dh-live-messages " + (mobileChat ? "dh-chat-open" : "")}>
       <aside className="dh-conversations">
+        <StarredMessages chat={chat} />
         <header>
           <h2>Messages</h2>
           <span>{chat.threads.length}</span>
@@ -430,6 +432,11 @@ export function LiveDepartmentMessages() {
                           hidden: !m.body,
                         },
                         {
+                          label: m.starred ? "Unstar" : "Star",
+                          icon: <span>&#9733;</span>,
+                          onSelect: () => void chat.toggleStar(m),
+                        },
+                        {
                           label: pinned ? "Unpin" : "Pin",
                           icon: <Pin size={15} />,
                           onSelect: () => void chat.togglePin(m),
@@ -523,6 +530,7 @@ export function LiveDepartmentMessages() {
                   </span>
                 )}
                 <footer>
+                  {m.starred && <span aria-label="Starred">&#9733;</span>}
                   {pinned && <Pin size={11} aria-label="Pinned" />}
                   {m.edited && !m.deletedForEveryone && <small>Edited</small>}
                   <time>{time(m.createdAt)}</time>
