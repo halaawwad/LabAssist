@@ -26,6 +26,7 @@ export class Part{
 }
 export class Guide{@ApiProperty() language!:string;@ApiProperty() version!:number;@ApiProperty({type:'object',additionalProperties:true}) content!:object;}
 export class PartDetail extends Part{
+ @ApiProperty({type:'object',additionalProperties:true,nullable:true,description:'Sealed AI-generated model definition (unverified) for generated-* parts; null for curated parts.'}) generated!:Record<string,unknown>|null;
  @ApiProperty({type:[Guide],description:'Latest guide per language (at most one per ar/en/mixed).'}) guides!:Guide[];
  @ApiProperty({description:'Use the pins endpoint to page through them.'}) pinCount!:number;
  @ApiProperty({description:'Use the documents endpoint to page through them.'}) documentCount!:number;

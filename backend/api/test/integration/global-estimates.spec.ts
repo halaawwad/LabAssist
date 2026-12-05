@@ -8,7 +8,7 @@ describe("persistent global estimate identity", () => {
   let first: string, second: string;
   const key = process.env.GEMINI_API_KEY;
   beforeAll(async () => {
-    if (!process.env.DATABASE_URL?.includes("sprint6_generated_catalog_test"))
+    if (!process.env.DATABASE_URL?.includes("_test"))
       throw new Error("Dedicated disposable database required");
     await db.$connect();
     const id = randomUUID().replace(/-/g, "");

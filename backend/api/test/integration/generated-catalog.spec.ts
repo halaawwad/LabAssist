@@ -2,10 +2,18 @@
 import { GeneratedCatalogService } from "../../src/generated-catalog/generated-catalog.service";
 import { Role } from "../../src/common/security/identity";
 import * as ai from "../../src/suggest/aiEngine";
+import * as sources from "../../src/generated-catalog/technical-sources";
 import { randomUUID } from "crypto";
 
 const actor = { id: "00000000-0000-4000-8000-000000000001", role: Role.STUDENT } as any;
-const generated = (name: string) => ({
+// Specific identities (they contain digits) are only accepted with a retrieved datasheet and image.
+const evidence = {
+  documents: [{ url: "https://maker.example/sensor.pdf", title: "Sensor datasheet", format: "PDF" as const, data: "JVBERi0xLjQ=" }],
+  image: { url: "https://maker.example/sensor.png", mimeType: "image/png", data: "iVBORw0KGgo=" },
+};
+const generated = (name: string, manufacturer: string, model: string) => ({
+  exactIdentity: { manufacturer, model, variant: "Unknown", imageMatches: true },
+  technicalDetails: [{ label: "Supply voltage", value: "3.3 V", sourceIndex: 0 }],
   name,
   whatItIs: "A small electronic sensor module for measuring an environmental condition.",
   typicalPins: [
@@ -31,7 +39,7 @@ describe("generated catalog persistence", () => {
   const service = new GeneratedCatalogService(db);
   const oldKey = process.env.GEMINI_API_KEY;
   beforeAll(async () => {
-    if (!process.env.DATABASE_URL?.includes("sprint6_generated_catalog_test"))
+    if (!process.env.DATABASE_URL?.includes("_test"))
       throw new Error("Dedicated disposable database required");
     await db.$connect();
     await db.$executeRaw`INSERT INTO labassist_student.catalog_categories(id,name_en,name_ar,sort_order) VALUES('sensors','Sensors','Sensors',1) ON CONFLICT DO NOTHING`;
@@ -41,12 +49,19 @@ describe("generated catalog persistence", () => {
     process.env.GEMINI_API_KEY = oldKey;
     await db.$disconnect();
   });
+  let discover: jest.SpyInstance;
+  beforeEach(() => {
+    discover = jest.spyOn(sources, "findEvidence").mockResolvedValue(evidence);
+  });
+  afterEach(() => jest.restoreAllMocks());
   it("reuses exact matches and serializes generation for all students", async () => {
-    const name = `Test Sensor ${randomUUID()}`;
-    const generateContent = jest.fn(async () => ({ text: JSON.stringify(generated(name)) }));
+    const id = randomUUID();
+    const name = `Test Sensor ${id}`;
+    const generateContent = jest.fn(async () => ({ text: JSON.stringify(generated(name, "Test", `Sensor ${id}`)) }));
     jest.spyOn(ai, "createAiClient").mockReturnValue({ models: { generateContent } } as any);
     const [a, b] = await Promise.all([service.resolve(actor, name), service.resolve(actor, name)]);
     expect(a.key).toBe(b.key);
+    expect(discover).toHaveBeenCalledTimes(1);
     expect(generateContent).toHaveBeenCalledTimes(1);
     expect([a.generated, b.generated].sort()).toEqual([false, true]);
     const rows = await db.$queryRaw<
@@ -63,8 +78,9 @@ describe("generated catalog persistence", () => {
   });
   it("rejects invalid pin specifications without persisting a component", async () => {
     const name = "Invalid Sensor ZP-48";
-    const raw = generated(name);
-    raw.partSpec.pins = [];
+    const raw = generated(name, "Invalid", "Sensor ZP-48");
+    // A powered pin without any ground pin is not a valid specification.
+    raw.partSpec.pins = [{ name: "VCC", kind: "power", logicVoltage: null }];
     jest
       .spyOn(ai, "createAiClient")
       .mockReturnValue({
