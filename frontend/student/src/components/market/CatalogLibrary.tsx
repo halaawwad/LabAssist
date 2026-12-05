@@ -24,6 +24,8 @@ export function CatalogLibrary({
   onLab: (item: CatalogComponent) => void;
 }) {
   const client = useMarketClient();
+  const [resolving, setResolving] = useState(false);
+  const [resolveError, setResolveError] = useState("");
   const [query, setQuery] = useState(""),
     [category, setCategory] = useState("All"),
     [voltage, setVoltage] = useState("All");
@@ -111,6 +113,37 @@ export function CatalogLibrary({
         )}
         {parts.status === "ready" && <span>{loadedLabel} components</span>}
       </div>
+      {search.length >= 2 && parts.status === "ready" && (
+        <div className="glass-inset rounded-xl p-3 text-sm">
+          <p>
+            Request this exact component identity if it is not listed; generated information is
+            unverified.
+          </p>
+          <Button
+            disabled={resolving}
+            onClick={() => {
+              setResolveError("");
+              setResolving(true);
+              void client
+                .resolveComponent(search)
+                .then(
+                  (result) => {
+                    parts.retry();
+                    onDetails(result.key);
+                  },
+                  (error) =>
+                    setResolveError(
+                      error instanceof Error ? error.message : "Could not request this component.",
+                    ),
+                )
+                .finally(() => setResolving(false));
+            }}
+          >
+            {resolving ? "Requesting component…" : "Request component"}
+          </Button>
+          {resolveError && <p role="alert">{resolveError}</p>}
+        </div>
+      )}
       <div className="grid gap-4 xl:grid-cols-[190px_1fr]">
         <aside className="glass-panel catalog-filter-panel h-fit rounded-[18px] p-4 xl:sticky xl:top-4">
           <h2 className="mb-4 flex items-center gap-2 text-xs font-bold">

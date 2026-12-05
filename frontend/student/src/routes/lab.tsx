@@ -1,6 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import { HardwareLab } from "@/components/lab/HardwareLab";
+import { useEffect, useState } from "react";
+import { CATALOG_MAP } from "@/lib/lab/catalog";
+import { useMarketClient } from "@/lib/market/session";
 
 export const Route = createFileRoute("/lab")({
   validateSearch: (search: Record<string, unknown>): { add?: string; request?: string } => ({
@@ -30,9 +33,65 @@ export const Route = createFileRoute("/lab")({
 
 function LabPage() {
   const search = Route.useSearch();
+  const client = useMarketClient();
+  const [ready, setReady] = useState(false);
+  const [error, setError] = useState("");
+  const [retry, setRetry] = useState(0);
+  useEffect(() => {
+    let active = true;
+    setReady(false);
+    setError("");
+    const ids = new Set<string>();
+    if (search.add?.startsWith("generated-")) ids.add(search.add);
+    try {
+      const project = JSON.parse(localStorage.getItem("hardwaremate.lab.project.v1") || "null");
+      for (const circuit of project?.circuits ?? []) {
+        for (const data of [
+          circuit.data,
+          ...(circuit.versions ?? []).map((v: { data: unknown }) => v.data),
+        ]) {
+          for (const part of data?.parts ?? [])
+            if (typeof part.type === "string" && part.type.startsWith("generated-"))
+              ids.add(part.type);
+        }
+      }
+    } catch {
+      if (active) setError("Could not read saved lab components.");
+      return;
+    }
+    void Promise.all(
+      [...ids].map(async (id) => {
+        const part = await client.part(id);
+        if (!part.generated || part.generated.id !== id)
+          throw new Error("Generated model is unavailable.");
+        return [id, part.generated] as const;
+      }),
+    )
+      .then((models) => {
+        if (!active) return;
+        for (const [id, model] of models) CATALOG_MAP[id] = model;
+        setReady(true);
+      })
+      .catch(() => {
+        if (active)
+          setError(
+            "Could not load a saved generated model. Reconnect and retry to protect your circuit.",
+          );
+      });
+    return () => {
+      active = false;
+    };
+  }, [client, search.add, retry]);
   return (
     <div className="lab-page-theme relative">
-      <HardwareLab addComponent={search.add} addRequest={search.request} />
+      {ready ? (
+        <HardwareLab addComponent={search.add} addRequest={search.request} />
+      ) : (
+        <p role={error ? "alert" : "status"}>
+          {error || "Loading lab models…"}{" "}
+          {error && <button onClick={() => setRetry((v) => v + 1)}>Retry</button>}
+        </p>
+      )}
       <Link
         to="/"
         className="fixed bottom-4 right-[336px] z-50 inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-xs font-semibold text-foreground shadow-lg hover:bg-accent"

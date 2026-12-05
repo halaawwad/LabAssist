@@ -30,6 +30,16 @@ const SIGNAL = new Set(["digital", "analog", "pwm", "sda", "scl", "tx", "rx", "s
 
 export function validate(data: CircuitData): ValidationResult {
   const issues: Issue[] = [];
+  for (const part of data.parts.filter((item) => item.type.startsWith("generated-"))) {
+    issues.push({
+      type: "Compatibility Warning",
+      severity: "warning",
+      message:
+        "This AI-generated model and pinout are unverified. Wiring checks cannot establish electrical safety; consult a manufacturer source.",
+      partIds: [part.id],
+      wireIds: [],
+    });
+  }
   const partById = new Map(data.parts.map((p) => [p.id, p]));
   const pinDef = (k: string): PinDef | undefined => {
     const [pid = "", i = "0"] = k.split(":");
@@ -236,7 +246,7 @@ export function validate(data: CircuitData): ValidationResult {
         const pid = x.k.split(":")[0]!;
         const def = placedDefinition(partById.get(pid)!);
         load += def.draw;
-        if (v > def.vMax + 0.1) {
+        if (def.vMax > 0 && v > def.vMax + 0.1) {
           issues.push({
             type: "Voltage Over Limit",
             severity: "error",

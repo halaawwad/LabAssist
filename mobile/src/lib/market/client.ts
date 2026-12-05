@@ -1,3 +1,4 @@
+import type { PartDef } from "../hardware/catalog";
 // Catalog and market client for the LabAssist API (`/v1/catalog/*`, `/v1/market/*`).
 // It never sends a request without a real access token from the session provider.
 import { assertShopPriceComparison, type ShopPriceComparison } from "./shopPrices";
@@ -23,7 +24,7 @@ export type Part = {
   exactIdentityFields: string[];
 };
 export type Guide = { language: string; version: number; content: Record<string, unknown> };
-export type PartDetail = Part & { guides: Guide[]; pinCount: number; documentCount: number };
+export type PartDetail = Part & { guides: Guide[]; pinCount: number; documentCount: number; generated?: PartDef & { exactIdentity?: {manufacturer:string;model:string;variant:string}; technicalDetails?: {label:string;value:string;sourceUrl:string;status:string}[]; sources?: {image:string}; information: { whatItIs?: string; typicalUse: string; voltage: string; safetyNotes: string[] } } | null };
 export type Pin = {
   id: string;
   modelId: string;
@@ -150,7 +151,9 @@ type Paging = { limit?: number | undefined; cursor?: string | null | undefined }
 export type MarketClient = ReturnType<typeof createMarketClient>;
 export function marketApiBaseUrl(): string | null {
   const value = (
-    process.env.EXPO_PUBLIC_LABASSIST_API_URL || process.env.EXPO_PUBLIC_API_URL || ""
+    process.env.EXPO_PUBLIC_LABASSIST_API_URL ||
+    process.env.EXPO_PUBLIC_API_URL ||
+    ""
   ).trim();
   return value ? value.replace(/\/v1\/?$/, "") : null;
 }
@@ -197,6 +200,29 @@ export function createMarketClient({
   }
   const key = (value: string) => encodeURIComponent(value);
   return {
+    resolveComponent: async (name: string) => {
+      if (!baseUrl) throw new ApiNotConfiguredError();
+      const token = await session.getAccessToken();
+      if (!token) throw new SessionUnavailableError();
+      const response = await fetchImpl(`${baseUrl.replace(/\/+$/, "")}/v1/catalog/resolve`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: "application/json",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ name }),
+      });
+      const body = await response.json().catch(() => null);
+      if (!response.ok) {
+        if (response.status === 401) session.onUnauthorized?.();
+        throw new MarketApiError(
+          response.status,
+          typeof body?.message === "string" ? body.message : "Component request failed.",
+        );
+      }
+      return body as { key: string; generated: boolean };
+    },
     categories: (q: Paging, signal?: AbortSignal) =>
       get<Page<Category>>("/catalog/categories", q, signal),
     parts: (

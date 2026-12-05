@@ -21,6 +21,7 @@ import { WorkshopAnnouncementsModule } from "./notifications/workshop-announceme
 import { WorkshopEquipmentModule } from "./workshop-equipment/workshop-equipment.module";
 import { MessagesModule } from "./messages/messages.module";
 import { MeetingsModule } from "./meetings/meetings.module";
+import { GeneratedCatalogModule } from "./generated-catalog/generated-catalog.module";
 @Module({
   imports: [
     DatabaseModule,
@@ -34,6 +35,7 @@ import { MeetingsModule } from "./meetings/meetings.module";
     AdvancedMessagesModule,
     CommunicationFilesModule,
     SuggestModule,
+    GeneratedCatalogModule,
     ProjectFinanceModule,
     WorkshopAttendanceModule,
     NotificationsModule,

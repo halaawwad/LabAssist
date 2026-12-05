@@ -3,6 +3,7 @@ export type BomInput = {
   name: string;
   quantityRequired: number;
   estimatedUnitPrice: string | null;
+  ownedQuantity?: number;
   notes: string;
 };
 export type BomUpdate = BomInput & {
@@ -28,11 +29,17 @@ export type ProjectBudget = {
   spent: string;
   remaining: string;
   estimatedKnown: string;
+  remainingEstimatedPurchasing?: string;
   unpricedItems: number;
   revision: number;
 };
 export type FinanceBom = BomInput & {
   id: string;
+  catalogKey?: string | null;
+  preferredShop?: "TECHNOLAB" | "PIC_INDUSTRIAL" | null;
+  preferredVariantId?: string | null;
+  referencePriceObservedAt?: string | null;
+  referencePriceUrl?: string | null;
   revision: number;
   isNeeded: boolean;
   notNeededReason: string;

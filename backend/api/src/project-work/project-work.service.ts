@@ -12,6 +12,7 @@ import { Actor, Role } from "../common/security/identity";
 import { ProjectFinanceService } from "../project-finance/project-finance.service";
 import { Database } from "../database/database.service";
 import {
+  CreateAnalysisDto, UpdateAnalysisDto,
   CreateProjectIssueDto,
   CreateProjectTaskDto,
   ProjectDetailsDto,
@@ -147,6 +148,36 @@ export class ProjectWorkService {
     return this.finance.member(actor, id, write, action);
   }
 
+  analyses(actor: Actor, id: string) {
+    return this.finance.member(actor, id, false, tx => tx.$queryRaw`SELECT id, title, original_description AS description, snapshot, created_at AS "createdAt" FROM labassist_student.project_ai_analyses WHERE project_id=${id}::uuid AND active ORDER BY created_at DESC, id DESC`);
+  }
+  createAnalysis(actor: Actor, id: string, input: CreateAnalysisDto) {
+    const title = input.description.trim().split(/\s+/u).slice(0, 10).join(" ").slice(0, 100) || "Project analysis";
+    return this.finance.member(actor, id, true, async tx => {
+      const [row] = await tx.$queryRaw<any[]>`INSERT INTO labassist_student.project_ai_analyses(project_id, created_by, title, original_description, original_snapshot, snapshot) VALUES (${id}::uuid, ${actor.id}::uuid, ${title}, ${input.description}, ${JSON.stringify(input.snapshot)}::jsonb, ${JSON.stringify(input.snapshot)}::jsonb) ON CONFLICT (project_id) WHERE active DO UPDATE SET title=EXCLUDED.title, original_description=EXCLUDED.original_description, original_snapshot=EXCLUDED.original_snapshot, snapshot=EXCLUDED.snapshot, updated_at=now() RETURNING id, title, original_description AS description, snapshot, created_at AS "createdAt"`;
+      return row;
+    });
+  }
+  updateAnalysis(actor: Actor, id: string, analysisId: string, input: UpdateAnalysisDto) {
+    return this.finance.member(actor, id, true, async tx => {
+      const rows = await tx.$queryRaw<any[]>`UPDATE labassist_student.project_ai_analyses SET snapshot=${JSON.stringify(input.snapshot)}::jsonb, updated_at=now() WHERE id=${analysisId}::uuid AND project_id=${id}::uuid AND active AND original_description=${input.description} RETURNING id`;
+      if (!rows.length) throw new NotFoundException("Analysis not found.");
+      return rows[0];
+    });
+  }
+  analysisDraft(actor: Actor, id: string) {
+    return this.finance.member(actor, id, false, async tx => {
+      const [row] = await tx.$queryRaw<{description:string}[]>`SELECT description FROM labassist_student.project_ai_analysis_drafts WHERE project_id=${id}::uuid AND student_id=${actor.id}::uuid`;
+      return row ? { ...row, exists: true } : { description: "", exists: false };
+    });
+  }
+  saveAnalysisDraft(actor: Actor, id: string, description: string) {
+    return this.finance.member(actor, id, true, async tx => {
+      await tx.$executeRaw`INSERT INTO labassist_student.project_ai_analysis_drafts(project_id, student_id, description) VALUES (${id}::uuid, ${actor.id}::uuid, ${description}) ON CONFLICT (project_id, student_id) DO UPDATE SET description=EXCLUDED.description, updated_at=now()`;
+      return { saved: true };
+    });
+  }
+
   bom(actor: Actor, id: string) {
     return this.bomAccess(actor, id, false, async tx => {
       const rows = await tx.$queryRaw<{ id: string; catalogKey: string | null; name: string; quantity: number; revision: number; notes: string }[]>`SELECT b.id, COALESCE(b.catalog_key, (SELECT min(c.key) FROM labassist_student.catalog_parts c WHERE c.active AND (lower(btrim(c.name_en))=lower(btrim(b.name)) OR lower(btrim(c.name_ar))=lower(btrim(b.name)) OR lower(c.key)=lower(btrim(b.name))) HAVING count(*)=1)) AS "catalogKey", b.name, b.quantity_required AS quantity, b.revision, b.notes FROM labassist_student.project_bom_items b WHERE b.project_id = ${id}::uuid AND b.is_needed ORDER BY b.created_at, b.id`;
@@ -187,7 +218,7 @@ export class ProjectWorkService {
         throw new BadRequestException("Set the project budget and currency first.");
       for (const item of input.items) {
         const name = item.catalogKey ? names.get(item.catalogKey)! : item.name.trim();
-        const notes = JSON.stringify({ role: item.role.trim(), reason: item.reason.trim() });
+        const notes = JSON.stringify({ role: item.role.trim(), reason: item.reason.trim(), ...(item.identity?.trim() ? { identity: item.identity.trim() } : {}) });
         const key = item.catalogKey || null;
         const existing = await tx.$queryRaw<
           { id: string }[]

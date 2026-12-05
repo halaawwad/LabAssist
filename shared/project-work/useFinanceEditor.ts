@@ -8,6 +8,7 @@ const emptyBom = () => ({
   expectedRevision: 0,
   name: "",
   quantityRequired: "1",
+  ownedQuantity: "0",
   estimatedUnitPrice: "",
   notes: "",
   isNeeded: true,
@@ -46,6 +47,7 @@ export function useFinanceEditor(finance: FinanceClient) {
       expectedRevision: part.revision,
       name: part.name,
       quantityRequired: String(part.quantityRequired),
+      ownedQuantity: String(part.ownedQuantity ?? 0),
       estimatedUnitPrice: part.estimatedUnitPrice ?? "",
       notes: part.notes,
       isNeeded: part.isNeeded,
@@ -73,6 +75,50 @@ export function useFinanceEditor(finance: FinanceClient) {
     notice,
     disabled,
     editBom,
+    changeQuantity: async (part: FinanceBom, quantityRequired: number) => {
+      if (
+        disabled ||
+        !Number.isInteger(quantityRequired) ||
+        quantityRequired < 1 ||
+        quantityRequired > 1000000
+      )
+        return false;
+      return finance.save("bom/" + part.id, "PATCH", {
+        name: part.name,
+        quantityRequired,
+        estimatedUnitPrice: part.estimatedUnitPrice,
+        notes: part.notes,
+        expectedRevision: part.revision,
+        isNeeded: part.isNeeded,
+        notNeededReason: part.notNeededReason,
+      });
+    },
+    removeBom: async (part: FinanceBom) => {
+      if (disabled) return false;
+      return finance.save("bom/" + part.id + "/suggestion", "PATCH", {
+        expectedRevision: part.revision,
+        remove: true,
+      });
+    },
+    replaceBom: async (part: FinanceBom, catalogKey: string) => {
+      if (disabled || !/^[a-z0-9_-]{1,100}$/.test(catalogKey)) return false;
+      return finance.save("bom/" + part.id + "/replace", "POST", {
+        expectedRevision: part.revision,
+        catalogKey,
+      });
+    },
+    selectShop: async (
+      part: FinanceBom,
+      variantId: string,
+      shop: "TECHNOLAB" | "PIC_INDUSTRIAL",
+    ) => {
+      if (disabled || !variantId) return false;
+      return finance.save("bom/" + part.id + "/shop", "POST", {
+        expectedRevision: part.revision,
+        variantId,
+        shop,
+      });
+    },
     choosePart,
     canBudget: !disabled && validMoney(budget.amount),
     canBom:
@@ -80,6 +126,8 @@ export function useFinanceEditor(finance: FinanceClient) {
       !!finance.data?.budget &&
       !!bom.name.trim() &&
       quantity(bom.quantityRequired) &&
+      /^\d+$/.test(bom.ownedQuantity) &&
+      Number(bom.ownedQuantity) <= 1000000 &&
       (bom.estimatedUnitPrice === "" || validMoney(bom.estimatedUnitPrice)),
     canExpense:
       !disabled &&
@@ -120,6 +168,7 @@ export function useFinanceEditor(finance: FinanceClient) {
       const body = {
         name: bom.name.trim(),
         quantityRequired: Number(bom.quantityRequired),
+        ownedQuantity: Number(bom.ownedQuantity),
         estimatedUnitPrice: bom.estimatedUnitPrice || null,
         notes: bom.notes,
       };

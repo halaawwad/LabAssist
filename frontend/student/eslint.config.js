@@ -37,4 +37,11 @@ export default tseslint.config(
     },
   },
   eslintPluginPrettier,
+  {
+    files: ["**/*.{js,jsx,ts,tsx}"],
+    rules: {
+      // Preserve Windows checkouts without forcing a repository-wide line-ending rewrite.
+      "prettier/prettier": ["error", { endOfLine: "auto" }],
+    },
+  },
 );

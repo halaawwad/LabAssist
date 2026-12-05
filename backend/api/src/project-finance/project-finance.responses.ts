@@ -5,6 +5,7 @@ export class FinanceBudgetResponse {
   @ApiProperty() spent!: string;
   @ApiProperty() remaining!: string;
   @ApiProperty() estimatedKnown!: string;
+  @ApiProperty() remainingEstimatedPurchasing!: string;
   @ApiProperty() unpricedItems!: number;
   @ApiProperty() revision!: number;
 }
@@ -18,6 +19,12 @@ export class FinanceBomResponse {
   @ApiProperty() notNeededReason!: string;
   @ApiProperty() revision!: number;
   @ApiProperty() acquiredQuantity!: number;
+  @ApiProperty() ownedQuantity!: number;
+  @ApiProperty({ type: String, nullable: true }) catalogKey!: string | null;
+  @ApiProperty({ type: String, nullable: true }) preferredShop!: string | null;
+  @ApiProperty({ type: String, nullable: true }) preferredVariantId!: string | null;
+  @ApiProperty({ type: String, nullable: true }) referencePriceObservedAt!: string | null;
+  @ApiProperty({ type: String, nullable: true }) referencePriceUrl!: string | null;
   @ApiProperty() missingQuantity!: number;
   @ApiProperty({ enum: ["NEEDED", "PARTIAL", "ACQUIRED", "NOT_NEEDED"] }) supplyStatus!: string;
 }

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { CATALOG_MAP } from "@/lib/lab/catalog";
+import { CATALOG_MAP, type PartDef } from "@/lib/lab/catalog";
 import { buildModel } from "@/lib/lab/models";
 import { createCatalogDemo } from "@/lib/lab/catalogDemo";
 import { RotateCcw, ZoomIn, ZoomOut } from "lucide-react";
@@ -10,18 +10,21 @@ export function ComponentPreview({
   model,
   showcase = false,
   demoCategory,
+  definition,
 }: {
   model: string;
   showcase?: boolean;
   demoCategory?: number;
+  definition?: PartDef;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const actions = useRef<{ zoom: (factor: number) => void; reset: () => void } | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     const element = host.current;
-    const def = CATALOG_MAP[model];
+    const def = definition ?? CATALOG_MAP[model];
     if (!element || !def) return;
+    setFailed(false);
     let renderer: THREE.WebGLRenderer | undefined;
     let controls: OrbitControls | undefined;
     let part: THREE.Group | undefined;
@@ -47,6 +50,7 @@ export function ComponentPreview({
       light.position.set(-3, 6, 4);
       scene.add(light);
       part = buildModel(def);
+      if (part.userData["modelUnavailable"]) throw new Error("Model unavailable");
       scene.add(part);
       const bounds = new THREE.Box3().setFromObject(part);
       const center = bounds.getCenter(new THREE.Vector3());
@@ -161,13 +165,13 @@ export function ComponentPreview({
       renderer?.forceContextLoss();
       renderer?.domElement.remove();
     };
-  }, [model, showcase, demoCategory]);
+  }, [model, showcase, demoCategory, definition]);
   return (
     <div className={`component-preview ${showcase ? "component-preview-showcase" : ""}`}>
       <div ref={host} className="component-preview-canvas" />
       {failed && (
         <p className="absolute inset-0 flex items-center justify-center text-xs">
-          3D preview is unavailable in this browser.
+          3D preview is unavailable for this component or browser.
         </p>
       )}
       <div className="component-preview-controls">

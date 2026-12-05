@@ -65,6 +65,7 @@ function ProjectPage() {
     avatar = profile.photo;
   const { weekly } = useReports();
   const currentWeekly = weekly[thisWeek()];
+  const [componentTab, setComponentTab] = useState<"analysis" | "bom" | "budget">("analysis");
   const [menu, setMenu] = useState(false),
     [tab, setTab] = useState<ProjectTab>(
       search.tab ??
@@ -431,9 +432,30 @@ function ProjectPage() {
               </section>
             </TabsContent>
             <TabsContent value="components" className="project-tab-panel">
-              <ProjectAnalysis projectId={workspace.project?.id} finance={workspace.finance} />
+              <div role="tablist" aria-label="Components" className="flex flex-wrap gap-2 mb-4">
+                {(
+                  [
+                    ["analysis", "AI Analysis"],
+                    ["bom", "BOM"],
+                    ["budget", "Budget & Purchases"],
+                  ] as const
+                ).map(([id, label]) => (
+                  <Button
+                    key={id}
+                    role="tab"
+                    aria-selected={componentTab === id}
+                    variant={componentTab === id ? "default" : "secondary"}
+                    onClick={() => setComponentTab(id)}
+                  >
+                    {label}
+                  </Button>
+                ))}
+              </div>
+              <div hidden={componentTab !== "analysis"}>
+                <ProjectAnalysis projectId={workspace.project?.id} finance={workspace.finance} />
+              </div>
               {workspace.live ? (
-                <LiveProjectFinance />
+                <LiveProjectFinance tab={componentTab} />
               ) : (
                 <>
                   <div className="components-workspace-grid">

@@ -72,8 +72,10 @@ export async function generateStructured<T>(
   request: {
     feature: string;
     system: string;
-    contents: string;
+    contents: string | { role: string; parts: ({ text: string } | { inlineData: { mimeType: string; data: string } })[] }[];
     schema: object;
+    tools?: { urlContext: Record<string, never> }[];
+    validateResponse?: (response: GenerateContentResponse) => boolean;
     validate: (raw: unknown) => T | null | Checked<T>;
     maxOutputTokens?: number;
   },
@@ -99,16 +101,18 @@ export async function generateStructured<T>(
   try {
     const response = await call.client.models.generateContent({
       model: call.model,
-      contents: request.contents,
+      contents: request.contents as any,
       config: {
         systemInstruction: request.system,
         responseMimeType: "application/json",
         responseJsonSchema: request.schema,
+        ...(request.tools ? { tools: request.tools } : {}),
         maxOutputTokens: request.maxOutputTokens ?? 8192,
         abortSignal: controller.signal,
         ...(thinkingConfig ? { thinkingConfig } : {}),
       },
     });
+    if (request.validateResponse && !request.validateResponse(response)) throw new Error("Required source content could not be retrieved.");
     text = responseText(response);
   } catch (error) {
     const reason = classifyError(error, timedOut);
@@ -159,7 +163,7 @@ export function createAiClient(apiKey: string): AiClient {
 export function buildSystemPrompt(catalog: CatalogItem[]) {
   return `You help students plan electronics projects in LabAssist. From a student's project description, identify the parts the build needs, prioritizing suitable parts from the catalog below.
 
-- Use exact catalog keys for matching parts in parts. List necessary components missing from the catalog separately in missing. Use only a generic component name and functional role and reason. Never include voltage, wattage, capacity, dimensions, model numbers, battery chemistry, technology variants, technical specifications, catalog IDs, or prices in any missing field, even if suggested by the description. Put quantity only in the quantity field. For example, say "solar panel" and "battery" rather than "solar panel (6V-12V)" or "Li-ion battery".
+- Use exact catalog keys for matching parts in parts. List necessary components missing from the catalog separately in missing. For every missing component, keep name short and human-readable, and provide identity as the concise lookup identity: manufacturer + exact model/part number + package or essential variant when the description explicitly supports it. Never invent a manufacturer, model, pin count, rating or variant. If the description does not establish an exact identity, use the most precise supported functional identity and omit identity rather than guessing. Never include voltage, wattage, capacity, dimensions, battery chemistry, technology variants, technical specifications, catalog IDs or prices in name, role or reason. Put quantity only in the quantity field.
 - Include what the build needs to work: a controller, the sensors and outputs the description asks for, and supporting parts the chosen parts require, such as motor drivers, relays or LED current-limiting resistors.
 - quantity is the number of units of that part the build needs: a whole number of at least 1.
 - role: what the part does in this specific project, in one short sentence. reason: why the project needs it, in one short sentence.
@@ -178,7 +182,7 @@ export function buildSchema(catalog: CatalogItem[]) {
     properties: {
       language: { type: "string", enum: ["ar", "en"] },
       summary: { type: "string" },
-      missing: { type: "array", items: { type: "object", properties: { name: { type: "string" }, quantity: { type: "integer", minimum: 1, maximum: MAX_SUGGESTED_QUANTITY }, role: { type: "string" }, reason: { type: "string" } }, required: ["name", "quantity", "role", "reason"], additionalProperties: false } },
+      missing: { type: "array", items: { type: "object", properties: { name: { type: "string" }, identity: { type: "string" }, quantity: { type: "integer", minimum: 1, maximum: MAX_SUGGESTED_QUANTITY }, role: { type: "string" }, reason: { type: "string" } }, required: ["name", "quantity", "role", "reason"], additionalProperties: false } },
       parts: {
         type: "array",
         items: {

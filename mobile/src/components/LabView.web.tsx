@@ -1,3 +1,4 @@
+import type { PartDef } from "@/lib/hardware/catalog";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { labHTML } from "@/lib/labViewer.generated";
 import type { Circuit } from "@/domain/workspace";
@@ -7,10 +8,14 @@ export function LabView({
   nodes,
   wires = [],
   height = 320,
+  generated = [],
+  preview = false,
 }: {
   nodes: Nodes;
   wires?: Wires;
   height?: number;
+  generated?: PartDef[];
+  preview?: boolean;
 }) {
   const ref = useRef<HTMLIFrameElement>(null);
   const [ready, setReady] = useState(false);
@@ -37,8 +42,8 @@ export function LabView({
   }, []);
   useEffect(() => {
     if (ready)
-      ref.current?.contentWindow?.postMessage(JSON.stringify({ type: "scene", nodes, wires }), "*");
-  }, [ready, nodes, wires]);
+      ref.current?.contentWindow?.postMessage(JSON.stringify({ type: "scene", nodes, wires, generated, preview }), "*");
+  }, [ready, nodes, wires, generated, preview]);
   return (
     <iframe
       ref={ref}

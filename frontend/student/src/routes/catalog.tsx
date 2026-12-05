@@ -56,6 +56,7 @@ function CatalogPage() {
       }
       const ok = await workspace.finance.save("bom", "POST", {
         name: item.name,
+        catalogKey: item.key,
         quantityRequired: 1,
         estimatedUnitPrice: null,
         notes: "Catalog component: " + item.key,
@@ -175,7 +176,31 @@ function CatalogPage() {
           partKey={selectedKey}
           onClose={() => setSelectedKey(null)}
           onAdd={add}
+          onAddCatalog={(item) => {
+            if (!workspace.live || !workspace.finance.data?.budget) {
+              setNotice("Set your project budget in My Project → Components before adding parts.");
+              return;
+            }
+            void workspace.finance
+              .save("bom", "POST", {
+                name: item.nameEn,
+                catalogKey: item.key,
+                quantityRequired: 1,
+                estimatedUnitPrice: null,
+                notes: "Catalog component: " + item.key,
+              })
+              .then((ok) =>
+                setNotice(
+                  ok
+                    ? `${item.nameEn} added to the shared project BOM`
+                    : "Could not add the part. Retry after checking project finances.",
+                ),
+              );
+          }}
           onLab={openLab}
+          onLabCatalog={(key) =>
+            void navigate({ to: "/lab", search: { add: key, request: Date.now().toString() } })
+          }
         />
       </div>
     </div>

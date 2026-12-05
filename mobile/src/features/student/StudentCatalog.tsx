@@ -29,6 +29,7 @@ import { useMarketClient } from "@/lib/market/session";
 import { useDebouncedValue, usePagedResource } from "@/lib/market/useMarketData";
 import { MarketState, More } from "./MarketState";
 import { ApiPartDetails } from "./ApiPartDetails";
+import { CatalogPrice } from "./CatalogPrice";
 
 type Component = (typeof hardware.parts)[number];
 const categoryNames = [
@@ -56,6 +57,7 @@ export function CatalogPanel() {
   const [notice, setNotice] = useState("");
   const [failed, setFailed] = useState(false);
   const [unknownKey, setUnknownKey] = useState<string | null>(null);
+  const [requesting, setRequesting] = useState(false);
   const client = useMarketClient();
   const searchValue = useDebouncedValue(search.trim());
   const categories = usePagedResource("categories", (cursor, signal) =>
@@ -91,7 +93,7 @@ export function CatalogPanel() {
     if (!selected) return;
     if (workspace.liveMode) {
       if (!workspace.finance.data?.budget) {setFailed(true);setNotice(t("Set the project budget in My Project → Components first.","حدّد ميزانية المشروع من مشروعي ← المكونات أولاً."));return;}
-      const ok = await workspace.finance.save("bom","POST",{name:selected.name,quantityRequired:1,estimatedUnitPrice:null,notes:"Catalog component: "+selected.key});
+      const ok = await workspace.finance.save("bom","POST",{name:selected.name,catalogKey:selected.key,quantityRequired:1,estimatedUnitPrice:null,notes:"Catalog component: "+selected.key});
       setFailed(!ok);setNotice(ok?t("Added to the shared project BOM.","أُضيفت القطعة لقائمة مواد الفريق."):t("Could not add the part. Retry.","تعذّرت الإضافة، حاول مجدداً."));return;
     }
     if (!project) return;
@@ -153,6 +155,11 @@ export function CatalogPanel() {
           </Pressable>
         )}
       </View>
+
+      {searchValue.length >= 2 && <Button title={requesting ? t("Requesting…", "جارٍ الطلب…") : t("Find or generate exact component", "البحث عن القطعة أو إنشاؤها")} disabled={requesting} variant="ghost" onPress={() => {
+        setRequesting(true); setNotice("");
+        void client.resolveComponent(searchValue).then(result => { parts.retry(); setUnknownKey(result.key); }).catch(error => { setFailed(true); setNotice(error instanceof Error ? error.message : "Could not request component."); }).finally(() => setRequesting(false));
+      }} />}
 
       <ScrollView
         key={dir}
@@ -326,7 +333,9 @@ export function CatalogPanel() {
             <Button title={t("Back", "رجوع")} variant="soft" onPress={() => setUnknownKey(null)} />
           </View>
           <ScrollView contentContainerStyle={s.detailContent}>
-            {unknownKey && <ApiPartDetails partKey={unknownKey} />}
+            {unknownKey && <><ApiPartDetails key={unknownKey} partKey={unknownKey} /><Button title={t("Add to shared BOM", "إضافة لقائمة المشروع")} disabled={!workspace.finance.data?.budget} onPress={() => {
+              void client.part(unknownKey).then(part => workspace.finance.save("bom", "POST", { catalogKey: part.key, name: part.nameEn, quantityRequired: 1, estimatedUnitPrice: null, notes: "Catalog component: " + part.key })).then(ok => { setFailed(!ok); setNotice(ok ? t("Added to the shared project BOM.", "أضيفت القطعة لقائمة المشروع.") : t("Could not add component.", "تعذرت إضافة القطعة.")); if (ok) setUnknownKey(null); }).catch(() => { setFailed(true); setNotice(t("Could not add component.", "????? ????? ??????.")); });
+            }} /></>}
             <AppText>
               {t(
                 "No local preview or wiring sheet for this exact key.",
@@ -370,7 +379,7 @@ export function CatalogPanel() {
               showsVerticalScrollIndicator={false}
               contentContainerStyle={s.detailContent}
             >
-              <ApiPartDetails partKey={selected.key} />
+              <ApiPartDetails key={selected.key} partKey={selected.key} />
               <AppText variant="caption">
                 {t(
                   "Local reference content below; check the original datasheet and pinout. Functional grouping does not indicate physical pin placement.",
@@ -394,6 +403,7 @@ export function CatalogPanel() {
                   nodes={[{ model: selected.model, x: 0, z: 0 }]}
                   height={260}
                 />
+                <CatalogPrice key={selected.key} partKey={selected.key} />
                 <AppText variant="caption" tone="muted">
                   {t(
                     "Drag to orbit · Pinch to zoom. Structural preview; no electrical simulation.",

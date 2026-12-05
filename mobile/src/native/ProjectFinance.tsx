@@ -1,10 +1,17 @@
+import { useState } from "react";
+import { Trash2 } from "lucide-react-native";
+import { IconButton } from "@/components/Controls";
 import { PurchaseAssistant } from "./PurchaseAssistant";
+import { BomPlanningControls } from "./BomPlanningControls";
 import { router } from "./router";
 import { View } from "react-native";
 import { AppText, Button } from "@/components";
 import { Field, Panel, Ring, SegmentedControl, kit, useCopy } from "@/components/MobileKit";
 import { useFinanceEditor } from "../../../shared/project-work/useFinanceEditor";
-import type { FinanceClient } from "../../../shared/project-work/useProjectFinance";
+import {
+  financeLineTotal,
+  type FinanceClient,
+} from "../../../shared/project-work/useProjectFinance";
 import { useProjectWorkspace } from "./StudentReference";
 export function LiveBudgetSummary({ onManage }: { onManage?: () => void }) {
   const { finance } = useProjectWorkspace();
@@ -15,9 +22,9 @@ export function LiveBudgetSummary({ onManage }: { onManage?: () => void }) {
       {b ? (
         <>
           <AppText variant="title">
-            {b.currency} {b.remaining}
+            {Number(b.remaining) < 0 ? `${copy("Over budget by", "\u062a\u062c\u0627\u0648\u0632 \u0627\u0644\u0645\u064a\u0632\u0627\u0646\u064a\u0629")} ${Math.abs(Number(b.remaining)).toFixed(2)} ${b.currency}` : `${b.currency} ${b.remaining}`}
           </AppText>
-          <AppText>{copy("Remaining", "المتبقي")}</AppText>
+          <AppText>{Number(b.amount) > 0 ? `${((Number(b.spent) / Number(b.amount)) * 100).toFixed(1)}% ${copy("used", "\u0645\u0633\u062a\u062e\u062f\u0645")}` : copy("Remaining", "\u0627\u0644\u0645\u062a\u0628\u0642\u064a")}</AppText>
           <Ring
             value={Math.min(
               100,
@@ -60,7 +67,7 @@ export function LiveBudgetSummary({ onManage }: { onManage?: () => void }) {
     </Panel>
   );
 }
-export function LiveFinancePanel() {
+export function LiveFinancePanel({ tab = "budget" }: { tab?: string }) {
   const { finance } = useProjectWorkspace();
   const copy = useCopy();
   if (!finance.data)
@@ -74,9 +81,10 @@ export function LiveFinancePanel() {
         <Button title={copy("Retry", "إعادة المحاولة")} onPress={() => void finance.reload()} />
       </Panel>
     );
-  return <FinanceForms key={finance.data.projectId} finance={finance} />;
+  return <FinanceForms key={finance.data.projectId} finance={finance} tab={tab} />;
 }
-function FinanceForms({ finance }: { finance: FinanceClient }) {
+function FinanceForms({ finance, tab }: { finance: FinanceClient; tab: string }) {
+  const [editorOpen, setEditorOpen] = useState(false);
   const copy = useCopy();
   const f = useFinanceEditor(finance);
   const d = finance.data!;
@@ -111,6 +119,7 @@ function FinanceForms({ finance }: { finance: FinanceClient }) {
       {d.readOnly && (
         <AppText>{copy("This project is read-only.", "هذا المشروع للعرض فقط.")}</AppText>
       )}
+      <View style={{ display: tab === "budget" ? "flex" : "none", gap: 12 }}>
       <LiveBudgetSummary />
       <Panel title={copy("Project budget", "ميزانية المشروع")}>
         <Field
@@ -145,7 +154,7 @@ function FinanceForms({ finance }: { finance: FinanceClient }) {
                   100,
                   (d.bom
                     .filter((x) => x.isNeeded)
-                    .reduce((n, x) => n + Math.min(x.acquiredQuantity, x.quantityRequired), 0) /
+                    .reduce((n, x) => n + Math.min(x.acquiredQuantity + (x.ownedQuantity ?? 0), x.quantityRequired), 0) /
                     d.bom.filter((x) => x.isNeeded).reduce((n, x) => n + x.quantityRequired, 0)) *
                     100,
                 )
@@ -160,40 +169,87 @@ function FinanceForms({ finance }: { finance: FinanceClient }) {
           {copy("Known estimated cost", "التكلفة التقديرية المعروفة")}: {d.budget?.currency}{" "}
           {d.budget?.estimatedKnown ?? "0.00"}
         </AppText>
+        <AppText>{copy("Remaining estimated purchasing", "التكلفة المتبقية للشراء")}: {d.budget?.currency} {d.budget?.remainingEstimatedPurchasing ?? "0.00"}</AppText>
         <AppText tone="muted">
           {copy("Parts without an estimate", "قطع بدون سعر تقديري")}: {d.budget?.unpricedItems ?? 0}
         </AppText>
       </Panel>
+      </View>
+      <View style={{ display: tab === "bom" ? "flex" : "none", gap: 12 }}>
       <Button
         title={copy("Explore component catalog", "استكشاف كتالوج القطع")}
         variant="ghost"
         onPress={() => router.push("/native/student/catalog")}
       />
       <Panel title={copy("Bill of Materials", "قائمة المواد")}>
-        {!d.bom.length && <AppText>{copy("No parts added yet.", "لم تتم إضافة قطع بعد.")}</AppText>}
-        {d.bom.map((part) => (
-          <View key={part.id} style={kit.stack}>
-            <AppText weight="semibold">{part.name}</AppText>
-            <AppText>
-              {copy("Required", "المطلوب")}: {part.quantityRequired} ·{" "}
-              {copy("Purchased", "المشترى")}: {part.acquiredQuantity} · {copy("Missing", "المتبقي")}
-              : {part.missingQuantity}
-            </AppText>
-            <AppText>
-              {part.isNeeded ? copy("Needed", "مطلوبة") : copy("Not needed", "غير لازمة")} ·{" "}
-              {d.budget?.currency} {part.estimatedUnitPrice ?? copy("Not priced", "غير مسعّرة")}
-            </AppText>
-            {!!part.notNeededReason && <AppText>{part.notNeededReason}</AppText>}
-            <Button
-              title={copy("Edit part", "تعديل القطعة")}
-              variant="ghost"
-              disabled={f.disabled}
-              onPress={() => f.editBom(part)}
-            />
-          </View>
-        ))}
+        {!d.bom.some((part) => part.isNeeded) && (
+          <AppText>{copy("No parts added yet.", "لم تتم إضافة قطع بعد.")}</AppText>
+        )}
+        {d.bom
+          .filter((part) => part.isNeeded)
+          .map((part) => (
+            <View key={part.id} style={kit.stack}>
+              <AppText weight="semibold">{part.name}</AppText>
+              <View
+                style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 8 }}
+              >
+                <Button
+                  title="−"
+                  disabled={f.disabled || part.quantityRequired <= 1}
+                  onPress={() => void f.changeQuantity(part, part.quantityRequired - 1)}
+                />
+                <AppText>{part.quantityRequired}</AppText>
+                <Button
+                  title="+"
+                  disabled={f.disabled || part.quantityRequired >= 1000000}
+                  onPress={() => void f.changeQuantity(part, part.quantityRequired + 1)}
+                />
+                <AppText>
+                  {part.estimatedUnitPrice === null
+                    ? copy("Not priced", "غير مسعّرة")
+                    : `${d.budget?.currency ?? ""} ${financeLineTotal(part.estimatedUnitPrice, part.quantityRequired)}`}
+                </AppText>
+                <View style={{marginStart: "auto"}}><IconButton icon={Trash2} label={`Remove ${part.name}`} disabled={f.disabled} onPress={() => void f.removeBom(part)} /></View>
+              </View>
+              <AppText>
+                {copy("Required", "المطلوب")}: {part.quantityRequired} ·{" "}
+                {copy("Purchased", "المشترى")}: {part.acquiredQuantity} ·{" "}
+                {copy("Missing", "المتبقي")}: {part.missingQuantity}
+              </AppText>
+              <AppText>
+                {copy("Already available", "المتوفر مسبقاً")}: {part.ownedQuantity ?? 0}
+              </AppText>
+              <AppText>
+                {part.isNeeded ? copy("Needed", "مطلوبة") : copy("Not needed", "غير لازمة")} ·{" "}
+                {d.budget?.currency} {part.estimatedUnitPrice ?? copy("Not priced", "غير مسعّرة")}
+              </AppText>
+              {!!part.notNeededReason && <AppText>{part.notNeededReason}</AppText>}
+              <BomPlanningControls
+                part={part}
+                disabled={f.disabled}
+                onReplace={(key) => f.replaceBom(part, key)}
+                onShop={(variant, shop) => f.selectShop(part, variant, shop)}
+              />
+              <Button
+                title={copy("Edit part", "تعديل القطعة")}
+                variant="ghost"
+                disabled={f.disabled}
+                onPress={() => { f.editBom(part); setEditorOpen(true); }}
+              />
+            </View>
+          ))}
+        <AppText>
+          {copy("Total estimated budget", "الميزانية التقديرية الإجمالية")}: {d.budget?.currency}{" "}
+          {d.budget?.estimatedKnown ?? "0.00"}
+        </AppText>
       </Panel>
-      <Panel title={f.bom.id ? copy("Edit part", "تعديل القطعة") : copy("Add part", "إضافة قطعة")}>
+      <AppText>
+        {copy("Remaining estimated purchasing", "التكلفة التقديرية المتبقية للشراء")}:{" "}
+        {d.budget?.currency} {d.budget?.remainingEstimatedPurchasing ?? "0.00"} (
+        {copy("excludes unpriced parts", "باستثناء القطع غير المسعرة")})
+      </AppText>
+      <Button title={copy("Add Component", "إضافة قطعة")} variant="soft" onPress={() => setEditorOpen(true)} />
+      <View style={{display: editorOpen ? "flex" : "none"}}><Panel title={f.bom.id ? copy("Edit part", "تعديل القطعة") : copy("Add part", "إضافة قطعة")}>
         {!d.budget && (
           <AppText>
             {copy("Save a budget before adding parts.", "احفظ الميزانية قبل إضافة القطع.")}
@@ -211,6 +267,13 @@ function FinanceForms({ finance }: { finance: FinanceClient }) {
           value={f.bom.quantityRequired}
           keyboardType="number-pad"
           onChangeText={(quantityRequired) => f.setBom({ ...f.bom, quantityRequired })}
+        />
+        <Field
+          editable={!f.disabled}
+          label={copy("Already available quantity", "الكمية المتوفرة مسبقاً")}
+          value={f.bom.ownedQuantity}
+          keyboardType="number-pad"
+          onChangeText={(ownedQuantity) => f.setBom({ ...f.bom, ownedQuantity })}
         />
         <Field
           editable={!f.disabled}
@@ -257,7 +320,9 @@ function FinanceForms({ finance }: { finance: FinanceClient }) {
           disabled={!f.canBom}
           onPress={() => void f.saveBom()}
         />
-      </Panel>
+      </Panel></View>
+      </View>
+      <View style={{ display: tab === "budget" ? "flex" : "none", gap: 12 }}>
       <PurchaseAssistant
         finance={finance}
         onApply={(draft) => {
@@ -372,6 +437,7 @@ function FinanceForms({ finance }: { finance: FinanceClient }) {
           </>
         )}
       </Panel>
+      </View>
     </View>
   );
 }

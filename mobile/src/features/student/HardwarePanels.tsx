@@ -1,6 +1,6 @@
 import { Disclosure } from "@/components/Disclosure";
 import { MobileModal as Modal } from "@/components/MobileModal";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -9,7 +9,10 @@ import { Chips, Field, Panel, kit, useCopy, SearchField } from "@/components/Mob
 import { useWorkspace } from "@/state/WorkspaceProvider";
 import { projectFor, type Circuit } from "@/domain/workspace";
 import { checkWireFit, translatedWireFit } from "@/lib/hardware/wireCompatibility";
-import { CATALOG_MAP } from "@/lib/hardware/catalog";
+import { CATALOG_MAP, type PartDef } from "@/lib/hardware/catalog";
+import { useMarketClient } from "@/lib/market/session";
+import { useDebouncedValue } from "@/lib/market/useMarketData";
+import type { Part } from "@/lib/market/client";
 import { WIRE_TYPES, type WireType } from "@/lib/hardware/types";
 import { LabView } from "@/components/LabView";
 import hardware from "../../../assets/data/hardware.json";
@@ -32,6 +35,40 @@ export function CircuitLabPanel() {
   ]);
   const [wires, setWires] = useState<Wires>([]);
   const [search, setSearch] = useState("");
+  const client = useMarketClient();
+  const searchValue = useDebouncedValue(search.trim());
+  const [catalogMatches, setCatalogMatches] = useState<Part[]>([]);
+  const [generated, setGenerated] = useState<Record<string, PartDef>>({});
+  const [modelError, setModelError] = useState("");
+  const [retryModels, setRetryModels] = useState(0);
+  const generatedIds = useMemo(() => [...new Set(nodes.map(n => n.model).filter(id => id.startsWith("generated-")))].sort().join(","), [nodes]);
+  const generatedModels = useMemo(() => Object.values(generated), [generated]);
+  const missingModels = generatedIds.split(",").filter(id => id && !generated[id]);
+  useEffect(() => {
+    if (searchValue.length < 2) return;
+    const abort = new AbortController();
+    void client.parts({ search: searchValue, limit: 24 }, abort.signal).then(page => {
+      setCatalogMatches(page.items.filter(item => item.key.startsWith("generated-")));
+    }).catch(() => { if (!abort.signal.aborted) setCatalogMatches([]); });
+    return () => abort.abort();
+  }, [client, searchValue]);
+  useEffect(() => {
+    const ids = generatedIds.split(",").filter(Boolean);
+    if (!ids.length) return;
+    let active = true;
+    void Promise.all(ids.map(async id => {
+      if (CATALOG_MAP[id]) return CATALOG_MAP[id];
+      const result = await client.part(id);
+      if (!result.generated || result.generated.id !== id) throw new Error("Generated model unavailable");
+      return result.generated;
+    })).then(defs => {
+      if (!active) return;
+      setModelError("");
+      defs.forEach(def => { CATALOG_MAP[def.id] = def; });
+      setGenerated(old => Object.fromEntries([...Object.entries(old), ...defs.map(def => [def.id, def])]));
+    }).catch(() => { if (active) setModelError("Could not load a saved generated component. Reconnect and retry before saving."); });
+    return () => { active = false; };
+  }, [client, generatedIds, retryModels]);
   const [part, setPart] = useState("0");
   const [from, setFrom] = useState("0");
   const [to, setTo] = useState("1");
@@ -83,6 +120,7 @@ export function CircuitLabPanel() {
       ]);
   }
   async function save() {
+    if (missingModels.length) { setModelError("Load generated components before saving this circuit."); return; }
     if (await act({ type: "circuit.save", id, name, nodes, wires })) {
       if (!id) {
         setNotice(
@@ -109,7 +147,9 @@ export function CircuitLabPanel() {
       {tab === "editor" ? (
         <>
           <Field label={t("Circuit name", "اسم الدارة")} value={name} onChangeText={setName} />
-          <LabView nodes={nodes} wires={wires} />
+          <LabView nodes={nodes} wires={wires} generated={generatedModels} />
+          {!!generatedIds && <AppText tone="muted">{t("AI-generated models are approximate; their pinouts are unverified. Consult the manufacturer before wiring.", "??????? ??????? ??????? ???????? ??? ?????. ???? ?????? ??????? ??? ???????.")}</AppText>}
+          {!!modelError && <><AppText tone="danger">{modelError}</AppText><Button title={t("Retry loading", "????? ????????")} variant="soft" onPress={() => setRetryModels(n => n + 1)} /></>}
           <AppText variant="caption" tone="muted">
             {t(
               "Drag to orbit. Pinch to zoom. Structural 3D preview; no electrical simulation runs here.",
@@ -141,6 +181,13 @@ export function CircuitLabPanel() {
               value={search}
               onChangeText={setSearch}
             />
+            {searchValue.length >= 2 && !!catalogMatches.length && <Chips
+              value=""
+              onChange={(model) => {
+                if (nodes.length < 20) setNodes(old => [...old, { model, x: (old.length % 4) * 3 - 4, z: Math.floor(old.length / 4) * 4 }]);
+              }}
+              options={catalogMatches.map(item => ({ id: item.key, label: `${item.nameEn} (AI, approximate)` }))}
+            />}
             <Chips
               value=""
               onChange={(model) => {
@@ -163,7 +210,7 @@ export function CircuitLabPanel() {
                 onChange={setPart}
                 options={nodes.map((n, i) => ({
                   id: String(i),
-                  label: `${i + 1}. ${CATALOG_MAP[n.model].name}`,
+                  label: `${i + 1}. ${CATALOG_MAP[n.model]?.name ?? n.model}`,
                 }))}
               />
               <View style={kit.wrap}>
@@ -218,7 +265,7 @@ export function CircuitLabPanel() {
                 }}
                 options={nodes.map((n, i) => ({
                   id: String(i),
-                  label: `${i + 1}. ${CATALOG_MAP[n.model].name}`,
+                  label: `${i + 1}. ${CATALOG_MAP[n.model]?.name ?? n.model}`,
                 }))}
               />
               <Chips
@@ -237,7 +284,7 @@ export function CircuitLabPanel() {
                 }}
                 options={nodes.map((n, i) => ({
                   id: String(i),
-                  label: `${i + 1}. ${CATALOG_MAP[n.model].name}`,
+                  label: `${i + 1}. ${CATALOG_MAP[n.model]?.name ?? n.model}`,
                 }))}
               />
               <Chips
@@ -387,7 +434,8 @@ export function CircuitLabPanel() {
             style={{ flex: 1 }}
             onLayout={(event) => setFullHeight(event.nativeEvent.layout.height)}
           >
-            <LabView nodes={nodes} wires={wires} height={fullHeight} />
+            <LabView nodes={nodes} wires={wires} generated={generatedModels} height={fullHeight} />
+            {!!generatedIds && <AppText tone="muted">{t("AI-generated models are approximate and pinouts are unverified.", "??????? ??????? ??????? ???????? ??? ?????.")}</AppText>}
           </View>
         </SafeAreaView>
       </Modal>

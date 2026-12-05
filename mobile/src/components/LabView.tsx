@@ -1,3 +1,4 @@
+import type { PartDef } from "@/lib/hardware/catalog";
 import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import { WebView } from "react-native-webview";
@@ -11,17 +12,21 @@ export function LabView({
   nodes,
   wires = [],
   height = 320,
+  generated = [],
+  preview = false,
 }: {
   nodes: Nodes;
   wires?: Wires;
   height?: number;
+  generated?: PartDef[];
+  preview?: boolean;
 }) {
   const ref = useRef<WebView<unknown>>(null);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState("");
   useEffect(() => {
-    if (ready) ref.current?.postMessage(JSON.stringify({ type: "scene", nodes, wires }));
-  }, [nodes, wires, ready]);
+    if (ready) ref.current?.postMessage(JSON.stringify({ type: "scene", nodes, wires, generated, preview }));
+  }, [nodes, wires, generated, preview, ready]);
   return (
     <View
       style={{ height, borderRadius: 22, overflow: "hidden", backgroundColor: colors.primaryWash }}

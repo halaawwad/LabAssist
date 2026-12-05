@@ -25,6 +25,7 @@ export interface PinDef {
   headerSide?: "left" | "right";
   headerRow?: number;
   internalNet?: string;
+  position?: [number, number, number];
 }
 export const CATEGORIES = [
   "Microcontrollers",
@@ -48,6 +49,30 @@ export interface PartDef {
   draw: number;
   logic?: number;
   pins: PinDef[];
+  spec?: {
+    physical?: {
+      modelType: string;
+      packageType?:
+        "dip" | "smd" | "through-hole" | "wire-lead" | "axial" | "radial" | "module" | "unknown";
+      shape: string;
+      dimensionsMm: { width: number; depth: number; height: number };
+      color: string;
+      material: string;
+      connectors: { type: string; location: string }[];
+      features: string[];
+      elements?: {
+        kind: "chip" | "screen" | "header" | "mounting-hole" | "probe";
+        xMm: number;
+        yMm: number;
+        zMm: number;
+        widthMm: number;
+        heightMm: number;
+        depthMm: number;
+        color: string;
+        rotationDeg: number;
+      }[];
+    };
+  };
 }
 const P = (
   name: string,
@@ -841,6 +866,31 @@ export const PIN_COLORS: Record<PinKind, string> = {
 };
 /** Shared positions for visible sockets, pin targets and wiring. */
 export function pinLocal(def: PartDef, index: number): [number, number, number] {
+  if (def.id.startsWith("generated-") && def.pins[index]?.position)
+    return def.pins[index]!.position!;
+  if (
+    def.id.startsWith("generated-") &&
+    def.pins[index]?.physicalNumber != null &&
+    def.spec?.physical
+  ) {
+    const physical = def.spec.physical;
+    const dip =
+      physical.packageType === "dip" ||
+      (physical.packageType === "through-hole" &&
+        physical.connectors.some((connector) => /\bdip\b/i.test(connector.type)));
+    const count = def.pins.length,
+      number = def.pins[index]!.physicalNumber!;
+    if (dip && count > 1 && count % 2 === 0 && number >= 1 && number <= count) {
+      const half = count / 2,
+        row = number <= half ? -1 : 1,
+        slot = number <= half ? number - 1 : count - number;
+      return [
+        row * (physical.dimensionsMm.width / 20 + 0.0635),
+        0.2,
+        (slot - (half - 1) / 2) * 0.254,
+      ];
+    }
+  }
   if (def.id === "power-source") return [(index - 0.5) * 0.4, 0.22, 0.57];
   if (def.id === "power-switch") return [(index - 0.5) * 0.3, 0.12, 0.46];
   if (def.id === "xl4015") return [index < 2 ? -0.8 : 0.8, 0.2, index % 2 ? 0.2 : -0.2];

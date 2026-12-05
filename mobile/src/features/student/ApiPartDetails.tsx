@@ -5,16 +5,55 @@ import { useMarketClient } from "@/lib/market/session";
 import { useMarketResource, usePagedResource } from "@/lib/market/useMarketData";
 import { MarketState, More } from "./MarketState";
 import { ExactShopPrices } from "./ShopPrices";
+import { useState } from "react";
+import { authClient } from "@/features/auth/client";
+import { hasStoredLocalPrice } from "../../../../shared/project-work/localPriceAvailability";
 export function ApiPartDetails({ partKey }: { partKey: string }) {
   const t = useCopy(),
     client = useMarketClient();
-  const detail = useMarketResource(`part:${partKey}`, (signal) => client.part(partKey, signal), client);
-  const pins = usePagedResource(`pins:${partKey}`, (cursor, signal) =>
-    client.pins(partKey, { limit: 30, cursor }, signal),
+  const [estimate, setEstimate] = useState("");
+  const [estimating, setEstimating] = useState(false);
+  async function estimateGlobal() {
+    setEstimating(true);
+    setEstimate("");
+    try {
+      if (await hasStoredLocalPrice(client, partKey)) {
+        setEstimate(t("A local reference price is available above.", "يوجد سعر مرجعي محلي أعلاه."));
+        return;
+      }
+      const response = await authClient.authorizedRequest<{
+        estimates: { low: number; high: number; estimatedAt: string }[];
+      }>("/project-analysis/price-estimates", "POST", { catalogKeys: [partKey], missingNames: [] });
+      const value = response.estimates[0];
+      setEstimate(
+        value
+          ? `${t("Estimated Global Price (component level; not variant-specific)", "السعر العالمي التقديري للمكون وليس لإصدار محدد")}: ${value.low.toFixed(2)}–${value.high.toFixed(2)} ILS · ${new Date(value.estimatedAt).toLocaleDateString()}`
+          : t("Estimated Global Price unavailable.", "السعر العالمي التقديري غير متوفر."),
+      );
+    } catch {
+      setEstimate(
+        t(
+          "Estimated Global Price unavailable. Try again.",
+          "السعر العالمي التقديري غير متوفر. حاول مجدداً.",
+        ),
+      );
+    } finally {
+      setEstimating(false);
+    }
+  }
+  const detail = useMarketResource(
+    `part:${partKey}`,
+    (signal) => client.part(partKey, signal),
     client,
   );
-  const docs = usePagedResource(`docs:${partKey}`, (cursor, signal) =>
-    client.documents(partKey, { limit: 20, cursor }, signal),
+  const pins = usePagedResource(
+    `pins:${partKey}`,
+    (cursor, signal) => client.pins(partKey, { limit: 30, cursor }, signal),
+    client,
+  );
+  const docs = usePagedResource(
+    `docs:${partKey}`,
+    (cursor, signal) => client.documents(partKey, { limit: 20, cursor }, signal),
     client,
   );
   return (
@@ -26,15 +65,50 @@ export function ApiPartDetails({ partKey }: { partKey: string }) {
             {detail.data.nameEn} · {detail.data.nameAr}
           </AppText>
           <AppText>{detail.data.description}</AppText>
+          {detail.data.guides.map(guide => <View key={`${guide.language}-${guide.version}`}>
+            {typeof guide.content["intro"] === "string" && <AppText>{guide.content["intro"]}</AppText>}
+            {Array.isArray(guide.content["steps"]) && guide.content["steps"].filter((step): step is string => typeof step === "string").map((step, index) => <AppText key={index}>• {step}</AppText>)}
+          </View>)}
           <AppText>
             {t("Typical supply", "جهد التغذية")}:{" "}
-            {detail.data.typicalSupplyVoltage == null
+            {detail.data.typicalSupplyVoltage == null || Number(detail.data.typicalSupplyVoltage) <= 0
               ? t("Unknown", "غير معروف")
               : `${detail.data.typicalSupplyVoltage} V`}
           </AppText>
         </>
       )}
       <ExactShopPrices key={partKey} partKey={partKey} />
+      {!!detail.data?.generated && (
+        <>
+          <AppText>
+            {t(
+              "AI-generated information and pinout are unverified.",
+              "معلومات وأطراف مولدة بالذكاء الاصطناعي وغير متحققة.",
+            )}
+          </AppText>
+          <AppText>Description: {detail.data.generated.information.whatItIs || "Unknown"}</AppText>
+          <AppText>Physical form: {detail.data.generated.spec?.physical?.modelType || "Unknown"} (unverified)</AppText>
+          <AppText>Dimensions: {detail.data.generated.spec?.physical ? `${detail.data.generated.spec.physical.dimensionsMm.width} x ${detail.data.generated.spec.physical.dimensionsMm.depth} x ${detail.data.generated.spec.physical.dimensionsMm.height} mm (approximate)` : "Unknown"}</AppText>
+          <AppText>Connectors: {detail.data.generated.spec?.physical?.connectors.map(c => `${c.type}: ${c.location}`).join(", ") || "Unknown"}</AppText>
+          {!!detail.data.generated.exactIdentity && <AppText>Identity (unverified): {detail.data.generated.exactIdentity.manufacturer} {detail.data.generated.exactIdentity.model} {detail.data.generated.exactIdentity.variant}</AppText>}
+          {detail.data.generated.technicalDetails?.length ? detail.data.generated.technicalDetails.map((item,index) => <View key={index}><AppText>{item.label}: {item.value} (unverified)</AppText><Button title="View source" size="sm" variant="ghost" onPress={() => void Linking.openURL(item.sourceUrl)} /></View>) : <AppText>Current, power, protocols and wiring instructions: Unknown</AppText>}
+          {!!detail.data.generated.sources?.image && <Button title="Reference image (unverified)" size="sm" variant="ghost" onPress={() => void Linking.openURL(detail.data!.generated!.sources!.image)} />}
+          <AppText>{detail.data.generated.information.typicalUse}</AppText>
+          <AppText>{detail.data.generated.information.voltage}</AppText>
+          <AppText>{detail.data.generated.information.safetyNotes.join(" ")}</AppText>
+        </>
+      )}
+      <Button
+        title={
+          estimating
+            ? t("Checking…", "جارٍ التحقق…")
+            : t("Check Estimated Global Price", "تحقق من السعر العالمي التقديري")
+        }
+        disabled={estimating}
+        variant="ghost"
+        onPress={() => void estimateGlobal()}
+      />
+      {!!estimate && <AppText>{estimate}</AppText>}
       <AppText variant="heading">{t("Catalog pins", "أطراف الكتالوج")}</AppText>
       <AppText variant="caption">
         {t(
@@ -52,6 +126,7 @@ export function ApiPartDetails({ partKey }: { partKey: string }) {
           {p.voltage.value == null
             ? t("voltage unknown", "الجهد غير معروف")
             : `${p.voltage.value} V (${t("unverified", "غير متحقق")})`}
+          {p.functions.value ? ` · ${p.functions.value} (${t("unverified", "غير متحقق")})` : ""}
         </AppText>
       ))}
       <More

@@ -232,6 +232,17 @@ describe("Sprint 2B project finance", () => {
     });
     await call("post", "/expenses", "a", { ...body, sellerName: "Changed seller" }).expect(409);
   });
+  it("shares owned quantities without creating expenses", async () => {
+    const before = (await call("get", "/finance", "a").expect(200)).body;
+    const item = before.bom.find((p: any) => p.id === bom.id);
+    await call("patch", "/bom/" + bom.id, "a", { expectedRevision: item.revision, name: item.name, quantityRequired: item.quantityRequired, ownedQuantity: 1, estimatedUnitPrice: item.estimatedUnitPrice, notes: item.notes, isNeeded: true, notNeededReason: "" }).expect(200);
+    const teammate = (await call("get", "/finance", "b").expect(200)).body;
+    expect(teammate.bom.find((p: any) => p.id === bom.id)).toMatchObject({ ownedQuantity: 1, acquiredQuantity: 2, missingQuantity: 0 });
+    expect(teammate.budget).toMatchObject({ spent: "19.00", remainingEstimatedPurchasing: "0.00" });
+    expect(teammate.expenses).toHaveLength(before.expenses.length);
+    const updated = teammate.bom.find((p: any) => p.id === bom.id);
+    await call("patch", "/bom/" + bom.id, "a", { expectedRevision: updated.revision, name: updated.name, quantityRequired: updated.quantityRequired, ownedQuantity: 0, estimatedUnitPrice: updated.estimatedUnitPrice, notes: updated.notes, isNeeded: true, notNeededReason: "" }).expect(200);
+  });
   it("rolls back a purchase with an item from a different team and rejects receipt/actor spoofing", async () => {
     await db.$executeRaw`INSERT INTO labassist_student.project_budgets(project_id,currency,amount,created_by,updated_by) VALUES(${otherPid}::uuid,'ILS',100,${ids.c}::uuid,${ids.c}::uuid)`;
     const foreign = (

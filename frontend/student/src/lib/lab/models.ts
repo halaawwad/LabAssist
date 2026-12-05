@@ -3,6 +3,7 @@
 // at pinLocal() positions, so models keep their pin rows near the top edges.
 import * as THREE from "three";
 import { pinLocal, type PartDef } from "./catalog";
+import { createCatalogDemo } from "./catalogDemo";
 
 const std = (color: string, o: Partial<THREE.MeshStandardMaterialParameters> = {}) =>
   new THREE.MeshStandardMaterial({ color, roughness: 0.55, metalness: 0.05, ...o });
@@ -143,6 +144,7 @@ function pcb(
   color: string,
   holes = true,
   mountingPositions?: readonly (readonly [number, number])[],
+  thickness = PCB_T,
 ) {
   const mounts =
     mountingPositions ??
@@ -171,7 +173,7 @@ function pcb(
     }
   }
   b.add(
-    new THREE.ExtrudeGeometry(shape, { depth: PCB_T, bevelEnabled: false, curveSegments: 10 }),
+    new THREE.ExtrudeGeometry(shape, { depth: thickness, bevelEnabled: false, curveSegments: 10 }),
     std(color, { roughness: 0.65 }),
     [0, 0, 0],
     [-Math.PI / 2, 0, 0],
@@ -182,7 +184,7 @@ function pcb(
       b.add(
         new THREE.TorusGeometry(mountingPositions ? 0.085 : 0.06, 0.02, 6, 24),
         ring,
-        [x, PCB_T + 0.005, z],
+        [x, thickness + 0.005, z],
         [Math.PI / 2, 0, 0],
       );
     }
@@ -1364,7 +1366,7 @@ function leadBetween(b: B, from: V3, to: V3, color: string, radius = 0.025) {
   mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), delta.normalize());
 }
 
-function referenceActuator(b: B, def: PartDef) {
+function referenceActuator(b: B, def: PartDef, pinDefinition: PartDef = def) {
   const { id, w, d } = def;
   if (id.startsWith("relay")) {
     const count = id === "relay-8" ? 8 : id === "relay-2" ? 2 : 1;
@@ -1464,7 +1466,7 @@ function referenceActuator(b: B, def: PartDef) {
       for (const z of [-0.22, 0.22]) b.box(0.16, 0.06, 0.09, plastic("#1c2023"), 0.4, 0.56, z);
     }
     def.pins.forEach((_, i) => {
-      const [x, y, z] = pinLocal(def, i);
+      const [x, y, z] = pinLocal(pinDefinition, i);
       b.box(0.12, 0.035, 0.07, metal("#b79454"), x - 0.06, y, z);
     });
     return;
@@ -2154,8 +2156,904 @@ function referenceRadio(b: B, def: PartDef) {
   });
 }
 
+/** Generated breakout board. `thickness` is the board itself; header pins keep their wiring height
+ * while everything mounted on the board surface is lifted onto a thicker board. */
+function customBreakout(
+  b: B,
+  def: PartDef,
+  thickness = PCB_T,
+  mounts?: readonly (readonly [number, number])[],
+) {
+  const twoRows = def.pins.length > 8;
+  pcb(b, def.w, def.d, def.color, !!mounts, mounts, thickness);
+  // Through-holes show a dark floor slightly below the board instead of a disc on top.
+  for (const [x, z] of mounts ?? [])
+    b.add(
+      new THREE.CircleGeometry(0.06, 20),
+      std(RECESS_FLOOR, { roughness: 0.9 }),
+      [x, 0.002, z],
+      [-Math.PI / 2, 0, 0],
+    );
+  headers(b, def);
+  const surfaceStart = b.g.children.length;
+
+  const blockW = Math.min(0.7, def.w * 0.34);
+  const blockD = Math.min(0.55, def.d * 0.3);
+  const blockZ = twoRows ? 0.18 : 0.02;
+  chip(b, blockW, blockD, twoRows ? -Math.min(0.22, def.w * 0.14) : 0, blockZ, false, "#20252a");
+  smd(b, Math.min(def.w * 0.28, 0.55), -def.d * 0.23, "#b8a36a");
+  smd(b, -Math.min(def.w * 0.28, 0.55), -def.d * 0.23, "#b8a36a");
+  marking(
+    b,
+    def.name,
+    Math.max(0.55, def.w * 0.7),
+    0.14,
+    twoRows ? Math.min(0.25, def.w * 0.16) : 0,
+    PCB_T + 0.002,
+    twoRows ? -0.08 : -def.d / 2 + 0.22,
+    "#edf4ec",
+    42,
+  );
+  const rowLength = twoRows ? Math.ceil(def.pins.length / 2) : def.pins.length;
+  const labelWidth = Math.min(0.28, ((def.w - 0.3) / Math.max(1, rowLength - 1)) * 0.82);
+  def.pins.forEach((pin, index) => {
+    const [x, , z] = pinLocal(def, index);
+    const labelZ = z > 0 ? z - 0.17 : z + 0.17;
+    marking(b, pin.name, labelWidth, 0.1, x, PCB_T + 0.002, labelZ, "#edf4ec", 34);
+  });
+  const lift = thickness - PCB_T;
+  if (lift) for (const child of b.g.children.slice(surfaceStart)) child.position.y += lift;
+}
+
+/** Package geometry is used only when the stored source identified the package.
+ * Without that evidence the caller receives the category-specific procedural model. */
+function packageBody(b: B, def: PartDef) {
+  const physical = def.spec?.physical;
+  if (!physical || !def.pins.length) return false;
+  const packageType = physical?.packageType;
+  const dipPackage =
+    packageType === "dip" ||
+    (packageType === "through-hole" &&
+      physical.connectors.some((connector) => /\bdip\b/i.test(connector.type)));
+  if (!dipPackage && packageType !== "smd") return false;
+  const bodyW = Math.max(0.35, def.w),
+    bodyD = Math.max(0.3, def.d),
+    bodyH = Math.max(0.12, def.h);
+  const body = plastic(physical.color || def.color);
+  const radius = Math.min(bodyW, bodyD) * 0.08;
+  const shape = new THREE.Shape();
+  shape.moveTo(-bodyW / 2 + radius, -bodyD / 2);
+  shape.lineTo(bodyW / 2 - radius, -bodyD / 2);
+  shape.quadraticCurveTo(bodyW / 2, -bodyD / 2, bodyW / 2, -bodyD / 2 + radius);
+  shape.lineTo(bodyW / 2, bodyD / 2 - radius);
+  shape.quadraticCurveTo(bodyW / 2, bodyD / 2, bodyW / 2 - radius, bodyD / 2);
+  shape.lineTo(-bodyW / 2 + radius, bodyD / 2);
+  shape.quadraticCurveTo(-bodyW / 2, bodyD / 2, -bodyW / 2, bodyD / 2 - radius);
+  shape.lineTo(-bodyW / 2, -bodyD / 2 + radius);
+  shape.quadraticCurveTo(-bodyW / 2, -bodyD / 2, -bodyW / 2 + radius, -bodyD / 2);
+  b.add(
+    new THREE.ExtrudeGeometry(shape, {
+      depth: bodyH,
+      bevelEnabled: true,
+      bevelSize: 0.025,
+      bevelThickness: 0.025,
+      bevelSegments: 2,
+    }),
+    body,
+    [0, 0, 0],
+    [-Math.PI / 2, 0, 0],
+  );
+  if (dipPackage) {
+    b.cyl(
+      Math.min(bodyW, bodyD) * 0.12,
+      0.018,
+      plastic("#101417"),
+      0,
+      bodyH + 0.01,
+      -bodyD * 0.38,
+      20,
+    );
+    for (let index = 0; index < def.pins.length; index++) {
+      const [x, y, z] = pinLocal(def, index);
+      const side = x < 0 ? -1 : 1,
+        outside = side * (bodyW / 2 + 0.0635);
+      b.box(
+        Math.abs(outside - (side * bodyW) / 2),
+        0.055,
+        0.11,
+        metal("#c8cdd0"),
+        side * (bodyW / 2 + 0.03175),
+        Math.max(0.12, bodyH * 0.38),
+        z,
+      );
+      const pinHeight = Math.max(0.38, bodyH * 1.25);
+      b.box(0.11, pinHeight, 0.11, metal("#c8cdd0"), outside, 0.2 - pinHeight, z);
+    }
+  } else {
+    for (let index = 0; index < def.pins.length; index++) {
+      const [x, y, z] = pinLocal(def, index);
+      const edgeX = Math.max(-bodyW / 2, Math.min(bodyW / 2, x));
+      const edgeZ = Math.max(-bodyD / 2, Math.min(bodyD / 2, z));
+      leadBetween(b, [edgeX, Math.max(0.04, bodyH * 0.35), edgeZ], [x, y, z], "#c8cdd0", 0.014);
+    }
+  }
+  return true;
+}
+
+// ------------------------------------------------------ generated (AI) parts
+// Axis convention for generated parts: width → X, height → Y (up), depth → Z.
+// The origin is the part's footprint centre on the ground, so the part centre is (0, h / 2, 0).
+type GeneratedPhysical = NonNullable<NonNullable<PartDef["spec"]>["physical"]>;
+type GeneratedElement = NonNullable<GeneratedPhysical["elements"]>[number];
+const clampTo = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
+const MAX_SPAN = 12;
+const MAX_HEIGHT = 8;
+
+export interface GeneratedDimensions {
+  /** Box size in scene units (1 unit = 10 mm): width along X, height along Y, depth along Z. */
+  w: number;
+  h: number;
+  d: number;
+  /** Elongated parts (tubes, wires, pumps) are laid along X using their largest dimension. */
+  length: number;
+  lengthAxis: "x" | "y" | "z";
+  /** The two remaining dimensions of an elongated part, as its height (Y) and depth (Z). */
+  crossH: number;
+  crossD: number;
+}
+
+export function generatedDimensions(def: PartDef): GeneratedDimensions {
+  const w = clampTo(def.w, 0.2, MAX_SPAN),
+    d = clampTo(def.d, 0.2, MAX_SPAN),
+    h = clampTo(def.h, 0.12, MAX_HEIGHT);
+  const lengthAxis = def.w >= def.h && def.w >= def.d ? "x" : def.h >= def.d ? "y" : "z";
+  const length = clampTo(Math.max(def.w, def.h, def.d), 0.2, MAX_SPAN);
+  const crossH = lengthAxis === "y" ? clampTo(def.w, 0.12, MAX_HEIGHT) : h;
+  const crossD = lengthAxis === "z" ? w : d;
+  return { w, h, d, length, lengthAxis, crossH, crossD };
+}
+
+/** Centre of a visual element, measured from the part centre with Y up, kept on the part. */
+export function placeElement(
+  element: GeneratedElement,
+  extents: { w: number; h: number; d: number },
+): V3 {
+  const ew = element.widthMm / 10,
+    eh = element.heightMm / 10,
+    ed = element.depthMm / 10;
+  const angle = (element.rotationDeg * Math.PI) / 180,
+    cos = Math.abs(Math.cos(angle)),
+    sin = Math.abs(Math.sin(angle));
+  const halfX = (cos * ew + sin * ed) / 2,
+    halfZ = (sin * ew + cos * ed) / 2;
+  const fit = (value: number, half: number, limit: number) =>
+    half >= limit ? 0 : clampTo(value, -limit + half, limit - half);
+  return [
+    fit(element.xMm / 10, halfX, extents.w / 2),
+    clampTo(extents.h / 2 + element.yMm / 10, eh / 2, extents.h + eh / 2),
+    fit(element.zMm / 10, halfZ, extents.d / 2),
+  ];
+}
+
+export type DetailKind = "vent" | "usb" | "dc-jack" | "terminal" | "switch" | "knob";
+export type DetailFace = "top" | "front" | "back" | "left" | "right";
+export interface SurfaceDetail {
+  kind: DetailKind;
+  face: DetailFace;
+  count: number;
+}
+
+const DETAIL_PATTERNS: readonly (readonly [DetailKind, RegExp])[] = [
+  ["vent", /\b(vents?|ventilation|ventilated|slots?|louv(?:er|re)s?|grilles?)\b/],
+  ["usb", /\busb\b|\btype-?c\b/],
+  ["dc-jack", /\bdc[\s-]*(?:jack|socket|input|in|connector|plug|port)\b|\bbarrel\b/],
+  ["terminal", /\bterminals?\b/],
+  ["switch", /\b(?:switch|switches|toggle|rocker)\b/],
+  ["knob", /\b(?:knobs?|potentiometers?|trimmers?|trim[\s-]*pots?|pots?|dial)\b/],
+];
+const DETAIL_LIMITS: Record<DetailKind, { fallback: number; max: number }> = {
+  vent: { fallback: 6, max: 16 },
+  usb: { fallback: 1, max: 4 },
+  "dc-jack": { fallback: 1, max: 2 },
+  terminal: { fallback: 2, max: 12 },
+  switch: { fallback: 1, max: 3 },
+  knob: { fallback: 1, max: 3 },
+};
+
+function detailFace(text: string): DetailFace | null {
+  if (/\b(?:bottom|underside)\b/.test(text)) return null; // never visible on a part resting on the bench
+  if (/\b(?:top|upper)\b/.test(text)) return "top";
+  if (/\b(?:back|rear)\b/.test(text)) return "back";
+  if (/\bleft\b/.test(text)) return "left";
+  if (/\b(?:right|sides?|lateral)\b/.test(text)) return "right";
+  return "front";
+}
+
+function detailCount(kind: DetailKind, text: string) {
+  const match = text.match(
+    /(\d{1,2})\s*(?:x|×)?\s*-?\s*(?:[a-z.-]+\s+)?(?:pins?|ways?|positions?|poles?|terminals?|ports?|slots?|vents?|outputs?|channels?|jacks?|switch(?:es)?|knobs?)\b/,
+  );
+  const { fallback, max } = DETAIL_LIMITS[kind];
+  return match ? clampTo(Number(match[1]), 1, max) : fallback;
+}
+
+/** Visible details named by a generated part's feature text and connector list. */
+export function surfaceDetails(
+  physical: Pick<GeneratedPhysical, "features" | "connectors"> | undefined,
+): SurfaceDetail[] {
+  const sources = [
+    ...(physical?.features ?? []).map((feature) => ({ kindText: feature, faceText: feature })),
+    ...(physical?.connectors ?? []).map((connector) => ({
+      kindText: connector.type,
+      faceText: `${connector.location} ${connector.type}`,
+    })),
+  ];
+  const details: SurfaceDetail[] = [];
+  for (const source of sources) {
+    // "switch-mode" and "switching" describe the supply topology, not a switch.
+    const kindText = source.kindText.toLowerCase().replace(/switch(?:ing)?[\s-]*mode/g, "");
+    const face = detailFace(source.faceText.toLowerCase());
+    if (!face) continue;
+    for (const [kind, pattern] of DETAIL_PATTERNS) {
+      if (!pattern.test(kindText)) continue;
+      const count = detailCount(kind, kindText);
+      const existing = details.find((detail) => detail.kind === kind && detail.face === face);
+      if (existing) existing.count = Math.max(existing.count, count);
+      else details.push({ kind, face, count });
+    }
+  }
+  return details.slice(0, 8);
+}
+
+export interface DetailPlacement {
+  kind: DetailKind;
+  count: number;
+  /** Centre and size in the face plane, measured from the face centre. */
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/** Real-world upper bounds (scene units) so a large enclosure does not get oversized ports. */
+function detailSize(kind: DetailKind, count: number, cellW: number, cellH: number) {
+  if (kind === "vent") return { width: cellW * 0.9, height: Math.min(cellH * 0.75, count * 0.3) };
+  if (kind === "usb") {
+    const width = Math.min(cellW * 0.8, cellH * 0.6 * 2.6, 1.2);
+    return { width, height: width / 2.6 };
+  }
+  if (kind === "dc-jack") {
+    const size = Math.min(cellW * 0.6, cellH * 0.6, 0.9);
+    return { width: size, height: size };
+  }
+  if (kind === "terminal") {
+    const pitch = Math.min((cellW * 0.92) / count, cellH * 0.7, 0.95);
+    return { width: pitch * count, height: Math.min(cellH * 0.75, pitch * 1.3, 1.2) };
+  }
+  if (kind === "switch") {
+    const width = Math.min(cellW * 0.7, cellH * 0.7 * 1.5, 2.1);
+    return { width, height: width / 1.5 };
+  }
+  const size = Math.min(cellW * 0.7, cellH * 0.7, 1.6);
+  return { width: size, height: size };
+}
+
+/** Lays a face's details side by side along its width; every placement fits inside the face. */
+export function layoutFaceDetails(
+  details: readonly SurfaceDetail[],
+  faceWidth: number,
+  faceHeight: number,
+): DetailPlacement[] {
+  if (!details.length || faceWidth <= 0 || faceHeight <= 0) return [];
+  const margin = Math.min(faceWidth, faceHeight) * 0.1;
+  const innerW = faceWidth - 2 * margin,
+    innerH = faceHeight - 2 * margin;
+  const gap = details.length > 1 ? innerW * 0.06 : 0;
+  const usable = innerW - gap * (details.length - 1);
+  const weights = details.map((detail) =>
+    detail.kind === "vent" ? 2 : detail.kind === "terminal" ? clampTo(detail.count / 2, 1, 3) : 1,
+  );
+  const total = weights.reduce((sum, weight) => sum + weight, 0);
+  let cursor = -innerW / 2;
+  return details.map((detail, index) => {
+    const cellW = (usable * weights[index]!) / total;
+    const size = detailSize(detail.kind, detail.count, cellW, innerH);
+    const x = cursor + cellW / 2;
+    cursor += cellW + gap;
+    return { kind: detail.kind, count: detail.count, x, y: 0, ...size };
+  });
+}
+
+export interface FaceCut {
+  shape: "rect" | "round";
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/** Openings a detail cuts into its face: vent slots, port mouths and jack bores. */
+export function detailCutouts(placement: DetailPlacement): FaceCut[] {
+  const { kind, x, y, width, height } = placement;
+  if (kind === "usb") return [{ shape: "rect", x, y, width, height }];
+  if (kind === "dc-jack") return [{ shape: "round", x, y, width, height }];
+  if (kind !== "vent") return [];
+  // Slots run across the short side of the vent area.
+  const across = width >= height;
+  const span = across ? width : height;
+  const slots = Math.max(1, Math.min(placement.count, Math.floor(span / 0.08)));
+  const pitch = span / slots,
+    slot = pitch * 0.55;
+  return Array.from({ length: slots }, (_, index) => {
+    const offset = -span / 2 + pitch * (index + 0.5);
+    return across
+      ? { shape: "rect" as const, x: x + offset, y, width: slot, height }
+      : { shape: "rect" as const, x, y: y + offset, width, height: slot };
+  });
+}
+
+const RECESS_FLOOR = "#0c0f11";
+const cutsOverlap = (a: FaceCut, b: FaceCut, gap = 0.02) =>
+  Math.abs(a.x - b.x) < (a.width + b.width) / 2 + gap &&
+  Math.abs(a.y - b.y) < (a.height + b.height) / 2 + gap;
+
+/** Local frame of a box face: origin at the face centre on the outer surface, X/Y in the face plane, +Z outward. */
+function boxFaceFrame(
+  face: DetailFace,
+  w: number,
+  h: number,
+  d: number,
+  inset: (face: DetailFace) => number,
+) {
+  const sideH = h - inset("top");
+  const sideZ = (inset("back") - inset("front")) / 2,
+    sideW = d - inset("front") - inset("back");
+  if (face === "top")
+    return { position: [0, h, 0] as V3, rotation: [-Math.PI / 2, 0, 0] as V3, width: w, height: d };
+  if (face === "front")
+    return {
+      position: [0, sideH / 2, d / 2] as V3,
+      rotation: [0, 0, 0] as V3,
+      width: w,
+      height: sideH,
+    };
+  if (face === "back")
+    return {
+      position: [0, sideH / 2, -d / 2] as V3,
+      rotation: [0, Math.PI, 0] as V3,
+      width: w,
+      height: sideH,
+    };
+  if (face === "right")
+    return {
+      position: [w / 2, sideH / 2, sideZ] as V3,
+      rotation: [0, Math.PI / 2, 0] as V3,
+      width: sideW,
+      height: sideH,
+    };
+  return {
+    position: [-w / 2, sideH / 2, sideZ] as V3,
+    rotation: [0, -Math.PI / 2, 0] as V3,
+    width: sideW,
+    height: sideH,
+  };
+}
+
+/** Dark floor of an opening, sunk below the face surface. */
+function recessFloor(f: B, cut: FaceCut, depth: number) {
+  const floor = std(RECESS_FLOOR, { roughness: 0.9 });
+  if (cut.shape === "round")
+    f.add(
+      new THREE.CylinderGeometry(cut.width / 2, cut.width / 2, 0.002, 24),
+      floor,
+      [cut.x, cut.y, -depth + 0.002],
+      [Math.PI / 2, 0, 0],
+    );
+  else
+    f.add(new THREE.BoxGeometry(cut.width, cut.height, 0.002), floor, [
+      cut.x,
+      cut.y,
+      -depth + 0.002,
+    ]);
+}
+
+/** Thin outer shell of a face with real openings, so recess floors sit below the surface. */
+function faceSkin(
+  f: B,
+  width: number,
+  height: number,
+  cuts: readonly FaceCut[],
+  depth: number,
+  material: THREE.Material,
+) {
+  const shape = new THREE.Shape();
+  shape.moveTo(-width / 2, -height / 2);
+  shape.lineTo(width / 2, -height / 2);
+  shape.lineTo(width / 2, height / 2);
+  shape.lineTo(-width / 2, height / 2);
+  shape.lineTo(-width / 2, -height / 2);
+  for (const cut of cuts) {
+    const hole = new THREE.Path();
+    if (cut.shape === "round") hole.absarc(cut.x, cut.y, cut.width / 2, 0, Math.PI * 2, true);
+    else {
+      hole.moveTo(cut.x - cut.width / 2, cut.y - cut.height / 2);
+      hole.lineTo(cut.x - cut.width / 2, cut.y + cut.height / 2);
+      hole.lineTo(cut.x + cut.width / 2, cut.y + cut.height / 2);
+      hole.lineTo(cut.x + cut.width / 2, cut.y - cut.height / 2);
+      hole.lineTo(cut.x - cut.width / 2, cut.y - cut.height / 2);
+    }
+    shape.holes.push(hole);
+  }
+  f.add(
+    new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 16 }),
+    material,
+    [0, 0, -depth],
+  );
+}
+
+/** Cylinder whose axis follows the face normal (local Z). */
+function faceCyl(
+  f: B,
+  radius: number,
+  length: number,
+  material: THREE.Material,
+  x: number,
+  y: number,
+  z: number,
+  segments = 20,
+) {
+  return f.add(
+    new THREE.CylinderGeometry(radius, radius, length, segments),
+    material,
+    [x, y, z],
+    [Math.PI / 2, 0, 0],
+  );
+}
+
+/** Parts of a detail that stand proud of, or sit inside, the face. */
+function detailFixture(f: B, placement: DetailPlacement, depth: number) {
+  const { kind, x, y, width, height, count } = placement;
+  if (kind === "usb") {
+    f.add(new THREE.BoxGeometry(width * 0.66, height * 0.3, depth * 0.6), metal("#c3c8cc"), [
+      x,
+      y,
+      -depth * 0.55,
+    ]);
+  } else if (kind === "dc-jack") {
+    faceCyl(f, width * 0.11, depth * 0.7, metal("#d2d5d8"), x, y, -depth * 0.6, 12);
+  } else if (kind === "terminal") {
+    const pitch = width / count,
+      proud = clampTo(height * 0.55, 0.06, 0.45),
+      screw = Math.min(pitch * 0.3, height * 0.3);
+    f.add(new THREE.BoxGeometry(width, height, proud), plastic("#1d2023"), [x, y, proud / 2]);
+    for (let index = 0; index < count; index++) {
+      const sx = x - width / 2 + pitch * (index + 0.5);
+      faceCyl(f, screw, 0.025, metal("#c6cbcf"), sx, y, proud + 0.0125, 16);
+      f.add(new THREE.BoxGeometry(screw * 1.4, screw * 0.25, 0.008), plastic("#2a3034"), [
+        sx,
+        y,
+        proud + 0.029,
+      ]);
+      if (index > 0)
+        f.add(new THREE.BoxGeometry(pitch * 0.08, height, proud * 0.35), plastic("#16191b"), [
+          x - width / 2 + pitch * index,
+          y,
+          proud * 1.175,
+        ]);
+    }
+  } else if (kind === "switch") {
+    const frame = clampTo(Math.min(width, height) * 0.12, 0.02, 0.12);
+    f.add(new THREE.BoxGeometry(width, height, frame), plastic("#1b1f22"), [x, y, frame / 2]);
+    f.add(
+      new THREE.BoxGeometry(width * 0.82, height * 0.78, frame * 1.5),
+      plastic("#b22b25"),
+      [x, y, frame * 1.2],
+      [0.2, 0, 0],
+    );
+  } else if (kind === "knob") {
+    const radius = width / 2,
+      collar = radius * 0.15;
+    faceCyl(f, radius * 0.55, collar, metal("#b9bec2"), x, y, collar / 2, 20);
+    faceCyl(f, radius, radius * 0.8, plastic("#25292c"), x, y, collar + radius * 0.4, 28);
+    f.add(new THREE.BoxGeometry(radius * 0.12, radius * 0.7, 0.01), plastic("#eef0ec"), [
+      x,
+      y + radius * 0.4,
+      collar + radius * 0.8 + 0.005,
+    ]);
+  }
+}
+
+interface MountingHole {
+  center: V3;
+  radius: number;
+  /** Which face plane the stored position lies on, before clamping. */
+  face: DetailFace | null;
+}
+
+function mountingHoleFace(
+  element: GeneratedElement,
+  extents: { w: number; h: number; d: number },
+): DetailFace | null {
+  const rx = Math.abs(element.xMm / 10) / (extents.w / 2),
+    rz = Math.abs(element.zMm / 10) / (extents.d / 2),
+    ry = element.yMm / 10 / (extents.h / 2);
+  if (Math.max(rx, rz) >= 0.98)
+    return rx >= rz ? (element.xMm < 0 ? "left" : "right") : element.zMm < 0 ? "back" : "front";
+  if (ry <= -0.98) return null;
+  return "top";
+}
+
+/** Box enclosure whose detailed faces carry real openings with dark floors sunk below the surface. */
+function detailedBox(
+  b: B,
+  w: number,
+  h: number,
+  d: number,
+  body: THREE.Material,
+  details: readonly SurfaceDetail[],
+  holes: readonly MountingHole[],
+) {
+  const depth = clampTo(Math.min(w, h, d) * 0.08, 0.012, 0.06);
+  const faces: DetailFace[] = ["top", "front", "back", "left", "right"];
+  const cutting = new Set<DetailFace>([
+    ...details
+      .filter(
+        (detail) => detail.kind === "vent" || detail.kind === "usb" || detail.kind === "dc-jack",
+      )
+      .map((detail) => detail.face),
+    ...holes.flatMap((hole) => (hole.face ? [hole.face] : [])),
+  ]);
+  const inset = (face: DetailFace) => (cutting.has(face) ? depth : 0);
+  b.box(
+    w - inset("left") - inset("right"),
+    h - inset("top"),
+    d - inset("front") - inset("back"),
+    body,
+    (inset("left") - inset("right")) / 2,
+    0,
+    (inset("back") - inset("front")) / 2,
+  );
+  for (const face of faces) {
+    const own = details.filter((detail) => detail.face === face),
+      faceHoles = holes.filter((hole) => hole.face === face);
+    if (!own.length && !faceHoles.length) continue;
+    const frame = boxFaceFrame(face, w, h, d, inset);
+    const f = new B();
+    f.g.name = `generated-face-${face}`;
+    f.g.position.set(...frame.position);
+    f.g.rotation.set(...frame.rotation);
+    f.g.updateMatrix();
+    b.g.add(f.g);
+    const placements = layoutFaceDetails(own, frame.width, frame.height);
+    const cuts = placements.flatMap(detailCutouts);
+    const toFace = f.g.matrix.clone().invert();
+    for (const hole of faceHoles) {
+      const local = new THREE.Vector3(...hole.center).applyMatrix4(toFace);
+      const radius = Math.min(hole.radius, frame.width / 2 - 0.03, frame.height / 2 - 0.03);
+      if (radius < 0.01) continue;
+      const limitX = frame.width / 2 - radius - 0.02,
+        limitY = frame.height / 2 - radius - 0.02;
+      const cut: FaceCut = {
+        shape: "round",
+        x: clampTo(local.x, -limitX, limitX),
+        y: clampTo(local.y, -limitY, limitY),
+        width: radius * 2,
+        height: radius * 2,
+      };
+      if (!cuts.some((other) => cutsOverlap(other, cut))) cuts.push(cut);
+    }
+    if (cuts.length) {
+      faceSkin(f, frame.width, frame.height, cuts, depth, body);
+      for (const cut of cuts) recessFloor(f, cut, depth);
+    }
+    for (const placement of placements) detailFixture(f, placement, depth);
+  }
+}
+
+/** Flush dark hole mark for bodies that cannot be cut (fans, motors, cylinders). */
+function holeMark(b: B, x: number, y: number, z: number, radius: number) {
+  const material = std(RECESS_FLOOR, {
+    roughness: 0.9,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+  });
+  b.add(new THREE.CircleGeometry(radius, 24), material, [x, y + 0.001, z], [-Math.PI / 2, 0, 0]);
+}
+
+function generatedMotor(
+  b: B,
+  def: PartDef,
+  dims: GeneratedDimensions,
+  color: string,
+  material: string | undefined,
+) {
+  const { w, h, d } = dims;
+  const can = material === "plastic" ? plastic(color) : metal(color);
+  if (h > Math.max(w, d)) {
+    // Standing motor: axis up, shaft on top.
+    const radius = Math.min(w, d) / 2,
+      shaft = Math.min(h * 0.14, radius * 1.2);
+    b.cyl(radius, h - shaft - h * 0.04, can, 0, 0, 0, 40);
+    b.cyl(radius * 0.94, h * 0.04, plastic("#282c2e"), 0, h - shaft - h * 0.04, 0, 32);
+    b.cyl(Math.max(0.02, radius * 0.12), shaft, metal(), 0, h - shaft, 0, 20);
+  } else {
+    // Lying motor: axis along X, shaft towards -X, end cap and terminals at +X.
+    const length = w,
+      radius = Math.min(h, d) / 2;
+    b.cylX(radius, length * 0.72, can, length * 0.08, radius, 0, 40);
+    b.cylX(radius * 0.94, length * 0.06, plastic("#282c2e"), length * 0.47, radius, 0, 32);
+    b.cylX(radius * 0.45, length * 0.04, metal("#e1e3e5"), -length * 0.3, radius, 0, 28);
+    b.cylX(Math.max(0.02, radius * 0.14), length * 0.18, metal(), -length * 0.41, radius, 0, 20);
+  }
+  def.pins.forEach((_, i) => {
+    const [x, y, z] = pinLocal(def, i);
+    b.box(0.12, 0.035, 0.07, metal("#b79454"), x - 0.06, y, z);
+  });
+}
+
+function generatedCapacitor(
+  b: B,
+  def: PartDef,
+  dims: GeneratedDimensions,
+  color: string,
+  packageType: string | undefined,
+) {
+  const { w, h, d } = dims;
+  const body = std(color, { roughness: 0.35 });
+  if (packageType === "axial") {
+    const radius = Math.min(h, d) / 2;
+    b.cylX(radius, w * 0.7, body, 0, radius, 0, 28);
+    leadBetween(
+      b,
+      [-w * 0.35, radius, 0],
+      [-w / 2, radius, 0],
+      "#b8bdbd",
+      Math.min(0.025, radius * 0.2),
+    );
+    leadBetween(
+      b,
+      [w * 0.35, radius, 0],
+      [w / 2, radius, 0],
+      "#b8bdbd",
+      Math.min(0.025, radius * 0.2),
+    );
+    return;
+  }
+  const radius = Math.min(w, d) / 2,
+    lift = Math.min(0.12, h * 0.15),
+    bodyH = h - lift - 0.008;
+  b.cyl(radius, bodyH, body, 0, lift, 0, 28);
+  b.cyl(radius * 0.9, 0.008, metal("#c9ced3"), 0, lift + bodyH, 0, 28);
+  b.box(radius * 0.45, bodyH * 0.92, 0.012, std("#e6e6e6"), 0, lift + bodyH * 0.04, radius * 0.99);
+  legsDown(b, def, lift);
+}
+
+function generatedSwitch(b: B, def: PartDef, dims: GeneratedDimensions, color: string) {
+  const { w, h, d } = dims;
+  const base = h * 0.5;
+  b.box(w, base, d, plastic(color));
+  b.box(w, 0.01, d, metal("#c9ced3"), 0, base);
+  b.cyl(
+    Math.min(w, d) * 0.28,
+    Math.max(0.02, h - base - 0.01),
+    plastic("#2c2c2c"),
+    0,
+    base + 0.01,
+    0,
+    24,
+  ).name = "demo-button-cap";
+  legsDown(b, def, 0.05);
+}
+
+function buildGenerated(b: B, def: PartDef) {
+  const physical = def.spec?.physical;
+  // Older saved analyses may contain legacy model snapshots. Only infer unmistakable forms.
+  const name = def.name.toLowerCase();
+  const type =
+    physical?.modelType ??
+    (/\b(jumper wires?|jumper cables?)\b/.test(name)
+      ? "cable"
+      : /\b(fan|blower)\b/.test(name)
+        ? "fan"
+        : /\b(water pump)\b/.test(name)
+          ? "pump"
+          : /\b(module|board|microcontroller|breakout)\b/.test(name)
+            ? "pcb"
+            : "unavailable");
+  const color = physical?.color ?? "#444b50";
+  const dims = generatedDimensions(def);
+  const { w, h, d, length } = dims;
+  const along = { w: length, h: dims.crossH, d: dims.crossD };
+  let extents = { w, h, d };
+  const mountingHoles = (physical?.elements ?? []).filter(
+    (element) => element.kind === "mounting-hole",
+  );
+  let holesDrawn = false;
+  if (packageBody(b, def)) {
+    /* exact package geometry */
+  } else if (type === "pcb") {
+    extents = { w: def.w, h, d: def.d };
+    const thickness = physical ? clampTo(Math.min(def.w, def.d, def.h), 0.04, 0.16) : PCB_T;
+    const mounts =
+      def.w > 0.9 && def.d > 0.7 && mountingHoles.length
+        ? mountingHoles.map((element) => {
+            const [x, , z] = placeElement(element, extents);
+            return [
+              clampTo(x, -def.w / 2 + 0.12, def.w / 2 - 0.12),
+              clampTo(z, -def.d / 2 + 0.12, def.d / 2 - 0.12),
+            ] as const;
+          })
+        : undefined;
+    customBreakout(b, def, thickness, mounts);
+    holesDrawn = !!mounts;
+  } else if (type === "cable") {
+    extents = along;
+    const wire = clampTo(Math.min(dims.crossH, dims.crossD) / 2, 0.02, 0.12);
+    const plug = Math.min(0.24, length * 0.12),
+      plugH = Math.max(0.14, wire * 2.4),
+      plugD = Math.max(0.16, wire * 2.4),
+      pin = Math.min(0.2, length * 0.08);
+    const outer = length / 2 - pin,
+      inner = outer - plug,
+      y = plugH / 2,
+      sway = Math.max(0, Math.min(length * 0.1, dims.crossD / 2 - wire));
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-inner, y, 0),
+      new THREE.Vector3(-inner / 2, y + wire, sway),
+      new THREE.Vector3(inner / 2, y + wire, -sway),
+      new THREE.Vector3(inner, y, 0),
+    ]);
+    b.add(new THREE.TubeGeometry(curve, 32, wire, 8, false), plastic(color), [0, 0, 0]);
+    for (const [index, side] of [-1, 1].entries()) {
+      b.box(plug, plugH, plugD, plastic("#222629"), side * (inner + plug / 2), 0, 0);
+      if (/\bmale\b/i.test(physical?.connectors[index]?.type ?? ""))
+        b.cylX(0.025, pin, metal(), side * (outer + pin / 2), y, 0, 8);
+    }
+  } else if (type === "tube") {
+    extents = along;
+    const radius = Math.max(0.05, Math.min(dims.crossH, dims.crossD) / 2);
+    const wall = plastic(color);
+    wall.side = THREE.DoubleSide;
+    b.add(
+      new THREE.CylinderGeometry(radius, radius, length, 32, 1, true),
+      wall,
+      [0, radius, 0],
+      [0, 0, Math.PI / 2],
+    );
+    for (const side of [-1, 1])
+      b.add(
+        new THREE.RingGeometry(radius * 0.68, radius, 32),
+        wall,
+        [(side * length) / 2, radius, 0],
+        [0, Math.PI / 2, 0],
+      );
+  } else if (type === "generic" && physical?.shape === "flexible") {
+    extents = along;
+    const radius = Math.max(0.025, Math.min(dims.crossH, dims.crossD) * 0.12);
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-length / 2 + radius, radius, 0),
+      new THREE.Vector3(0, Math.max(radius, dims.crossH - radius), dims.crossD * 0.2),
+      new THREE.Vector3(length / 2 - radius, radius, 0),
+    ]);
+    b.add(new THREE.TubeGeometry(curve, 24, radius, 8, false), plastic(color), [0, 0, 0]);
+  } else if (type === "fan") {
+    const size = Math.min(w, d),
+      thick = Math.max(0.15, Math.min(h, size * 0.3)),
+      rail = Math.max(0.1, size * 0.08);
+    extents = { w: size, h: thick, d: size };
+    const bladeAssembly = new THREE.Group();
+    bladeAssembly.name = "fan-blade-assembly";
+    bladeAssembly.add(new THREE.Object3D(), new THREE.Object3D(), new THREE.Object3D());
+    b.g.add(bladeAssembly);
+    for (const side of [-1, 1]) {
+      b.box(size, thick, rail, plastic(color), 0, 0, (side * (size - rail)) / 2);
+      b.box(rail, thick, size - 2 * rail, plastic(color), (side * (size - rail)) / 2, 0, 0);
+    }
+    b.cyl(size * 0.12, thick * 0.65, plastic("#24292c"), 0, thick * 0.2, 0, 24);
+    for (let i = 0; i < 5; i++) {
+      const angle = (i * Math.PI * 2) / 5;
+      b.box(
+        size * 0.31,
+        thick * 0.15,
+        size * 0.12,
+        plastic("#252a2c"),
+        Math.cos(angle) * size * 0.23,
+        thick * 0.45,
+        Math.sin(angle) * size * 0.23,
+        [0, -angle, 0],
+      );
+    }
+    leadBetween(
+      b,
+      [size * 0.3, thick * 0.4, size * 0.3],
+      [size * 0.48, thick * 0.4, size * 0.44],
+      "#6b3030",
+    );
+    leadBetween(
+      b,
+      [size * 0.3, thick * 0.4, size * 0.32],
+      [size * 0.48, thick * 0.4, size * 0.47],
+      "#242424",
+    );
+  } else if (type === "pump") {
+    // Inlet nozzle, pump head and motor laid along X, all inside the part length.
+    extents = along;
+    const ph = dims.crossH,
+      pd = dims.crossD,
+      cross = Math.min(ph, pd);
+    const motorR = cross * 0.35,
+      motorY = Math.max(motorR, ph * 0.42),
+      nozzle = Math.max(0.02, cross * 0.09);
+    b.cylX(motorR, length * 0.42, plastic(color), length * 0.21, motorY, 0, 32);
+    b.box(length * 0.35, ph * 0.7, pd * 0.7, plastic("#d8d9d3"), -length * 0.175, 0, 0);
+    b.cylX(nozzle, length * 0.15, plastic("#e8e9e3"), -length * 0.425, ph * 0.35, 0, 20);
+    b.cyl(nozzle, ph * 0.3, plastic("#e8e9e3"), -length * 0.175, ph * 0.7, 0, 20);
+    leadBetween(
+      b,
+      [length * 0.42, motorY, -pd * 0.1],
+      [length * 0.5, motorY * 0.9, -pd * 0.2],
+      "#6b3030",
+    );
+    leadBetween(
+      b,
+      [length * 0.42, motorY, pd * 0.1],
+      [length * 0.5, motorY * 0.9, pd * 0.2],
+      "#242424",
+    );
+  } else if (type === "motor") generatedMotor(b, def, dims, color, physical?.material);
+  else if (type === "resistor") {
+    b.cylX(Math.min(d, h) * 0.32, w * 0.5, plastic(color), 0, h * 0.5, 0, 24);
+    leadBetween(b, [-w / 2, h * 0.5, 0], [-w * 0.25, h * 0.5, 0], "#b8bdbd");
+    leadBetween(b, [w * 0.25, h * 0.5, 0], [w / 2, h * 0.5, 0], "#b8bdbd");
+  } else if (type === "capacitor") generatedCapacitor(b, def, dims, color, physical?.packageType);
+  else if (type === "switch") generatedSwitch(b, def, dims, color);
+  else if (type === "breadboard") passive(b, { ...def, id: "breadboard-400" });
+  else if (type === "led") {
+    b.cyl(Math.min(w, d) * 0.35, h * 0.7, glass(color), 0, 0, 0, 24);
+    b.cyl(Math.min(w, d) * 0.42, h * 0.1, plastic(color), 0, 0, 0, 24);
+  } else if (type === "battery" || (physical && physical.shape === "cylinder"))
+    b.cyl(Math.min(w, d) / 2, h, physical?.material === "metal" ? metal(color) : plastic(color));
+  else if (
+    physical &&
+    (type === "sensor" || type === "display" || type === "connector" || type === "generic")
+  ) {
+    const holes = mountingHoles.map((element) => ({
+      center: placeElement(element, extents),
+      radius: Math.min(element.widthMm, element.depthMm) / 20,
+      face: mountingHoleFace(element, extents),
+    }));
+    detailedBox(b, w, h, d, plastic(color), surfaceDetails(physical), holes);
+    holesDrawn = true;
+    if (type === "display") b.box(w * 0.8, 0.02, d * 0.75, plastic("#172d36"), 0, h, 0);
+  } else {
+    b.g.userData["modelUnavailable"] = true;
+    marking(b, "3D MODEL UNAVAILABLE", 2, 0.4, 0, 0.02, 0, "#2c3b31", 38);
+  }
+  if (b.g.userData["modelUnavailable"]) return;
+  for (const element of physical?.elements ?? []) {
+    if (element.kind === "mounting-hole" && holesDrawn) continue;
+    const [x, y, z] = placeElement(element, extents);
+    const ew = element.widthMm / 10,
+      eh = element.heightMm / 10,
+      ed = element.depthMm / 10;
+    if (element.kind === "mounting-hole") holeMark(b, x, extents.h, z, Math.min(ew, ed) / 2);
+    else if (element.kind === "probe")
+      b.cyl(Math.min(ew, ed) / 2, eh, metal(element.color), x, y - eh / 2, z, 20);
+    else
+      b.box(ew, eh, ed, plastic(element.color), x, y - eh / 2, z, [
+        0,
+        (element.rotationDeg * Math.PI) / 180,
+        0,
+      ]);
+  }
+}
+
 export function buildModel(def: PartDef): THREE.Group {
   const b = new B();
+  if (def.id.startsWith("generated-")) {
+    buildGenerated(b, def);
+    return b.g;
+  }
   switch (def.category) {
     case "Microcontrollers":
       microcontroller(b, def);

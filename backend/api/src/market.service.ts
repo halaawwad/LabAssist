@@ -96,7 +96,8 @@ const json=(value:Record<string,any>|null)=>value==null?null:JSON.stringify(valu
   const [counts,guides]=await Promise.all([
    this.db.$queryRaw<any[]>`SELECT (SELECT count(*)::int FROM labassist_student.catalog_pins WHERE model_id=${p.model_id} AND model_version=${p.model_version}) pins,(SELECT count(*)::int FROM labassist_student.catalog_documents WHERE part_key=${key}) documents`,
    this.db.$queryRaw<any[]>`SELECT DISTINCT ON(language) language,version,content FROM labassist_student.catalog_guides WHERE part_key=${key} ORDER BY language,version DESC`]);
-  return {...part(p),guides:guides.map(g=>({language:g.language,version:g.version,content:g.content})),pinCount:counts[0].pins,documentCount:counts[0].documents};});}
+  const generated=p.key.startsWith('generated-')?(await this.db.$queryRaw<any[]>`SELECT definition FROM labassist_student.catalog_models WHERE id=${p.model_id} AND version=${p.model_version} AND sealed`)[0]?.definition??null:null;
+  return {...part(p),generated,guides:guides.map(g=>({language:g.language,version:g.version,content:g.content})),pinCount:counts[0].pins,documentCount:counts[0].documents};});}
  pins(a:Actor,key:string,q:PageQuery){return this.run(async()=>{const c=decode(q.cursor,['pinIndex']);
   const rows=await this.db.$queryRaw<any[]>`SELECT labassist_student.catalog_pin_page(${a.id}::uuid,${key}::text,${size(q)}::int,${c?.pinIndex??null}::int) result`;const r=rows[0].result;
   return {part:r.part,modelId:r.model_id,modelVersion:r.model_version,wiringSafety:r.wiring_safety,items:r.items.map((x:any)=>pin(x,r)),nextCursor:r.next==null?null:encode({pinIndex:r.next})};});}

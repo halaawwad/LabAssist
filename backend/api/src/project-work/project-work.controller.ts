@@ -1,9 +1,9 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Req, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Put, Req, UseGuards } from "@nestjs/common";
 import { ApiBearerAuth, ApiOperation, ApiTags } from "@nestjs/swagger";
 import { SessionGuard } from "../auth/guards/session.guard";
 import { Actor } from "../common/security/identity";
 import { ProjectWorkService } from "./project-work.service";
-import { CreateProjectIssueDto, CreateProjectTaskDto, ProjectDetailsDto, SaveBomSuggestionsDto, UpdateBomItemDto, UpdateProjectIssueDto, UpdateProjectTaskDto } from "./project-work.dto";
+import { AnalysisDraftDto, CreateAnalysisDto, UpdateAnalysisDto, CreateProjectIssueDto, CreateProjectTaskDto, ProjectDetailsDto, SaveBomSuggestionsDto, UpdateBomItemDto, UpdateProjectIssueDto, UpdateProjectTaskDto } from "./project-work.dto";
 @ApiTags("Project work")
 @ApiBearerAuth()
 @UseGuards(SessionGuard)
@@ -37,6 +37,17 @@ export class ProjectWorkController {
   ) {
     return this.work.updateDetails(req.actor, id, input);
   }
+
+  @Get(":id/analyses")
+  analyses(@Req() req: { actor: Actor }, @Param("id", ParseUUIDPipe) id: string) { return this.work.analyses(req.actor, id); }
+  @Post(":id/analyses")
+  createAnalysis(@Req() req: { actor: Actor }, @Param("id", ParseUUIDPipe) id: string, @Body() input: CreateAnalysisDto) { return this.work.createAnalysis(req.actor, id, input); }
+  @Patch(":id/analyses/:analysisId")
+  updateAnalysis(@Req() req: { actor: Actor }, @Param("id", ParseUUIDPipe) id: string, @Param("analysisId", ParseUUIDPipe) analysisId: string, @Body() input: UpdateAnalysisDto) { return this.work.updateAnalysis(req.actor, id, analysisId, input); }
+  @Get(":id/analysis-draft")
+  analysisDraft(@Req() req: { actor: Actor }, @Param("id", ParseUUIDPipe) id: string) { return this.work.analysisDraft(req.actor, id); }
+  @Put(":id/analysis-draft")
+  saveAnalysisDraft(@Req() req: { actor: Actor }, @Param("id", ParseUUIDPipe) id: string, @Body() input: AnalysisDraftDto) { return this.work.saveAnalysisDraft(req.actor, id, input.description); }
 
   @Get(":id/bom")
   bom(@Req() req: { actor: Actor }, @Param("id", ParseUUIDPipe) id: string) { return this.work.bom(req.actor, id); }

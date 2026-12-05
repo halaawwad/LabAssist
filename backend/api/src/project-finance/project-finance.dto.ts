@@ -5,7 +5,9 @@ import {
   IsArray,
   IsBoolean,
   IsInt,
+  IsIn,
   IsISO8601,
+  IsOptional,
   IsString,
   IsUUID,
   Matches,
@@ -30,6 +32,8 @@ export class BudgetDto {
   expectedRevision!: number | null;
 }
 export class BomDto {
+  @ApiPropertyOptional() @IsOptional() @Matches(/^[a-z0-9_-]{1,100}$/) catalogKey?: string;
+  @ApiPropertyOptional() @IsOptional() @IsInt() @Min(0) @Max(1000000) ownedQuantity?: number;
   @ApiProperty() @Matches(/\S/u) @MaxLength(240) name!: string;
   @ApiProperty() @IsInt() @Min(1) @Max(1000000) quantityRequired!: number;
   @ApiProperty({ nullable: true })
@@ -42,6 +46,17 @@ export class UpdateBomDto extends BomDto {
   @ApiProperty() @IsInt() @Min(0) expectedRevision!: number;
   @ApiProperty() @IsBoolean() isNeeded!: boolean;
   @ApiProperty() @IsString() @MaxLength(2000) notNeededReason!: string;
+}
+export class ReplaceBomDto {
+  @ApiProperty() @IsInt() @Min(0) expectedRevision!: number;
+  @ApiProperty() @Matches(/^[a-z0-9_-]{1,100}$/) catalogKey!: string;
+}
+export class SelectBomShopDto {
+  @ApiProperty() @IsInt() @Min(0) expectedRevision!: number;
+  @ApiProperty() @IsUUID() variantId!: string;
+  @ApiProperty({ enum: ["TECHNOLAB", "PIC_INDUSTRIAL"] })
+  @IsIn(["TECHNOLAB", "PIC_INDUSTRIAL"])
+  shop!: "TECHNOLAB" | "PIC_INDUSTRIAL";
 }
 export class ExpenseLineDto {
   @ApiPropertyOptional() @ValidateIf((_, v) => v !== undefined) @IsUUID() bomItemId?: string;

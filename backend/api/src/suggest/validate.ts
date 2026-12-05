@@ -8,8 +8,9 @@ const MAX_SUMMARY = 800;
 const clean = (value: unknown, max: number) =>
   typeof value === "string" ? value.replace(/\s+/g, " ").trim().slice(0, max) : "";
 
-// Missing components have no verified catalog data. Reject entries carrying numeric
-// specifications, model-like qualifiers or common battery chemistry variants.
+// Missing components have no verified catalog data. Their display fields stay generic;
+// an optional identity is retained separately for an exact catalog lookup. The identity
+// is still unverified and is never treated as an electrical specification.
 const unsupportedMissingDetail = (value: string) =>
   /[\p{N}()\[\]\/]|\b(?:li[ -]?(?:ion|po|polymer)|lithium[ -]?(?:ion|polymer)|alkaline|nimh|nicd|lifepo|mah|volts?|watts?|amps?|ohms?|hertz|mhz|ghz|usb|ipx)\b|(?:\u0641\u0648\u0644\u062a|\u0648\u0627\u0637|\u0623\u0645\u0628\u064a\u0631|\u0627\u0645\u0628\u064a\u0631|\u0644\u064a\u062b\u064a\u0648\u0645)/iu.test(value);
 
@@ -46,7 +47,7 @@ export interface ValidatedSuggestions {
   parts: PartSuggestion[];
   /** Items removed: unknown keys, invalid quantities or malformed entries. */
   dropped: number;
-  missing: { name: string; quantity: number; role: string; reason: string }[];
+  missing: { name: string; identity?: string; quantity: number; role: string; reason: string }[];
 }
 
 /**
@@ -94,9 +95,10 @@ export function validateAiSuggestions(
   const missing = record["missing"].flatMap((entry: unknown) => {
     if (!entry || typeof entry !== "object" || Array.isArray(entry)) { dropped++; return []; }
     const item = entry as Record<string, unknown>;
-    const name = clean(item["name"], MAX_TEXT), role = clean(item["role"], MAX_TEXT), reason = clean(item["reason"], MAX_TEXT);
-    if (!name || !role || !reason || [name, role, reason].some(unsupportedMissingDetail) || !isValidQuantity(item["quantity"])) { dropped++; return []; }
-    return [{ name, quantity: item["quantity"], role, reason }];
+    const name = clean(item["name"], MAX_TEXT), identity = clean(item["identity"], 120), role = clean(item["role"], MAX_TEXT), reason = clean(item["reason"], MAX_TEXT);
+    const validIdentity = !identity || (!/https?:\/\/|www\.|[\u0000-\u001f]/i.test(identity) && identity.length >= 2);
+    if (!name || !role || !reason || !validIdentity || [name, role, reason].some(unsupportedMissingDetail) || !isValidQuantity(item["quantity"])) { dropped++; return []; }
+    return [{ name, ...(identity ? { identity } : {}), quantity: item["quantity"], role, reason }];
   });
   return {
     missing,

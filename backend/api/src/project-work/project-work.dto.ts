@@ -1,7 +1,7 @@
 import { Type } from "class-transformer";
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import {
-  IsArray, ArrayMaxSize, ArrayMinSize, ValidateNested, IsOptional, Max,
+  IsArray, ArrayMaxSize, ArrayMinSize, ValidateNested, IsOptional, IsObject, Max,
   IsBoolean,
   IsIn,
   IsInt,
@@ -107,6 +107,7 @@ export class UpdateProjectIssueDto extends CreateProjectIssueDto {
 
 export class BomSuggestionDto {
   @IsOptional() @IsString() @Matches(/^[a-z0-9_-]+$/) @MaxLength(100) catalogKey?: string;
+  @IsOptional() @IsString() @MaxLength(120) identity?: string;
   @IsString() @Matches(/\S/) @MaxLength(240) name!: string;
   @IsInt() @Min(1) @Max(50) quantity!: number;
   @IsString() @MaxLength(300) role!: string;
@@ -121,4 +122,15 @@ export class UpdateBomItemDto {
   @IsInt() @Min(0) expectedRevision!: number;
   @IsOptional() @IsInt() @Min(1) @Max(50) quantity?: number;
   @IsOptional() @IsBoolean() remove?: boolean;
+}
+
+export class AnalysisDraftDto {
+  @IsString() @MaxLength(2000) description!: string;
+}
+export class CreateAnalysisDto extends AnalysisDraftDto {
+  @IsObject() snapshot!: Record<string, unknown>;
+}
+export class UpdateAnalysisDto {
+  @IsString() @MaxLength(2000) description!: string;
+  @IsObject() snapshot!: Record<string, unknown>;
 }

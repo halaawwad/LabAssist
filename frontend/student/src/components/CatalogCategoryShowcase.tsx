@@ -1,3 +1,4 @@
+import { CatalogPrice } from "./market/CatalogPrice";
 import { ArrowDown, ArrowLeft, ArrowRight, Box, CircuitBoard, Cpu, Plus } from "lucide-react";
 import { catalogCategories, componentCatalog, type CatalogComponent } from "@/lib/componentCatalog";
 import { ComponentPreview } from "./ComponentPreview";
@@ -176,6 +177,7 @@ export function CatalogCategoryShowcase({
           <span className="category-featured-label">IN THE SPOTLIGHT</span>
           <h3>{item.name}</h3>
           <p>{item.key}</p>
+          <CatalogPrice key={item.key} partKey={item.key} />
           <button className="category-detail-button" onClick={() => onDetails(item)}>
             View specifications <ArrowRight size={14} />
           </button>

@@ -17,6 +17,7 @@ import {
   type Tone,
 } from "@/lib/market/shopPrices";
 import { MarketState, More } from "./MarketState";
+import { authClient } from "@/features/auth/client";
 
 const card: ViewStyle = {
   flexGrow: 1,
@@ -89,7 +90,11 @@ function ShopCard({ model }: { model: ShopCardModel }) {
           {copy.priceObserved(model.priceDate)}
         </AppText>
       )}
-      {model.stockCheck && <AppText variant="caption" tone="muted">{model.stockCheck}</AppText>}
+      {model.stockCheck && (
+        <AppText variant="caption" tone="muted">
+          {model.stockCheck}
+        </AppText>
+      )}
       <AppText variant="caption" tone="muted">
         {model.lastCheck}
       </AppText>
@@ -106,8 +111,17 @@ function ShopCard({ model }: { model: ShopCardModel }) {
 }
 
 /** Technolab and PIC Industrial prices for one exact variant, plus an eligible global reference. */
-export function ShopPriceCards({ variantId, quantity = 1 }: { variantId: string; quantity?: number }) {
+export function ShopPriceCards({
+  variantId,
+  quantity = 1,
+}: {
+  variantId: string;
+  quantity?: number;
+}) {
   const client = useMarketClient();
+  const t = useCopy();
+  const [estimate, setEstimate] = useState("");
+  const [estimating, setEstimating] = useState(false);
   const { language } = useLanguage();
   const copy = shopPriceCopy(language);
   const prices = useMarketResource(
@@ -152,6 +166,66 @@ export function ShopPriceCards({ variantId, quantity = 1 }: { variantId: string;
               {copy.currencyMismatch}
             </AppText>
           )}
+          {quantity === 1 &&
+            !data.localShops.some(
+              (row) => row.priceStatus === "PRICE_FOUND" && row.price !== null,
+            ) && (
+              <>
+                <Button
+                  title={
+                    estimating
+                      ? t("Checking…", "جارٍ التحقق…")
+                      : t("Check Estimated Global Price", "تحقق من السعر العالمي التقديري")
+                  }
+                  disabled={estimating}
+                  variant="ghost"
+                  onPress={() => {
+                    setEstimating(true);
+                    setEstimate("");
+                    void client
+                      .shopPrices({ variantId, quantity: 1 })
+                      .then(async (current) => {
+                        if (
+                          current.localShops.some(
+                            (row) => row.priceStatus === "PRICE_FOUND" && row.price !== null,
+                          )
+                        ) {
+                          setEstimate(
+                            t("A local reference price is available.", "يوجد سعر مرجعي محلي."),
+                          );
+                          return;
+                        }
+                        const answer = await authClient.authorizedRequest<{
+                          estimates: { low: number; high: number; estimatedAt: string }[];
+                        }>("/project-analysis/price-estimates", "POST", {
+                          catalogKeys: [],
+                          missingNames: [],
+                          variantIds: [variantId],
+                        });
+                        const price = answer.estimates[0];
+                        setEstimate(
+                          price
+                            ? `${t("Estimated Global Price for this variant", "السعر العالمي التقديري لهذا الإصدار")}: ${price.low.toFixed(2)}–${price.high.toFixed(2)} ILS · ${new Date(price.estimatedAt).toLocaleDateString()}`
+                            : t(
+                                "Estimated Global Price unavailable.",
+                                "السعر العالمي التقديري غير متوفر.",
+                              ),
+                        );
+                      })
+                      .catch(() =>
+                        setEstimate(
+                          t(
+                            "Estimated Global Price unavailable. Please try again.",
+                            "السعر العالمي التقديري غير متوفر. حاول مجدداً.",
+                          ),
+                        ),
+                      )
+                      .finally(() => setEstimating(false));
+                  }}
+                />
+                {!!estimate && <AppText>{estimate}</AppText>}
+              </>
+            )}
           {global && global.kind !== "hidden" && (
             <View
               testID="global-reference"
@@ -217,6 +291,7 @@ export function ExactShopPrices({ partKey }: { partKey: string }) {
     client,
   );
   const exact = variants.items.filter((variant) => variant.exact);
+  const selectedVariant = variantId || (!variants.nextCursor && exact.length === 1 ? exact[0]!.id : "");
   return (
     <View style={{ gap: 10 }}>
       <AppText variant="heading">{t("Shop prices", "أسعار المتاجر")}</AppText>
@@ -225,7 +300,7 @@ export function ExactShopPrices({ partKey }: { partKey: string }) {
         <>
           {exact.length ? (
             <Chips
-              value={variantId}
+              value={selectedVariant}
               onChange={setVariantId}
               accessibilityLabel={copy.chooseOption}
               options={exact.map((variant) => ({ id: variant.id, label: identity(variant) }))}
@@ -245,8 +320,8 @@ export function ExactShopPrices({ partKey }: { partKey: string }) {
             load={variants.loadMore}
             label={t("exact identities", "الهويات الدقيقة")}
           />
-          {variantId ? (
-            <ShopPriceCards key={variantId} variantId={variantId} />
+          {selectedVariant ? (
+            <ShopPriceCards key={selectedVariant} variantId={selectedVariant} />
           ) : (
             exact.length > 0 && (
               <AppText variant="caption" tone="muted">

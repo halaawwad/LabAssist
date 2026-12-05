@@ -359,6 +359,10 @@ export function HardwareLab({
     else setWireNotice(null);
     const errs = r.issues.filter((i) => i.severity === "error").length;
     if (errs) toast.error(`${errs} wiring error${errs > 1 ? "s" : ""} found`);
+    else if (active.data.parts.some((part) => part.type.startsWith("generated-")))
+      toast.warning(
+        "Generated pinouts are unverified. Check manufacturer information before wiring.",
+      );
     else toast.success("Wiring looks good");
   };
 
@@ -430,6 +434,12 @@ export function HardwareLab({
   return (
     <div className="hardware-lab flex h-screen flex-col bg-background text-foreground">
       <Toaster position="bottom-center" />
+      {active.data.parts.some((part) => part.type.startsWith("generated-")) && (
+        <p role="status" className="border-b bg-amber-100 px-3 py-2 text-xs text-amber-950">
+          AI-generated component models are approximate and their pinouts are unverified. Consult a
+          manufacturer source before wiring.
+        </p>
+      )}
       {/* ===== Toolbar */}
       <header className="lab-main-toolbar flex h-14 shrink-0 items-center gap-1 border-b bg-panel px-3">
         <div className="flex items-center gap-2 pr-3">
