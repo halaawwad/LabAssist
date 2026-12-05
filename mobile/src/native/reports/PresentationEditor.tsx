@@ -2,7 +2,7 @@ import { SavedProjectDrafts } from "./SavedProjectDrafts";
 import {
   applyCompletedTemplate,
   applyBuiltInTemplate,
-  blankTemplateSlide,
+  newStyledImportedSlide,
 } from "../../../../shared/reports/presentation-template";
 import { ReportImportNative } from "./ReportImportNative";
 import { authClient } from "@/features/auth/client";
@@ -215,6 +215,7 @@ export function PresentationEditor({
     { id: string; name: string; slides: number }[]
   >([]);
   const templateName = useRef<string | null>(null);
+  const [sharingRevision, refreshSharedTemplates] = useState(0);
   useEffect(() => {
     let active = true;
     authClient
@@ -226,7 +227,7 @@ export function PresentationEditor({
     return () => {
       active = false;
     };
-  }, []);
+  }, [sharingRevision]);
   async function applyCompletedProjectTemplate(item: { id: string; name: string }) {
     if (!editable || busy) return;
     setBusy(true);
@@ -279,6 +280,7 @@ export function PresentationEditor({
         { allowed: !sharing },
       );
       setSharing(!sharing);
+      refreshSharedTemplates(n => n + 1);
     } catch {
       setNotice("Could not save sharing permission. / تعذر حفظ الموافقة.");
     } finally {
@@ -649,7 +651,7 @@ export function PresentationEditor({
                       ...deck,
                       slides: [
                         ...deck.slides,
-                        deck.imported?.template ? blankTemplateSlide(slide) : newSlide(),
+                        deck.imported ? newStyledImportedSlide(slide.sourcePart ? slide : (deck.slides.slice(0, index).reverse().find(s => s.sourcePart) ?? slide), 960, deck.imported.height) : newSlide(),
                       ],
                     });
                     setIndex(deck.slides.length);
@@ -704,7 +706,7 @@ export function PresentationEditor({
           {!!completedTemplates.length && (
             <View style={kit.stack}>
               <AppText weight="bold">
-                {t("Completed project templates", "قوالب المشاريع المكتملة")}
+                {t("Shared student templates", "قوالب الطلاب المشتركة")}
               </AppText>
               {completedTemplates.map((item) => (
                 <Button

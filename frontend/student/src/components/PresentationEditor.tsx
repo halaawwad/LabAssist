@@ -4,6 +4,7 @@ import {
   applyCompletedTemplate,
   applyBuiltInTemplate,
   blankTemplateSlide,
+  newStyledImportedSlide,
 } from "../../../../shared/reports/presentation-template";
 import { ReportImportPanel } from "../../../../shared/reports/ReportImportPanel";
 import { webClient } from "../../../../shared/auth/web-session";
@@ -172,7 +173,7 @@ export function PresentationEditor() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [gallery]);
   async function applyCompletedProjectTemplate(item: { id: string; name: string }) {
     setBusy("Loading template…");
     try {
@@ -232,7 +233,7 @@ export function PresentationEditor() {
       setSharing(allowed);
       setNotice(
         allowed
-          ? "Design sharing allowed after project completion. Your report text and photos are not shared."
+          ? "Your uploaded design is shared in Explore templates. Project text and photos are removed."
           : "Design sharing disabled.",
       );
     } catch {
@@ -435,28 +436,18 @@ export function PresentationEditor() {
   };
   const add = (layout = slide.layout) => {
     if (locked || deck.slides.length >= 40) return;
-    const next = deck.imported?.template
-      ? blankTemplateSlide(slide)
-      : deck.imported
-        ? {
-            ...newSlide(layout),
-            background: slide.background,
-            objects: [
-              {
-                id: slideId(),
-                kind: "text" as const,
-                x: 60,
-                y: 70,
-                w: 700,
-                h: 100,
-                text: "Your next idea",
-                size: 40,
-                color: "#263c46",
-                font: "Arial",
-              },
-            ],
-          }
-        : newSlide(layout);
+    const next = deck.imported
+      ? newStyledImportedSlide(
+          slide.sourcePart
+            ? slide
+            : (deck.slides
+                .slice(0, selected)
+                .reverse()
+                .find((s) => s.sourcePart) ?? slide),
+          960,
+          deck.imported.height,
+        )
+      : newSlide(layout);
     updateDeck((d) => ({
       ...d,
       slides: [...d.slides.slice(0, selected + 1), next, ...d.slides.slice(selected + 1)],
@@ -661,7 +652,7 @@ export function PresentationEditor() {
           >
             {sharing ? "Sharing allowed · Stop sharing" : "Allow others to use my template"}
           </Button>
-          <span> مشاركة التصميم فقط بعد اكتمال المشروع · بدون نصوص المشروع وصوره </span>
+          <span> مشاركة تصميم العرض المرفوع في المكتبة · بدون نصوص المشروع وصوره </span>
         </div>
       )}
       <header className="deck-studio-heading">

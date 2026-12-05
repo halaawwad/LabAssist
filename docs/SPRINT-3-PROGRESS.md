@@ -129,3 +129,11 @@ New uploaded PowerPoints load into the original slide canvas without depending o
 - Fixed student formatting/type lint, mobile external-state synchronization lint, authenticated report quota coverage, purchase AI 45-second timeout regression, and Prisma schema introspection drift. No coverage threshold was reduced.
 
 - CI follow-up: refreshed legacy team-task fixtures to real ISO dates and added the missing native week-picker mock. Added archived/empty-week regressions and disabled completed-project task edits in both task summaries. Sprint 2 scoped branches: web 91.48%, native 93.57%; thresholds remain 90%.
+
+
+### Review facts and imported slide extension — 5 December 2026
+
+- Current editor facts override saved advisory claims in the displayed findings and score: incomplete cover/disclaimer cannot pass, and a measured multi-page Abstract is marked for improvement. Before pagination the Abstract page limit remains unverified. Cover evidence is rendered as readable fields; unsupported manual findings do not instruct students to invent measurements or add unrelated standards.
+- Adding an imported slide now reuses the original slide source/layout, shapes, fonts, colours and text positions, with fresh title/body placeholders and no copied project photos or writing. The canvas clips off-slide PowerPoint decoration. The internal 960-wide coordinate system is used rather than the source file's EMU dimensions. Web and native use the same helper.
+- Explicit design-sharing consent now makes the current uploaded presentation design eligible immediately, before project completion or supervisor approval. Revocation and membership checks remain unchanged; only server-sanitised blank OOXML is returned. The current upload is preferred over older approved sources. The gallery refreshes when opened and after mobile consent changes.
+- Live browser verification found CropBot (23 layouts) alongside ShopMate after existing student consent; adding/saving the new styled slide was tested with writes intercepted. No operational report was overwritten. Shared Sprint 3 suite: 143 tests passed, scoped branch coverage 90.73% on the verification run.

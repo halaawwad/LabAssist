@@ -1880,3 +1880,6 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, .dashboard-background::-webkit
 
 .final-report-banner > p { flex: 1 1 280px; font-size: 11px; line-height: 1.5; }
 .final-report-banner > div { flex: 1 1 100%; flex-wrap: wrap; gap: 8px; }
+
+/* Imported drawings may extend off-slide in PowerPoint; clip them to the real canvas. */
+.deck-free-canvas.is-editable { overflow: hidden; }

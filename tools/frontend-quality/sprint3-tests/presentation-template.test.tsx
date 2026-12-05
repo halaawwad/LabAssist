@@ -3,6 +3,7 @@ import {
   applyCompletedTemplate,
   applyBuiltInTemplate,
   blankTemplateSlide,
+  newStyledImportedSlide,
 } from "../../../shared/reports/presentation-template";
 it("keeps current writing and images, uses source geometry, and never copies source content", () => {
   const current: any = {
@@ -198,4 +199,22 @@ it("handles empty source slides and uses source text for untitled slides",()=>{
  const result:any=applyBuiltInTemplate({imported:{},slides:[{}, {objects:[{kind:"text",text:"Heading"},{kind:"text",text:"Details"}]}]},"formal");
  expect(result.slides[0].title).toBe("");expect(result.slides[0].body).toBe("");
  expect(result.slides[1].title).toBe("Heading");expect(result.slides[1].body).toBe("Details");
+});
+
+it("new imported slides keep source geometry, fonts, contrast and decoration while clearing old content",()=>{
+ const source:any={id:"s",title:"Private title",body:"Private text",kicker:"K",caption:"C",notes:"Private notes",background:"#0c2030",sourcePart:"ppt/slides/slide1.xml",objects:[{id:"decor",kind:"shape",fill:"#ffba00",x:800,y:0,w:160,h:100},{id:"title",kind:"text",text:"Private title",color:"#ffffff",font:"Georgia",size:36,x:80,y:70,w:650,h:80},{id:"body",kind:"text",text:"Private body",color:"#ffdd22",font:"Georgia",size:22,x:90,y:200,w:700,h:250},{id:"photo",kind:"image",src:"private"}]};
+ const result=newStyledImportedSlide(source);
+ expect(result.objects).toHaveLength(3);expect(result.sourcePart).toBe(source.sourcePart);
+ expect(result.objects[1]).toMatchObject({text:"Your next idea",color:"#ffffff",font:"Georgia",x:80,y:70,w:650,h:80});
+ expect(result.objects[2]).toMatchObject({text:"Add your key points here.",color:"#ffdd22",x:90,y:200});
+ expect(JSON.stringify(result)).not.toContain("Private");expect(source.objects[1].text).toBe("Private title");
+});
+it.each(["#102030","#ffffff","transparent"])("picture-only layouts get readable title and body on %s",background=>{
+ const result:any=newStyledImportedSlide({id:"s",title:"",body:"",kicker:"",caption:"",notes:"",background,objects:[]} as any,1200,675);
+ expect(result.objects).toHaveLength(2);expect(result.objects[0].w).toBe(960);expect(result.objects[1].y).toBe(283.5);
+ expect(result.objects[0].color).toBe(background==="#102030"?"#ffffff":"#183042");
+});
+it("one text slot keeps its style and gets a matching body placeholder",()=>{
+ const result:any=newStyledImportedSlide({id:"s",title:"",body:"",kicker:"",caption:"",notes:"",objects:[{kind:"text",w:600,h:80,font:"Georgia",size:40,color:"#fff"},{kind:"text",hidden:true,w:600,h:80}]} as any);
+ expect(result.objects.at(-1)).toMatchObject({font:"Georgia",color:"#fff",text:"Add your key points here."});
 });

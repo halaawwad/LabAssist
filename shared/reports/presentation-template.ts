@@ -144,3 +144,19 @@ export function applyBuiltInTemplate<T extends { slides: any[]; imported?: any }
       objects: (slide.objects ?? []).filter((o:any)=>o.kind === "image").map((o:any)=>({ ...o, source: undefined, x:o.x*sx, y:o.y*sy, w:o.w*sx, h:o.h*sy })) };
   }) };
 }
+
+/** Extend an imported slide with its actual geometry and typography, not just its colour. */
+export function newStyledImportedSlide<T extends { id:string; title:string; body:string; kicker:string; caption:string; notes:string; objects?:any[] | undefined; image?:string | undefined }>(slide:T, width=960, height=540):T {
+ const next=blankTemplateSlide(slide);
+ const texts=(next.objects ?? []).filter(o=>o.kind === "text" && !o.hidden && o.w > width*.12 && o.h > 12);
+ const title=texts.slice().sort((a,b)=>(b.size ?? 18)-(a.size ?? 18))[0];
+ const body=texts.filter(o=>o!==title).sort((a,b)=>b.w*b.h-a.w*a.h)[0];
+ const background=(slide as T & {background?:string}).background || "#ffffff";
+ const hex=/^#[0-9a-f]{6}$/i.test(background)?background:"#ffffff";
+ const light=(parseInt(hex.slice(1,3),16)*299+parseInt(hex.slice(3,5),16)*587+parseInt(hex.slice(5,7),16)*114)/1000;
+ const color=title?.color || (light<145?"#ffffff":"#183042");
+ const objects=(next.objects ?? []).map(o=>o===title?{...o,text:"Your next idea"}:o===body?{...o,text:"Add your key points here."}:o);
+ if(!title) objects.push({id:crypto.randomUUID(),kind:"text",text:"Your next idea",x:width*.1,y:height*.12,w:width*.8,h:height*.15,size:height*.065,color,font:"Arial",z:20});
+ if(!body) objects.push({id:crypto.randomUUID(),kind:"text",text:"Add your key points here.",x:width*.1,y:height*.42,w:width*.8,h:height*.36,size:height*.04,color,font:title?.font || "Arial",z:20});
+ return {...next,title:"Your next idea",body:"Add your key points here.",objects};
+}
