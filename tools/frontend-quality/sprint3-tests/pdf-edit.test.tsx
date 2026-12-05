@@ -43,6 +43,8 @@ vi.mock("pdf-lib", () => ({
   PDFDocument: { create: vi.fn(async () => mocks.out), load: mocks.load },
   rgb: (r: number, g: number, b: number) => ({ r, g, b }),
 }));
+// The real worker is exercised by browser/build checks; this unit test mocks PDF.js.
+vi.mock("pdfjs-dist/build/pdf.worker.min.mjs?url", () => ({ default: "/test-pdf-worker.mjs" }));
 vi.mock("pdfjs-dist", () => ({
   getDocument: mocks.getDocument,
   GlobalWorkerOptions: { workerSrc: "" },
