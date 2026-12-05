@@ -280,7 +280,7 @@ export function PresentationEditor({
         { allowed },
       );
       setSharing(allowed);
-      refreshSharedTemplates(n => n + 1);
+      refreshSharedTemplates((n) => n + 1);
     } catch {
       setNotice("Could not save sharing permission. / تعذر حفظ الموافقة.");
     } finally {
@@ -497,7 +497,13 @@ export function PresentationEditor({
           onPress={() => void shareDesign()}
         />
       )}
-      {sharing && <Button title="Stop sharing design" variant="ghost" onPress={() => void shareDesign(false)} />}
+      {sharing && (
+        <Button
+          title="Stop sharing design"
+          variant="ghost"
+          onPress={() => void shareDesign(false)}
+        />
+      )}
       <View style={kit.wrap}>
         <Button
           title={t("Back to reports", "العودة إلى التقارير")}
@@ -510,17 +516,37 @@ export function PresentationEditor({
           <Button title={t("Save Draft", "حفظ كمسودة")} size="sm" variant="soft" onPress={save} />
         )}
       </View>
-      <SavedProjectDrafts reportId={report.id} kind="PRESENTATION" editable={editable} save={save} reset={async () => {
-        const fresh = { ...starterDeck(project.title), slides: [{ ...newSlide("cover"), title: project.title }] };
-        const ok = await act({ type: "report.save", id: report.id, fields: {}, deck: fresh, startNew: true });
-        if (ok) { setDeck(fresh); setIndex(0); } return ok;
-      }} />
+      {!supervisor && (
+        <SavedProjectDrafts
+          reportId={report.id}
+          kind="PRESENTATION"
+          editable={editable}
+          save={save}
+          reset={async () => {
+            const fresh = {
+              ...starterDeck(project.title),
+              slides: [{ ...newSlide("cover"), title: project.title }],
+            };
+            const ok = await act({
+              type: "report.save",
+              id: report.id,
+              fields: {},
+              deck: fresh,
+              startNew: true,
+            });
+            if (ok) {
+              setDeck(fresh);
+              setIndex(0);
+            }
+            return ok;
+          }}
+        />
+      )}
       <AppText variant="title">{t("Presentation Studio", "استوديو العروض")}</AppText>
       <AppText variant="caption" tone="muted">
         {project.title} · {statusLabel(report.status)} · {deck.slides.length} {t("slides", "شرائح")}
       </AppText>
       <Disclosure title={t("Import & export", "الاستيراد والتصدير")}>
-        {" "}
         <View style={kit.wrap}>
           <Button
             title={t("Export PowerPoint", "تصدير PowerPoint")}
@@ -652,7 +678,18 @@ export function PresentationEditor({
                       ...deck,
                       slides: [
                         ...deck.slides,
-                        deck.imported ? newStyledImportedSlide(slide.sourcePart ? slide : (deck.slides.slice(0, index).reverse().find(s => s.sourcePart) ?? slide), 960, deck.imported.height) : newSlide(),
+                        deck.imported
+                          ? newStyledImportedSlide(
+                              slide.sourcePart
+                                ? slide
+                                : (deck.slides
+                                    .slice(0, index)
+                                    .reverse()
+                                    .find((s) => s.sourcePart) ?? slide),
+                              960,
+                              deck.imported.height,
+                            )
+                          : newSlide(),
                       ],
                     });
                     setIndex(deck.slides.length);
@@ -734,48 +771,48 @@ export function PresentationEditor({
               )}
             </AppText>
           )}
-            <View style={kit.wrap}>
-              {templates.map((v) => (
-                <Pressable
-                  accessibilityRole="button"
-                  key={v.id}
-                  onPress={() => editable && setDeck(applyBuiltInTemplate(deck, v.id))}
-                  style={{
-                    width: "47%",
-                    padding: 8,
-                    borderRadius: 13,
-                    backgroundColor: "#fff",
-                    borderWidth: 1,
-                    borderColor: deck.template === v.id ? "#748c5d" : "#e1e5da",
-                  }}
-                >
-                  <SlidePage
-                    deck={applyBuiltInTemplate(deck, v.id)}
-                    index={index}
-                    width={Math.max(100, (width - 64) / 2)}
-                  />
-                  <AppText variant="caption" weight="bold">
-                    {v.name}
-                  </AppText>
-                  <AppText variant="caption" tone="muted">
-                    {t(
-                      v.category,
-                      (
-                        {
-                          Minimal: "بسيط",
-                          Editorial: "تحريري",
-                          Modern: "حديث",
-                          Creative: "إبداعي",
-                          Photo: "صور",
-                          Formal: "رسمي",
-                          Electronics: "إلكترونيات",
-                        } as Record<string, string>
-                      )[v.category] ?? v.category,
-                    )}
-                  </AppText>
-                </Pressable>
-              ))}
-            </View>
+          <View style={kit.wrap}>
+            {templates.map((v) => (
+              <Pressable
+                accessibilityRole="button"
+                key={v.id}
+                onPress={() => editable && setDeck(applyBuiltInTemplate(deck, v.id))}
+                style={{
+                  width: "47%",
+                  padding: 8,
+                  borderRadius: 13,
+                  backgroundColor: "#fff",
+                  borderWidth: 1,
+                  borderColor: deck.template === v.id ? "#748c5d" : "#e1e5da",
+                }}
+              >
+                <SlidePage
+                  deck={applyBuiltInTemplate(deck, v.id)}
+                  index={index}
+                  width={Math.max(100, (width - 64) / 2)}
+                />
+                <AppText variant="caption" weight="bold">
+                  {v.name}
+                </AppText>
+                <AppText variant="caption" tone="muted">
+                  {t(
+                    v.category,
+                    (
+                      {
+                        Minimal: "بسيط",
+                        Editorial: "تحريري",
+                        Modern: "حديث",
+                        Creative: "إبداعي",
+                        Photo: "صور",
+                        Formal: "رسمي",
+                        Electronics: "إلكترونيات",
+                      } as Record<string, string>
+                    )[v.category] ?? v.category,
+                  )}
+                </AppText>
+              </Pressable>
+            ))}
+          </View>
 
           <Chips
             value={deck.theme}
@@ -1005,7 +1042,7 @@ export function PresentationEditor({
           onPress={async () => (await save()) && setConfirm(true)}
         />
       )}
-      {supervisor && (
+      {supervisor && !project.readOnly && (
         <Panel title={t("Supervisor feedback", "ملاحظات المشرف")}>
           <Chips
             value={String(index)}

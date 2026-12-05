@@ -1,5 +1,5 @@
 import { SavedProjectDrafts } from "./SavedProjectDrafts";
-import {ReportImportNative} from './ReportImportNative';
+import { ReportImportNative } from "./ReportImportNative";
 import { authClient } from "@/features/auth/client";
 import { SourceReportPanelNative } from "./SourceReportPanelNative";
 import { ReportHistory } from "./ReportHistory";
@@ -138,6 +138,7 @@ export function FinalReportEditor({
         }),
       },
   );
+  const [abstractPages, setAbstractPages] = useState<number | null>(null);
   const [selected, setSelected] = useState("cover"),
     [drawer, setDrawer] = useState<"outline" | "checks" | null>(null),
     [notice, setNotice] = useState(""),
@@ -307,7 +308,10 @@ export function FinalReportEditor({
     }
   }
   async function generate(mode: "preview" | "download" | "submit") {
-    if (((project as any).readOnly || (report.document as any)?.importedSourceId) && mode !== "submit") {
+    if (
+      ((project as any).readOnly || (report.document as any)?.importedSourceId) &&
+      mode !== "submit"
+    ) {
       if (busy) return;
       setBusy(true);
       try {
@@ -348,6 +352,7 @@ export function FinalReportEditor({
       const uri = await storePDF(reply.data, meta.title);
       setPdfURI(uri);
       setPositions(reply.positions);
+      setAbstractPages(reply.abstractPages);
       setGeneratedSignature(signature);
       setNotice(
         reply.abstractPages > 1
@@ -421,7 +426,12 @@ export function FinalReportEditor({
   );
   return (
     <View style={kit.stack}>
-      <ReportImportNative projectId={report.projectId} kind="FINAL" archived={(project as any).readOnly} onSaved={onClose}/>
+      <ReportImportNative
+        projectId={report.projectId}
+        kind="FINAL"
+        archived={(project as any).readOnly}
+        onSaved={onClose}
+      />
       <PdfEngine request={request} onResult={result} />
       <Button
         title={t("All reports", "كل التقارير")}
@@ -480,6 +490,40 @@ export function FinalReportEditor({
       </Panel>
       <SourceReportPanelNative
         projectId={report.projectId}
+        verifiedFacts={
+          project.readOnly
+            ? []
+            : [
+                ...["cover", "disclaimer"]
+                  .filter((id) => checks.find((c) => c.id === id)?.state === "missing")
+                  .map((id) => ({
+                    criterionId: id,
+                    status: "missing" as const,
+                    suggestion:
+                      id === "cover"
+                        ? "Complete the project title, department, supervisor, date and student names/numbers in Cover details. / أكملي بيانات الغلاف وأرقام الطلاب."
+                        : "Set the engineering department in Cover details to generate the university disclaimer. / حدّدي القسم لتوليد إخلاء مسؤولية الجامعة.",
+                  })),
+                ...(generatedSignature !== signature || abstractPages === null
+                  ? [
+                      {
+                        criterionId: "abstract",
+                        status: "needs_manual_check" as const,
+                        suggestion:
+                          "Use Preview PDF to verify that the current Abstract fits one page. / راجعي معاينة PDF للتحقق من أن الملخص الحالي لا يتجاوز صفحة.",
+                      },
+                    ]
+                  : abstractPages > 1
+                    ? [
+                        {
+                          criterionId: "abstract",
+                          status: "partial" as const,
+                          suggestion: `The exported Abstract spans ${abstractPages} pages. Shorten it to one page. / اختصري الملخص المصدّر لصفحة واحدة.`,
+                        },
+                      ]
+                    : []),
+              ]
+        }
         archived={(project as typeof project & { readOnly?: boolean }).readOnly === true}
       />
       {!!notice && (
@@ -933,11 +977,32 @@ export function FinalReportEditor({
       {editable && (
         <View style={kit.wrap}>
           <Button title={t("Save Draft", "حفظ المسودة")} onPress={save} />
-          <SavedProjectDrafts reportId={report.id} kind="FINAL" editable={editable} save={save} reset={async () => {
-            const fresh = { meta: document.meta, sections: sectionTemplate.map(s => ({ ...s, blocks: [] })) };
-            const ok = await act({ type: "report.save", id: report.id, fields: {}, document: fresh, startNew: true });
-            if (ok) { setDocument(fresh); setDirty(false); } return ok;
-          }} />
+          {!supervisor && (
+            <SavedProjectDrafts
+              reportId={report.id}
+              kind="FINAL"
+              editable={editable}
+              save={save}
+              reset={async () => {
+                const fresh = {
+                  meta: document.meta,
+                  sections: sectionTemplate.map((s) => ({ ...s, blocks: [] })),
+                };
+                const ok = await act({
+                  type: "report.save",
+                  id: report.id,
+                  fields: {},
+                  document: fresh,
+                  startNew: true,
+                });
+                if (ok) {
+                  setDocument(fresh);
+                  setDirty(false);
+                }
+                return ok;
+              }}
+            />
+          )}
           <Button
             title={t("Review before submitting", "مراجعة قبل التسليم")}
             variant="soft"
@@ -955,7 +1020,7 @@ export function FinalReportEditor({
           <AppText>{f.body}</AppText>
         </Panel>
       ))}
-      {supervisor && (
+      {supervisor && !project.readOnly && (
         <Panel title={t("Supervisor feedback", "ملاحظات المشرف")}>
           <Field
             label={t("Section / page (optional)", "القسم / الصفحة (اختياري)")}

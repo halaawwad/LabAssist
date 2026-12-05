@@ -1,12 +1,12 @@
 import { displayPercent, displayPercentChange } from "../../../../shared/project-work/percent";
 import type { LiveReportsData } from "./liveWeekly";
 import type { WeeklyVersionHint } from "../../../../shared/reports/useWeeklyReports";
-import type { Action } from "@/domain/workspace";
+
 import { MobileInput as TextInput } from "@/components/MobileInput";
 import { Disclosure } from "@/components/Disclosure";
 import { TouchTarget as Pressable } from "@/components/TouchTarget";
 import { MobileModal as Modal } from "@/components/MobileModal";
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { Image, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { CalendarDays, CheckCircle2, Download, FileText, X } from "lucide-react-native";
@@ -17,9 +17,36 @@ import { Chips, Panel, Portrait, Ring, kit, useCopy } from "@/components/MobileK
 import { useStatusLabel } from "@/features/shared/reportLabels";
 import { useLanguage } from "@/i18n";
 import { useWorkspace } from "@/state/WorkspaceProvider";
-import type { Report, ReportAttachment } from "@/domain/workspace";
+import type { Action, Report, ReportAttachment } from "@/domain/workspace";
 import { attachmentURI, downloadAttachment } from "./attachments";
 import { router } from "../router";
+
+function WeeklyPaperPreview({ children }: { children: ReactNode }) {
+  const [width, setWidth] = useState(320);
+  const [paperHeight, setPaperHeight] = useState(1123);
+  const scale = width / 794;
+  return (
+    <View
+      onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+      style={{ width: "100%", height: paperHeight * scale }}
+    >
+      <View
+        onLayout={(e) => setPaperHeight(e.nativeEvent.layout.height)}
+        style={{
+          position: "absolute",
+          top: 0,
+          left: 0,
+          width: 794,
+          minHeight: 1123,
+          transformOrigin: "top left",
+          transform: [{ scale }],
+        }}
+      >
+        {children}
+      </View>
+    </View>
+  );
+}
 
 export function WeeklyReportEditor({
   report,
@@ -81,8 +108,8 @@ export function WeeklyReportEditor({
     [notice, setNotice] = useState(""),
     [withdraw, setWithdraw] = useState(false),
     [history, setHistory] = useState(false);
-  const editable = report.status === "draft" || editing,
-    canChange = report.status === "submitted" && !report.openedBy.length;
+  const editable = !project.readOnly && (report.status === "draft" || editing),
+    canChange = !project.readOnly && report.status === "submitted" && !report.openedBy.length;
   const all = state.reports
       .filter((r) => r.projectId === report.projectId && r.kind === "weekly")
       .sort((a, b) => b.week - a.week),
@@ -337,23 +364,27 @@ export function WeeklyReportEditor({
         ))}
       </Svg>
       <View style={s.paperContent}>
-        <AppText style={s.kicker}>WEEKLY REPORT · WEEK {report.week}</AppText>
-        <AppText style={s.paperTitle}>{project.title}</AppText>
-        <AppText style={s.serif}>{project.description}</AppText>
-        <View style={kit.wrap}>
-          {project.studentIds.map((id) => (
-            <View key={id} style={kit.row}>
-              <Portrait userId={id} size={25} />
-              <AppText style={{ fontSize: 11 }}>
-                {state.users.find((u) => u.id === id)?.name}
-              </AppText>
+        <View style={s.paperHeader}>
+          <View style={{ flex: 1, gap: 12 }}>
+            <AppText style={s.kicker}>WEEKLY REPORT · WEEK {report.week}</AppText>
+            <AppText style={s.paperTitle}>{project.title}</AppText>
+            <AppText style={s.serif}>{project.description}</AppText>
+            <View style={kit.wrap}>
+              {project.studentIds.map((id) => (
+                <View key={id} style={kit.row}>
+                  <Portrait userId={id} size={25} />
+                  <AppText style={{ fontSize: 11 }}>
+                    {state.users.find((u) => u.id === id)?.name}
+                  </AppText>
+                </View>
+              ))}
             </View>
-          ))}
-        </View>
-        <View style={s.stamp}>
-          <AppText weight="bold" tone="primary">
-            {editable ? t("READY TO SUBMIT", "جاهز للتسليم") : statusLabel(report.status)}
-          </AppText>
+          </View>
+          <View style={s.stamp}>
+            <AppText weight="bold" tone="primary">
+              {editable ? t("READY TO SUBMIT", "جاهز للتسليم") : statusLabel(report.status)}
+            </AppText>
+          </View>
         </View>
         <View style={s.metrics}>
           <Ring value={Number.isFinite(percent) ? percent : 0} />
@@ -374,25 +405,27 @@ export function WeeklyReportEditor({
             </View>
           </View>
         </View>
-        {[
-          { title: "Weekly Summary", text: fields.completed },
-          { title: "Next Steps", text: fields.plan },
-          { title: "Progress", text: fields.progress },
-          { title: "Tasks Completed", text: tasks.map((x) => `✓ ${x}`).join("\n") },
-          { title: "Issues & Blockers", text: fields.problems },
-          {
-            title: "Delays & Recovery",
-            text:
-              fields.hasDelays === "true"
-                ? `${fields.delays}${fields.recovery ? `\nRecovery plan: ${fields.recovery}` : ""}`
-                : "No delays reported.",
-          },
-        ].map((item) => (
-          <View key={item.title} style={{ gap: 12 }}>
-            <AppText style={s.sectionHeading}>{item.title}</AppText>
-            <AppText style={s.serif}>{item.text || "—"}</AppText>
-          </View>
-        ))}
+        <View style={s.sectionGrid}>
+          {[
+            { title: "Weekly Summary", text: fields.completed },
+            { title: "Next Steps", text: fields.plan },
+            { title: "Progress", text: fields.progress },
+            { title: "Tasks Completed", text: tasks.map((x) => `✓ ${x}`).join("\n") },
+            { title: "Issues & Blockers", text: fields.problems },
+            {
+              title: "Delays & Recovery",
+              text:
+                fields.hasDelays === "true"
+                  ? `${fields.delays}${fields.recovery ? `\nRecovery plan: ${fields.recovery}` : ""}`
+                  : "No delays reported.",
+            },
+          ].map((item) => (
+            <View key={item.title} style={s.reportSection}>
+              <AppText style={s.sectionHeading}>{item.title}</AppText>
+              <AppText style={s.serif}>{item.text || "—"}</AppText>
+            </View>
+          ))}
+        </View>
         <AppText style={s.sectionHeading}>{t("Attached Files", "الملفات المرفقة")}</AppText>
         {files(false)}
         {report.submittedAt && (
@@ -400,16 +433,6 @@ export function WeeklyReportEditor({
             Submitted {new Date(report.submittedAt).toLocaleString()}
           </AppText>
         )}
-        {report.feedback.map((f) => (
-          <View key={f.id} style={{ gap: 10 }}>
-            <AppText style={s.sectionHeading}>{t("Supervisor Feedback", "ملاحظات المشرف")}</AppText>
-            <AppText style={[s.serif, { fontStyle: "italic" }]}>{f.body}</AppText>
-            <AppText variant="caption" tone="muted">
-              {state.users.find((u) => u.id === f.authorId)?.name} ·{" "}
-              {new Date(f.createdAt).toLocaleDateString()}
-            </AppText>
-          </View>
-        ))}
       </View>
     </View>
   );
@@ -535,8 +558,7 @@ export function WeeklyReportEditor({
             ))}
         </View>
         <AppText weight="bold">
-          {displayPercent(percent)}% ·{" "}
-          {t("Reported project progress", "تقدم المشروع المذكور")}
+          {displayPercent(percent)}% · {t("Reported project progress", "تقدم المشروع المذكور")}
         </AppText>
         <AppText tone="muted">
           {previousPercent !== null
@@ -709,7 +731,29 @@ export function WeeklyReportEditor({
           </View>
         </>
       ) : (
-        paper
+        <WeeklyPaperPreview>{paper}</WeeklyPaperPreview>
+      )}
+      {report.feedback.length > 0 && (
+        <View style={s.feedbackNote}>
+          <View style={s.feedbackHeading}>
+            <FileText size={22} color="#705b92" />
+            <AppText variant="heading" style={{ color: "#514066", flex: 1 }}>
+              {t("Supervisor Feedback", "ملاحظات المشرف")}
+            </AppText>
+          </View>
+          {report.feedback.map((feedback) => (
+            <View key={feedback.id} style={s.feedbackEntry}>
+              <AppText weight="semibold" style={{ color: "#514066" }}>
+                {state.users.find((user) => user.id === feedback.authorId)?.name ||
+                  t("Supervisor", "المشرف")}
+              </AppText>
+              <AppText style={s.feedbackBody}>{feedback.body}</AppText>
+              <AppText variant="caption" tone="muted">
+                {formatDateTime(feedback.createdAt)}
+              </AppText>
+            </View>
+          ))}
+        </View>
       )}
       {!report.feedback.length && (
         <Panel title={t("Supervisor Feedback", "ملاحظات المشرف")}>
@@ -770,9 +814,9 @@ export function WeeklyReportEditor({
           <ScrollView
             automaticallyAdjustKeyboardInsets
             keyboardDismissMode="on-drag"
-            contentContainerStyle={{ padding: 10 }}
+            contentContainerStyle={{ padding: 0 }}
           >
-            {paper}
+            <WeeklyPaperPreview>{paper}</WeeklyPaperPreview>
           </ScrollView>
           <View style={s.modalFooter}>
             <Button
@@ -835,6 +879,18 @@ export function WeeklyReportEditor({
   );
 }
 const s = StyleSheet.create({
+  feedbackNote: {
+    backgroundColor: "#f4eff9",
+    borderColor: "#d6c8e6",
+    borderWidth: 1,
+    borderLeftWidth: 4,
+    borderRadius: 18,
+    padding: 18,
+    gap: 18,
+  },
+  feedbackHeading: { flexDirection: "row", alignItems: "center", gap: 10 },
+  feedbackEntry: { gap: 10, borderTopWidth: 1, borderTopColor: "#dfd4eb", paddingTop: 16 },
+  feedbackBody: { fontSize: 16, lineHeight: 26, color: "#342c41", flexShrink: 1 },
   input: {
     fontSize: 15,
     lineHeight: 24,
@@ -867,18 +923,22 @@ const s = StyleSheet.create({
   },
   icon: { minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center" },
   paper: {
-    borderRadius: 22,
+    minHeight: 1123,
+    borderRadius: 6,
     overflow: "hidden",
     backgroundColor: "#faf7ed",
     borderWidth: 1,
     borderColor: "#ddd8c7",
   },
-  paperContent: { paddingTop: 20, paddingBottom: 24, paddingHorizontal: 16, gap: 20 },
+  paperHeader: { flexDirection: "row", alignItems: "center", gap: 24 },
+  sectionGrid: { flexDirection: "row", flexWrap: "wrap", columnGap: 28, rowGap: 32 },
+  reportSection: { width: "48%", flexGrow: 1, gap: 12 },
+  paperContent: { paddingTop: 24, paddingBottom: 28, paddingHorizontal: 48, gap: 20 },
   kicker: { fontSize: 10, letterSpacing: 1.6, color: "#6f7784" },
   paperTitle: { fontFamily: "Georgia", fontSize: 29, lineHeight: 37, color: "#111a2b" },
-  serif: { fontFamily: "Georgia", fontSize: 15, lineHeight: 27, color: "#354039" },
+  serif: { fontFamily: "Georgia", fontSize: 14, lineHeight: 24, color: "#354039" },
   stamp: {
-    alignSelf: "flex-end",
+    alignSelf: "center",
     padding: 9,
     borderWidth: 2,
     borderColor: "#869472",
@@ -886,22 +946,25 @@ const s = StyleSheet.create({
     transform: [{ rotate: "-6deg" }],
   },
   metrics: {
-    gap: 18,
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 14,
     alignItems: "center",
     paddingVertical: 14,
     borderTopWidth: 1,
     borderBottomWidth: 1,
     borderColor: "#dcd9c8",
   },
-  stats: { flexDirection: "row", flexWrap: "wrap", gap: 8, justifyContent: "center" },
+  stats: { flex: 1, minWidth: 150, flexDirection: "row", flexWrap: "wrap", gap: 8 },
   stat: {
     padding: 12,
     borderWidth: 1,
     borderColor: "#dfd5bc",
-    borderStyle: "dashed",
+    borderStyle: "solid",
     borderRadius: 14,
-    minWidth: 87,
-    backgroundColor: "#ffffff80",
+    minWidth: 65,
+    flexGrow: 1,
+    backgroundColor: "#ffffffdd",
     gap: 10,
   },
   statLabel: { fontSize: 10, color: "#6e7d61" },

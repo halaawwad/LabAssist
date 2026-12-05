@@ -147,3 +147,16 @@ New uploaded PowerPoints load into the original slide canvas without depending o
 - API Sprint 3 integration passes 113 tests, including open-window edits/resubmission, preserved prior snapshot, closed-window denial and stale-write rejection. Shared report coverage remains above 90%. Physical iPhone remains a separate follow-up.
 
 - Supervisor slide rendering prefers the immutable submitted editor deck when available, instead of reparsing the older uploaded original over it. A browser fixture injects a marker in a submitted slide and verifies it survives original-file availability and thumbnail navigation.
+
+
+## Mobile report parity follow-up — 2026-12-05
+
+- Supervisor weekly/final/presentation reports have a semester picker, retained when switching report tabs. Current and archived projects remain separate; weekly submissions are grouped under their project instead of a long repeated project-card list.
+- Archived reports keep read-only controls; supervisor restore/reopen/review actions are not offered for archived work. Students retain restore access while their submission window is open.
+- History opens as a compact, scrollable sheet with an explanation when restore is unavailable, rather than an almost-empty full-screen modal.
+- Weekly report keeps the accepted width-fitted paper layout, with no zoom toolbar or inner scrolling. Supervisor feedback appears below the sheet at readable phone text size.
+- Native AI review uses readable criterion/status labels, collapsible evidence and suggestions, shared review reconciliation, and current cover/abstract checks. Legacy review schemas are identified and are not shown as a misleading numeric score. No AI request was sent during this follow-up.
+- Original university files and the distinction between original files and demo activity remain preserved. Archive notices are available in a disclosure. Presentation has no report-AI panel.
+- Fixed the stray text child in presentation import/export and hid student saved-draft actions from supervisors. Loaded submission feedback is retained in the report workspace.
+
+Validation: mobile unit tests 96/96; mobile TypeScript; scoped ESLint (no errors); desktop browser at 390×844 checked current CropBot versus archived ShopMate, retained semester across tabs, grouped report list, readable saved AI review, compact history, archive read-only controls, student restore enabled with open window, and import/export without unexpected text-node errors. Browser checks did not save/restore documents, submit feedback, send emails, or run AI. Physical iPhone validation remains separate. This is a Sprint 3 report-flow check, not a claim that every unrelated application feature was retested.
