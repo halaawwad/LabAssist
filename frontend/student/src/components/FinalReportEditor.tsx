@@ -89,6 +89,7 @@ export function FinalReportEditor() {
     [pdfUrl, setPdfUrl] = useState<string | null>(null),
     [showPreview, setShowPreview] = useState(false),
     [positions, setPositions] = useState<Record<string, number> | null>(null),
+    [abstractPages, setAbstractPages] = useState<number | null>(null),
     [exportResult, setExportResult] = useState("");
   const [aiReviewOpen, setAiReviewOpen] = useState(false),
     [convertAfterUpload, setConvertAfterUpload] = useState(false);
@@ -110,6 +111,7 @@ export function FinalReportEditor() {
   );
   useEffect(() => {
     setPositions(null);
+    setAbstractPages(null);
     setExportResult("");
   }, [meta, sections]);
   const updateBlock = (id: string, change: Partial<ReportBlock>) =>
@@ -230,6 +232,7 @@ export function FinalReportEditor() {
       const { buildReportPdf } = await import("@/lib/reportPdf");
       const result = await buildReportPdf(meta, sections);
       setPositions(result.positions);
+      setAbstractPages(result.abstractPages);
       setExportResult(
         result.abstractPages > 1
           ? `Abstract spans ${result.abstractPages} pages. Shorten it to meet the one-page limit.`
@@ -415,6 +418,37 @@ export function FinalReportEditor() {
               projectId={finalProjectId}
               archived={finalArchived}
               mode="review"
+              verifiedFacts={[
+                ...["cover", "disclaimer"]
+                  .filter((id) => checks.find((c) => c.id === id)?.state === "missing")
+                  .map((id) => ({
+                    criterionId: id,
+                    status: "missing" as const,
+                    suggestion:
+                      id === "cover"
+                        ? "Complete the project title, specialization, department, supervisor, date and every student name/number in Cover details. / أكملي بيانات الغلاف؛ الحقول الفارغة لا تُعتبر مكتملة."
+                        : "Set the engineering department in Cover details to generate the university disclaimer. / حدّدي القسم لتوليد إخلاء مسؤولية الجامعة.",
+                  })),
+                ...(abstractPages === null
+                  ? [
+                      {
+                        criterionId: "abstract",
+                        status: "needs_manual_check" as const,
+                        suggestion:
+                          "Content can be reviewed, but the one-page Abstract limit requires Preview PDF for the current editor version. / راجعي Preview PDF للتحقق من أن الملخص صفحة واحدة؛ وجود النص لا يثبت عدد الصفحات.",
+                      },
+                    ]
+                  : []),
+                ...(abstractPages !== null && abstractPages > 1
+                  ? [
+                      {
+                        criterionId: "abstract",
+                        status: "partial" as const,
+                        suggestion: `The exported Abstract spans ${abstractPages} pages. Shorten it to one page. / الملخص المصدّر أكثر من صفحة؛ اختصريه لصفحة واحدة.`,
+                      },
+                    ]
+                  : []),
+              ]}
               onSection={(id) => {
                 setSelected(id);
                 setAiReviewOpen(false);

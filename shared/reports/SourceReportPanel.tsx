@@ -1,3 +1,4 @@
+import { reconcileReview, readableReviewEvidence, type ReviewFact } from "./review-facts";
 import "./report-panels.css";
 import { Sparkles } from "lucide-react";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
@@ -38,6 +39,7 @@ export function SourceReportPanel({
   autoConvert = false,
   onConvertStarted,
   nativeEditor = false,
+  verifiedFacts = [],
 }: {
   client: SessionClient;
   projectId: string;
@@ -49,6 +51,7 @@ export function SourceReportPanel({
   autoConvert?: boolean;
   onConvertStarted?: () => void;
   nativeEditor?: boolean;
+  verifiedFacts?: ReviewFact[];
 }) {
   const [converting, setConverting] = useState(false),
     [editorReady, setEditorReady] = useState(false);
@@ -184,7 +187,7 @@ export function SourceReportPanel({
     not_applicable: "Not applicable · لا ينطبق",
     needs_manual_check: "Manual verification · تحقق يدوي",
   };
-  const findings = review.result?.findings ?? [];
+  const findings = reconcileReview(review.result?.findings ?? [], verifiedFacts);
   const applicable = findings.filter((f) => f.status !== "not_applicable");
   const passed = findings.filter((f) => f.status === "present").length;
   const percent = applicable.length ? Math.round((passed * 100) / applicable.length) : 0;
@@ -375,17 +378,18 @@ export function SourceReportPanel({
                   </p>
                   <div className="report-review-counts">
                     <span>
-                      {review.result.findings.filter((f) => f.status === "present").length} Evidence
+                      {findings.filter((f) => f.status === "present").length} Evidence
                       found
                     </span>
                     <span>
-                      {review.result.findings.filter((f) => f.status === "partial").length} Needs
+                      {findings.filter((f) => f.status === "partial").length} Needs
                       improvement
                     </span>
+                    <span>{findings.filter(f => f.status === "missing").length} Missing · ناقص</span>
                     <span>
                       {
-                        review.result.findings.filter(
-                          (f) => !["present", "partial", "not_applicable"].includes(f.status),
+                        findings.filter(
+                          (f) => !["present", "partial", "missing", "not_applicable"].includes(f.status),
                         ).length
                       }{" "}
                       To verify
@@ -397,12 +401,14 @@ export function SourceReportPanel({
                   <p>
                     {outdated
                       ? "هذه مراجعة قديمة. حدّثي المراجعة للتحقق من الاقتباسات والصفحات قبل اعتماد نتيجتها."
-                      : review.result.summary}
+                      : verifiedFacts.length
+                        ? `Evidence found: ${passed}; needs improvement: ${findings.filter(f => f.status === "partial").length}; missing: ${findings.filter(f => f.status === "missing").length}; verify manually: ${findings.filter(f => f.status === "needs_manual_check").length}. Current editor checks take precedence over the saved AI suggestions.`
+                        : review.result.summary}
                   </p>
                 </details>
                 <p>{review.result.coverage}</p>
                 <div className="report-findings-grid">
-                  {review.result.findings.map((f) => (
+                  {findings.map((f) => (
                     <details key={f.criterionId} className="report-finding">
                       <summary>
                         {f.criterionId} · {labels[f.status] || f.status}
@@ -418,7 +424,7 @@ export function SourceReportPanel({
                           Pages · الصفحات: {f.pages.join(", ")}
                         </p>
                       )}
-                      {f.evidence && <blockquote>{f.evidence}</blockquote>}
+                      {f.evidence && <blockquote>{readableReviewEvidence(f.criterionId, f.evidence)}</blockquote>}
                       <p dir="auto">{f.suggestion}</p>
                       {onSection && !archived && !file && (
                         <button
@@ -449,12 +455,12 @@ export function SourceReportPanel({
               >
                 <strong>{percent}%</strong>
               </div>
-              <p>Verified requirements · متطلبات متحققة</p>
+              <p>Criteria with supporting evidence · بنود لها دليل</p>
               <small>
                 {passed} / {applicable.length} applicable criteria. Advisory, not a grade.
               </small>
               {[
-                ["present", "Verified · متحقق"],
+                ["present", "Evidence found · يوجد دليل"],
                 ["partial", "Needs improvement · يحتاج تحسين"],
                 ["missing", "Missing · ناقص"],
                 ["needs_manual_check", "To verify · بحاجة تحقق"],

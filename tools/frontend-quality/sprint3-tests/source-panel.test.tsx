@@ -426,3 +426,9 @@ it("keeps native report mode free of the PDF viewer and manual conversion button
   expect(screen.queryByRole("button", { name: /Import into report editor/ })).toBeNull();
   expect(screen.queryByRole("link", { name: "Download original PDF" })).toBeNull();
 });
+
+it("reconciles saved AI claims with known editor failures in the score and evidence",async()=>{
+ const client=fixture();client.authorizedRequest.mockImplementation(async(path:string)=>path.includes('/review')?{status:"SUCCEEDED",result:{reviewSchema:2,summary:"All passed",coverage:"Extracts",findings:[{criterionId:"cover",status:"present",requirement:"Complete cover",evidence:'[Section cover] {"title":"CropBot","department":""}',suggestion:"No changes"},{criterionId:"abstract",status:"present",requirement:"One page",evidence:"Abstract",suggestion:"No changes"}]}}:file);
+ render(<SourceReportPanel client={client as any} projectId="p" mode="review" verifiedFacts={[{criterionId:"cover",status:"missing",suggestion:"Fill department"},{criterionId:"abstract",status:"partial",suggestion:"Abstract is two pages"}]}/>);
+ await screen.findByText("cover · Missing · ناقص");expect(screen.getByText("0%")).toBeTruthy();expect(screen.getByText("Abstract is two pages")).toBeTruthy();expect(screen.getByText(/Department: Not provided/)).toBeTruthy();expect(screen.queryByText("All passed")).toBeNull();
+});
