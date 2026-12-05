@@ -127,3 +127,5 @@ New uploaded PowerPoints load into the original slide canvas without depending o
 - Explore templates remains available for editable imported decks. Changing to a built-in design preserves current text, photos and notes; completed-project designs retain the original template layout source.
 - API integration exercises both report kinds, team sharing, private access, invalid names, stale revisions, reset and full restoration. Browser regression: `DRAFT_TEST_EMAIL=... DRAFT_TEST_PASSWORD=... node tools/saved-drafts.browser.cjs` (writes intercepted).
 - Fixed student formatting/type lint, mobile external-state synchronization lint, authenticated report quota coverage, purchase AI 45-second timeout regression, and Prisma schema introspection drift. No coverage threshold was reduced.
+
+- CI follow-up: refreshed legacy team-task fixtures to real ISO dates and added the missing native week-picker mock. Added archived/empty-week regressions and disabled completed-project task edits in both task summaries. Sprint 2 scoped branches: web 91.48%, native 93.57%; thresholds remain 90%.

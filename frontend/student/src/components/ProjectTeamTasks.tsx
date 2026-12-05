@@ -129,7 +129,7 @@ export function ProjectTeamTasks() {
                   return (
                     <button
                       key={task.id}
-                      disabled={workspace.saving || task.owner !== 0}
+                      disabled={historical || workspace.saving || task.owner !== 0}
                       aria-pressed={done}
                       aria-label={`${done ? "Reopen" : "Complete"} ${task.title}`}
                       className={done ? "is-done" : ""}

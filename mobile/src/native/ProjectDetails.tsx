@@ -281,7 +281,7 @@ export function ReferenceProject({ initial = "Overview" }: { initial?: string })
           onChange={setSelectedWeek}
         />
       )}
-      {tab === "Team & Tasks" && workspace.liveMode && workspace.project && <LiveTaskForm />}
+      {tab === "Team & Tasks" && !historical && workspace.liveMode && workspace.project && <LiveTaskForm />}
       {tab === "Team & Tasks" &&
         workspace.project?.supervisors.map((person) => (
           <AppText key={person.id}>
@@ -338,9 +338,9 @@ export function ReferenceProject({ initial = "Overview" }: { initial?: string })
                       accessibilityRole="checkbox"
                       accessibilityState={{
                         checked: done,
-                        disabled: member.id !== workspace.actorId,
+                        disabled: historical || member.id !== workspace.actorId,
                       }}
-                      disabled={workspace.saving || member.id !== workspace.actorId}
+                      disabled={historical || workspace.saving || member.id !== workspace.actorId}
                       onPress={async () => {
                         if (!(await workspace.toggleTask(task.id))) return;
                         workspace.logTeamActivity(
@@ -377,7 +377,7 @@ export function ReferenceProject({ initial = "Overview" }: { initial?: string })
                         <Button
                           size="sm"
                           title={copy("Start task", "ابدأ المهمة")}
-                          disabled={workspace.saving}
+                          disabled={historical || workspace.saving}
                           onPress={() => void workspace.updateStatus(task.id, "IN_PROGRESS")}
                         />
                       )}
