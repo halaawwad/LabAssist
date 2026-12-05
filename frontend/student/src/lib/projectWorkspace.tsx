@@ -315,7 +315,11 @@ function useWorkspaceState() {
     error: live.error,
     saving: live.saving,
     reload: live.reload,
-    issues: client ? (project?.issues ?? []).filter(item => item.status !== "RESOLVED").map(item=>item.title) : demo.issues,
+    issues: client
+      ? (project?.issues ?? [])
+          .filter((item) => item.status !== "RESOLVED")
+          .map((item) => item.title)
+      : demo.issues,
     details: client
       ? {
           name: project?.name ?? "",

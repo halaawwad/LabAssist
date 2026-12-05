@@ -55,7 +55,12 @@ export function ReportHistoryDialog({
               screen edits will be replaced.
             </DialogDescription>
           </DialogHeader>
-          {!canRestore && <p role="status">Read only: this project is archived or submissions are locked. Earlier versions remain available for viewing.</p>}
+          {!canRestore && (
+            <p role="status">
+              Read only: this project is archived or submissions are locked. Earlier versions remain
+              available for viewing.
+            </p>
+          )}
           {error && <p role="alert">{error}</p>}
           {selected && (
             <Button

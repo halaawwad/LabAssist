@@ -20,6 +20,8 @@ export function OriginalPresentationNative({
     [error, setError] = useState("");
   useEffect(() => {
     let active = true;
+    // Clear the previous project file immediately when its external identity changes.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setDeck(null);
     setIndex(0);
     setError("");

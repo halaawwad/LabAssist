@@ -1,4 +1,4 @@
-import '../../../../shared/reports/report-panels.css';
+import "../../../../shared/reports/report-panels.css";
 import { useEffect, useState } from "react";
 import { CheckCircle2, Clock3, Download, FileText, Paperclip } from "lucide-react";
 import { ProgressRing } from "@/components/ProjectVisuals";

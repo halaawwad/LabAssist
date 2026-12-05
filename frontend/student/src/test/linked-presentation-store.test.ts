@@ -6,7 +6,7 @@ vi.mock("../../../../shared/auth/web-session", () => ({
 }));
 import { presentationStore, presentationWritable } from "@/lib/linkedPresentation";
 it("shares one presentation workspace across simultaneous editor and upload-panel loads", async () => {
-  let resolve!: (v: any) => void;
+  let resolve!: (v: unknown) => void;
   m.client.authorizedRequest.mockImplementationOnce(() => new Promise((r) => (resolve = r)));
   const first = presentationStore(),
     second = presentationStore();
@@ -17,6 +17,14 @@ it("shares one presentation workspace across simultaneous editor and upload-pane
   expect(presentationWritable()).toBe(false);
   a.store.loaded = true;
   a.store.window = { revision: 0, isOpen: true, closesAt: null };
-  a.store.document = { state: "DRAFT" } as any;
+  a.store.document = {
+    id: "d",
+    kind: "PRESENTATION",
+    revision: 1,
+    state: "DRAFT",
+    savedAt: "",
+    content: null,
+    submissions: [],
+  };
   expect(presentationWritable()).toBe(true);
 });

@@ -49,7 +49,7 @@ export class SessionClient {
     const uploadRequest = /^\/projects\/[^/]+\/report-imports\//.test(path);
     const multipart = typeof FormData !== "undefined" && body instanceof FormData;
     const aiRequest = /^\/projects\/[^/]+\/purchase-assistant\/(?:preview|transcribe)$/.test(path);
-    const timeout = setTimeout(() => abort.abort(), aiRequest || uploadRequest || (path.split("?")[0]??path).endsWith("/report-sources/review") ? 60000 : 15000);
+    const timeout = setTimeout(() => abort.abort(), uploadRequest || (path.split("?")[0]??path).endsWith("/report-sources/review") ? 60000 : aiRequest ? 45000 : 15000);
     try {
       const res = await this.transport(this.base + path, {
         method: method ?? (body === undefined ? "GET" : "POST"),

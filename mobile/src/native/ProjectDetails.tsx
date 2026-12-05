@@ -27,14 +27,11 @@ export function ReferenceProject({ initial = "Overview" }: { initial?: string })
   const [tab, setTab] = useState(initial),
     [edit, setEdit] = useState(false),
     [issue, setIssue] = useState("");
-  const [selectedWeek, setSelectedWeek] = useState(taskWeek());
+  const [requestedWeek, setSelectedWeek] = useState(taskWeek());
   const historical = !!workspace.project?.readOnly;
-  useEffect(() => {
-    if (historical) {
-      const weeks = taskWeekOptions(workspace.teamTasks, true);
-      if (weeks.length && !weeks.some((w) => w.id === selectedWeek)) setSelectedWeek(weeks[0].id);
-    }
-  }, [historical, workspace.teamTasks, selectedWeek]);
+  const availableWeeks = taskWeekOptions(workspace.teamTasks, historical);
+  const selectedWeek = historical && !availableWeeks.some(w => w.id === requestedWeek)
+    ? availableWeeks[0]?.id ?? requestedWeek : requestedWeek;
   const weeklyTasks = tasksForWeek(workspace.teamTasks, selectedWeek);
   const [titleDraft, setTitleDraft] = useState(workspace.details.title);
   const [abstractDraft, setAbstractDraft] = useState(workspace.abstract);

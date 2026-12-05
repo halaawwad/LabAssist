@@ -29,6 +29,8 @@ export function SourceReportPanelNative({
     [consent, setConsent] = useState(false);
   useEffect(() => {
     let active = true;
+    // Clear external review data on project identity change to avoid displaying another team review.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setReview({});
     setHasSource(false);
     authClient

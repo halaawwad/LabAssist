@@ -1,8 +1,14 @@
+import type { Deck } from "@/lib/presentations";
 import { it, expect, vi, beforeEach } from "vitest";
 const m = vi.hoisted(() => ({
   client: { account: { id: "student" }, authorizedRequest: vi.fn() },
-  store: { document: null as any, load: vi.fn() },
-  project: { id: "p", name: "CropBot", readOnly: false, originalDocuments: [] as any[] },
+  store: { document: null as { content: Partial<Deck>; state: string } | null, load: vi.fn() },
+  project: {
+    id: "p",
+    name: "CropBot",
+    readOnly: false,
+    originalDocuments: [] as { kind: string }[],
+  },
   import: vi.fn(),
 }));
 vi.mock("@/lib/linkedPresentation", () => ({
@@ -11,7 +17,7 @@ vi.mock("@/lib/linkedPresentation", () => ({
 }));
 vi.mock("../../../../shared/auth/web-session", () => ({ webClient: () => m.client }));
 vi.mock("@/lib/presentationImport", () => ({
-  importPowerPoint: (...args: any[]) => m.import(...args),
+  importPowerPoint: (...args: unknown[]) => m.import(...args),
 }));
 import { loadPresentation } from "@/lib/presentationScene";
 import { starterDeck } from "@/lib/presentations";
@@ -21,7 +27,21 @@ beforeEach(() => {
   m.project.readOnly = false;
   m.project.originalDocuments = [];
   m.store.document = {
-    content: { importedSourceId: "upload", slides: [{ objects: [] }] },
+    content: {
+      importedSourceId: "upload",
+      slides: [
+        {
+          id: "s",
+          layout: "cover",
+          title: "",
+          kicker: "",
+          body: "",
+          caption: "",
+          notes: "",
+          objects: [],
+        },
+      ],
+    },
     state: "DRAFT",
   };
   m.client.authorizedRequest.mockResolvedValue({
