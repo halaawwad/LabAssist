@@ -1,6 +1,7 @@
 import { it, expect } from "vitest";
 import {
   applyCompletedTemplate,
+  applyBuiltInTemplate,
   blankTemplateSlide,
 } from "../../../shared/reports/presentation-template";
 it("keeps current writing and images, uses source geometry, and never copies source content", () => {
@@ -183,4 +184,18 @@ it("keeps every source layout and creates a blank matching slide without changin
   expect(blank.objects[0]).toMatchObject({ text: "", font: "Georgia", size: 44, x: 20, y: 30 });
   expect(blank.objects[1]).toMatchObject({ fill: "#112233", locked: true });
   expect(applied.slides[0].objects[0].text).toBe("Our title");
+});
+
+it("switches imported designs repeatedly without losing any user text, photos or notes", () => {
+ const original:any={title:"Project",imported:{width:1920,height:1080,package:"source"},slides:[{id:"s",title:"Title",body:"Writing",notes:"Speaker notes",objects:[{kind:"text",text:"Title"},{kind:"text",text:"More detail"},{kind:"text",text:""},{kind:"shape"},{kind:"image",src:"photo1",x:200,y:100,w:400,h:200,source:{}},{kind:"image",src:"photo2",x:800,y:100,w:400,h:200}]}]};
+ const next=applyBuiltInTemplate(original,"minimal");
+ expect(next.imported).toBeUndefined();expect(next.slides[0].body).toBe("Writing\nMore detail");
+ expect(next.slides[0].objects).toEqual([expect.objectContaining({src:"photo1",x:100,y:50,w:200,h:100,source:undefined}),expect.objectContaining({src:"photo2"})]);
+ expect(next.slides[0].notes).toBe("Speaker notes");expect(original.imported.package).toBe("source");
+ expect(applyBuiltInTemplate(next,"formal")).toEqual({...next,template:"formal"});
+});
+it("handles empty source slides and uses source text for untitled slides",()=>{
+ const result:any=applyBuiltInTemplate({imported:{},slides:[{}, {objects:[{kind:"text",text:"Heading"},{kind:"text",text:"Details"}]}]},"formal");
+ expect(result.slides[0].title).toBe("");expect(result.slides[0].body).toBe("");
+ expect(result.slides[1].title).toBe("Heading");expect(result.slides[1].body).toBe("Details");
 });

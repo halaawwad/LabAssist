@@ -20,6 +20,8 @@ export type ReportWorkspaceKind = "FINAL" | "PRESENTATION";
 export class SaveReportWorkspaceDto {
   @IsInt() @Min(-1) expectedRevision!: number;
   @IsOptional() @IsBoolean() detachImportedSource?: boolean;
+  @IsOptional() @IsString() @Matches(/\S/u) @MaxLength(120) draftName?: string;
+  @IsOptional() @IsBoolean() startNew?: boolean;
   @IsObject() content!: Record<string, unknown>;
   @IsOptional()
   @IsArray()

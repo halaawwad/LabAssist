@@ -38,6 +38,11 @@ export class ReportWorkspacesController {
   ) {
     return this.reports.read(r.actor, p, k).then((document) => document ?? {});
   }
+  @Get("drafts") drafts(
+    @Req() r: { actor: Actor },
+    @Param("projectId", ParseUUIDPipe) p: string,
+    @Param("kind") k: string,
+  ) { return this.reports.drafts(r.actor, p, k); }
   @Get("window") windowState(
     @Req() r: { actor: Actor },
     @Param("projectId", ParseUUIDPipe) p: string,

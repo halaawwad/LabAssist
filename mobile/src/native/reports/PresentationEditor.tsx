@@ -1,5 +1,7 @@
+import { SavedProjectDrafts } from "./SavedProjectDrafts";
 import {
   applyCompletedTemplate,
+  applyBuiltInTemplate,
   blankTemplateSlide,
 } from "../../../../shared/reports/presentation-template";
 import { ReportImportNative } from "./ReportImportNative";
@@ -174,6 +176,8 @@ export function PresentationEditor({
   const [request, setRequest] = useState<DeckEngineProps["request"]>(null),
     [busy, setBusy] = useState(false);
   useEffect(() => {
+    // A server restore replaces the externally owned deck; local edits remain event driven.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (report.deck) setDeck(report.deck);
   }, [report.deck]);
   useEffect(() => {
@@ -181,6 +185,8 @@ export function PresentationEditor({
     const saved = report.deck as any;
     if (saved?.imported?.package && saved.slides?.some((s: any) => s.objects?.length)) return;
     if (!(project as any).readOnly && !saved?.importedSourceId) return;
+    // Reflect the asynchronous original-file load, not a derived render calculation.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setBusy(true);
     authClient
       .authorizedRequest<{ base64: string; name: string }>(
@@ -221,7 +227,7 @@ export function PresentationEditor({
       active = false;
     };
   }, []);
-  async function useCompletedTemplate(item: { id: string; name: string }) {
+  async function applyCompletedProjectTemplate(item: { id: string; name: string }) {
     if (!editable || busy) return;
     setBusy(true);
     try {
@@ -230,6 +236,8 @@ export function PresentationEditor({
       );
       templateName.current = item.name;
       setRequest({
+        // Event-only request identity; this function is invoked by onPress after the fetch.
+        // eslint-disable-next-line react-hooks/purity
         id: "template-" + Date.now(),
         operation: "import",
         base64: file.base64,
@@ -499,6 +507,11 @@ export function PresentationEditor({
           <Button title={t("Save Draft", "حفظ كمسودة")} size="sm" variant="soft" onPress={save} />
         )}
       </View>
+      <SavedProjectDrafts reportId={report.id} kind="PRESENTATION" editable={editable} save={save} reset={async () => {
+        const fresh = { ...starterDeck(project.title), slides: [{ ...newSlide("cover"), title: project.title }] };
+        const ok = await act({ type: "report.save", id: report.id, fields: {}, deck: fresh, startNew: true });
+        if (ok) { setDeck(fresh); setIndex(0); } return ok;
+      }} />
       <AppText variant="title">{t("Presentation Studio", "استوديو العروض")}</AppText>
       <AppText variant="caption" tone="muted">
         {project.title} · {statusLabel(report.status)} · {deck.slides.length} {t("slides", "شرائح")}
@@ -698,7 +711,7 @@ export function PresentationEditor({
                   key={item.id}
                   title={item.name + " · " + item.slides}
                   disabled={!editable || busy}
-                  onPress={() => void useCompletedTemplate(item)}
+                  onPress={() => void applyCompletedProjectTemplate(item)}
                 />
               ))}
             </View>
@@ -709,7 +722,7 @@ export function PresentationEditor({
               "20 تخطيطًا مختلفًا. اللون اختيار منفصل.",
             )}
           </AppText>
-          {deck.imported ? (
+          {deck.imported && (
             <AppText>
               {t("Imported template:", "القالب المستورد:")} {deck.imported.name}.{" "}
               {t(
@@ -717,13 +730,13 @@ export function PresentationEditor({
                 "تبقى عناصر الشرائح الأصلية قابلة للتعديل.",
               )}
             </AppText>
-          ) : (
+          )}
             <View style={kit.wrap}>
               {templates.map((v) => (
                 <Pressable
                   accessibilityRole="button"
                   key={v.id}
-                  onPress={() => editable && setDeck({ ...deck, template: v.id })}
+                  onPress={() => editable && setDeck(applyBuiltInTemplate(deck, v.id))}
                   style={{
                     width: "47%",
                     padding: 8,
@@ -734,7 +747,7 @@ export function PresentationEditor({
                   }}
                 >
                   <SlidePage
-                    deck={{ ...deck, template: v.id }}
+                    deck={applyBuiltInTemplate(deck, v.id)}
                     index={index}
                     width={Math.max(100, (width - 64) / 2)}
                   />
@@ -760,7 +773,7 @@ export function PresentationEditor({
                 </Pressable>
               ))}
             </View>
-          )}
+
           <Chips
             value={deck.theme}
             onChange={(v) => editable && setDeck({ ...deck, theme: v, accent: undefined })}

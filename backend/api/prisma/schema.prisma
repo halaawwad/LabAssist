@@ -33,7 +33,6 @@ model academic_terms {
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 /// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
 model accounts {
-  report_imports report_imports[]
   id                                                                          String                                        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   seed_key                                                                    String?                                       @unique
   role                                                                        String
@@ -107,6 +106,7 @@ model accounts {
   project_tasks_project_tasks_assigned_toToaccounts                           project_tasks[]                               @relation("project_tasks_assigned_toToaccounts")
   project_tasks_project_tasks_created_byToaccounts                            project_tasks[]                               @relation("project_tasks_created_byToaccounts")
   project_tasks_project_tasks_updated_byToaccounts                            project_tasks[]                               @relation("project_tasks_updated_byToaccounts")
+  project_template_permissions                                                project_template_permissions[]
   project_work_events                                                         project_work_events[]
   projects                                                                    projects[]
   report_check_runs                                                           report_check_runs[]
@@ -115,6 +115,8 @@ model accounts {
   report_feedback_report_feedback_created_byToaccounts                        report_feedback[]                             @relation("report_feedback_created_byToaccounts")
   report_feedback_report_feedback_seen_by_student_idToaccounts                report_feedback[]                             @relation("report_feedback_seen_by_student_idToaccounts")
   report_feedback_report_feedback_updated_byToaccounts                        report_feedback[]                             @relation("report_feedback_updated_byToaccounts")
+  report_imports                                                              report_imports[]
+  report_saved_drafts                                                         report_saved_drafts[]
   report_submission_windows                                                   report_submission_windows[]
   report_submissions_report_submissions_changed_byToaccounts                  report_submissions[]                          @relation("report_submissions_changed_byToaccounts")
   report_submissions_report_submissions_first_viewed_byToaccounts             report_submissions[]                          @relation("report_submissions_first_viewed_byToaccounts")
@@ -1190,40 +1192,41 @@ model project_work_events {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model projects {
-  report_imports report_imports[]
-  id                         String                      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  seed_key                   String?                     @unique
-  term_id                    String                      @db.Uuid
-  name                       String                      @default("")
-  subtitle                   String                      @default("")
-  abstract                   String                      @default("")
-  cover_file_id              String?                     @db.Uuid
-  formed_by                  String                      @db.Uuid
-  status                     String                      @default("DRAFT")
-  created_at                 DateTime                    @default(now()) @db.Timestamptz(6)
-  updated_at                 DateTime                    @default(now()) @db.Timestamptz(6)
-  project_number             String?
-  weekly_reports_start_on    DateTime?                   @db.Date
-  project_source_documents   project_source_documents[]
-  ai_conversations           ai_conversations[]
-  circuit_documents          circuit_documents[]
-  conversations              conversations?
-  meetings                   meetings[]
-  project_budgets            project_budgets?
-  project_issues             project_issues[]
-  project_students           project_students[]
-  project_supervisors        project_supervisors[]
-  project_tasks              project_tasks[]
-  project_work_events        project_work_events[]
-  files                      files?                      @relation(fields: [cover_file_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  accounts                   accounts                    @relation(fields: [formed_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  academic_terms             academic_terms              @relation(fields: [term_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  report_documents           report_documents[]
-  report_submission_windows  report_submission_windows[]
-  workshop_handovers         workshop_handovers[]
-  workshop_records           workshop_records[]
-  workshop_table_assignments workshop_table_assignments?
-  workshop_table_history     workshop_table_history[]
+  id                           String                        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  seed_key                     String?                       @unique
+  term_id                      String                        @db.Uuid
+  name                         String                        @default("")
+  subtitle                     String                        @default("")
+  abstract                     String                        @default("")
+  cover_file_id                String?                       @db.Uuid
+  formed_by                    String                        @db.Uuid
+  status                       String                        @default("DRAFT")
+  created_at                   DateTime                      @default(now()) @db.Timestamptz(6)
+  updated_at                   DateTime                      @default(now()) @db.Timestamptz(6)
+  project_number               String?
+  weekly_reports_start_on      DateTime?                     @db.Date
+  ai_conversations             ai_conversations[]
+  circuit_documents            circuit_documents[]
+  conversations                conversations?
+  meetings                     meetings[]
+  project_budgets              project_budgets?
+  project_issues               project_issues[]
+  project_source_documents     project_source_documents[]
+  project_students             project_students[]
+  project_supervisors          project_supervisors[]
+  project_tasks                project_tasks[]
+  project_template_permissions project_template_permissions?
+  project_work_events          project_work_events[]
+  files                        files?                        @relation(fields: [cover_file_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  accounts                     accounts                      @relation(fields: [formed_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  academic_terms               academic_terms                @relation(fields: [term_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  report_documents             report_documents[]
+  report_imports               report_imports[]
+  report_submission_windows    report_submission_windows[]
+  workshop_handovers           workshop_handovers[]
+  workshop_records             workshop_records[]
+  workshop_table_assignments   workshop_table_assignments?
+  workshop_table_history       workshop_table_history[]
 
   @@unique([id, term_id])
   @@unique([term_id, project_number], map: "project_number_per_term")
@@ -1391,6 +1394,7 @@ model report_versions {
   created_by             String                  @db.Uuid
   created_at             DateTime                @default(now()) @db.Timestamptz(6)
   report_check_runs      report_check_runs[]
+  report_saved_drafts    report_saved_drafts[]
   report_submissions     report_submissions[]
   report_version_files   report_version_files[]
   accounts               accounts                @relation(fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
@@ -1996,42 +2000,58 @@ model term_account_memberships {
 }
 
 model project_source_documents {
- project_id String @db.Uuid
- kind String
- source_url String
- original_name String
- mime_type String
- sha256 String @db.Char(64)
- byte_size Int
- page_count Int
- content Bytes
- text_content String
- created_at DateTime @default(now()) @db.Timestamptz(6)
- projects projects @relation(fields:[project_id], references:[id], onDelete:NoAction,onUpdate:NoAction)
- @@id([project_id,kind])
+  project_id    String   @db.Uuid
+  kind          String
+  source_url    String
+  original_name String
+  mime_type     String
+  sha256        String   @db.Char(64)
+  byte_size     Int
+  page_count    Int
+  content       Bytes
+  text_content  String
+  created_at    DateTime @default(now()) @db.Timestamptz(6)
+  projects      projects @relation(fields: [project_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([project_id, kind])
 }
 
 model report_imports {
- id String @id @db.Uuid
- project_id String @db.Uuid
- kind String
- uploaded_by String @db.Uuid
- original_name String
- mime_type String
- sha256 String @db.Char(64)
- byte_size Int
- page_count Int
- content Bytes
- text_content String
- sections Json @default("[]")
- created_at DateTime @default(now()) @db.Timestamptz(6)
- project projects @relation(fields:[project_id],references:[id],onDelete:NoAction,onUpdate:NoAction)
- uploader accounts @relation(fields:[uploaded_by],references:[id],onDelete:NoAction,onUpdate:NoAction)
+  id            String   @id @db.Uuid
+  project_id    String   @db.Uuid
+  kind          String
+  uploaded_by   String   @db.Uuid
+  original_name String
+  mime_type     String
+  sha256        String   @db.Char(64)
+  byte_size     Int
+  page_count    Int
+  content       Bytes
+  text_content  String
+  sections      Json     @default("[]")
+  created_at    DateTime @default(now()) @db.Timestamptz(6)
+  project       projects @relation(fields: [project_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  uploader      accounts @relation(fields: [uploaded_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
 }
 
 model project_template_permissions {
- project_id String @id @db.Uuid
- allowed Boolean @default(false)
- consented_by String @db.Uuid
- updated_at DateTime @default(now()) @db.Timestamptz(6)
+  project_id   String   @id @db.Uuid
+  allowed      Boolean  @default(false)
+  consented_by String   @db.Uuid
+  updated_at   DateTime @default(now()) @db.Timestamptz(6)
+  accounts     accounts @relation(fields: [consented_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  projects     projects @relation(fields: [project_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model report_saved_drafts {
+  id              String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  version_id      String          @db.Uuid
+  name            String          @db.VarChar(120)
+  created_by      String          @db.Uuid
+  created_at      DateTime        @default(now()) @db.Timestamptz(6)
+  accounts        accounts        @relation(fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  report_versions report_versions @relation(fields: [version_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([version_id], map: "report_saved_drafts_version_idx")
 }

@@ -1,6 +1,8 @@
+import { SavedProjectDrafts } from "./SavedProjectDrafts";
 import { Button } from "@/components/ui/button";
 import {
   applyCompletedTemplate,
+  applyBuiltInTemplate,
   blankTemplateSlide,
 } from "../../../../shared/reports/presentation-template";
 import { ReportImportPanel } from "../../../../shared/reports/ReportImportPanel";
@@ -171,7 +173,7 @@ export function PresentationEditor() {
       active = false;
     };
   }, []);
-  async function useCompletedTemplate(item: { id: string; name: string }) {
+  async function applyCompletedProjectTemplate(item: { id: string; name: string }) {
     setBusy("Loading template…");
     try {
       const file = await webClient(import.meta.env).authorizedRequest<{
@@ -388,9 +390,9 @@ export function PresentationEditor() {
       }),
     }));
   };
-  const persist = async (next: Deck) => {
+  const persist = async (next: Deck, options?: { draftName?: string; startNew?: boolean }) => {
     try {
-      await storePresentation(next);
+      await storePresentation(next, options);
       if (linkedPresentation()) {
         setSaved(true);
         return true;
@@ -422,10 +424,14 @@ export function PresentationEditor() {
   };
   const save = async () => {
     const next = { ...deck, savedAt: new Date().toISOString() };
-    if (await persist(next)) {
+    if (await persist(next, { draftName: deck.title || "Presentation" })) {
       setDeck(next);
-      setNotice("Draft saved, including your element positions and original PowerPoint.");
+      setNotice(
+        "Draft saved in Saved drafts, including element positions and original PowerPoint.",
+      );
+      return true;
     }
+    return false;
   };
   const add = (layout = slide.layout) => {
     if (locked || deck.slides.length >= 40) return;
@@ -669,11 +675,7 @@ export function PresentationEditor() {
           </h2>
           <p>A little structure. Your own story.</p>
         </div>
-        <button
-          className="deck-template-button"
-          onClick={() => setGallery(true)}
-          disabled={locked || !!deck.imported}
-        >
+        <button className="deck-template-button" onClick={() => setGallery(true)} disabled={locked}>
           <LayoutTemplate size={17} />
           Explore templates
           <ArrowRight size={14} />
@@ -689,6 +691,37 @@ export function PresentationEditor() {
           e.target.value = "";
         }}
       />
+      {importProject && (
+        <div className="deck-draft-actions">
+          <SavedProjectDrafts
+            projectId={importProject.id}
+            kind="PRESENTATION"
+            disabled={locked || !!busy}
+            saveCurrent={save}
+            reset={async () => {
+              const fresh = {
+                ...starterDeck(deck.title),
+                slides: [{ ...newSlide("cover"), title: deck.title }],
+              };
+              if (!(await persist(fresh, { startNew: true }))) return false;
+              setDeck(fresh);
+              setSelected(0);
+              setSelectedObject(null);
+              return true;
+            }}
+            restore={async (id) => {
+              const { store } = await presentationStore();
+              await store.restore(id);
+              const value = store.document?.content;
+              if (!value || !validDeck(value)) return false;
+              setDeck(value);
+              setSelected(0);
+              setSelectedObject(null);
+              return true;
+            }}
+          />
+        </div>
+      )}
       <div className="deck-toolbar">
         <label>
           <span>DECK TITLE</span>
@@ -797,7 +830,7 @@ export function PresentationEditor() {
               ? deck.imported.name
               : templates.find((t) => t.id === (deck.template ?? "circuit"))?.name}
           </b>
-          <button disabled={locked || !!deck.imported} onClick={() => setGallery(true)}>
+          <button disabled={locked} onClick={() => setGallery(true)}>
             Change design
           </button>
         </span>
@@ -1325,7 +1358,7 @@ export function PresentationEditor() {
                   key={t.id}
                   aria-label={"Apply " + t.name}
                   disabled={!!busy}
-                  onClick={() => void useCompletedTemplate(t)}
+                  onClick={() => void applyCompletedProjectTemplate(t)}
                 >
                   {templatePreviews[t.id] ? (
                     <SlideCanvas
@@ -1362,7 +1395,7 @@ export function PresentationEditor() {
                   aria-label={"Apply " + t.name}
                   aria-pressed={(deck.template ?? "circuit") === t.id}
                   onClick={() => {
-                    updateDeck((d) => ({ ...d, template: t.id }));
+                    updateDeck((d) => applyBuiltInTemplate(d, t.id));
                     setGallery(false);
                     setNotice(`${t.name} applied. Your writing and colors are unchanged.`);
                   }}

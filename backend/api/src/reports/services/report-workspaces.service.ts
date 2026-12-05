@@ -75,6 +75,11 @@ export class ReportWorkspacesService {
   async read(actor: Actor, project: string, kind: string) {
     return this.reports.read(actor, project, await this.scope(actor, project, kind));
   }
+  async drafts(actor: Actor, project: string, kind: string) {
+    const validKind = await this.scope(actor, project, kind);
+    if (actor.role !== Role.STUDENT) throw new ForbiddenException("Team drafts are private.");
+    return this.reports.drafts(project, validKind);
+  }
   async windowState(actor: Actor, project: string, kind: string) {
     return this.reports.windowState(project, await this.scope(actor, project, kind));
   }
@@ -88,7 +93,7 @@ export class ReportWorkspacesService {
       input.content = { ...input.content };
       delete input.content.importedSourceId;
     }
-    if (!input.detachImportedSource && input.content.importedSourceId === undefined) {
+    if (!input.startNew && !input.detachImportedSource && input.content.importedSourceId === undefined) {
       const previous: any = await this.reports.read(actor, project, validKind);
       if (previous?.content?.importedSourceId)
         input.content = { ...input.content, importedSourceId: previous.content.importedSourceId };

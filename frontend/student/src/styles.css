@@ -1872,3 +1872,11 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, .dashboard-background::-webkit
 .deck-slide-list .deck-mini { display:block; width:100%; height:auto!important; min-height:0!important; max-height:none; margin:0; border-radius:6px; }
 .deck-filmstrip .deck-slide-list { scrollbar-width:none; }
 @media(max-width:850px){.deck-slide-list>button{width:140px;min-width:140px;max-width:140px}.deck-slide-list>button>div{flex:1;width:auto}}
+
+.saved-project-drafts { max-height: 80vh; overflow-y: auto; }
+.saved-project-draft-row { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1rem; border:1px solid #dce4d6; border-radius:16px; background:#f6f8f2; }
+.saved-project-draft-row p { font-size:.8rem; color:#687565; margin-top:.35rem; }
+.deck-draft-actions { display:flex; flex-wrap:wrap; gap:.65rem; margin-bottom:1rem; }
+
+.final-report-banner > p { flex: 1 1 280px; font-size: 11px; line-height: 1.5; }
+.final-report-banner > div { flex: 1 1 100%; flex-wrap: wrap; gap: 8px; }

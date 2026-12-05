@@ -60,6 +60,11 @@ describe("Final report and presentation workspace boundaries", () => {
     await service.save(student, "p", "FINAL", input);
     expect(repository.save).toHaveBeenCalledWith(student, "p", "FINAL", input);
   });
+  it.each(["FINAL", "PRESENTATION"])("a new %s idea does not inherit the previous uploaded source", async kind => {
+    repository.read.mockResolvedValue({content:{importedSourceId:"previous-source"}});
+    await service.save(student,"p",kind,{expectedRevision:2,content:{},startNew:true});
+    expect(repository.save.mock.calls[0][3].content).toEqual({});
+  });
   it("bounds oversized payloads before database work", async () => {
     await expect(
       service.save(student, "p", "FINAL", {

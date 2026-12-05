@@ -577,7 +577,27 @@ describe("Sprint 3A weekly drafts", () => {
       saved = updated.body;
       expect((await api("get").expect(200)).body.revision).toBe(saved.revision);
     });
+    it("keeps named ideas separate from history and restores their complete team content after starting new", async () => {
+      expect((await api("get", "/drafts").expect(200)).body).toEqual([]);
+      await api("get", "/drafts", "sup").expect(403);
+      await api("get", "/drafts", "c").expect(404);
+      await api("put", "", "a", { expectedRevision: saved.revision, content: data(), draftName: " " }).expect(400);
+      saved = (await api("put", "", "a", { expectedRevision: saved.revision, content: data(), draftName: "First prototype" }).expect(200)).body;
+      const ideas = (await api("get", "/drafts", "b").expect(200)).body;
+      expect(ideas).toHaveLength(1); expect(ideas[0].name).toBe("First prototype");
+      await api("put", "", "a", { expectedRevision: saved.revision - 1, content: data(), draftName: "Stale" }).expect(409);
+      const fresh = kind === "FINAL" ? {meta:{title:"CropBot"},sections:[]} : {title:"CropBot",slides:[]};
+      saved = (await api("put", "", "a", { expectedRevision: saved.revision, content: fresh, startNew:true }).expect(200)).body;
+      expect((await api("get", "", "b").expect(200)).body.content).toEqual(fresh);
+      expect((await api("get", "/drafts").expect(200)).body).toHaveLength(1);
+      await api("post", "/restore", "b", { expectedRevision:saved.revision, versionId:ideas[0].id }).expect(201);
+      saved = (await api("get").expect(200)).body;
+      expect(saved.content).toEqual(data());
+      expect((await api("get", "/drafts").expect(200)).body).toHaveLength(1);
+      saved = (await api("put", "", "a", { expectedRevision: saved.revision, content: data() }).expect(200)).body;
+    });
     it("pages through immutable draft history and restores into a new revision only", async () => {
+      const priorCount = (await api("get", "/versions").expect(200)).body.items.length;
       const listed = (await api("get", "/versions?limit=1").expect(200)).body;
       expect(listed.items).toHaveLength(1);
       expect(listed.nextBefore).toBeGreaterThan(0);
@@ -605,7 +625,7 @@ describe("Sprint 3A weekly drafts", () => {
       }).expect(409);
       saved = (await api("get").expect(200)).body;
       expect(saved.content).toMatchObject(data());
-      expect((await api("get", "/versions").expect(200)).body.items).toHaveLength(3);
+      expect((await api("get", "/versions").expect(200)).body.items).toHaveLength(priorCount + 1);
     });
     it("retains appearance and private image references across saves and restores", async () => {
       const image = randomUUID();

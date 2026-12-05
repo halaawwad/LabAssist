@@ -31,6 +31,7 @@ export type ImportedPresentation = {
   warnings: string[];
 };
 export type Deck = {
+  importedSourceId?: string;
   title: string;
   theme: string;
   template?: string | undefined;

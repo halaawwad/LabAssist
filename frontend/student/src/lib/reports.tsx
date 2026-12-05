@@ -266,7 +266,10 @@ function useReportsState() {
   const saveFinal = async () => {
     if (client) {
       if (!finalEditable) return false;
-      return remote.save({ ...remote.document?.content, meta, sections });
+      return remote.save(
+        { ...remote.document?.content, meta, sections },
+        { draftName: (meta.title || "Final report").slice(0, 120) },
+      );
     }
     persistFinal({ meta, sections, savedAt: new Date().toISOString() });
     return true;
@@ -275,6 +278,13 @@ function useReportsState() {
     weekly,
     setWeekly,
     saveFinal,
+    resetFinal: async () => {
+      const fresh = { meta, sections: sectionTemplate.map((s) => ({ ...s, blocks: [] })) };
+      if (client) return remote.save(fresh, { startNew: true });
+      persistFinal({ ...fresh, savedAt: new Date().toISOString() });
+      setSections(fresh.sections);
+      return true;
+    },
     meta:
       client && finalOwner !== finalOwnerKey
         ? { title: "", specialization: "", department: "", supervisor: "", date: "", students: [] }

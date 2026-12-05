@@ -34,6 +34,15 @@ export class ReportWorkspacesRepository {
         AND (${actor.role}='STUDENT' OR EXISTS(SELECT 1 FROM labassist_student.report_submissions s WHERE s.document_id=d.id AND s.state<>'WITHDRAWN'))`;
     return row?.document ?? null;
   }
+  async drafts(project: string, kind: ReportWorkspaceKind) {
+    return this.db.$queryRaw<{id:string; name:string; savedAt:Date}[]>`
+      SELECT b.version_id AS id,b.name,b.created_at AS "savedAt"
+      FROM labassist_student.report_saved_drafts b
+      JOIN labassist_student.report_versions v ON v.id=b.version_id
+      JOIN labassist_student.report_documents d ON d.id=v.document_id
+      WHERE d.project_id=${project}::uuid AND d.kind=${kind} AND d.deleted_at IS NULL
+      ORDER BY b.created_at DESC,b.id DESC`;
+  }
   async windowState(project: string, kind: ReportWorkspaceKind) {
     const [row] = await this.db.$queryRaw<
       { revision: number; isOpen: boolean; closesAt: Date | null }[]
@@ -117,6 +126,11 @@ export class ReportWorkspacesRepository {
       const [saved] = await tx.$queryRaw<
         { id: string; revision: number; state: string; savedAt: Date; content: unknown }[]
       >`SELECT id,revision,state,updated_at AS "savedAt",draft_content AS content FROM labassist_student.report_documents WHERE id=${doc.id}::uuid`;
+      if (input.draftName) {
+        await tx.$executeRaw`INSERT INTO labassist_student.report_saved_drafts(version_id,name,created_by)
+          SELECT v.id,${input.draftName.trim()},${actor.id}::uuid FROM labassist_student.report_versions v
+          WHERE v.document_id=${doc.id}::uuid AND v.document_revision=${saved.revision}::int`;
+      }
       return saved;
     });
   }

@@ -117,3 +117,13 @@ New uploaded PowerPoints load into the original slide canvas without depending o
 - Shared presentation templates now retain source slide/master/layout/theme OOXML instead of reconstructing a subset of geometry. Text and photos are removed; notes, personal metadata, hyperlinks, charts and embedded files are excluded. Grouping, transforms, styles, fonts and solid/vector design elements stay in their original parts. Some advanced PowerPoint features still have simplified browser previews; downloaded PowerPoint retains the cleaned original design parts.
 - All template layouts are available; the web picker adds any original layout, and New slide in this style clones the current layout with blank writing/photo content. Mobile adds a matching blank slide through the same shared helper. Existing writing is retained when applying the template.
 - Student Bun and supervisor npm lockfiles include shared PDF dependencies so a fresh collaborator/CI checkout can build independently.
+
+
+### Saved ideas and template switching (5 December 2026)
+
+- Final report and presentation editors now expose **Saved drafts** independently of edit history. Explicit Save Draft stores an immutable named snapshot tied to the team project; ordinary version history is unchanged.
+- **Save & start new** first saves the current idea, then creates an empty working document. Project cover details remain. Opening a saved idea first preserves the current work and uses the existing revision-checked restore path. Failed/conflicting saves never clear the screen.
+- Forward migration `20261205010000_named_report_drafts` adds bookmark records referencing immutable report versions; original imported files and attached assets remain in existing version storage. The migration was applied to the persistent Docker development database and the isolated test database.
+- Explore templates remains available for editable imported decks. Changing to a built-in design preserves current text, photos and notes; completed-project designs retain the original template layout source.
+- API integration exercises both report kinds, team sharing, private access, invalid names, stale revisions, reset and full restoration. Browser regression: `DRAFT_TEST_EMAIL=... DRAFT_TEST_PASSWORD=... node tools/saved-drafts.browser.cjs` (writes intercepted).
+- Fixed student formatting/type lint, mobile external-state synchronization lint, authenticated report quota coverage, purchase AI 45-second timeout regression, and Prisma schema introspection drift. No coverage threshold was reduced.

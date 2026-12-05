@@ -1,3 +1,4 @@
+import { SavedProjectDrafts } from "./SavedProjectDrafts";
 import { ReportImportPanel } from "../../../../shared/reports/ReportImportPanel";
 import { SourceReportPanel } from "../../../../shared/reports/SourceReportPanel";
 import { webClient } from "../../../../shared/auth/web-session";
@@ -66,6 +67,7 @@ export function FinalReportEditor() {
     sections,
     setSections,
     saveFinal,
+    resetFinal,
     finalSavedAt,
     finalEditable,
     finalLoading,
@@ -288,6 +290,16 @@ export function FinalReportEditor() {
             <Button variant="secondary" size="sm" onClick={() => setAiReviewOpen(true)}>
               AI report review
             </Button>
+          )}
+          {finalProjectId && (
+            <SavedProjectDrafts
+              projectId={finalProjectId}
+              kind="FINAL"
+              disabled={!finalEditable || finalSaving}
+              saveCurrent={saveFinal}
+              reset={resetFinal}
+              restore={restoreFinal}
+            />
           )}
           {finalLive && (
             <ReportHistoryDialog

@@ -131,3 +131,16 @@ export function blankTemplateSlide<
       })),
   };
 }
+
+/** Switch an imported deck to a built-in design without discarding any user text or photos. */
+export function applyBuiltInTemplate<T extends { slides: any[]; imported?: any }>(current: T, template: string): T {
+  if (!current.imported) return { ...current, template };
+  const sx = 960 / (current.imported.width || 960), sy = 540 / (current.imported.height || 540);
+  return { ...current, imported: undefined, template, slides: current.slides.map(slide => {
+    const text = (slide.objects ?? []).filter((o:any) => o.kind === "text" && o.text?.trim()).map((o:any)=>o.text);
+    const title = slide.title || text[0] || "";
+    return { ...slide, title, body: [...new Set([slide.body, ...text.filter((t:string)=>t !== title)].filter(Boolean))].join("\n"),
+      sourcePart: undefined, sourceShapeIds: undefined, positions: undefined, background: undefined,
+      objects: (slide.objects ?? []).filter((o:any)=>o.kind === "image").map((o:any)=>({ ...o, source: undefined, x:o.x*sx, y:o.y*sy, w:o.w*sx, h:o.h*sy })) };
+  }) };
+}

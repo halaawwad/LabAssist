@@ -65,6 +65,8 @@ export function LiveProjectReports({
     opened: Map<string, any>;
   }>();
   const [error, setError] = useState("");
+  const [clock, setClock] = useState(Date.now);
+  useEffect(() => { const timer = setInterval(() => setClock(Date.now()), 30000); return () => clearInterval(timer); }, []);
   const [, redraw] = useState(0);
   const epoch = useRef(0),
     busy = useRef(false),
@@ -72,6 +74,8 @@ export function LiveProjectReports({
   useEffect(() => {
     const generation = ++epoch.current;
     busy.current = false;
+    // Reset the external request lifecycle on signed-in account or report-kind changes.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setError("");
     if (!account) return;
     void (async () => {
@@ -127,7 +131,7 @@ export function LiveProjectReports({
     const open =
       !p.readOnly &&
       store.window.isOpen &&
-      (!store.window.closesAt || Date.parse(store.window.closesAt) >= Date.now());
+      (!store.window.closesAt || Date.parse(store.window.closesAt) >= clock);
     return {
       id: p.id,
       readOnly:p.readOnly,
@@ -234,7 +238,7 @@ export function LiveProjectReports({
     try {
       const path = `/projects/${projectId}/report-workspaces/${kind.toUpperCase()}`;
       if (action.type === "report.save")
-        await store.save(kind === "final" ? action.document : action.deck);
+        await store.save(kind === "final" ? action.document : action.deck, { ...(action.startNew ? { startNew: true } : !action.autosave ? { draftName: (current.projects.find(p => p.id === projectId)?.name || kind).slice(0,120) } : {}) });
       else if (action.type === "report.submit") await store.submit();
       else if (action.type === "report.view") {
         const submission =
@@ -306,6 +310,8 @@ export function LiveProjectReports({
   const state = { ...local.state, projects, users, reports, tasks: [] };
   return (
     <Context.Provider value={{ actorId: account?.id ?? "", state, act, history, restore }}>
+      {/* act reads request locks only when the child invokes an event, never during this render. */}
+      {/* eslint-disable-next-line react-hooks/refs */}
       {render({ state, actorId: account?.id ?? "", error, act })}
     </Context.Provider>
   );

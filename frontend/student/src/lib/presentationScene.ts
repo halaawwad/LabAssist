@@ -151,10 +151,13 @@ function database(): Promise<IDBDatabase> {
     r.onerror = () => reject(r.error);
   });
 }
-export async function storePresentation(deck: Deck) {
+export async function storePresentation(
+  deck: Deck,
+  options?: { draftName?: string; startNew?: boolean },
+) {
   if (linkedPresentation()) {
     const { store } = await presentationStore();
-    await store.save(deck);
+    await store.save(deck, options);
     return;
   }
   const db = await database();
@@ -174,10 +177,10 @@ export async function loadPresentation(): Promise<Deck | undefined> {
   if (linkedPresentation()) {
     const { store, project } = await presentationStore();
     await store.load();
-    const savedContent = store.document?.content as any;
+    const savedContent = store.document?.content;
     const savedImported =
       !!savedContent?.imported?.package &&
-      savedContent.slides?.some((slide: any) => slide.objects?.length);
+      savedContent.slides?.some((slide) => slide.objects?.length);
     if (
       !savedImported &&
       (savedContent?.importedSourceId ||

@@ -86,7 +86,7 @@ export class ReportWorkspaceClient<T> {
     this.opened = opened ? { ...opened, content: await this.assets.decode(opened.content) } : null;
     this.loaded = true;
   }
-  async save(content: T, options?: { detachImportedSource?: boolean }) {
+  async save(content: T, options?: { detachImportedSource?: boolean; draftName?: string; startNew?: boolean }) {
     this.account();
     if (!this.loaded || this.busy) throw Error("Load the report before saving.");
     this.busy = true;
@@ -95,6 +95,8 @@ export class ReportWorkspaceClient<T> {
       const saved = await this.client.authorizedRequest<ReportWorkspace<T>>(this.path(), "PUT", {
         expectedRevision: this.document?.revision ?? -1,
         content: encoded.content,
+        ...(options?.draftName ? { draftName: options.draftName } : {}),
+        ...(options?.startNew ? { startNew: true } : {}),
         ...(options?.detachImportedSource ? { detachImportedSource: true } : {}),
         ...(encoded.assetIds.length ? { assetIds: encoded.assetIds } : {}),
       });
@@ -227,12 +229,12 @@ export function useReportWorkspace<T>(
     return () => window.removeEventListener("labassist-report-imported", imported);
   }, [reload, projectId, kind]);
   const current = state?.store === store ? state : undefined;
-  async function save(content: T) {
+  async function save(content: T, options?: { draftName?: string; startNew?: boolean }) {
     if (!store || !current?.loaded) return false;
     const version = epoch.current;
     setSaving(true);
     try {
-      await store.save(content);
+      await store.save(content, options);
       if (epoch.current === version)
         setState({
           store,

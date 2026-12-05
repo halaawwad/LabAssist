@@ -461,6 +461,7 @@ export type Action =
       deck?: Deck;
       attachments?: ReportAttachment[];
       autosave?: boolean;
+      startNew?: boolean;
       draftOnly?: boolean;
     }
   | { type: "report.publish"; id: string; fields: Record<string, string>; attachments?: ReportAttachment[] }

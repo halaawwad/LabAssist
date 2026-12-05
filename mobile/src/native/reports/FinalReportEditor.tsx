@@ -1,3 +1,4 @@
+import { SavedProjectDrafts } from "./SavedProjectDrafts";
 import {ReportImportNative} from './ReportImportNative';
 import { authClient } from "@/features/auth/client";
 import { SourceReportPanelNative } from "./SourceReportPanelNative";
@@ -149,6 +150,8 @@ export function FinalReportEditor({
     [positions, setPositions] = useState<Record<string, number>>({}),
     [generatedSignature, setGeneratedSignature] = useState("");
   useEffect(() => {
+    // Synchronize an externally restored project snapshot into the editable buffer; preserve unsaved typing.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (report.document && !dirty) setDocument(report.document);
   }, [report.document, dirty]);
   const [feedback, setFeedback] = useState(""),
@@ -930,6 +933,11 @@ export function FinalReportEditor({
       {editable && (
         <View style={kit.wrap}>
           <Button title={t("Save Draft", "حفظ المسودة")} onPress={save} />
+          <SavedProjectDrafts reportId={report.id} kind="FINAL" editable={editable} save={save} reset={async () => {
+            const fresh = { meta: document.meta, sections: sectionTemplate.map(s => ({ ...s, blocks: [] })) };
+            const ok = await act({ type: "report.save", id: report.id, fields: {}, document: fresh, startNew: true });
+            if (ok) { setDocument(fresh); setDirty(false); } return ok;
+          }} />
           <Button
             title={t("Review before submitting", "مراجعة قبل التسليم")}
             variant="soft"
