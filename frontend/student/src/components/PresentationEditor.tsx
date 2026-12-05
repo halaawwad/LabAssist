@@ -201,6 +201,7 @@ export function PresentationEditor() {
     }
   }
   const [templatePreviews, setTemplatePreviews] = useState<Record<string, Deck>>({});
+  const [confirmStopSharing, setConfirmStopSharing] = useState(false);
   const [sharing, setSharing] = useState(false),
     [sharingReady, setSharingReady] = useState(false);
   useEffect(() => {
@@ -648,13 +649,39 @@ export function PresentationEditor() {
             size="sm"
             aria-pressed={sharing}
             disabled={!sharingReady}
-            onClick={() => void shareDesign(!sharing)}
+            onClick={() => void shareDesign(true)}
           >
-            {sharing ? "Sharing allowed · Stop sharing" : "Allow others to use my template"}
+            {sharing ? "Sharing allowed · Shared in templates" : "Allow others to use my template"}
           </Button>
+          {sharing && (
+            <Button variant="ghost" size="sm" onClick={() => setConfirmStopSharing(true)}>
+              Stop sharing
+            </Button>
+          )}
           <span> مشاركة تصميم العرض المرفوع في المكتبة · بدون نصوص المشروع وصوره </span>
         </div>
       )}
+      <Dialog open={confirmStopSharing} onOpenChange={setConfirmStopSharing}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Stop sharing this design?</DialogTitle>
+            <DialogDescription>
+              The design will disappear from the template library. Your presentation stays saved.
+            </DialogDescription>
+          </DialogHeader>
+          <Button variant="secondary" onClick={() => setConfirmStopSharing(false)}>
+            Keep sharing
+          </Button>
+          <Button
+            onClick={async () => {
+              await shareDesign(false);
+              setConfirmStopSharing(false);
+            }}
+          >
+            Stop sharing
+          </Button>
+        </DialogContent>
+      </Dialog>
       <header className="deck-studio-heading">
         <div>
           <span>

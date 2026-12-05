@@ -270,16 +270,16 @@ export function PresentationEditor({
       active = false;
     };
   }, [report.projectId, supervisor]);
-  async function shareDesign() {
+  async function shareDesign(allowed = true) {
     if (!sharingReady) return;
     setSharingReady(false);
     try {
       await authClient.authorizedRequest(
         "/report-templates/presentations/permission/" + report.projectId,
         "PATCH",
-        { allowed: !sharing },
+        { allowed },
       );
-      setSharing(!sharing);
+      setSharing(allowed);
       refreshSharedTemplates(n => n + 1);
     } catch {
       setNotice("Could not save sharing permission. / تعذر حفظ الموافقة.");
@@ -490,13 +490,14 @@ export function PresentationEditor({
         <Button
           title={
             sharing
-              ? "Design sharing allowed · إيقاف مشاركة القالب"
+              ? "Sharing allowed · التصميم مشترك"
               : "Allow reuse of my design · السماح بمشاركة قالبي"
           }
           disabled={!sharingReady}
           onPress={() => void shareDesign()}
         />
       )}
+      {sharing && <Button title="Stop sharing design" variant="ghost" onPress={() => void shareDesign(false)} />}
       <View style={kit.wrap}>
         <Button
           title={t("Back to reports", "العودة إلى التقارير")}
