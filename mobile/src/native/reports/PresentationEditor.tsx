@@ -292,7 +292,7 @@ export function PresentationEditor({
   const slide = deck.slides[Math.min(index, deck.slides.length - 1)];
   const scene = slideScene(deck, slide, index),
     node = scene.objects.find((o) => o.id === object);
-  const editable = !supervisor && report.status === "draft" && project.presentationOpen;
+  const editable = !supervisor && project.presentationOpen;
   useEffect(() => {
     if (!busy) return;
     const timer = setTimeout(() => {

@@ -140,9 +140,9 @@ async function login(identifier, role = "STUDENT") {
     await p
       .getByText("Final report submitted to the project.", { exact: true })
       .waitFor({ timeout: 30000 });
-    if (!(await p.getByRole("button", { name: "Save Draft", exact: true }).isDisabled()))
-      throw Error("Submitted draft remains writable");
-    console.log("PASS web submit and write lock");
+    if (!(await p.getByRole("button", { name: "Save Draft", exact: true }).isEnabled()))
+      throw Error("Open window should allow a new editable draft");
+    console.log("PASS web submission preserves an immutable snapshot while the window permits a new draft");
     const ss = await login(process.env.REPORT_SUPERVISOR_ID, "SUPERVISOR");
     const sc = await b.newContext({ viewport: { width: 1440, height: 1000 } });
     await sc.addInitScript((t) => {
@@ -243,8 +243,8 @@ async function login(identifier, role = "STUDENT") {
       .getByText("Presentation submitted to the project.", { exact: true })
       .waitFor({ timeout: 30000 });
     console.log("PASS presentation submission");
-    if (!(await deckPage.getByRole("button", { name: "Save draft", exact: true }).isDisabled()))
-      throw Error("Presentation not locked");
+    if (!(await deckPage.getByRole("button", { name: "Save draft", exact: true }).isEnabled()))
+      throw Error("Open presentation window should permit another draft");
     await p.screenshot({ path: ".local/reports-roundtrip-web.png", fullPage: true });
     await m.screenshot({ path: ".local/reports-roundtrip-mobile.png", fullPage: true });
     if (errors.length) throw Error(JSON.stringify(errors));

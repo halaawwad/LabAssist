@@ -66,10 +66,6 @@ export function ReportImportPanel({
             setBlocked(
               "Uploads are closed. Ask your supervisor to open submissions for this project.",
             );
-          if (d?.state === "SUBMITTED")
-            setBlocked(
-              "Already submitted. Your supervisor must reopen this report before replacing the file.",
-            );
           setRevision(d?.revision ?? -1);
           setSections(s.sections ?? []);
           setName(s.name ?? "");

@@ -674,7 +674,7 @@ describe("Sprint 3A weekly drafts", () => {
       >`SELECT count(*)::int n FROM labassist_student.report_version_files WHERE version_id=${restored.id}::uuid AND file_id=${image}::uuid`;
       expect(restoredAsset.n).toBe(1);
     });
-    it("submits once, preserves retry identity and locks student edits", async () => {
+    it("submits once, preserves retry identity and locks edits when the window closes", async () => {
       const input = { expectedRevision: saved.revision, requestKey: randomUUID(), note: "Ready" };
       submitted = (await api("post", "/submissions", "a", input).expect(201)).body;
       expect((await api("post", "/submissions", "a", input).expect(201)).body.id).toBe(
@@ -682,9 +682,12 @@ describe("Sprint 3A weekly drafts", () => {
       );
       await api("post", "/submissions", "a", { ...input, note: "changed" }).expect(409);
       const current = (await api("get").expect(200)).body;
+      const window=(await api("get","/window","sup").expect(200)).body;
+      const closed=(await api("put","/window","sup",{expectedRevision:window.revision,isOpen:false}).expect(200)).body;
       await api("put", "", "b", { expectedRevision: current.revision, content: data() }).expect(
         409,
       );
+      await api("put","/window","sup",{expectedRevision:closed.revision,isOpen:true}).expect(200);
       await api("get", "/submissions/" + submitted.id, "c").expect(404);
       const wrong = kind === "FINAL" ? "PRESENTATION" : "FINAL";
       await request(app.getHttpServer())
@@ -793,6 +796,21 @@ describe("Sprint 3A weekly drafts", () => {
       expect(
         (await api("get", "/submissions/" + submitted.id, "b").expect(200)).body.content,
       ).toEqual(data());
+    });
+    it("open submissions allow another private draft without changing the supervisor snapshot",async()=>{
+      const initial=(await api("post","/submissions","a",{expectedRevision:saved.revision,requestKey:randomUUID(),note:"Before edits"}).expect(201)).body;
+      const current=(await api("get").expect(200)).body;
+      const changed=kind==="FINAL"?{...data(),meta:{title:"New private draft"}}:{...data(),title:"New private draft"};
+      saved=(await api("put","","a",{expectedRevision:current.revision,content:changed}).expect(200)).body;
+      expect(saved.state).toBe("DRAFT");
+      expect((await api("get","/submissions/"+initial.id,"sup").expect(200)).body.content).toEqual(data());
+      await api("put","","b",{expectedRevision:current.revision,content:data()}).expect(409);
+      const replacement=(await api("post","/submissions","b",{expectedRevision:saved.revision,requestKey:randomUUID(),note:"Updated"}).expect(201)).body;
+      expect(replacement.id).not.toBe(initial.id);
+      expect((await api("get","/submissions/"+replacement.id,"sup").expect(200)).body.content).toEqual(changed);
+      expect((await api("get","/submissions/"+initial.id,"sup").expect(200)).body.content).toEqual(data());
+      saved=(await api("get").expect(200)).body;
+      saved=(await api("put","","a",{expectedRevision:saved.revision,content:data()}).expect(200)).body;
     });
     it("keeps archived data readable and rejects window, review and save changes", async () => {
       await db.$executeRaw`UPDATE labassist_student.projects SET status='COMPLETED' WHERE id=${pid}::uuid`;

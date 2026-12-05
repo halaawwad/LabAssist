@@ -202,7 +202,6 @@ function useReportsState() {
       !linkedProject.readOnly &&
       remote.loaded &&
       finalOwner === finalOwnerKey &&
-      remote.document?.state !== "SUBMITTED" &&
       !!remote.window?.isOpen &&
       (!remote.window.closesAt || Date.parse(remote.window.closesAt) >= Date.now()));
   const finalEditable = finalCanSubmit && !remote.submissionPending;

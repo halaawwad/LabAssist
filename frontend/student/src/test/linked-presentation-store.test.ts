@@ -28,3 +28,22 @@ it("shares one presentation workspace across simultaneous editor and upload-pane
   };
   expect(presentationWritable()).toBe(true);
 });
+
+it("a submitted presentation remains editable only while its current project window is open", async () => {
+  const { store } = await presentationStore();
+  store.document = {
+    id: "d",
+    kind: "PRESENTATION",
+    revision: 2,
+    state: "SUBMITTED",
+    savedAt: "",
+    content: null,
+    submissions: [],
+  };
+  store.window = { revision: 1, isOpen: true, closesAt: null };
+  expect(presentationWritable()).toBe(true);
+  store.window = { revision: 2, isOpen: false, closesAt: null };
+  expect(presentationWritable()).toBe(false);
+  store.window = { revision: 3, isOpen: true, closesAt: "2000-01-01" };
+  expect(presentationWritable()).toBe(false);
+});

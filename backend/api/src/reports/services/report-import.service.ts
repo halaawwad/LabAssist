@@ -133,10 +133,6 @@ export class ReportImportService {
       throw new ConflictException(
         "Your supervisor must open editing and submissions before you upload.",
       );
-    if (doc?.state === "SUBMITTED")
-      throw new ConflictException(
-        "This report is submitted. Ask your supervisor to reopen it before uploading another file.",
-      );
     const name = file.originalname
       .replaceAll("\\", "/")
       .split("/")

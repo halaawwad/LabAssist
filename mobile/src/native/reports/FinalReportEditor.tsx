@@ -169,7 +169,7 @@ export function FinalReportEditor({
     }, 90000);
     return () => clearTimeout(timeout);
   }, [busy, request, t]);
-  const editable = !supervisor && report.status === "draft" && project.finalOpen;
+  const editable = !supervisor && project.finalOpen;
   const { meta, sections } = document;
   const section = sections.find((s) => s.id === selected);
   const all = sections.flatMap((s) => s.blocks),

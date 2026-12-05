@@ -96,7 +96,6 @@ export function SourceReportPanel({
           if (active && n === seq.current) {
             setEditorReady(!!doc.content?.sections?.some((s: any) => s.blocks?.length));
             setCanEdit(
-              doc.state !== "SUBMITTED" &&
                 window.isOpen &&
                 (!window.closesAt || Date.parse(window.closesAt) > Date.now()),
             );

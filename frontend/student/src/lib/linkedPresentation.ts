@@ -33,7 +33,6 @@ export function presentationWritable() {
     value.account === webClient(import.meta.env).account?.id &&
     !value.project.readOnly &&
     value.store.loaded &&
-    value.store.document?.state !== "SUBMITTED" &&
     value.store.window.isOpen &&
     (!value.store.window.closesAt || Date.parse(value.store.window.closesAt) >= Date.now())
   );

@@ -319,7 +319,7 @@ export function PresentationEditor() {
     titleInput = useRef<HTMLInputElement>(null),
     notesInput = useRef<HTMLTextAreaElement>(null);
   const slide = deck.slides[selected] ?? deck.slides[0]!,
-    locked = deck.status === "Submitted" || !presentationWritable(),
+    locked = linkedPresentation() ? !presentationWritable() : deck.status === "Submitted",
     words = slide.body.trim().split(/\s+/).filter(Boolean).length;
   const updateDeck = (fn: (d: Deck) => Deck) => {
     undo.current = [...undo.current.slice(-29), deck];
@@ -425,7 +425,7 @@ export function PresentationEditor() {
     }
   };
   const save = async () => {
-    const next = { ...deck, savedAt: new Date().toISOString() };
+    const next = { ...deck, status: "Draft" as const, savedAt: new Date().toISOString() };
     if (await persist(next, { draftName: deck.title || "Presentation" })) {
       setDeck(next);
       setNotice(
@@ -819,9 +819,7 @@ export function PresentationEditor() {
               onClick={() => {
                 if (linkedPresentation()) {
                   setNotice(
-                    deck.status === "Submitted"
-                      ? "Your supervisor must reopen this presentation before you can edit it."
-                      : "Your supervisor must open the editing window before you can edit this draft.",
+                    "Your supervisor must open the editing window before you can edit this draft.",
                   );
                   return;
                 }
