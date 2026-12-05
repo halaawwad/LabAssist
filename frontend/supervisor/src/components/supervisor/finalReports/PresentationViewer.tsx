@@ -43,7 +43,7 @@ export function PresentationViewer({
     owner = client.account?.id;
   useEffect(() => {
     let active = true;
-    if (!inputProject.originalPresentationAvailable || !owner) return;
+    if (!inputProject.originalPresentationAvailable || !owner || inputProject.deck?.slides.some(slide => slide.objects?.length)) return;
     client
       .authorizedRequest<{ base64: string; name: string }>(
         "/projects/" +
@@ -62,9 +62,9 @@ export function PresentationViewer({
     return () => {
       active = false;
     };
-  }, [inputProject.id, inputProject.originalPresentationAvailable, owner, client]);
+  }, [inputProject.id, inputProject.originalPresentationAvailable, inputProject.deck, owner, client]);
   const project =
-    original?.id === inputProject.id && original.owner === owner
+    !inputProject.deck?.slides.some(slide => slide.objects?.length) && original?.id === inputProject.id && original.owner === owner
       ? {
           ...inputProject,
           deck: original.deck,
