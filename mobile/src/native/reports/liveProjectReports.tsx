@@ -1,4 +1,5 @@
-import {onReportImported} from '../../../../shared/reports/import-events';
+import { currentProjectTerm, projectReadOnly } from "../../../../shared/project-work/semesters";
+import { onReportImported } from "../../../../shared/reports/import-events";
 import { projectMark } from "../../../../shared/reports/project-mark";
 import {
   normalizeFinalDocument,
@@ -55,8 +56,8 @@ export function LiveProjectReports({
 }) {
   const local = useWorkspace(),
     { account } = useNativeSession();
-  const [importRevision,setImportRevision]=useState(0);
-  useEffect(()=>onReportImported(()=>setImportRevision(n=>n+1)),[]);
+  const [importRevision, setImportRevision] = useState(0);
+  useEffect(() => onReportImported(() => setImportRevision((n) => n + 1)), []);
   const [records, setRecords] = useState<{
     accountId: string;
     kind: string;
@@ -66,7 +67,10 @@ export function LiveProjectReports({
   }>();
   const [error, setError] = useState("");
   const [clock, setClock] = useState(Date.now);
-  useEffect(() => { const timer = setInterval(() => setClock(Date.now()), 30000); return () => clearInterval(timer); }, []);
+  useEffect(() => {
+    const timer = setInterval(() => setClock(Date.now()), 30000);
+    return () => clearInterval(timer);
+  }, []);
   const [, redraw] = useState(0);
   const epoch = useRef(0),
     busy = useRef(false),
@@ -115,7 +119,7 @@ export function LiveProjectReports({
             }),
           );
         if (epoch.current === generation)
-          setRecords({ accountId: account.id, kind, projects, stores, opened: new Map() });
+          setRecords({ accountId: account.id, kind, projects, stores, opened });
       } catch (cause) {
         if (epoch.current === generation) setError(reportFailure(cause));
       }
@@ -123,7 +127,7 @@ export function LiveProjectReports({
     return () => {
       epoch.current++;
     };
-  }, [account?.id, account?.role, kind,importRevision]);
+  }, [account?.id, account?.role, kind, importRevision]);
   const current =
     records && records.accountId === account?.id && records.kind === kind ? records : undefined;
   const projects: Project[] = (current?.projects ?? []).map((p) => {
@@ -134,11 +138,14 @@ export function LiveProjectReports({
       (!store.window.closesAt || Date.parse(store.window.closesAt) >= clock);
     return {
       id: p.id,
-      readOnly:p.readOnly,
+      readOnly: projectReadOnly(p),
       title: p.name,
-              ...(!p.readOnly?{projectMark:projectMark(p.name,p.abstract)}:{}),
+      ...(!p.readOnly ? { projectMark: projectMark(p.name, p.abstract) } : {}),
       description: p.abstract,
       termId: p.term.id,
+      termName: p.term.name,
+      currentTerm: currentProjectTerm(p),
+
       studentIds: p.students.map((m) => m.id),
       supervisorIds: p.supervisors.map((m) => m.id),
       table: "",
@@ -238,7 +245,18 @@ export function LiveProjectReports({
     try {
       const path = `/projects/${projectId}/report-workspaces/${kind.toUpperCase()}`;
       if (action.type === "report.save")
-        await store.save(kind === "final" ? action.document : action.deck, { ...(action.startNew ? { startNew: true } : !action.autosave ? { draftName: (current.projects.find(p => p.id === projectId)?.name || kind).slice(0,120) } : {}) });
+        await store.save(kind === "final" ? action.document : action.deck, {
+          ...(action.startNew
+            ? { startNew: true }
+            : !action.autosave
+              ? {
+                  draftName: (current.projects.find((p) => p.id === projectId)?.name || kind).slice(
+                    0,
+                    120,
+                  ),
+                }
+              : {}),
+        });
       else if (action.type === "report.submit") await store.submit();
       else if (action.type === "report.view") {
         const submission =

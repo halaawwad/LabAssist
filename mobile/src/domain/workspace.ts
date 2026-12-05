@@ -17,6 +17,9 @@ export type User = {
   bio: string;
 };
 export type Project = {
+  termName?: string;
+  currentTerm?: boolean;
+  readOnly?: boolean;
   termId?: string;
   tableHistory?: { table: string; releasedAt: string }[];
   canonicalId?: string;

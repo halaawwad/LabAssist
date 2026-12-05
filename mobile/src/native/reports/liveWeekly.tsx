@@ -1,3 +1,4 @@
+import { currentProjectTerm, projectReadOnly } from "../../../../shared/project-work/semesters";
 import { useState, type ReactNode } from "react";
 import { View } from "react-native";
 import { AppText, Button } from "@/components";
@@ -72,6 +73,9 @@ function projectOf(p: ProjectWorkspace): Project {
     title: p.name,
     description: p.abstract,
     termId: p.term.id,
+    termName: p.term.name,
+    currentTerm: currentProjectTerm(p),
+    readOnly: projectReadOnly(p),
     studentIds: p.students.map((m) => m.id),
     supervisorIds: p.supervisors.map((m) => m.id),
     table: "",
