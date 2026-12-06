@@ -144,6 +144,14 @@ export function ReportsPanel({
   const activeGroup = assignedGroups.find((p) => p.id === chosenProject) ?? assignedGroups[0];
   const groupPicker = supervisor && kind !== "weekly" && assignedGroups.length > 0 && (
     <Panel>
+      {liveData?.refreshReports && (
+        <Button
+          title={t("Refresh reports", "تحديث التقارير")}
+          variant="ghost"
+          size="sm"
+          onPress={liveData.refreshReports}
+        />
+      )}
       <SelectField
         label={t("Project group", "المجموعة / المشروع")}
         value={activeGroup?.id ?? ""}
@@ -275,10 +283,18 @@ export function ReportsPanel({
       </AppText>
     </View>
   );
+  if (liveData?.loading)
+    return (
+      <Panel>
+        <AppText>{t("Loading reports…", "جارٍ تحميل التقارير…")}</AppText>
+      </Panel>
+    );
   if (kind !== "weekly" && !demoMode && !liveData) {
     return (
       <LiveProjectReports
         kind={kind}
+        selectedProject={chosenProject}
+        selectedSemester={semester}
         render={(data) => (
           <ReportsPanel
             key={kind}

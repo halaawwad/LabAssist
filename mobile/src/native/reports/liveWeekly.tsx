@@ -28,6 +28,8 @@ export type LiveReportsData = {
   actorId: string;
   error: string;
   act: (action: Action) => Promise<boolean>;
+  loading?: boolean;
+  refreshReports?: () => void;
   setReportWindow?: (projectId: string, isOpen: boolean) => Promise<boolean>;
 };
 const blank = (): WeeklyContent => ({

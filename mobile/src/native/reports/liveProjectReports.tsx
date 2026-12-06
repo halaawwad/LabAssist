@@ -1,4 +1,9 @@
-import { currentProjectTerm, projectReadOnly } from "../../../../shared/project-work/semesters";
+import { ReportAssets } from "../../../../shared/reports/report-assets";
+import {
+  currentProjectTerm,
+  projectReadOnly,
+  semesterProjects,
+} from "../../../../shared/project-work/semesters";
 import { onReportImported } from "../../../../shared/reports/import-events";
 import { projectMark } from "../../../../shared/reports/project-mark";
 import {
@@ -40,7 +45,10 @@ export function useReportEditorWorkspace(reportId: string) {
   useEffect(() => {
     if (!context || opened.current === reportId) return;
     const actor = context.state.users.find((u) => u.id === context.actorId);
-    if (actor?.role === "supervisor") {
+    if (
+      actor?.role === "supervisor" &&
+      !context.state.reports.find((r) => r.id === reportId)?.openedBy.includes(context.actorId)
+    ) {
       opened.current = reportId;
       void context.act({ type: "report.view", id: reportId });
     }
@@ -51,7 +59,11 @@ export function useReportEditorWorkspace(reportId: string) {
 export function LiveProjectReports({
   kind,
   render,
+  selectedProject,
+  selectedSemester = "current",
 }: {
+  selectedProject?: string | null;
+  selectedSemester?: string;
   kind: "final" | "presentation";
   render: (data: LiveReportsData) => ReactNode;
 }) {
@@ -59,8 +71,11 @@ export function LiveProjectReports({
     { account } = useNativeSession();
   const [importRevision, setImportRevision] = useState(0);
   useEffect(() => onReportImported(() => setImportRevision((n) => n + 1)), []);
+
   const [records, setRecords] = useState<{
     accountId: string;
+    loadRevision: number;
+    selectionKey: string;
     kind: string;
     projects: ProjectWorkspace[];
     stores: Map<string, ReportWorkspaceClient<any>>;
@@ -103,24 +118,33 @@ export function LiveProjectReports({
           }),
         );
         const opened = new Map<string, any>();
-        if (account.role === "STUDENT")
-          await Promise.all(
-            projects.map(async (project) => {
-              const store = stores.get(project.id)!,
-                submission =
-                  store.document?.submissions.find((s) => s.state === "SUBMITTED") ??
-                  store.document?.submissions[0];
-              if (submission)
-                opened.set(
-                  project.id,
-                  await authClient.authorizedRequest(
-                    `/projects/${project.id}/report-workspaces/${kind.toUpperCase()}/submissions/${submission.id}`,
-                  ),
-                );
-            }),
-          );
+        const eligible = semesterProjects(projects, selectedSemester);
+        const target = eligible.find((p) => p.id === selectedProject) ?? eligible[0];
+        const toOpen = account.role === "SUPERVISOR" ? (target ? [target] : []) : projects;
+        await Promise.all(
+          toOpen.map(async (project) => {
+            const store = stores.get(project.id)!;
+            const submission =
+              store.document?.submissions.find((s) => s.state === "SUBMITTED") ??
+              store.document?.submissions[0];
+            if (!submission || submission.state === "WITHDRAWN") return;
+            const snapshot = await authClient.authorizedRequest<any>(
+              `/projects/${project.id}/report-workspaces/${kind.toUpperCase()}/submissions/${submission.id}`,
+            );
+            const assets = new ReportAssets(authClient, project.id, account.id);
+            opened.set(project.id, { ...snapshot, content: await assets.decode(snapshot.content) });
+          }),
+        );
         if (epoch.current === generation)
-          setRecords({ accountId: account.id, kind, projects, stores, opened });
+          setRecords({
+            accountId: account.id,
+            loadRevision: importRevision,
+            selectionKey: `${selectedSemester}:${selectedProject ?? ""}`,
+            kind,
+            projects,
+            stores,
+            opened,
+          });
       } catch (cause) {
         if (epoch.current === generation) setError(reportFailure(cause));
       }
@@ -128,9 +152,16 @@ export function LiveProjectReports({
     return () => {
       epoch.current++;
     };
-  }, [account?.id, account?.role, kind, importRevision]);
+  }, [account?.id, account?.role, kind, importRevision, selectedProject, selectedSemester]);
   const current =
-    records && records.accountId === account?.id && records.kind === kind ? records : undefined;
+    records &&
+    records.accountId === account?.id &&
+    records.kind === kind &&
+    (account?.role !== "SUPERVISOR" ||
+      (records.loadRevision === importRevision &&
+        records.selectionKey === `${selectedSemester}:${selectedProject ?? ""}`))
+      ? records
+      : undefined;
   const projects: Project[] = (current?.projects ?? []).map((p) => {
     const store = current!.stores.get(p.id)!;
     const open =
@@ -247,6 +278,13 @@ export function LiveProjectReports({
       },
     ];
   });
+  async function submittedContent(projectId: string, submissionId: string) {
+    const opened = await authClient.authorizedRequest<any>(
+      `/projects/${projectId}/report-workspaces/${kind.toUpperCase()}/submissions/${submissionId}`,
+    );
+    const assets = new ReportAssets(authClient, projectId, account?.id);
+    return { ...opened, content: await assets.decode(opened.content) };
+  }
   async function act(action: Action) {
     if (!current || busy.current) return false;
     const projectId = "id" in action ? String(action.id).split(":")[0] : "";
@@ -275,9 +313,7 @@ export function LiveProjectReports({
           store.document?.submissions.find((s) => s.state === "SUBMITTED") ??
           store.document?.submissions[0];
         if (submission) {
-          const opened = await authClient.authorizedRequest<any>(
-            path + "/submissions/" + submission.id,
-          );
+          const opened = await submittedContent(projectId, submission.id);
           if (epoch.current === generation) current.opened.set(projectId, opened);
         }
       } else if (action.type === "report.review") {
@@ -293,9 +329,7 @@ export function LiveProjectReports({
           "POST",
           { ...input, requestKey: reviewKeys.current.get(fingerprint) },
         );
-        const opened = await authClient.authorizedRequest<any>(
-          path + "/submissions/" + action.submissionId,
-        );
+        const opened = await submittedContent(projectId, action.submissionId);
         if (epoch.current === generation) current.opened.set(projectId, opened);
       } else if (action.type === "report.reopen") {
         await authClient.authorizedRequest(path + "/reopen", "POST", {
@@ -388,7 +422,15 @@ export function LiveProjectReports({
     <Context.Provider value={{ actorId: account?.id ?? "", state, act, history, restore }}>
       {/* act reads request locks only when the child invokes an event, never during this render. */}
       {/* eslint-disable-next-line react-hooks/refs */}
-      {render({ state, actorId: account?.id ?? "", error, act, setReportWindow })}
+      {render({
+        state,
+        actorId: account?.id ?? "",
+        error,
+        act,
+        setReportWindow,
+        loading: !current && !error,
+        refreshReports: () => setImportRevision((n) => n + 1),
+      })}
     </Context.Provider>
   );
 }
