@@ -1,0 +1,178 @@
+{
+  "formatVersion": 1,
+  "source": "Verified Groq advisory review of unchanged university original; not an official grade.",
+  "id": "8db4d9eb-bb6d-495b-b724-8eb47b4a65c0",
+  "version_id": "4f1be8e9-a225-435b-aeb4-fecd778ddc95",
+  "requested_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c",
+  "engine": "university-2025-advisory-v1",
+  "model": "openai/gpt-oss-20b",
+  "result": {
+    "rubric": "university-2025-advisory-v1",
+    "summary": "تم التحقق من دليل 12 بنود، و1 بنود تحتاج تحسينًا، و4 بنود تحتاج تحققًا إضافيًا. لا يُعتبر غياب الدليل من المقتطفات نقصًا مؤكدًا في التقرير.",
+    "advisory": true,
+    "coverage": "Source extracts reviewed; full layout, pagination and uncertain omissions still require manual verification.",
+    "findings": [
+      {
+        "pages": [1],
+        "status": "present",
+        "evidence": "An-Najah National University  Faculty of Engineering & Information Technology  Department of Computer Engineering  Hardware Project  Supervisor:  Dr. Ashraf Armoush.  Students:  Eman Wasfy Ishtawi.  Toqa Omar Abd AlDayem.  January 23, 2026",
+        "sections": [],
+        "suggestion": "لا يوجد تعديل مقترح على الدليل الذي تم التحقق منه.",
+        "criterionId": "cover",
+        "requirement": "University, faculty, department, title, student/supervisor names/date, unnumbered cover and degree-fulfilment statement."
+      },
+      {
+        "pages": [2],
+        "status": "present",
+        "evidence": "We would like to express our sincere gratitude to everyone who contributed to the completion of the ShopMate Smart Shopping Cart hardware project.",
+        "sections": [],
+        "suggestion": "لا يوجد تعديل مقترح على الدليل الذي تم التحقق منه.",
+        "criterionId": "acknowledgment",
+        "requirement": "Acknowledge contributions/funding. Dedication is optional."
+      },
+      {
+        "pages": [],
+        "status": "needs_manual_check",
+        "evidence": "",
+        "sections": [],
+        "suggestion": "راجعي هذا المتطلب في الملف الأصلي؛ المقتطفات لا تكفي للحكم الكامل.",
+        "criterionId": "disclaimer",
+        "requirement": "Attachment A university/department liability disclaimer."
+      },
+      {
+        "pages": [5],
+        "status": "present",
+        "evidence": "Table of contents  Chapter 1   Introduction .......................................................................................................9  1.1   General Background ...............................................................................................9  1.2   Objectives (Purpose a",
+        "sections": [],
+        "suggestion": "لا يوجد تعديل مقترح على الدليل الذي تم التحقق منه.",
+        "criterionId": "contents",
+        "requirement": "Contents and subdivisions match pages; Roman front matter, Arabic body from Introduction."
+      },
+      {
+        "pages": [8],
+        "status": "partial",
+        "evidence": "List of Figures  Figure 3.1 : Arduino Mega ....................................................................................................   16  Figure 3.2 : Raspberry pi 4   .....................................................................................................   17  Figure 3.3 :",
+        "sections": [],
+        "suggestion": "راجعي هذا المتطلب في الملف الأصلي؛ المقتطفات لا تكفي للحكم الكامل.",
+        "criterionId": "figures",
+        "requirement": "Figure captions and index correspond to pages; not applicable if no figures."
+      },
+      {
+        "pages": [],
+        "status": "needs_manual_check",
+        "evidence": "",
+        "sections": [],
+        "suggestion": "راجعي هذا المتطلب في الملف الأصلي؛ المقتطفات لا تكفي للحكم الكامل.",
+        "criterionId": "tables",
+        "requirement": "Table captions and index correspond to pages; not applicable if no tables."
+      },
+      {
+        "pages": [],
+        "status": "needs_manual_check",
+        "evidence": "",
+        "sections": [],
+        "suggestion": "راجعي هذا المتطلب في الملف الأصلي؛ المقتطفات لا تكفي للحكم الكامل.",
+        "criterionId": "abbreviations",
+        "requirement": "Definitions of used abbreviations; nomenclature is optional."
+      },
+      {
+        "pages": [4],
+        "status": "present",
+        "evidence": "Abstract:  This project aims to enhance the shopping experience by helping customers easily locate items without prior knowledge of the supermarket layout.",
+        "sections": [],
+        "suggestion": "لا يوجد تعديل مقترح على الدليل الذي تم التحقق منه.",
+        "criterionId": "abstract",
+        "requirement": "At most one page; what/how/results; no references to bibliography, figures, tables or report sections; define needed acronyms."
+      },
+      {
+        "pages": [9],
+        "status": "present",
+        "evidence": "Chapter 1   Introduction  1.1   General Background  The retail industry continues to face increasing pressure to improve efficiency, reduce operational costs, and enhance the overall customer shopping experience.",
+        "sections": [],
+        "suggestion": "لا يوجد تعديل مقترح على الدليل الذي تم التحقق منه.",
+        "criterionId": "introduction",
+        "requirement": "Background, objectives, significance, report organization."
+      },
+      {
+        "pages": [5],
+        "status": "present",
+        "evidence": "Chapter 2   Theoretical Background and Previous Work .......................................................   13  2.1   Previous Work Related to Smart Shopping Carts .....................................................   13  2.2   Theoretical Background of the Proposed Smart Shopping Cart System..",
+        "sections": [],
+        "suggestion": "لا يوجد تعديل مقترح على الدليل الذي تم التحقق منه.",
+        "criterionId": "background",
+        "requirement": "Theoretical background and previous work."
+      },
+      {
+        "pages": [15],
+        "status": "present",
+        "evidence": "Chapter 3   Methodology  This chapter describes the methodology used in the design and implementation of the smart shopping cart   system.",
+        "sections": [],
+        "suggestion": "لا يوجد تعديل مقترح على الدليل الذي تم التحقق منه.",
+        "criterionId": "methodology",
+        "requirement": "Repeatable materials, apparatus, procedures and safety precautions."
+      },
+      {
+        "pages": [6],
+        "status": "present",
+        "evidence": "3.4   Standards and Specifications (Codes) .....................................................................   30  3.4.1   Robotics Software Standards and Conventions ...................................................   30",
+        "sections": [],
+        "suggestion": "لا يوجد تعديل مقترح على الدليل الذي تم التحقق منه.",
+        "criterionId": "standards",
+        "requirement": "Relevant engineering standards/codes and their application."
+      },
+      {
+        "pages": [6],
+        "status": "present",
+        "evidence": "3.5   Design Constraints ................................................................................................   32",
+        "sections": [],
+        "suggestion": "لا يوجد تعديل مقترح على الدليل الذي تم التحقق منه.",
+        "criterionId": "constraints",
+        "requirement": "Relevant design constraints/trade-offs. Listed economic/environmental/societal/political/ethical/safety/manufacturability/sustainability categories are examples, not all universally mandatory."
+      },
+      {
+        "pages": [34],
+        "status": "present",
+        "evidence": "Chapter 4   Results and Analysis  This chapter presents the results obtained from testing the smart shopping cart system and analyses its performance with respect to navigation accuracy, item verification reliability, system safety, and user interaction.",
+        "sections": [],
+        "suggestion": "لا يوجد تعديل مقترح على الدليل الذي تم التحقق منه.",
+        "criterionId": "results",
+        "requirement": "Supported results/analysis, measurement uncertainty where applicable, units, explained figures/tables."
+      },
+      {
+        "pages": [39],
+        "status": "present",
+        "evidence": "Chapter 5   Discussion  This chapter interprets the results obtained from system testing and evaluates the extent to which the project objectives were achieved.",
+        "sections": [],
+        "suggestion": "لا يوجد تعديل مقترح على الدليل الذي تم التحقق منه.",
+        "criterionId": "discussion",
+        "requirement": "Interpretation, comparison, contribution, implications and limitations. May be combined with Results."
+      },
+      {
+        "pages": [],
+        "status": "needs_manual_check",
+        "evidence": "",
+        "sections": [],
+        "suggestion": "راجعي هذا المتطلب في الملف الأصلي؛ المقتطفات لا تكفي للحكم الكامل.",
+        "criterionId": "conclusions",
+        "requirement": "Findings, learning, feasible recommendations, future work/open problems without repeated discussion."
+      },
+      {
+        "pages": [50],
+        "status": "present",
+        "evidence": "References  1.   Thrun, S., Burgard, W., & Fox, D. (2005). Probabilistic Robotics. MIT Press.",
+        "sections": [],
+        "suggestion": "لا يوجد تعديل مقترح على الدليل الذي تم التحقق منه.",
+        "criterionId": "references",
+        "requirement": "Consistent references/citations. APA or numeric/Vancouver permitted. Appendices conditional."
+      }
+    ],
+    "reviewSchema": 2,
+    "sourceSha256": "561b3344e660274a47bb7cbe1803a568aed75d9a9c5f2bd0ac32f110d986b986",
+    "sourceCharacters": 87869,
+    "reviewedCharacters": 22427
+  },
+  "created_at": "2026-12-06T20:34:21.986Z",
+  "finished_at": "2026-12-06T20:34:23.519Z",
+  "project_id": "0e2ad4d5-f428-5b91-a644-53c4b52f2a03",
+  "sha256": "561b3344e660274a47bb7cbe1803a568aed75d9a9c5f2bd0ac32f110d986b986"
+}

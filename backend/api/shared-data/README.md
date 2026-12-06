@@ -63,3 +63,7 @@ The project may have an explicit weekly_reports_start_on date. Visible reporting
 
 ## Historical tasks and template consent
 `20261204235500_shopmate_tasks_and_template_consent.cjs` adds a 16-week synthetic completed task history to the existing ShopMate group (99 DONE tasks including the three preserved seeds). Dates are September 2025–January 2026. It also records the user-authorised consent for existing completed demo teams with published presentations. New projects default to no consent. The consent table and larger upload check are deployed by migration `20261204235000_report_upload_capacity_and_template_consent`. Run the standard Compose db-update workflow; no local-only template assets or passwords are required.
+
+## Source-backed ShopMate advisory review
+
+20261206230000_shopmate_source_advisory carries the authorised real Groq advisory result for the unchanged university report (schema 2, 17 criteria). It is not a grade or supervisor approval. The updater checks the original SHA-256 and archived report version, preserves newer local reviews, and uses normal pending/finished guards without disabling triggers. Only advisory records are added; original documents, accounts, credentials, memberships and submitted reports remain unchanged. Apply with the existing development db-update command and keep the PostgreSQL volume.
