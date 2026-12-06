@@ -34,7 +34,8 @@
     "test:shared-data": "node --test test/tools/*.test.cjs",
     "data:workspace:export": "node tools/share-workspace.cjs",
     "db:demo:logins": "node tools/demo-logins.cjs",
-    "test:load:reports": "k6 run test/load/reports.k6.js"
+    "test:load:reports": "k6 run test/load/reports.k6.js",
+    "test:load:reports:write": "k6 run test/load/reports-write-contention.k6.js"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",
