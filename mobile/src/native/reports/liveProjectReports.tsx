@@ -14,6 +14,7 @@ import {
   ReportWorkspaceClient,
   reportFailure,
   type ReportKind,
+  type ReportWindow,
 } from "../../../../shared/reports/useReportWorkspace";
 import type { ProjectWorkspace } from "../../../../shared/contracts/project-work";
 import type { Workspace, Report, Action, Project, User } from "@/domain/workspace";
@@ -205,7 +206,18 @@ export function LiveProjectReports({
         projectId: p.id,
         kind,
         week: 0,
-        status: doc?.state === "SUBMITTED" ? "submitted" : "draft",
+        status:
+          account?.role === "SUPERVISOR"
+            ? latest?.state === "SUBMITTED"
+              ? latest.reviewDecision === "NEEDS_CHANGES"
+                ? "changes"
+                : latest.reviewDecision === "REVIEWED"
+                  ? "reviewed"
+                  : "submitted"
+              : "draft"
+            : doc?.state === "SUBMITTED"
+              ? "submitted"
+              : "draft",
         fields: {},
         template: "margin",
         color: "#526443",
@@ -325,12 +337,58 @@ export function LiveProjectReports({
       if (epoch.current === generation) busy.current = false;
     }
   }
+  async function setReportWindow(projectId: string, isOpen: boolean) {
+    const store = current?.stores.get(projectId);
+    const project = current?.projects.find((p) => p.id === projectId);
+    if (
+      !store ||
+      !project ||
+      projectReadOnly(project) ||
+      account?.role !== "SUPERVISOR" ||
+      busy.current
+    )
+      return false;
+    const generation = epoch.current;
+    busy.current = true;
+    try {
+      await authClient.authorizedRequest<{ revision: number }>(
+        `/projects/${projectId}/report-workspaces/${kind.toUpperCase()}/window`,
+        "PUT",
+        { expectedRevision: store.window.revision, isOpen },
+      );
+      if (epoch.current !== generation) return false;
+      store.window = await authClient.authorizedRequest<ReportWindow>(
+        `/projects/${projectId}/report-workspaces/${kind.toUpperCase()}/window`,
+      );
+      if (epoch.current !== generation) return false;
+      setError("");
+      redraw((value) => value + 1);
+      return true;
+    } catch {
+      if (epoch.current === generation) {
+        try {
+          store.window = await authClient.authorizedRequest<ReportWindow>(
+            `/projects/${projectId}/report-workspaces/${kind.toUpperCase()}/window`,
+          );
+          if (epoch.current === generation) redraw((value) => value + 1);
+        } catch {
+          /* Retain the last confirmed state and offer another attempt. */
+        }
+        setError(
+          "Could not change submissions. The latest available state is shown; retry. / تعذر تغيير حالة التسليم؛ أعيدي المحاولة.",
+        );
+      }
+      return false;
+    } finally {
+      if (epoch.current === generation) busy.current = false;
+    }
+  }
   const state = { ...local.state, projects, users, reports, tasks: [] };
   return (
     <Context.Provider value={{ actorId: account?.id ?? "", state, act, history, restore }}>
       {/* act reads request locks only when the child invokes an event, never during this render. */}
       {/* eslint-disable-next-line react-hooks/refs */}
-      {render({ state, actorId: account?.id ?? "", error, act })}
+      {render({ state, actorId: account?.id ?? "", error, act, setReportWindow })}
     </Context.Provider>
   );
 }

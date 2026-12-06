@@ -56,7 +56,11 @@ export function ReportsPanel({
   onKindChange,
   semesterFilter,
   onSemesterFilterChange,
+  chosenGroup,
+  onGroupChange,
 }: {
+  chosenGroup?: string | null;
+  onGroupChange?: (id: string) => void;
   semesterFilter?: string;
   onSemesterFilterChange?: (semester: string) => void;
   onKindChange?: (kind: ReportKind) => void;
@@ -87,6 +91,13 @@ export function ReportsPanel({
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState("");
   const [showDrafts, setShowDrafts] = useState(false);
+  const [changingWindow, setChangingWindow] = useState<string | null>(null);
+  const [localChosenProject, setLocalChosenProject] = useState<string | null>(null);
+  const chosenProject = chosenGroup !== undefined ? chosenGroup : localChosenProject;
+  const setChosenProject = (id: string) => {
+    setLocalChosenProject(id);
+    onGroupChange?.(id);
+  };
   const [localSemester, setLocalSemester] = useState("current");
   const semester = semesterFilter ?? localSemester;
   const setSemester = (value: string) => {
@@ -129,9 +140,79 @@ export function ReportsPanel({
       )}
     </Panel>
   );
+  const assignedGroups = semesterProjects.filter((p) => p.supervisorIds.includes(actorId));
+  const activeGroup = assignedGroups.find((p) => p.id === chosenProject) ?? assignedGroups[0];
+  const groupPicker = supervisor && kind !== "weekly" && assignedGroups.length > 0 && (
+    <Panel>
+      <SelectField
+        label={t("Project group", "المجموعة / المشروع")}
+        value={activeGroup?.id ?? ""}
+        options={assignedGroups.map((p) => ({ id: p.id, label: p.title }))}
+        onChange={(id) => {
+          setChosenProject(id);
+          setSelected(null);
+          setFields(null);
+        }}
+      />
+    </Panel>
+  );
+  const windowControls = supervisor && kind !== "weekly" && liveData?.setReportWindow && (
+    <Panel tint={colors.primaryWash}>
+      <AppText variant="heading">{t("Submission settings", "فتح وإغلاق التسليم")}</AppText>
+      <AppText tone="muted">
+        {kind === "final" ? t("Final report", "التقرير النهائي") : t("Presentation", "البرزنتيشن")}
+      </AppText>
+      {assignedGroups
+        .filter((p) => p.id === activeGroup?.id)
+        .map((project) => {
+          const isOpen = kind === "final" ? project.finalOpen : project.presentationOpen;
+          return (
+            <View
+              key={project.id}
+              style={{ gap: 10, paddingVertical: 12, borderTopWidth: 1, borderTopColor: "#d7e0cc" }}
+            >
+              <AppText weight="semibold">{project.title}</AppText>
+              <AppText tone="muted">
+                {project.readOnly
+                  ? t("Archived · Read only", "مؤرشف · للقراءة فقط")
+                  : isOpen
+                    ? t("Open for editing and submission", "مفتوح للتعديل والتسليم")
+                    : t("Editing and submission closed", "التعديل والتسليم مغلقان")}
+              </AppText>
+              {!project.readOnly && (
+                <Button
+                  title={
+                    isOpen
+                      ? t("Close submissions", "إغلاق التسليم")
+                      : t("Open submissions", "فتح التسليم")
+                  }
+                  variant={isOpen ? "soft" : "primary"}
+                  loading={changingWindow === project.id}
+                  disabled={changingWindow !== null}
+                  onPress={async () => {
+                    setChangingWindow(project.id);
+                    try {
+                      await liveData.setReportWindow!(project.id, !isOpen);
+                    } finally {
+                      setChangingWindow(null);
+                    }
+                  }}
+                />
+              )}
+            </View>
+          );
+        })}
+      {!!liveData.error && (
+        <AppText accessibilityRole="alert" tone="danger">
+          {liveData.error}
+        </AppText>
+      )}
+    </Panel>
+  );
   const reports = state.reports.filter(
     (r) =>
       r.kind === kind &&
+      (!supervisor || kind === "weekly" || r.projectId === activeGroup?.id) &&
       semesterProjects.some(
         (p) =>
           p.id === r.projectId &&
@@ -203,6 +284,8 @@ export function ReportsPanel({
             key={kind}
             supervisor={supervisor}
             liveData={data}
+            chosenGroup={chosenProject}
+            onGroupChange={setChosenProject}
             semesterFilter={semester}
             onSemesterFilterChange={setSemester}
             initialKind={kind}
@@ -221,6 +304,8 @@ export function ReportsPanel({
               supervisor
               liveData={data}
               onKindChange={setKind}
+              chosenGroup={chosenProject}
+              onGroupChange={setChosenProject}
               semesterFilter={semester}
               onSemesterFilterChange={setSemester}
             />
@@ -231,6 +316,8 @@ export function ReportsPanel({
       <View style={kit.stack}>
         {hero}
         {semesterPicker}
+        {groupPicker}
+        {windowControls}
         <Chips
           options={[
             { id: "weekly", label: t("Weekly", "أسبوعي") },
@@ -247,6 +334,8 @@ export function ReportsPanel({
                 supervisor
                 liveData={data}
                 onKindChange={setKind}
+                chosenGroup={chosenProject}
+                onGroupChange={setChosenProject}
                 semesterFilter={semester}
                 onSemesterFilterChange={setSemester}
               />
@@ -264,6 +353,8 @@ export function ReportsPanel({
       <View style={kit.stack}>
         {hero}
         {semesterPicker}
+        {groupPicker}
+        {windowControls}
         {!!liveData?.error && (
           <AppText accessibilityRole="alert" tone="danger">
             {liveData.error}
@@ -290,6 +381,8 @@ export function ReportsPanel({
     return (
       <View style={kit.stack}>
         {semesterPicker}
+        {groupPicker}
+        {windowControls}
         <Chips
           value={kind}
           onChange={(v) => {
@@ -302,19 +395,6 @@ export function ReportsPanel({
             { id: "presentation", label: t("Presentation", "العرض") },
           ]}
         />
-        {supervisor && (
-          <Chips
-            value={deckReport.id}
-            onChange={async (id) => {
-              const r = reports.find((r) => r.id === id);
-              if (r) await open(r);
-            }}
-            options={reports.map((r) => ({
-              id: r.id,
-              label: state.projects.find((p) => p.id === r.projectId)?.title ?? r.projectId,
-            }))}
-          />
-        )}
         <PresentationEditor
           key={deckReport.id}
           report={deckReport}
@@ -333,6 +413,8 @@ export function ReportsPanel({
       <View style={kit.stack}>
         {hero}
         {semesterPicker}
+        {groupPicker}
+        {windowControls}
         {!!liveData?.error && (
           <AppText accessibilityRole="alert" tone="danger">
             {liveData.error}
@@ -350,19 +432,6 @@ export function ReportsPanel({
             setSelected(null);
           }}
         />
-        {supervisor && (
-          <Chips
-            value={finalReport.id}
-            options={reports.map((r) => ({
-              id: r.id,
-              label: state.projects.find((p) => p.id === r.projectId)?.title ?? r.projectId,
-            }))}
-            onChange={async (id) => {
-              const r = reports.find((r) => r.id === id);
-              if (r) await open(r);
-            }}
-          />
-        )}
         <FinalReportEditor
           key={finalReport.id}
           report={finalReport}
@@ -379,6 +448,8 @@ export function ReportsPanel({
     <View style={kit.stack}>
       {hero}
       {semesterPicker}
+      {groupPicker}
+      {windowControls}
       {!!liveData?.error && (
         <AppText accessibilityRole="alert" tone="danger">
           {liveData.error}
@@ -486,7 +557,14 @@ export function ReportsPanel({
       {!report && !reports.length && (
         <Panel>
           <AppText>
-            {t("No submitted work to review yet.", "لا توجد تسليمات للمراجعة حاليًا.")}
+            {t(
+              activeGroup && kind !== "weekly"
+                ? `No ${kind === "final" ? "final report PDF" : "presentation"} has been submitted by ${activeGroup.title} yet.`
+                : "No submitted work to review yet.",
+              activeGroup && kind !== "weekly"
+                ? `لم تسلّم مجموعة ${activeGroup.title} ${kind === "final" ? "ملف التقرير النهائي" : "البرزنتيشن"} بعد.`
+                : "لا توجد تسليمات للمراجعة حاليًا.",
+            )}
           </AppText>
         </Panel>
       )}
