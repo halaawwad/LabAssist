@@ -42,7 +42,7 @@ export function ActionDialog({
     const fields = event.currentTarget.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
       'input[required], textarea[required]',
     )
-    for (const field of fields) {
+    for (const field of Array.from(fields)) {
       if (['text', 'search', 'textarea'].includes(field.type) && !field.value.trim()) {
         field.setCustomValidity(interactionLabels[language].required)
         field.reportValidity()
