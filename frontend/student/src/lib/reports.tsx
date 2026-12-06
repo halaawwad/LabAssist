@@ -214,8 +214,8 @@ function useReportsState() {
   );
   const [meta, setMeta] = useState<FinalMeta>({
     title: demoTeam.title,
-    specialization: "",
-    department: "",
+    specialization: "Computer Engineering",
+    department: "Computer Engineering",
     supervisor: "",
     date: "",
     students: demoStudents.map((student) => ({ name: student.name, number: student.number })),
@@ -244,8 +244,8 @@ function useReportsState() {
         ...(!linkedProject?.readOnly && linkedProject?.abstract
           ? { projectMark: projectMark(linkedProject.name, linkedProject.abstract) }
           : {}),
-        specialization: "",
-        department: "",
+        specialization: "Computer Engineering",
+        department: "Computer Engineering",
         date: linkedProject?.readOnly ? "" : new Date().toISOString().slice(0, 10),
         supervisor: linkedProject?.supervisors.map((m) => m.name).join(" / ") ?? "",
         students:
@@ -308,7 +308,14 @@ function useReportsState() {
     },
     meta:
       client && finalOwner !== finalOwnerKey
-        ? { title: "", specialization: "", department: "", supervisor: "", date: "", students: [] }
+        ? {
+            title: "",
+            specialization: "Computer Engineering",
+            department: "Computer Engineering",
+            supervisor: "",
+            date: "",
+            students: [],
+          }
         : canonicalFinalMeta,
     setMeta: (action: import("react").SetStateAction<FinalMeta>) => {
       if (finalEditable) setMeta(action);

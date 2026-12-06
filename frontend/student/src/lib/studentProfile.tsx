@@ -21,7 +21,7 @@ function useProfileState() {
   const [profile, updateProfile] = useState<StudentProfile>({
     name: account?.fullName ?? demoStudents[0]!.name,
     university: "",
-    major: "",
+    major: "Computer Engineering · Bachelor degree",
     year: "",
     birthYear: "",
     phone: "",
@@ -49,6 +49,7 @@ export function useStudentProfile() {
     ...context,
     profile: {
       ...context.profile,
+      major: "Computer Engineering · Bachelor degree",
       name: account?.fullName ?? "",
       email: account?.email ?? "",
       studentNumber: account?.universityNumber ?? "",

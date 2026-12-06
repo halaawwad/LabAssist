@@ -4,7 +4,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   Bell,
-  BookOpen,
   Calendar,
   Camera,
   Check,
@@ -43,7 +42,6 @@ const fields = [
   { key: "birthYear", label: "Birth year", icon: Calendar, type: "number" },
   { key: "major", label: "Major", icon: GraduationCap, type: "text" },
   { key: "studentNumber", label: "Student number", icon: Hash, type: "text" },
-  { key: "year", label: "Academic year", icon: BookOpen, type: "text" },
   { key: "phone", label: "Phone number", icon: Phone, type: "tel" },
   { key: "email", label: "Email", icon: Mail, type: "email" },
 ] as const;
@@ -477,6 +475,7 @@ function ProfilePage() {
                     id={`profile-${f.key}`}
                     type={f.type}
                     value={draft[f.key]}
+                    readOnly={f.key === "major"}
                     onChange={(e) => setDraft({ ...draft, [f.key]: e.target.value })}
                     required={f.key === "name"}
                     min={f.key === "birthYear" ? 1900 : undefined}
