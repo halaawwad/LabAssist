@@ -14,7 +14,6 @@ export function SavedProjectDrafts({
   projectId,
   kind,
   disabled,
-  saveCurrent,
   reset,
   restore,
 }: {
@@ -29,7 +28,9 @@ export function SavedProjectDrafts({
     [drafts, setDrafts] = useState<Draft[]>([]),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
-    [pendingRemoval, setPendingRemoval] = useState<string | null>(null);
+    [pendingRemoval, setPendingRemoval] = useState<string | null>(null),
+    [pendingOpen, setPendingOpen] = useState<string | null>(null),
+    [pendingReset, setPendingReset] = useState(false);
   async function show() {
     setOpen(true);
     setBusy(true);
@@ -83,18 +84,47 @@ export function SavedProjectDrafts({
         variant="secondary"
         size="sm"
         disabled={disabled || busy}
-        onClick={() => void act(async () => (await saveCurrent()) && (await reset()))}
+        onClick={() => setPendingReset(true)}
       >
-        Save & start new
+        Start new
       </Button>
       {error && !open && <span role="alert">{error}</span>}
+      <Dialog open={pendingReset} onOpenChange={setPendingReset}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Start a new draft?</DialogTitle>
+            <DialogDescription>
+              This clears the current editor without adding a saved draft. Previously saved ideas
+              and version history stay available. Save Draft first if you want this idea in Saved
+              drafts.
+            </DialogDescription>
+          </DialogHeader>
+          <Button
+            disabled={disabled || busy}
+            onClick={() =>
+              void act(async () => {
+                const ok = await reset();
+                if (ok) setPendingReset(false);
+                return ok;
+              })
+            }
+          >
+            Start new without saving
+          </Button>
+          <Button variant="ghost" disabled={busy} onClick={() => setPendingReset(false)}>
+            Cancel start new
+          </Button>
+        </DialogContent>
+      </Dialog>
+
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="saved-project-drafts">
           <DialogHeader>
             <DialogTitle>Saved project drafts</DialogTitle>
             <DialogDescription>
-              Saved ideas for your team, separate from edit history. Opening one saves your current
-              work first. Start new keeps the project cover details and clears the content.
+              Saved ideas for your team, separate from edit history. Only Save Draft adds a saved
+              idea. Opening one does not save another copy. Start new keeps the project cover
+              details and clears the content.
             </DialogDescription>
           </DialogHeader>
           {error && <p role="alert">{error}</p>}
@@ -102,53 +132,79 @@ export function SavedProjectDrafts({
           {!busy && !drafts.length && (
             <p>No saved ideas yet. Choose Save Draft to keep your first one.</p>
           )}
+          {pendingOpen && (
+            <div className="saved-project-draft-confirmation">
+              <p>
+                Open this saved draft? Unsaved screen edits will be replaced. Save Draft first if
+                you want to keep them. No extra saved copy will be created.
+              </p>
+              <Button
+                disabled={disabled || busy}
+                onClick={() =>
+                  void act(async () => {
+                    const ok = await restore(pendingOpen);
+                    if (ok) setPendingOpen(null);
+                    return ok;
+                  })
+                }
+              >
+                Confirm open draft
+              </Button>
+              <Button variant="ghost" disabled={busy} onClick={() => setPendingOpen(null)}>
+                Cancel opening
+              </Button>
+            </div>
+          )}
           {drafts.map((d) => (
             <div key={d.id} className="saved-project-draft-row">
-              <div>
+              <div className="saved-project-draft-info">
                 <strong>{d.name}</strong>
                 <p>{new Date(d.savedAt).toLocaleString()}</p>
               </div>
-              <Button
-                variant="secondary"
-                size="sm"
-                disabled={disabled || busy}
-                onClick={() => void act(async () => (await saveCurrent()) && (await restore(d.id)))}
-              >
-                Open draft
-              </Button>
-              {pendingRemoval === d.id ? (
-                <div>
-                  <p>
-                    Remove this idea from Saved drafts? The report and version history are
-                    preserved.
-                  </p>
-                  <Button
-                    variant="destructive"
-                    size="sm"
-                    disabled={disabled || busy}
-                    onClick={() => void removeDraft(d.id)}
-                  >
-                    Confirm delete saved draft
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    disabled={busy}
-                    onClick={() => setPendingRemoval(null)}
-                  >
-                    Cancel
-                  </Button>
-                </div>
-              ) : (
+              <div className="saved-project-draft-actions">
                 <Button
-                  variant="ghost"
+                  variant="secondary"
                   size="sm"
                   disabled={disabled || busy}
-                  onClick={() => setPendingRemoval(d.id)}
+                  onClick={() => setPendingOpen(d.id)}
                 >
-                  Delete saved draft
+                  Open draft
                 </Button>
-              )}
+                {pendingRemoval === d.id ? (
+                  <div className="saved-project-draft-confirmation">
+                    <p>
+                      Remove this idea from Saved drafts? The report and version history are
+                      preserved.
+                    </p>
+                    <Button
+                      variant="destructive"
+                      size="sm"
+                      disabled={disabled || busy}
+                      onClick={() => void removeDraft(d.id)}
+                    >
+                      Confirm delete saved draft
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      disabled={busy}
+                      onClick={() => setPendingRemoval(null)}
+                    >
+                      Cancel
+                    </Button>
+                  </div>
+                ) : (
+                  <Button
+                    className="saved-project-draft-delete"
+                    variant="ghost"
+                    size="sm"
+                    disabled={disabled || busy}
+                    onClick={() => setPendingRemoval(d.id)}
+                  >
+                    Delete saved draft
+                  </Button>
+                )}
+              </div>
             </div>
           ))}
         </DialogContent>

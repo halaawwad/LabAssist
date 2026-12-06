@@ -483,8 +483,10 @@ export function WeeklyReportEditor({
           />
           <Button
             title={t("Start next weekly report", "بدء التقرير الأسبوعي التالي")}
+            disabled={project.readOnly === true}
             variant="soft"
             onPress={async () => {
+              if (project.readOnly) return;
               const week = live ? report.week + 1 : Math.max(...all.map((r) => r.week)) + 1;
               if (await act({ type: "weekly.create", projectId: project.id, week })) onSelect("");
             }}

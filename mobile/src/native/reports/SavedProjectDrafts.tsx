@@ -9,7 +9,6 @@ export function SavedProjectDrafts({
   reportId,
   kind,
   editable,
-  save,
   reset,
 }: {
   reportId: string;
@@ -21,6 +20,8 @@ export function SavedProjectDrafts({
   const history = useLiveReportHistory();
   const [rows, setRows] = useState<{ id: string; name: string; savedAt: string }[]>([]),
     [pendingRemoval, setPendingRemoval] = useState<string | null>(null),
+    [pendingOpen, setPendingOpen] = useState<string | null>(null),
+    [pendingReset, setPendingReset] = useState(false),
     [busy, setBusy] = useState(false),
     [message, setMessage] = useState("");
   async function run(fn: () => Promise<unknown>) {
@@ -52,18 +53,67 @@ export function SavedProjectDrafts({
           }
         />
         <Button
-          title="Save & start new"
+          title="Start new · ابدأ من جديد"
           disabled={!editable || busy}
-          onPress={() =>
-            void run(async () => {
-              if (!(await save()) || !(await reset())) throw Error();
-              setMessage("Previous idea saved. New draft ready.");
-            })
-          }
+          onPress={() => setPendingReset(true)}
         />
       </View>
-      <AppText>Saved ideas for your team, separate from edit history.</AppText>
+      <AppText>
+        Saved ideas for your team. Only Save Draft adds a saved idea; opening one does not save
+        another copy.
+      </AppText>
       {!!message && <AppText accessibilityRole="alert">{message}</AppText>}
+      {pendingReset && (
+        <Panel>
+          <AppText>
+            بدء مسودة جديدة بدون حفظ الحالية؟ المسودات المحفوظة سابقًا وسجل النسخ بيضلّوا موجودين.
+            احفظي أولًا إذا بدك تحتفظي بالفكرة بقائمة المسودات.
+          </AppText>
+          <Button
+            title="Start new without saving · ابدأ بدون حفظ"
+            disabled={!editable || busy}
+            onPress={() =>
+              void run(async () => {
+                if (!(await reset())) throw Error();
+                setPendingReset(false);
+                setMessage("New draft ready. No saved idea was added.");
+              })
+            }
+          />
+          <Button
+            title="Cancel start new · إلغاء"
+            variant="ghost"
+            disabled={busy}
+            onPress={() => setPendingReset(false)}
+          />
+        </Panel>
+      )}
+
+      {pendingOpen && (
+        <Panel>
+          <AppText>
+            فتح هذه المسودة سيستبدل التعديلات غير المحفوظة. احفظيها أولًا إذا أردتِ الاحتفاظ بها. لن
+            تُضاف نسخة محفوظة جديدة.
+          </AppText>
+          <Button
+            title="Confirm open draft · تأكيد فتح المسودة"
+            disabled={!editable || busy}
+            onPress={() =>
+              void run(async () => {
+                if (!(await history.restore(reportId, pendingOpen))) throw Error();
+                setPendingOpen(null);
+                setMessage("Draft opened.");
+              })
+            }
+          />
+          <Button
+            title="Cancel opening · إلغاء الفتح"
+            variant="ghost"
+            disabled={busy}
+            onPress={() => setPendingOpen(null)}
+          />
+        </Panel>
+      )}
       {rows.map((r) => (
         <Panel key={r.id}>
           <AppText>{r.name}</AppText>
@@ -71,12 +121,7 @@ export function SavedProjectDrafts({
           <Button
             title="Open draft"
             disabled={!editable || busy}
-            onPress={() =>
-              void run(async () => {
-                if (!(await save()) || !(await history.restore(reportId, r.id))) throw Error();
-                setMessage("Draft opened.");
-              })
-            }
+            onPress={() => setPendingOpen(r.id)}
           />
           {pendingRemoval === r.id ? (
             <View style={kit.stack}>

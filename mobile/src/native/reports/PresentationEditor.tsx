@@ -1,3 +1,5 @@
+import { SlideReorderStrip } from "./SlideReorderStrip";
+import { moveSlideTo } from "../../../../shared/reports/slide-order";
 import { SavedProjectDrafts } from "./SavedProjectDrafts";
 import {
   applyCompletedTemplate,
@@ -11,7 +13,7 @@ import { TouchTarget as Pressable } from "@/components/TouchTarget";
 import { Disclosure } from "@/components/Disclosure";
 import { MobileModal as Modal } from "@/components/MobileModal";
 import { useEffect, useRef, useState } from "react";
-import { Image, Platform, ScrollView, Text, View, useWindowDimensions } from "react-native";
+import { Image, Platform, Text, View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import * as ImagePicker from "expo-image-picker";
 import * as DocumentPicker from "expo-document-picker";
@@ -292,7 +294,7 @@ export function PresentationEditor({
   const slide = deck.slides[Math.min(index, deck.slides.length - 1)];
   const scene = slideScene(deck, slide, index),
     node = scene.objects.find((o) => o.id === object);
-  const editable = !supervisor && project.presentationOpen;
+  const editable = !supervisor && !project.readOnly && project.presentationOpen;
   useEffect(() => {
     if (!busy) return;
     const timer = setTimeout(() => {
@@ -319,7 +321,7 @@ export function PresentationEditor({
       slides: d.slides.map((s) => (s.id === slide.id ? patchSlideObject(s, id, change) : s)),
     }));
   }
-  async function save() {
+  async function save(bookmark = true) {
     if (!editable) return false;
     if (!validDeck(deck)) {
       setNotice(
@@ -335,6 +337,7 @@ export function PresentationEditor({
     );
     const ok = await act({
       type: "report.save",
+      autosave: !bookmark,
       id: report.id,
       fields,
       template: deck.template ?? "margin",
@@ -473,7 +476,7 @@ export function PresentationEditor({
   }
   async function exportFile(operation: "pdf" | "pptx") {
     if (busy) return;
-    if (editable && !(await save())) return;
+    if (editable && !(await save(false))) return;
     setBusy(true);
     setRequest({ id: String(Date.now()), operation, deck });
   }
@@ -513,7 +516,12 @@ export function PresentationEditor({
         />
         <Button title={t("Present", "عرض")} size="sm" onPress={() => setPresent(true)} />
         {editable && (
-          <Button title={t("Save Draft", "حفظ كمسودة")} size="sm" variant="soft" onPress={save} />
+          <Button
+            title={t("Save Draft", "حفظ كمسودة")}
+            size="sm"
+            variant="soft"
+            onPress={() => void save()}
+          />
         )}
       </View>
       {!supervisor && (
@@ -626,27 +634,27 @@ export function PresentationEditor({
       />
       {tab === "Slides" && (
         <Panel title={t("Slides", "الشرائح")}>
-          <ScrollView horizontal contentContainerStyle={{ gap: 10 }}>
-            {deck.slides.map((v, i) => (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t(`Select slide ${i + 1}`, `اختيار الشريحة ${i + 1}`)}
-                key={v.id}
-                onPress={() => setIndex(i)}
-                style={{
-                  padding: 5,
-                  borderWidth: 2,
-                  borderColor: i === index ? "#839a6e" : "transparent",
-                  borderRadius: 9,
-                }}
-              >
-                <SlidePage deck={deck} index={i} width={145} />
-                <AppText variant="caption">
-                  {i + 1}. {v.title.slice(0, 22)}
-                </AppText>
-              </Pressable>
-            ))}
-          </ScrollView>
+          <SlideReorderStrip
+            slides={deck.slides}
+            selected={index}
+            editable={editable}
+            onSelect={setIndex}
+            onMove={(from, to) => {
+              if (!editable) return;
+              const next = moveSlideTo(deck.slides, from, to);
+              if (next === deck.slides) return;
+              const selectedId = slide.id;
+              setDeck({ ...deck, slides: next });
+              setIndex(next.findIndex((s) => s.id === selectedId));
+              setNotice(
+                t(
+                  `Slide ${from + 1} moved to position ${to + 1}.`,
+                  `تم نقل الشريحة ${from + 1} إلى الموضع ${to + 1}.`,
+                ),
+              );
+            }}
+            renderSlide={(i) => <SlidePage deck={deck} index={i} width={145} />}
+          />
           {editable && (
             <>
               <Chips
@@ -1039,7 +1047,7 @@ export function PresentationEditor({
       {editable && (
         <Button
           title={t("Submit presentation", "تسليم العرض التقديمي")}
-          onPress={async () => (await save()) && setConfirm(true)}
+          onPress={async () => (await save(false)) && setConfirm(true)}
         />
       )}
       {supervisor && !project.readOnly && (
@@ -1120,8 +1128,8 @@ export function PresentationEditor({
           <Panel title={t("Submit shared presentation?", "تسليم العرض المشترك؟")}>
             <AppText>
               {t(
-                "The saved deck will be sent for supervisor review in this local preview.",
-                "سيُرسل العرض المحفوظ لمراجعة المشرف في هذه المعاينة المحلية.",
+                "The saved project presentation will be submitted for supervisor review.",
+                "سيُسلّم عرض المشروع المحفوظ لمراجعة المشرف.",
               )}
             </AppText>
             <Button

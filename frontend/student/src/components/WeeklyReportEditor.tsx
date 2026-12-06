@@ -84,12 +84,17 @@ export function WeeklyReportEditor() {
   const stored = reports.weekly[week] || blankWeekly(week, workspace.progress),
     report = editDraft || stored,
     locked =
+      !!workspace.project?.readOnly ||
       stored.status === "Reviewed" ||
       !!stored.firstViewedAt ||
       !!stored.feedback ||
       (!editDraft && report.status === "Submitted");
   const editable = !locked;
-  const canChange = stored.status === "Submitted" && !stored.firstViewedAt && !stored.feedback;
+  const canChange =
+    !workspace.project?.readOnly &&
+    stored.status === "Submitted" &&
+    !stored.firstViewedAt &&
+    !stored.feedback;
   const freshWindow = () => canChange;
   const previousWeek = new Date(week + "T12:00:00Z");
   previousWeek.setUTCDate(previousWeek.getUTCDate() - 7);

@@ -188,7 +188,12 @@ export class ReportWorkspacesRepository {
       if (input.draftName) {
         await tx.$executeRaw`INSERT INTO labassist_student.report_saved_drafts(version_id,name,created_by)
           SELECT v.id,${input.draftName.trim()},${actor.id}::uuid FROM labassist_student.report_versions v
-          WHERE v.document_id=${doc.id}::uuid AND v.document_revision=${saved.revision}::int`;
+          WHERE v.document_id=${doc.id}::uuid AND v.document_revision=${saved.revision}::int
+          AND NOT EXISTS (
+            SELECT 1 FROM labassist_student.report_saved_drafts b JOIN labassist_student.report_versions prior ON prior.id=b.version_id
+            WHERE prior.document_id=v.document_id AND b.deleted_at IS NULL
+            AND (prior.content - 'savedAt' - 'submittedAt' - 'status') = (v.content - 'savedAt' - 'submittedAt' - 'status')
+          )`;
       }
       return saved;
     });

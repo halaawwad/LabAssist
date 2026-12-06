@@ -112,8 +112,8 @@ export function FinalReportEditor({
       report.document ?? {
         meta: {
           title: project.title,
-          specialization: "",
-          department: "",
+          specialization: "Computer Engineering",
+          department: "Computer Engineering",
           supervisor: project.supervisorIds
             .map((id) => state.users.find((u) => u.id === id)?.name)
             .filter(Boolean)
@@ -190,7 +190,7 @@ export function FinalReportEditor({
     }, 90000);
     return () => clearTimeout(timeout);
   }, [busy, request, t]);
-  const editable = !supervisor && project.finalOpen;
+  const editable = !supervisor && !project.readOnly && project.finalOpen;
   const { meta, sections } = document;
   const section = sections.find((s) => s.id === selected);
   const all = sections.flatMap((s) => s.blocks),
@@ -260,7 +260,7 @@ export function FinalReportEditor({
       sections: sections.map((s) => (s.id === selected ? { ...s, blocks } : s)),
     });
   };
-  async function save() {
+  async function save(bookmark = true) {
     if (!editable) return false;
     const savedAt = new Date().toISOString();
     const fields: Record<string, string> = { ...report.fields };
@@ -274,6 +274,7 @@ export function FinalReportEditor({
     }
     const success = await act({
       type: "report.save",
+      autosave: !bookmark,
       id: report.id,
       fields,
       document: { ...document, savedAt },
@@ -350,7 +351,7 @@ export function FinalReportEditor({
       return;
     }
     if (busy) return;
-    if (editable && !(await save())) return;
+    if (editable && !(await save(false))) return;
     setBusy(true);
     setExportMode(mode);
     setNotice(
@@ -457,7 +458,7 @@ export function FinalReportEditor({
         title={t("All reports", "كل التقارير")}
         variant="ghost"
         onPress={async () => {
-          if (!dirty || !editable || (await save())) onClose();
+          if (!dirty || !editable || (await save(false))) onClose();
         }}
       />
       <ReportHistory
@@ -485,7 +486,11 @@ export function FinalReportEditor({
         </AppText>
         <View style={kit.wrap}>
           {editable && (
-            <Button title={t("Save Draft", "حفظ المسودة")} variant="soft" onPress={save} />
+            <Button
+              title={t("Save Draft", "حفظ المسودة")}
+              variant="soft"
+              onPress={() => void save()}
+            />
           )}
           <Button
             title={t("Preview PDF", "معاينة PDF")}
@@ -968,7 +973,7 @@ export function FinalReportEditor({
       )}
       {editable && (
         <View style={kit.wrap}>
-          <Button title={t("Save Draft", "حفظ المسودة")} onPress={save} />
+          <Button title={t("Save Draft", "حفظ المسودة")} onPress={() => void save()} />
           {!supervisor && (
             <SavedProjectDrafts
               reportId={report.id}
@@ -1124,8 +1129,8 @@ export function FinalReportEditor({
                 <AppText>{t("Required sections started", "الأقسام المطلوبة التي بدأت")}</AppText>
                 <AppText style={s.guidance}>
                   {t(
-                    "Local structure checks only. AI content review is not connected; finding a keyword is not evidence of compliance or ABET approval.",
-                    "هذه فحوص محلية للبنية فقط. مراجعة المحتوى بالذكاء الاصطناعي غير متصلة؛ وجود كلمة مفتاحية ليس دليلًا على الالتزام أو اعتماد ABET.",
+                    "Local structure checks are separate from the AI advisory review. Finding a keyword is not evidence of compliance or ABET approval.",
+                    "هذه فحوص محلية للبنية، منفصلة عن مراجعة AI الاسترشادية؛ وجود كلمة مفتاحية ليس دليلًا على الالتزام أو اعتماد ABET.",
                   )}
                 </AppText>
                 {checks.map((check) => (

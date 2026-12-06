@@ -42,13 +42,19 @@ async function login(identifier, role = "STUDENT") {
         viewport: mobile ? { width: 390, height: 844 } : { width: 1440, height: 1000 },
       });
       await c.addInitScript((t) => {
-        if (!sessionStorage.getItem("reports-test-initialized")) {
+        if (window === window.top && !sessionStorage.getItem("reports-test-initialized")) {
           sessionStorage.setItem("labassist.web.refresh.v1", t);
           sessionStorage.setItem("labassist.refresh.v1", t);
           sessionStorage.setItem("reports-test-initialized", "yes");
         }
       }, s.refreshToken);
       const p = await c.newPage();
+      await p.route("**/v1/**", async route => {
+        const u = new URL(route.request().url());
+        if (!["localhost", "127.0.0.1"].includes(u.hostname)) throw Error("Unexpected non-local API request");
+        const response = await route.fetch({url: api + u.pathname.slice(3) + u.search});
+        await route.fulfill({response});
+      });
       p.on("pageerror", (e) => errors.push(e.message));
       await p.goto(url, { timeout: 90000 });
       return p;
@@ -146,18 +152,25 @@ async function login(identifier, role = "STUDENT") {
     const ss = await login(process.env.REPORT_SUPERVISOR_ID, "SUPERVISOR");
     const sc = await b.newContext({ viewport: { width: 1440, height: 1000 } });
     await sc.addInitScript((t) => {
-      if (!sessionStorage.getItem("reports-test-initialized")) {
+      if (window === window.top && !sessionStorage.getItem("reports-test-initialized")) {
         sessionStorage.setItem("labassist.web.refresh.v1", t);
         sessionStorage.setItem("labassist.refresh.v1", t);
         sessionStorage.setItem("reports-test-initialized", "yes");
       }
     }, ss.refreshToken);
     const sp = await sc.newPage();
+    await sp.route("**/v1/**", async route => {
+      const u = new URL(route.request().url());
+      if (!["localhost", "127.0.0.1"].includes(u.hostname)) throw Error("Unexpected non-local API request");
+      const response = await route.fetch({url: api + u.pathname.slice(3) + u.search});
+      await route.fulfill({response});
+    });
     sp.on("pageerror", (e) => errors.push(e.message));
     await sp.goto(
-      (process.env.SUPERVISOR_WEB_URL || "http://127.0.0.1:8111") + "/supervisor/final-reports",
+      (process.env.SUPERVISOR_WEB_URL || "http://127.0.0.1:8111") + "/supervisor/final-reports?project=" + encodeURIComponent(project),
     );
-    await sp.locator("textarea:visible").first().waitFor({ timeout: 45000 });
+    try { await sp.locator("textarea:visible").first().waitFor({ timeout: 45000 }); }
+    catch (error) {fs.writeFileSync(".local/reports-supervisor-failure.txt",await sp.locator("body").innerText());await sp.screenshot({path:".local/reports-supervisor-failure.png",fullPage:true});throw error;}
     await sp
       .locator("textarea:visible")
       .first()
@@ -218,7 +231,7 @@ async function login(identifier, role = "STUDENT") {
       .fill("CropBot presentation acceptance");
     await deckPage.getByRole("button", { name: "Save draft", exact: true }).click();
     await deckPage
-      .getByText("Draft saved, including your element positions and original PowerPoint.", {
+      .getByText("Draft saved in Saved drafts, including element positions and original PowerPoint.", {
         exact: true,
       })
       .waitFor();

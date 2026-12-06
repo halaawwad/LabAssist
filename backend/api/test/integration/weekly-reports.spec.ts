@@ -622,9 +622,25 @@ describe("Sprint 3A weekly drafts", () => {
       expect((await api("get", "/drafts").expect(200)).body).toHaveLength(1);
       saved = (await api("put", "", "a", { expectedRevision: saved.revision, content: data() }).expect(200)).body;
     });
+    it("only bookmarks explicit changed ideas and ignores repeated saves, restores and starting new",async()=>{
+      const before=(await api("get","/drafts").expect(200)).body.length;
+      const idea={...data(),draftExperiment:"explicit dedup",savedAt:"2026-12-06T10:00:00Z",status:"Draft"};
+      saved=(await api("put","","a",{expectedRevision:saved.revision,content:idea,draftName:"Explicit idea"}).expect(200)).body;
+      let list=(await api("get","/drafts").expect(200)).body;
+      expect(list).toHaveLength(before+1);const version=list.find((d:any)=>d.name==="Explicit idea").id;
+      saved=(await api("put","","b",{expectedRevision:saved.revision,content:{...idea,savedAt:"2026-12-06T11:00:00Z",status:"Submitted"},draftName:"Same idea again"}).expect(200)).body;
+      expect((await api("get","/drafts").expect(200)).body).toHaveLength(before+1);
+      saved=(await api("put","","a",{expectedRevision:saved.revision,content:{},startNew:true}).expect(200)).body;
+      expect((await api("get","/drafts").expect(200)).body).toHaveLength(before+1);
+      await api("post","/restore","a",{expectedRevision:saved.revision,versionId:version}).expect(201);
+      saved=(await api("get").expect(200)).body;
+      expect((await api("get","/drafts").expect(200)).body).toHaveLength(before+1);
+      saved=(await api("put","","a",{expectedRevision:saved.revision,content:{...idea,draftExperiment:"edited explicit idea"},draftName:"Changed idea"}).expect(200)).body;
+      expect((await api("get","/drafts").expect(200)).body).toHaveLength(before+2);
+    });
     it("removes a saved idea for the team without deleting its immutable version, files or working draft", async () => {
       const before=(await api("get","/drafts").expect(200)).body.length;
-      saved=(await api("put","","a",{expectedRevision:saved.revision,content:data(),draftName:"Remove this saved idea"}).expect(200)).body;
+      saved=(await api("put","","a",{expectedRevision:saved.revision,content:{...data(),draftExperiment:"unique removal idea"},draftName:"Remove this saved idea"}).expect(200)).body;
       const version=(await api("get","/drafts").expect(200)).body[0].id;
       await api("delete","/drafts/"+version,"sup").expect(403);
       await api("delete","/drafts/"+version,"c").expect(404);
@@ -632,7 +648,7 @@ describe("Sprint 3A weekly drafts", () => {
       await api("delete","/drafts/"+version,"b").expect(200);
       await api("delete","/drafts/"+version,"a").expect(200);
       expect((await api("get","/drafts").expect(200)).body).toHaveLength(before);
-      expect((await api("get","/versions/"+version).expect(200)).body.content).toEqual(data());
+      expect((await api("get","/versions/"+version).expect(200)).body.content).toEqual({...data(),draftExperiment:"unique removal idea"});
       expect((await api("get").expect(200)).body.revision).toBe(saved.revision);
     });
     if(kind==='FINAL') it("refuses foreign, removed or malformed report authors and an invented supervisor without changing group relationships", async()=>{
@@ -668,7 +684,7 @@ describe("Sprint 3A weekly drafts", () => {
     it("pages through immutable draft history and restores into a new revision only", async () => {
       // Independent baseline after tests that intentionally exercise different cover/source snapshots.
       for(let i=0;i<2;i++) saved=(await api("put","","a",{expectedRevision:saved.revision,content:data(),startNew:true}).expect(200)).body;
-      const priorCount = (await api("get", "/versions").expect(200)).body.items.length;
+      const priorCount = (await api("get", "/versions?limit=50").expect(200)).body.items.length;
       const listed = (await api("get", "/versions?limit=1").expect(200)).body;
       expect(listed.items).toHaveLength(1);
       expect(listed.nextBefore).toBeGreaterThan(0);
@@ -696,7 +712,7 @@ describe("Sprint 3A weekly drafts", () => {
       }).expect(409);
       saved = (await api("get").expect(200)).body;
       expect(saved.content).toMatchObject(data());
-      expect((await api("get", "/versions").expect(200)).body.items).toHaveLength(priorCount + 1);
+      expect((await api("get", "/versions?limit=50").expect(200)).body.items).toHaveLength(priorCount + 1);
     });
     it("retains appearance and private image references across saves and restores", async () => {
       const image = randomUUID();

@@ -79,4 +79,51 @@ describe("saved-draft removal controls", () => {
         .disabled,
     ).toBe(true);
   });
+  it("opening an existing idea never saves a new copy and requires confirmation", async () => {
+    const p = props();
+    render(<SavedProjectDrafts {...p} />);
+    fireEvent.click(screen.getByRole("button", { name: "Saved drafts", exact: true }));
+    await screen.findByText("First idea");
+    fireEvent.click(screen.getByRole("button", { name: "Open draft", exact: true }));
+    expect(p.saveCurrent).not.toHaveBeenCalled();
+    expect(p.restore).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Cancel opening" }));
+    expect(p.restore).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Open draft", exact: true }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirm open draft" }));
+    await waitFor(() => expect(p.restore).toHaveBeenCalledWith("version1"));
+    expect(p.saveCurrent).not.toHaveBeenCalled();
+  });
+  it("starts from empty without saving the current idea; cancel does nothing", async () => {
+    const p = props();
+    render(<SavedProjectDrafts {...p} />);
+    fireEvent.click(screen.getByRole("button", { name: "Start new", exact: true }));
+    expect(p.reset).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Cancel start new" }));
+    expect(p.saveCurrent).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Start new", exact: true }));
+    fireEvent.click(screen.getByRole("button", { name: "Start new without saving" }));
+    await waitFor(() => expect(p.reset).toHaveBeenCalledTimes(1));
+    expect(p.saveCurrent).not.toHaveBeenCalled();
+  });
+});
+
+it("keeps saved ideas discoverable after a temporary list-load failure", async () => {
+  request.mockRejectedValueOnce(Error("offline"));
+  render(<SavedProjectDrafts {...props()} />);
+  fireEvent.click(screen.getByRole("button", { name: "Saved drafts", exact: true }));
+  await screen.findByText("Could not load saved drafts. Retry.");
+  expect(request).not.toHaveBeenCalledWith(expect.anything(), "DELETE");
+});
+it("keeps the current editor when restoring a named idea is refused", async () => {
+  const p = props();
+  p.restore.mockResolvedValue(false);
+  render(<SavedProjectDrafts {...p} />);
+  fireEvent.click(screen.getByRole("button", { name: "Saved drafts", exact: true }));
+  await screen.findByText("First idea");
+  fireEvent.click(screen.getByRole("button", { name: "Open draft", exact: true }));
+  fireEvent.click(screen.getByRole("button", { name: "Confirm open draft" }));
+  await screen.findByText("The draft could not be opened. Your current work is unchanged; retry.");
+  expect(screen.getByText("First idea")).toBeTruthy();
+  expect(p.saveCurrent).not.toHaveBeenCalled();
 });

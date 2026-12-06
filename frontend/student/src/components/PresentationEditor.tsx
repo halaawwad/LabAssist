@@ -1,3 +1,4 @@
+import { moveSlideTo } from "../../../../shared/reports/slide-order";
 import { SavedProjectDrafts } from "./SavedProjectDrafts";
 import { Button } from "@/components/ui/button";
 import {
@@ -314,6 +315,8 @@ export function PresentationEditor() {
     redo = useRef<Deck[]>([]),
     pptxInput = useRef<HTMLInputElement>(null);
   useEffect(() => setSelectedObject(null), [selected]);
+  const [draggedSlide, setDraggedSlide] = useState<string | null>(null),
+    [dropTarget, setDropTarget] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null),
     importInput = useRef<HTMLInputElement>(null),
     titleInput = useRef<HTMLInputElement>(null),
@@ -326,6 +329,15 @@ export function PresentationEditor() {
     redo.current = [];
     setDeck(fn({ ...deck, status: "Draft", submittedAt: undefined }));
     setSaved(false);
+  };
+  const reorderSlide = (from: number, to: number) => {
+    if (locked || from === to) return;
+    const moved = moveSlideTo(deck.slides, from, to);
+    if (moved === deck.slides) return;
+    const currentId = slide.id;
+    updateDeck((d) => ({ ...d, slides: moveSlideTo(d.slides, from, to) }));
+    setSelected(moved.findIndex((s) => s.id === currentId));
+    setNotice(`Slide ${from + 1} moved to position ${to + 1}.`);
   };
   const timeTravel = (direction: "undo" | "redo") => {
     const from = direction === "undo" ? undo : redo,
@@ -382,7 +394,11 @@ export function PresentationEditor() {
       ...d,
       slides: d.slides.map((s) => {
         if (s.id !== slide.id) return s;
-        const positions = { ...s.positions };
+        const positions = {
+          ...(Object.prototype.hasOwnProperty.call(patch, "positions")
+            ? patch.positions
+            : s.positions),
+        };
         for (const key of ["title", "body", "kicker", "caption"])
           if (key in patch && positions[key]) {
             positions[key] = { ...positions[key] };
@@ -798,12 +814,11 @@ export function PresentationEditor() {
                 try {
                   await (await presentationStore()).store.restore(id);
                   const value = await loadPresentation();
-                  if (value && validDeck(value)) {
-                    setDeck(value);
-                    setSaved(true);
-                    undo.current = [];
-                    redo.current = [];
-                  }
+                  if (!value || !validDeck(value)) return false;
+                  setDeck(value);
+                  setSaved(true);
+                  undo.current = [];
+                  redo.current = [];
                   return true;
                 } catch {
                   return false;
@@ -909,7 +924,46 @@ export function PresentationEditor() {
           <div className="deck-slide-list">
             {deck.slides.map((s, i) => (
               <button
-                className={i === selected ? "selected" : ""}
+                className={`${i === selected ? "selected" : ""} ${dropTarget === s.id ? "slide-drop-target" : ""} ${draggedSlide === s.id ? "slide-is-dragging" : ""}`}
+                draggable={!locked}
+                onDragStart={(e) => {
+                  if (locked) {
+                    e.preventDefault();
+                    return;
+                  }
+                  e.dataTransfer.effectAllowed = "move";
+                  e.dataTransfer.setData("application/x-labassist-slide", s.id);
+                  setDraggedSlide(s.id);
+                }}
+                onDragOver={(e) => {
+                  if (locked || !draggedSlide) return;
+                  e.preventDefault();
+                  e.dataTransfer.dropEffect = "move";
+                  setDropTarget(s.id);
+                }}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  if (
+                    !locked &&
+                    draggedSlide === e.dataTransfer.getData("application/x-labassist-slide")
+                  )
+                    reorderSlide(
+                      deck.slides.findIndex((item) => item.id === draggedSlide),
+                      i,
+                    );
+                  setDraggedSlide(null);
+                  setDropTarget(null);
+                }}
+                onDragEnd={() => {
+                  setDraggedSlide(null);
+                  setDropTarget(null);
+                }}
+                onKeyDown={(e) => {
+                  if (!locked && e.altKey && ["ArrowUp", "ArrowDown"].includes(e.key)) {
+                    e.preventDefault();
+                    reorderSlide(i, i + (e.key === "ArrowUp" ? -1 : 1));
+                  }
+                }}
                 key={s.id}
                 aria-label={`Select slide ${i + 1}: ${s.title || "Untitled"}`}
                 aria-pressed={i === selected}

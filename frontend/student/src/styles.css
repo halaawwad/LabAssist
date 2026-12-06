@@ -1873,8 +1873,14 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, .dashboard-background::-webkit
 .deck-filmstrip .deck-slide-list { scrollbar-width:none; }
 @media(max-width:850px){.deck-slide-list>button{width:140px;min-width:140px;max-width:140px}.deck-slide-list>button>div{flex:1;width:auto}}
 
-.saved-project-drafts { max-height: 80vh; overflow-y: auto; }
-.saved-project-draft-row { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1rem; border:1px solid #dce4d6; border-radius:16px; background:#f6f8f2; }
+.saved-project-drafts { width:min(720px,calc(100vw - 2rem)); max-width:calc(100vw - 2rem); max-height:80vh; overflow-y:auto; overflow-x:hidden; }
+.saved-project-drafts [data-slot="dialog-description"] { overflow-wrap:anywhere; }
+.saved-project-draft-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem; padding:1rem; border:1px solid #dce4d6; border-radius:16px; background:#f6f8f2; min-width:0; }
+.saved-project-draft-info { flex:1 1 240px; min-width:0; overflow-wrap:anywhere; }
+.saved-project-draft-actions { display:flex; flex:0 1 auto; flex-wrap:wrap; align-items:center; gap:.5rem; max-width:100%; }
+.saved-project-draft-delete { color:#9a3f36; background:#f8eeeb; border:1px solid #e8c7c0; }
+.saved-project-draft-confirmation { flex-basis:100%; min-width:0; display:flex; flex-wrap:wrap; gap:.5rem; }
+.saved-project-draft-confirmation p { flex-basis:100%; }
 .saved-project-draft-row p { font-size:.8rem; color:#687565; margin-top:.35rem; }
 .deck-draft-actions { display:flex; flex-wrap:wrap; gap:.65rem; margin-bottom:1rem; }
 
@@ -1883,3 +1889,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, .dashboard-background::-webkit
 
 /* Imported drawings may extend off-slide in PowerPoint; clip them to the real canvas. */
 .deck-free-canvas.is-editable { overflow: hidden; }
+
+.deck-slide-list > button.slide-drop-target { outline:2px solid #526443; outline-offset:3px; background:#e5eddd; }
+.deck-slide-list > button.slide-is-dragging { opacity:.55; cursor:grabbing; }
+.deck-slide-list > button[draggable="true"] { cursor:grab; }
