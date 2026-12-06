@@ -28,7 +28,8 @@ export function SavedProjectDrafts({
   const [open, setOpen] = useState(false),
     [drafts, setDrafts] = useState<Draft[]>([]),
     [busy, setBusy] = useState(false),
-    [error, setError] = useState("");
+    [error, setError] = useState(""),
+    [pendingRemoval, setPendingRemoval] = useState<string | null>(null);
   async function show() {
     setOpen(true);
     setBusy(true);
@@ -53,6 +54,22 @@ export function SavedProjectDrafts({
       setOpen(false);
     } catch {
       setError("The draft could not be opened. Your current work is unchanged; retry.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function removeDraft(id: string) {
+    setBusy(true);
+    setError("");
+    try {
+      await webClient(import.meta.env).authorizedRequest(
+        `/projects/${projectId}/report-workspaces/${kind}/drafts/${id}`,
+        "DELETE",
+      );
+      setDrafts((current) => current.filter((d) => d.id !== id));
+      setPendingRemoval(null);
+    } catch {
+      setError("Could not remove this saved draft. Your report and history are unchanged.");
     } finally {
       setBusy(false);
     }
@@ -99,6 +116,39 @@ export function SavedProjectDrafts({
               >
                 Open draft
               </Button>
+              {pendingRemoval === d.id ? (
+                <div>
+                  <p>
+                    Remove this idea from Saved drafts? The report and version history are
+                    preserved.
+                  </p>
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    disabled={disabled || busy}
+                    onClick={() => void removeDraft(d.id)}
+                  >
+                    Confirm delete saved draft
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    disabled={busy}
+                    onClick={() => setPendingRemoval(null)}
+                  >
+                    Cancel
+                  </Button>
+                </div>
+              ) : (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  disabled={disabled || busy}
+                  onClick={() => setPendingRemoval(d.id)}
+                >
+                  Delete saved draft
+                </Button>
+              )}
             </div>
           ))}
         </DialogContent>
