@@ -5,7 +5,26 @@ export default defineConfig({
   plugins: [
     ...(base.plugins ?? []),
     {
-      name: "native-editor-test-images",
+      name: "native-editor-test-boundaries",
+      // Device APIs are supplied by each test. Resolve the same boundary on CI,
+      // where root node_modules contains only the student web dependencies.
+      resolveId(id) {
+        if (
+          [
+            "expo-image-picker",
+            "expo-document-picker",
+            "expo-sharing",
+            "react-native-safe-area-context",
+            "lucide-react-native",
+            "react-native-svg",
+            "expo-router",
+          ].includes(id)
+        )
+          return "\0native-editor-test:" + id;
+      },
+      load(id) {
+        if (id.startsWith("\0native-editor-test:")) return "export {};";
+      },
       transform(code, id) {
         if (id.replace(/\\/g, "/").includes("mobile/src/"))
           return code.replace(/require\(["'][^"']+\.(?:png|jpg)["']\)/g, "1");

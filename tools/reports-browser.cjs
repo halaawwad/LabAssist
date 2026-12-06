@@ -49,11 +49,12 @@ async function login(identifier, role = "STUDENT") {
         }
       }, s.refreshToken);
       const p = await c.newPage();
-      await p.route("**/v1/**", async route => {
+      await p.route("**/v1/**", async (route) => {
         const u = new URL(route.request().url());
-        if (!["localhost", "127.0.0.1"].includes(u.hostname)) throw Error("Unexpected non-local API request");
-        const response = await route.fetch({url: api + u.pathname.slice(3) + u.search});
-        await route.fulfill({response});
+        if (!["localhost", "127.0.0.1"].includes(u.hostname))
+          throw Error("Unexpected non-local API request");
+        const response = await route.fetch({ url: api + u.pathname.slice(3) + u.search });
+        await route.fulfill({ response });
       });
       p.on("pageerror", (e) => errors.push(e.message));
       await p.goto(url, { timeout: 90000 });
@@ -148,7 +149,9 @@ async function login(identifier, role = "STUDENT") {
       .waitFor({ timeout: 30000 });
     if (!(await p.getByRole("button", { name: "Save Draft", exact: true }).isEnabled()))
       throw Error("Open window should allow a new editable draft");
-    console.log("PASS web submission preserves an immutable snapshot while the window permits a new draft");
+    console.log(
+      "PASS web submission preserves an immutable snapshot while the window permits a new draft",
+    );
     const ss = await login(process.env.REPORT_SUPERVISOR_ID, "SUPERVISOR");
     const sc = await b.newContext({ viewport: { width: 1440, height: 1000 } });
     await sc.addInitScript((t) => {
@@ -159,18 +162,29 @@ async function login(identifier, role = "STUDENT") {
       }
     }, ss.refreshToken);
     const sp = await sc.newPage();
-    await sp.route("**/v1/**", async route => {
+    await sp.route("**/v1/**", async (route) => {
       const u = new URL(route.request().url());
-      if (!["localhost", "127.0.0.1"].includes(u.hostname)) throw Error("Unexpected non-local API request");
-      const response = await route.fetch({url: api + u.pathname.slice(3) + u.search});
-      await route.fulfill({response});
+      if (!["localhost", "127.0.0.1"].includes(u.hostname))
+        throw Error("Unexpected non-local API request");
+      const response = await route.fetch({ url: api + u.pathname.slice(3) + u.search });
+      await route.fulfill({ response });
     });
     sp.on("pageerror", (e) => errors.push(e.message));
     await sp.goto(
-      (process.env.SUPERVISOR_WEB_URL || "http://127.0.0.1:8111") + "/supervisor/final-reports?project=" + encodeURIComponent(project),
+      (process.env.SUPERVISOR_WEB_URL || "http://127.0.0.1:8111") +
+        "/supervisor/final-reports?project=" +
+        encodeURIComponent(project),
     );
-    try { await sp.locator("textarea:visible").first().waitFor({ timeout: 45000 }); }
-    catch (error) {fs.writeFileSync(".local/reports-supervisor-failure.txt",await sp.locator("body").innerText());await sp.screenshot({path:".local/reports-supervisor-failure.png",fullPage:true});throw error;}
+    try {
+      await sp.locator("textarea:visible").first().waitFor({ timeout: 45000 });
+    } catch (error) {
+      fs.writeFileSync(
+        ".local/reports-supervisor-failure.txt",
+        await sp.locator("body").innerText(),
+      );
+      await sp.screenshot({ path: ".local/reports-supervisor-failure.png", fullPage: true });
+      throw error;
+    }
     await sp
       .locator("textarea:visible")
       .first()
@@ -229,11 +243,28 @@ async function login(identifier, role = "STUDENT") {
     await deckPage
       .getByLabel("Presentation title", { exact: true })
       .fill("CropBot presentation acceptance");
+    while ((await deckPage.getByRole("button", { name: /^Select slide \d+:/ }).count()) < 3) {
+      await deckPage.getByRole("button", { name: "Add slide", exact: true }).click();
+      const count = await deckPage.getByRole("button", { name: /^Select slide \d+:/ }).count();
+      await deckPage.getByLabel("Slide heading", { exact: true }).fill("Bench test step " + count);
+      await deckPage
+        .getByLabel("Slide content", { exact: true })
+        .fill("Record setup, measured results and limitations for the acceptance check.");
+    }
+    const slides = deckPage.getByRole("button", { name: /^Select slide \d+:/ });
+    for (let i = 0; i < (await slides.count()); i++) {
+      await slides.nth(i).click();
+      const heading = deckPage.getByLabel("Slide heading", { exact: true });
+      if (!(await heading.inputValue()).trim()) await heading.fill("Bench test step " + (i + 1));
+    }
     await deckPage.getByRole("button", { name: "Save draft", exact: true }).click();
     await deckPage
-      .getByText("Draft saved in Saved drafts, including element positions and original PowerPoint.", {
-        exact: true,
-      })
+      .getByText(
+        "Draft saved in Saved drafts, including element positions and original PowerPoint.",
+        {
+          exact: true,
+        },
+      )
       .waitFor();
     console.log("PASS presentation draft save");
     await deckPage.reload();
