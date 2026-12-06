@@ -7,6 +7,22 @@ export default defineConfig({
     ...base.resolve,
     alias: {
       ...base.resolve?.alias,
+      ...Object.fromEntries(
+        [
+          "expo-image-picker",
+          "expo-document-picker",
+          "expo-sharing",
+          "react-native-safe-area-context",
+          "lucide-react-native",
+          "react-native-svg",
+          "expo-router",
+          "expo-file-system",
+          "expo-audio",
+        ].map((name) => [
+          name,
+          path.resolve(import.meta.dirname, "sprint3-editor-native-tests/boundaries", name + ".ts"),
+        ]),
+      ),
       "@report-native-primitives": path.resolve(import.meta.dirname, "tests/native-primitives.tsx"),
     },
   },
