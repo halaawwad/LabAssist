@@ -118,8 +118,9 @@ export class ReportSourceService {
   private async scope(actor: Actor, project: string) {
     if (![Role.STUDENT, Role.SUPERVISOR].includes(actor.role as Role))
       throw new ForbiddenException("A project member session is required.");
-    if (!(await this.access.scope(actor, project)))
-      throw new NotFoundException("Project report not found.");
+    const scope = await this.access.scope(actor, project);
+    if (!scope) throw new NotFoundException("Project report not found.");
+    return scope;
   }
   async original(actor: Actor, project: string, kind: string) {
     await this.scope(actor, project);
@@ -186,7 +187,7 @@ export class ReportSourceService {
     return run ?? {};
   }
   async run(actor: Actor, project: string, kind = "FINAL") {
-    await this.scope(actor, project);
+    const scope = await this.scope(actor, project);
     if (actor.role !== Role.STUDENT)
       throw new ForbiddenException("Only a project student can request an advisory review.");
     const old = await this.review(actor, project, kind);
@@ -233,9 +234,11 @@ export class ReportSourceService {
             )
             .join("\n")
         : "";
+    // Archived university originals take precedence over demonstration editor content.
+    const useNative = !!nativeText && !(scope.reviewable === false && historical);
     const source =
       imported ??
-      (nativeText
+      (useNative
         ? {
             text_content: nativeText,
             sha256: createHash("sha256").update(nativeText).digest("hex"),
@@ -246,7 +249,7 @@ export class ReportSourceService {
     const evidence =
         kind === "PRESENTATION"
           ? source.text_content.slice(0, 12500)
-          : nativeText && !imported
+          : useNative && !imported
             ? source.text_content.slice(0, 28000)
             : reviewEvidence(source.text_content),
       model = process.env.GROQ_REPORT_MODEL || "openai/gpt-oss-20b";

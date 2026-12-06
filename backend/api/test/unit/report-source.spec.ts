@@ -276,3 +276,60 @@ it.each([true, false])(
     expect(result.result.reviewedCharacters).toBeGreaterThan(20);
   },
 );
+
+describe("archived source review provenance", () => {
+  beforeEach(() => jest.restoreAllMocks());
+  const savedKey = process.env.GROQ_API_KEY;
+  afterEach(() => {
+    jest.restoreAllMocks();
+    if (savedKey === undefined) delete process.env.GROQ_API_KEY;
+    else process.env.GROQ_API_KEY = savedKey;
+  });
+  it("reviews the archived university original instead of its demonstration editor summary", async () => {
+    process.env.GROQ_API_KEY = "unit-test";
+    const f = fixture();
+    f.access.scope.mockResolvedValue({ writable: false, reviewable: false });
+    f.state.source = {
+      text_content: "[Page 1] Original university source with measured hardware results.",
+      sha256: "original-university-hash",
+    };
+    f.state.native = {
+      meta: { title: "Archive" },
+      sections: [
+        {
+          id: "abstract",
+          blocks: [{ kind: "paragraph", text: "Demo summary must not be reviewed" }],
+        },
+      ],
+    };
+    const fetcher = jest.spyOn(globalThis, "fetch").mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        choices: [
+          {
+            message: {
+              content: JSON.stringify({
+                summary: "Source review",
+                findings: [
+                  {
+                    criterionId: "abstract",
+                    status: "present",
+                    evidence: "Original university source with measured hardware results.",
+                    suggestion: "راجعي التفاصيل",
+                  },
+                ],
+              }),
+            },
+          },
+        ],
+      }),
+    } as any);
+    const result: any = await f.service.run(actor, "p");
+    const payload = JSON.parse(fetcher.mock.calls[0][1]!.body as string);
+    const input = JSON.parse(payload.messages[1].content);
+    expect(input.reportExtracts).toContain("Original university source");
+    expect(input.reportExtracts).not.toContain("Demo summary");
+    expect(result.result.sourceSha256).toBe("original-university-hash");
+    expect(result.result.reviewSchema).toBe(2);
+  });
+});
