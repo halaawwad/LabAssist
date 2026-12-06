@@ -5,9 +5,11 @@ import { useWorkshop } from '../state/workshopContext'
 import { apiMode } from '../../../../shared/auth/web-session'
 import type { AttendanceDay } from '../../../../shared/contracts/workshop-attendance'
 import type { LiveTable } from '../api/workshopTables'
+import type { EquipmentGroup } from '../../../../shared/equipment/types'
+import { equipmentSummary } from '../../../../shared/equipment/summary'
 
 /** The four daily indicators: compact, no charts. */
-export function SummaryStrip({ live, liveTables }: { live?: AttendanceDay | null; liveTables?: LiveTable[] | null }) {
+export function SummaryStrip({ live, liveTables, equipment }: { live?: AttendanceDay | null; liveTables?: LiveTable[] | null; equipment?: EquipmentGroup[] | null }) {
   const { t } = useI18n()
   const { attendance, handover, tables: workshopTables } = useWorkshop()
   const statuses = Object.values(attendance)
@@ -17,7 +19,7 @@ export function SummaryStrip({ live, liveTables }: { live?: AttendanceDay | null
     { id: 'present', icon: Users, value: apiMode(import.meta.env) ? live ? String(live.students.filter(s => s.status === 'PRESENT').length) : '—' : String(statuses.filter((status) => status === 'present').length), label: t('summary.present') },
     { id: 'absent', icon: UserX, value: apiMode(import.meta.env) ? live ? String(live.students.filter(s => s.status === 'ABSENT').length) : '—' : String(statuses.filter((status) => status === 'absent').length), label: t('summary.absent') },
     { id: 'tables', icon: Armchair, value: apiMode(import.meta.env) ? liveTables ? `${liveTables.filter(table => table.assignments.length > 0).length} / ${liveTables.length}` : '—' : `${assigned} / ${workshopTables.length}`, label: t('summary.tables') },
-    { id: 'pending', icon: Package, value: apiMode(import.meta.env) ? '—' : String(handover.filter((record) => !record.checked).length), label: t('summary.pending') },
+    { id: 'pending', icon: Package, value: apiMode(import.meta.env) ? equipment ? String(equipmentSummary(equipment).pending) : '—' : String(handover.filter((record) => !record.checked).length), label: t('summary.pending') },
   ]
 
   return (

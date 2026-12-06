@@ -23,3 +23,16 @@ test("notification groups retain distinct corrections, sort newest first and fil
   assert.deepEqual(unread.earlier, []);
   assert.deepEqual(rows.map(x => x.id), ["old", "read", "correction"]);
 });
+
+test("meeting notifications open the role's Meetings page and table updates keep the student map", () => {
+  const source = fs.readFileSync(path.join(__dirname, "../src/features/shared/notificationModel.ts"), "utf8");
+  const code = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
+  const module = { exports: {} };
+  vm.runInThisContext(`(function(module,exports){${code}\n})`)(module, module.exports);
+  const { notificationTarget } = module.exports;
+  assert.equal(notificationTarget({ kind: "MEETING_REMINDER", category: null }, "STUDENT"), "/native/student/meetings");
+  assert.equal(notificationTarget({ kind: "MEETING_REQUEST", category: null }, "SUPERVISOR"), "/native/supervisor/meetings");
+  assert.equal(notificationTarget({ kind: "MEETING_INVITE", category: null }, "WORKSHOP_MANAGER"), null);
+  assert.equal(notificationTarget({ kind: "WORKSHOP_UPDATE", category: "table" }, "STUDENT"), "/native/student/map");
+  assert.equal(notificationTarget({ kind: "MESSAGE", category: null }, "STUDENT"), null);
+});

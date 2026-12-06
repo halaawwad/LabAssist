@@ -1,3 +1,4 @@
+import { useUnreadMessages } from "@/features/shared/notificationInbox";
 import { SelectField as SemesterSelectField } from "@/components/MobileKit";
 import { useStaffMessages } from "../../../../shared/communication/useStaffMessages";
 import { DepartmentGroupForm } from "./DepartmentGroupForm";
@@ -9,6 +10,7 @@ import { AccountAdministration } from "./AccountAdministration";
 import { useNativeSession } from "@/state/NativeSession";
 import type { Account as ApiAccount } from "../../../../shared/auth/session-client";
 import { TouchTarget as Pressable } from "@/components/TouchTarget";
+import { LiveNativeMessages } from "@/native/LiveNativeMessages";
 import { Disclosure } from "@/components/Disclosure";
 import { MobileModal as Modal } from "@/components/MobileModal";
 import { MessageBubble } from "@/components/MessageBubble";
@@ -101,6 +103,7 @@ function Sheet({
   );
 }
 export default function DepartmentScreen() {
+  const unreadMessages = useUnreadMessages(!demoMode);
   const { account: signedInAccount } = useNativeSession();
   const [serverAccounts, setServerAccounts] = useState<ApiAccount[]>([]);
   const { state, retryLoading, storageRevision } = useWorkspace();
@@ -179,7 +182,7 @@ export default function DepartmentScreen() {
   const staffMessages = useStaffMessages(
     demoMode ? null : authClient,
     recipient,
-    !demoMode && page === "Messages",
+    false,
   );
   const messages = demoMode
     ? localMessages
@@ -465,6 +468,7 @@ export default function DepartmentScreen() {
       }
       tabBar={
         <TabBar
+          unreadMessages={unreadMessages}
           items={roleTabs.department}
           active={page === "notifications" ? notificationReturn : subPage ? "more" : page}
           onSelect={(id) => {
@@ -844,7 +848,7 @@ export default function DepartmentScreen() {
               </FormSheet>
             </>
           )}
-          {page === "Messages" && (
+          {page === "Messages" && (!demoMode ? <View style={{ height: 640 }}><LiveNativeMessages /></View> : (
             <>
               {!!starsError && (
                 <View>
@@ -1134,7 +1138,7 @@ export default function DepartmentScreen() {
                 </SafeAreaView>
               </Modal>
             </>
-          )}
+          ))}
           {!!error && !accountDraft && !groupDraft && !change && (
             <AppText tone="danger" accessibilityRole="alert">
               {error}

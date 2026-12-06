@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { apiMode } from '../../../../../shared/auth/web-session'
+import { LiveMessages } from './LiveMessages'
 import { MessageSquarePlus, MessagesSquare } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { SupervisorTopBar } from '../../components/supervisor/SupervisorTopBar'
@@ -45,6 +47,9 @@ const wideLayoutQuery = '(min-width: 1281px)'
 const newChatTones: Conversation['tone'][] = ['blue', 'violet', 'gold', 'coral', 'green']
 
 export function Messages() {
+  return apiMode(import.meta.env) ? <LiveMessages /> : <DemoMessages />
+}
+function DemoMessages() {
   const { t, formatDay, formatDate } = useI18n()
   const navigate = useNavigate()
   const [conversations, setConversations] = useLocalState('messages.v1', initialConversations)

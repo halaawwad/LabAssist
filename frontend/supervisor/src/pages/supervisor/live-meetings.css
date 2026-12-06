@@ -1,0 +1,14 @@
+.live-supervisor-meetings .meetings-tabs { flex-wrap: wrap; }
+.live-supervisor-meetings .meetings-tabs .notifications-filter-count { margin-inline-start: 6px; }
+.live-supervisor-meetings .meetings-status.lab-is-pending { background: #f8efdd; color: #a48751; }
+.live-supervisor-meetings .meetings-status.lab-is-cancelled { background: #f8e7e1; color: #ae7666; }
+.live-supervisor-meetings .meetings-row-copy span svg { flex-shrink: 0; }
+.live-supervisor-meetings .meetings-details-scroll .meeting-detail { margin-top: 14px; }
+.lab-request-row { cursor: default; align-items: flex-start; }
+.lab-request-agenda { white-space: pre-wrap; opacity: .85; }
+.lab-request-actions { display: flex !important; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.lab-request-actions button { min-height: 34px; padding: 0 12px; font-size: 12px; }
+.lab-request-actions .lab-danger { color: #ae5f4b; }
+.lab-meetings-error button { text-decoration: underline; margin-inline-start: 6px; }
+.live-meeting-dialog { width: min(620px, 94vw); }
+.live-supervisor-meetings .meetings-tabs button { padding-inline: 12px; }

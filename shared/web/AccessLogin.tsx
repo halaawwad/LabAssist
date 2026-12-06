@@ -102,7 +102,8 @@ export function AccessLogin({ portalRole = "student" }: { portalRole?: WebRole }
     }
     if (real) {
       if (role !== portalRole) {
-        window.location.assign(portalUrl(role, import.meta.env));
+        try { window.location.assign(portalUrl(role, import.meta.env)); }
+        catch (cause) { setError(cause instanceof Error ? cause.message : "Portal URL is not configured."); }
         return;
       }
       setError("");
@@ -192,7 +193,8 @@ export function AccessLogin({ portalRole = "student" }: { portalRole?: WebRole }
                 disabled={phase !== "idle"}
                 onClick={() => {
                   if (real && r.id !== portalRole) {
-                    window.location.assign(portalUrl(r.id as WebRole, import.meta.env));
+                    try { window.location.assign(portalUrl(r.id as WebRole, import.meta.env)); }
+                    catch (cause) { setError(cause instanceof Error ? cause.message : "Portal URL is not configured."); }
                     return;
                   }
                   setRole(r.id as DemoRole);

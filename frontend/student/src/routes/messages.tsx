@@ -1,8 +1,10 @@
+import { apiMode, webClient } from "../../../../shared/auth/web-session";
 import { useStudentSettings } from "@/lib/studentSettings";
+import { LiveMessagesPage } from "@/components/LiveMessagesPage";
 import { ConversationDetails } from "@/components/ConversationDetails";
 import { MessageTools } from "@/components/MessageTools";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Info,
   BellOff,
@@ -40,6 +42,7 @@ import {
   type ChatAttachment,
   type ChatPerson,
   type ChatMessage,
+  type Conversation,
 } from "@/lib/messages";
 import { useStudentProfile } from "@/lib/studentProfile";
 export const Route = createFileRoute("/messages")({
@@ -49,14 +52,32 @@ export const Route = createFileRoute("/messages")({
   component: MessagesPage,
 });
 function MessagesPage() {
+  const search = Route.useSearch();
+  return apiMode(import.meta.env) ? (
+    <LiveMessagesPage initialConversation={search.chat ?? ""} />
+  ) : (
+    <DemoMessagesPage />
+  );
+}
+function DemoMessagesPage() {
   const routeSearch = Route.useSearch();
   const { settings } = useStudentSettings();
   const navigate = useNavigate(),
-    { chats, setChats } = useMessages(),
+    { chats: localChats, setChats: setLocalChats } = useMessages(),
     { profile } = useStudentProfile();
+  const real = apiMode(import.meta.env);
+  const [liveChats, setLiveChats] = useState<Conversation[]>([]);
+  const [sending, setSending] = useState(false);
+  const pendingMessage = useRef<{ id: string; body: string; thread: string } | null>(null);
+  const chats = real ? liveChats : localChats;
+  const setChats = real ? setLiveChats : setLocalChats;
   const [menu, setMenu] = useState(false),
     [active, setActive] = useState(() =>
-      chats.some((c) => c.id === routeSearch.chat) ? routeSearch.chat! : "saved",
+      real
+        ? (routeSearch.chat ?? "")
+        : chats.some((c) => c.id === routeSearch.chat)
+          ? routeSearch.chat!
+          : "saved",
     ),
     [search, setSearch] = useState(""),
     [newChat, setNewChat] = useState(false),
@@ -81,18 +102,86 @@ function MessagesPage() {
   const groupInput = useRef<HTMLInputElement>(null);
   const fileInput = useRef<HTMLInputElement>(null),
     bottom = useRef<HTMLDivElement>(null),
-    rawConversation = chats.find((c) => c.id === active)!,
+    rawConversation = chats.find((c) => c.id === active) ?? {
+      id: "",
+      name: "",
+      detail: "",
+      initials: "",
+      kind: "saved" as const,
+      unread: 0,
+      messages: [],
+    },
     conversation =
       rawConversation.kind === "saved"
         ? { ...rawConversation, name: `${profile.name} (You)`, photo: profile.photo }
         : rawConversation;
+  useEffect(() => {
+    if (!real) return;
+    let alive = true;
+    const refresh = async () => {
+      try {
+        const client = webClient(import.meta.env);
+        const rows = await client.authorizedRequest<
+          {
+            id: string;
+            peerName: string;
+            peerRole: string;
+            unread: number;
+            lastMessage: string | null;
+          }[]
+        >("/messages");
+        const history = active
+          ? await client.authorizedRequest<
+              { id: string; body: string; mine: boolean; createdAt: string }[]
+            >(`/messages/${active}`)
+          : [];
+        if (active && rows.some((row) => row.id === active && row.unread > 0))
+          window.dispatchEvent(new Event("labassist:messages-read"));
+        if (alive)
+          setLiveChats(
+            rows.map((row) => ({
+              id: row.id,
+              name: row.peerName,
+              detail: row.peerRole,
+              initials: row.peerName.slice(0, 2).toUpperCase(),
+              kind:
+                row.peerRole === "WORKSHOP_MANAGER"
+                  ? "Workshop"
+                  : row.peerRole === "SUPERVISOR"
+                    ? "Supervisor"
+                    : "Student",
+              unread: row.id === active ? 0 : row.unread,
+              messages:
+                row.id === active
+                  ? history.map((m) => ({
+                      id: m.id,
+                      text: m.body,
+                      sender: m.mine ? "you" : row.peerName,
+                      time: new Date(m.createdAt).toLocaleTimeString(),
+                    }))
+                  : row.lastMessage
+                    ? [{ id: "preview", text: row.lastMessage, sender: row.peerName, time: "" }]
+                    : [],
+            })),
+          );
+      } catch {
+        if (alive) setError("Could not load messages. Please retry.");
+      }
+    };
+    void refresh();
+    const timer = window.setInterval(() => void refresh(), 10000);
+    return () => {
+      alive = false;
+      window.clearInterval(timer);
+    };
+  }, [active, real]);
   const open = (id: string) => {
     setActive(id);
     if (!window.matchMedia("(min-width: 1500px)").matches) setInfoOpen(false);
     setChatQuery("");
     setChatSearchOpen(false);
     setReply(null);
-    setChats((current) => current.map((c) => (c.id === id ? { ...c, unread: 0 } : c)));
+    if (!real) setChats((current) => current.map((c) => (c.id === id ? { ...c, unread: 0 } : c)));
     setText("");
     setAttachment(null);
     setError("");
@@ -154,7 +243,7 @@ function MessagesPage() {
           .includes(search.trim().toLocaleLowerCase()),
     );
   const normalized = personSearch.trim().toLocaleLowerCase();
-  const matches = people.filter(
+  const matches = (real ? [] : people).filter(
     (p) =>
       (personKind === "All" || p.kind === personKind) &&
       `${p.name} ${p.detail}`.toLocaleLowerCase().includes(normalized),
@@ -187,6 +276,56 @@ function MessagesPage() {
   };
   const send = () => {
     if (!text.trim() && !attachment) return;
+    if (real) {
+      if (!active || !text.trim() || attachment) {
+        setError("Select a conversation and send a text message.");
+        return;
+      }
+      if (sending) return;
+      setSending(true);
+      const body = text.trim(),
+        client = webClient(import.meta.env);
+      const pending = pendingMessage.current;
+      const request =
+        pending && pending.body === body && pending.thread === active
+          ? Promise.resolve({ id: pending.id })
+          : client.authorizedRequest<{ id: string }>("/messages/request-id");
+      void request
+        .then((item) => {
+          pendingMessage.current = { id: item.id, body, thread: active };
+          return client.authorizedRequest(`/messages/${active}`, "POST", {
+            requestId: item.id,
+            body,
+          });
+        })
+        .then(async () => {
+          pendingMessage.current = null;
+          setText("");
+          setReply(null);
+          setError("");
+          const history = await client.authorizedRequest<
+            { id: string; body: string; mine: boolean; createdAt: string }[]
+          >(`/messages/${active}`);
+          setLiveChats((rows) =>
+            rows.map((row) =>
+              row.id === active
+                ? {
+                    ...row,
+                    messages: history.map((m) => ({
+                      id: m.id,
+                      text: m.body,
+                      sender: m.mine ? "you" : row.name,
+                      time: new Date(m.createdAt).toLocaleTimeString(),
+                    })),
+                  }
+                : row,
+            ),
+          );
+        })
+        .catch(() => setError("Could not send. Your message is preserved; please try again."))
+        .finally(() => setSending(false));
+      return;
+    }
     const message = {
       id: crypto.randomUUID(),
       text: text.trim(),
@@ -305,6 +444,9 @@ function MessagesPage() {
                   <button
                     key={c.id}
                     className={`messages-conversation ${active === c.id ? "is-active" : ""}`}
+                    style={
+                      c.unread > 0 && active !== c.id ? { backgroundColor: "#edf4e9" } : undefined
+                    }
                     onClick={() => open(c.id)}
                   >
                     <span className={`messages-avatar kind-${c.kind}`}>
@@ -672,7 +814,7 @@ function MessagesPage() {
                     type="submit"
                     className="messages-send"
                     aria-label={active === "saved" ? "Save message" : "Send message"}
-                    disabled={!text.trim() && !attachment}
+                    disabled={sending || (!text.trim() && !attachment)}
                   >
                     <Send size={18} />
                   </button>

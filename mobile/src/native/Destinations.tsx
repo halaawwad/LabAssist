@@ -1,3 +1,4 @@
+import { EquipmentPanel } from "@/features/workshop/EquipmentPanel";
 import { LiveFinancePanel } from "./ProjectFinance";
 import { LivePersonalAttendance } from "@/features/workshop/LiveAttendance";
 import { StudentSettings } from "@/features/student/StudentSettings";
@@ -75,7 +76,7 @@ export function StudentDestination({ page }: { page: string }) {
     case "notifications":
       return <NotificationsPanel />;
     case "workshop":
-      return <><NoticesPanel />{!demoMode && <LivePersonalAttendance />}</>;
+      return <><NoticesPanel />{!demoMode && <><EquipmentPanel /><LivePersonalAttendance /></>}</>;
     case "circuits":
       return (
         <View style={{ gap: 16 }}>

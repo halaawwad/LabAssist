@@ -42,11 +42,15 @@ export class StaffMessagesService {
   async list(actor: Actor, peer: string) {
     await this.scope(actor, peer);
     return this.db
-      .$queryRaw`SELECT m.id,m.sender_id AS "senderId",m.body,m.created_at AS at,m.sequence::text AS sequence
+      .$queryRaw`SELECT m.id,m.sender_id AS "senderId",CASE WHEN d.message_id IS NOT NULL THEN NULL ELSE COALESCE(e.body,m.body) END AS body,(d.message_id IS NOT NULL) AS "deletedForEveryone",(e.id IS NOT NULL) AS edited,(m.forward_from IS NOT NULL) AS forwarded,m.created_at AS at,m.sequence::text AS sequence
     FROM labassist_student.chat_messages m JOIN labassist_student.conversations c ON c.id=m.conversation_id
+    LEFT JOIN labassist_student.chat_message_deletions d ON d.message_id=m.id
+    LEFT JOIN LATERAL (SELECT id,body FROM labassist_student.chat_message_edits WHERE message_id=m.id ORDER BY created_at DESC,id DESC LIMIT 1) e ON true
     WHERE c.kind='DIRECT' AND c.peer_low=least(${actor.id}::uuid,${peer}::uuid)
       AND c.peer_high=greatest(${actor.id}::uuid,${peer}::uuid)
       AND labassist_student.conversation_access(${actor.id}::uuid,c.id)
+      AND labassist_student.communication_active_member(${actor.id}::uuid,c.id)
+      AND NOT EXISTS(SELECT 1 FROM labassist_student.chat_message_hidden h WHERE h.message_id=m.id AND h.account_id=${actor.id}::uuid)
     ORDER BY m.sequence`;
   }
   async send(actor: Actor, peer: string, input: StaffMessageDto) {

@@ -1,4 +1,6 @@
+import { useUnreadMessages } from '../../../shared/auth/useUnreadMessages';
 import { useStaffMessages } from "../../../shared/communication/useStaffMessages";
+import { LiveDepartmentMessages } from './components/LiveDepartmentMessages';
 import { useDepartmentProjectGroups } from "../../../shared/project-work/useDepartmentProjectGroups";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Account as ApiAccount } from "../../../shared/auth/session-client";
@@ -53,6 +55,7 @@ const initial: Account[] = [
 ];
 export default function Department() {
   const real = apiMode(import.meta.env);
+  const unreadMessages = useUnreadMessages(import.meta.env);
   const [serverAccounts, setServerAccounts] = useState<ApiAccount[]>([]);
   const showServerAccounts = useCallback((rows: ApiAccount[]) => setServerAccounts(rows), []);
   const serverCount = (role: ApiAccount["role"], includePending = false) =>
@@ -575,7 +578,7 @@ export default function Department() {
           </>
         ) : tab === "notifications" && real ? (
           <AttendanceNotifications />
-        ) : (
+        ) : real ? <LiveDepartmentMessages /> : (
           <DepartmentMessages
             currentAccountId={real ? webClient(import.meta.env).account?.id : undefined}
             accounts={real ? projectGroups.accounts : accounts}

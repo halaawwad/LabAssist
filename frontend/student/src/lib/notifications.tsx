@@ -1,6 +1,10 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { apiMode, webClient } from "../../../../shared/auth/web-session";
 import type { AttendanceNotice } from "../../../../shared/contracts/workshop-attendance";
+import {
+  isMeetingNotification,
+  meetingNotificationTitle,
+} from "../../../../shared/meetings/notifications";
 import { useMessages } from "@/lib/messages";
 import { thisWeek, useReports } from "@/lib/reports";
 import { usePartRequests } from "@/lib/partRequests";
@@ -45,18 +49,34 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   const [read, setRead] = useState<string[]>([]),
     [dismissed, setDismissed] = useState<string[]>([]),
     [open, setOpen] = useState(false);
+  const [messageThreads, setMessageThreads] = useState<
+    { id: string; peerName: string; unread: number; lastMessage: string | null }[]
+  >([]);
+  const [messageRevision, setMessageRevision] = useState(0);
+  useEffect(() => {
+    const update = () => setMessageRevision((value) => value + 1);
+    window.addEventListener("labassist:messages-read", update);
+    return () => window.removeEventListener("labassist:messages-read", update);
+  }, []);
   const [attendanceNotices, setAttendanceNotices] = useState<AttendanceNotice[]>([]);
   const [tableNotices, setTableNotices] = useState<
     {
       id: string;
+      kind?: string;
       body: string | null;
       category: string | null;
+      data?: Record<string, unknown>;
       title?: string | null;
       priority?: "URGENT" | "IMPORTANT" | "NORMAL" | null;
       createdAt: string;
       readAt: string | null;
     }[]
   >([]);
+  useEffect(() => {
+    if (!apiMode(import.meta.env)) return;
+    const timer = window.setInterval(() => setMessageRevision((value) => value + 1), 15000);
+    return () => window.clearInterval(timer);
+  }, []);
   useEffect(() => {
     if (!apiMode(import.meta.env)) return;
     let active = true;
@@ -69,19 +89,44 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
         /* Attendance panel provides retry and error feedback. */
       });
     webClient(import.meta.env)
+      .authorizedRequest<typeof messageThreads>("/messages")
+      .then((rows) => {
+        if (active) {
+          setMessageThreads(rows);
+          const unread = new Set(
+            rows.filter((row) => row.unread > 0).map((row) => `live-message-${row.id}`),
+          );
+          setRead((previous) => previous.filter((id) => !unread.has(id)));
+        }
+      })
+      .catch(() => {});
+    webClient(import.meta.env)
       .authorizedRequest<typeof tableNotices>("/notifications")
       .then((items) => {
         if (active) {
           const notices = items.filter(
-            (item) => item.category === "table" || item.category === "announcement",
+            (item) =>
+              item.category === "table" ||
+              item.category === "announcement" ||
+              item.category === "equipment" ||
+              isMeetingNotification(item.kind),
           );
           setTableNotices(notices);
           setRead((previous) => [
             ...new Set([
               ...previous.filter(
-                (id) => !id.startsWith("table-") && !id.startsWith("announcement-"),
+                (id) =>
+                  !id.startsWith("table-") &&
+                  !id.startsWith("announcement-") &&
+                  !id.startsWith("equipment-") &&
+                  !id.startsWith("meetingevent-"),
               ),
-              ...notices.filter((item) => item.readAt).map((item) => `${item.category}-${item.id}`),
+              ...notices
+                .filter((item) => item.readAt)
+                .map(
+                  (item) =>
+                    `${isMeetingNotification(item.kind) ? "meetingevent" : item.category}-${item.id}`,
+                ),
             ]),
           ]);
         }
@@ -90,19 +135,33 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     return () => {
       active = false;
     };
-  }, [open]);
+  }, [open, messageRevision]);
   const items: WorkspaceNotification[] = [];
-  for (const notice of tableNotices)
+  for (const notice of tableNotices.filter((item) => isMeetingNotification(item.kind)))
+    items.push({
+      id: `meetingevent-${notice.id}`,
+      category: "Meetings",
+      title: isMeetingNotification(notice.kind)
+        ? meetingNotificationTitle(notice.kind, "both", notice.data)
+        : "Meeting",
+      description: notice.body || "Open Meetings for details.",
+      caption: notice.createdAt.slice(0, 10),
+      target: "meetings",
+      createdAt: notice.createdAt,
+    });
+  for (const notice of tableNotices.filter((item) => !isMeetingNotification(item.kind)))
     items.push({
       id: `${notice.category}-${notice.id}`,
       category: "Workshop",
       title:
         notice.category === "announcement"
           ? notice.title || "Workshop announcement"
-          : "Workshop table · طاولة الورشة",
+          : notice.category === "equipment"
+            ? "Equipment update \u00b7 \u062a\u062d\u062f\u064a\u062b \u0627\u0644\u0645\u0639\u062f\u0627\u062a"
+            : "Workshop table · طاولة الورشة",
       description: notice.body || "Workshop table updated",
       caption: notice.createdAt.slice(0, 10),
-      target: notice.category === "announcement" ? "announcement" : "workshopMap",
+      target: notice.category === "table" ? "workshopMap" : "announcement",
       ...(notice.priority ? { announcementPriority: notice.priority } : {}),
       createdAt: notice.createdAt,
     });
@@ -118,7 +177,19 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
       createdAt: notice.createdAt,
       target: "attendance",
     });
-  for (const chat of chats.filter(
+  for (const thread of messageThreads.filter((thread) => thread.unread > 0))
+    items.push({
+      id: `live-message-${thread.id}`,
+      category: "Messages",
+      title: thread.peerName,
+      description: settings.messagePreviews
+        ? thread.lastMessage || "New message"
+        : "Message preview hidden",
+      caption: `${thread.unread} unread`,
+      target: "messages",
+      chat: thread.id,
+    });
+  for (const chat of (apiMode(import.meta.env) ? [] : chats).filter(
     (chat) => chat.unread > 0 && !chat.muted && chat.kind !== "saved",
   )) {
     const latest = chat.messages.at(-1);
@@ -214,8 +285,19 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
         dismissed,
         markRead: (id) => {
           const apply = () => setRead((values) => (values.includes(id) ? values : [...values, id]));
-          if (
-            (id.startsWith("table-") || id.startsWith("announcement-")) &&
+          if (id.startsWith("live-message-") && apiMode(import.meta.env)) {
+            void webClient(import.meta.env)
+              .authorizedRequest(`/messages/${id.slice("live-message-".length)}`)
+              .then(() => {
+                apply();
+                window.dispatchEvent(new Event("labassist:messages-read"));
+              })
+              .catch(() => {});
+          } else if (
+            (id.startsWith("table-") ||
+              id.startsWith("announcement-") ||
+              id.startsWith("equipment-") ||
+              id.startsWith("meetingevent-")) &&
             apiMode(import.meta.env)
           )
             void webClient(import.meta.env)

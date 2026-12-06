@@ -1,3 +1,6 @@
+import { apiMode } from '../../../../shared/auth/web-session'
+import { LiveMessagesPage } from './LiveMessagesPage'
+import { useSearchParams } from 'react-router-dom'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Send } from 'lucide-react'
 import { Avatar } from '../components/Avatar'
@@ -11,30 +14,32 @@ type Filter = ConversationKind | 'all'
 const kinds: ConversationKind[] = ['student', 'group', 'supervisor']
 
 export function MessagesPage() {
+  const [params] = useSearchParams()
+  return apiMode(import.meta.env) ? <LiveMessagesPage initialConversation={params.get('chat') || ''} initialDraft={params.get('draft') || ''} /> : <DemoMessagesPage />
+}
+/** Local preview mode only (VITE_AUTH_MODE=demo); API mode renders LiveMessagesPage with the same original layout. */
+function DemoMessagesPage() {
   const { t, formatRelative } = useI18n()
   const { conversations, sendMessage, openConversation } = useWorkshop()
+  const [params] = useSearchParams()
   const [filter, setFilter] = useState<Filter>('all')
-  const [activeId, setActiveId] = useState(conversations[0]?.id ?? '')
-  const [draft, setDraft] = useState('')
+  const [activeId, setActiveId] = useState(params.get('chat') ?? conversations[0]?.id ?? '')
+  const [draft, setDraft] = useState(params.get('draft') || '')
   const threadRef = useRef<HTMLOListElement>(null)
 
   const listed = conversations.filter((item) => filter === 'all' || item.kind === filter)
   const active = conversations.find((item) => item.id === activeId)
 
-  // Reading a thread clears its unread count.
-  useEffect(() => {
-    if (activeId) openConversation(activeId)
-  }, [activeId, openConversation])
+  useEffect(() => { if (activeId) openConversation(activeId) }, [activeId, openConversation])
 
   useEffect(() => {
-    threadRef.current?.lastElementChild?.scrollIntoView({ block: 'end' })
+    threadRef.current?.lastElementChild?.scrollIntoView?.({ block: 'end' })
   }, [active?.messages.length, activeId])
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
     if (!active || !draft.trim()) return
-    sendMessage(active.id, draft.trim())
-    setDraft('')
+    sendMessage(active.id, draft.trim()); setDraft('')
   }
 
   return (
@@ -62,6 +67,7 @@ export function MessagesPage() {
                   <button
                     type="button"
                     className={item.id === activeId ? 'is-active' : ''}
+                    style={item.unread > 0 && item.id !== activeId ? { backgroundColor: '#edf4e9' } : undefined}
                     aria-current={item.id === activeId ? 'true' : undefined}
                     onClick={() => setActiveId(item.id)}
                   >

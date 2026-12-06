@@ -21,7 +21,7 @@ Status: implementation and final laptop acceptance complete. Delivery uses the n
 | Web editor scope | 121/121; statements 93.81%, branches 90.56%, functions 95.27%, lines 95.45% |
 | Native editor scope | 110/110; statements 93.23%, branches 90.36%, functions 91.11%, lines 95.26% |
 | Shared report runtime | 182/182; branches 91.10% |
-| Existing native suite | 98/98 |
+| Existing native suite after integrating main | 99/99 |
 | Shared development-data checks | 20 passed; two optional database-environment cases skipped; new advisory replay additionally verified on real PostgreSQL |
 | Types/build/lint | Student/native TypeScript and API build passed; scoped lint has no errors |
 | Combined browser acceptance | Web save/reload, teammate mobile save, reverse visibility, actual PDF export, final submission, supervisor feedback/reopen, presentation save/reload/PPTX/PDF/submission; zero browser exceptions |
@@ -53,3 +53,7 @@ The new credential-free 20261206230000_shopmate_source_advisory update carries t
 - Browser round trip: tools/reports-browser.cjs; concurrent UI: tools/report-concurrency.browser.cjs; saved ideas: tools/saved-drafts.browser.cjs. Use their guarded fixture/interception modes.
 
 Sprint 4 is Hala's existing workshop work. Preserve it and its designs when continuing; do not recreate those screens.
+
+## Integration with current main
+
+The current main includes Hala's equipment/communication/meetings work. It was merged without rewriting published history. Conflicts were limited to the API lockfile, Prisma schema and supervisor layout. The merged schema retains every model/field from both branches and passes Prisma validation. Semester routing is retained alongside unread-message and meeting badges. Report API 123/123, shared runtime 182/182, both editor gates, native types/99 tests, supervisor types/lint and the Sprint 4.5 / Sprint 5 API suites (12/12 each) passed on the combined source. Existing lint warnings remain; no layout redesign was introduced to resolve the conflict.

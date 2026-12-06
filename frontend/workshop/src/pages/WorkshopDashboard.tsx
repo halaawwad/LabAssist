@@ -1,6 +1,7 @@
 import { useWorkshop } from "../state/workshopContext";
 import { useLiveAttendance } from '../hooks/useLiveAttendance'
-import { apiMode } from '../../../../shared/auth/web-session'
+import { apiMode, webClient } from '../../../../shared/auth/web-session'
+import type { EquipmentGroup } from '../../../../shared/equipment/types'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Map as MapIcon } from 'lucide-react'
@@ -28,6 +29,16 @@ export function WorkshopDashboard() {
   const [liveTables, setLiveTables] = useState<LiveTable[] | null>(null)
   const [mapError, setMapError] = useState(false)
   const [mapAttempt, setMapAttempt] = useState(0)
+  const [equipment, setEquipment] = useState<EquipmentGroup[] | null>(null)
+  const [equipmentError, setEquipmentError] = useState(false)
+  const [equipmentAttempt, setEquipmentAttempt] = useState(0)
+  useEffect(() => {
+    if (!real) return
+    let active = true
+    const refresh = () => webClient(import.meta.env).authorizedRequest<EquipmentGroup[]>('/workshop-equipment').then(rows => { if (active) { setEquipment(rows); setEquipmentError(false) } }).catch(() => { if (active) { setEquipment(null); setEquipmentError(true) } })
+    void refresh(); window.addEventListener('focus', refresh)
+    return () => { active = false; window.removeEventListener('focus', refresh) }
+  }, [real, equipmentAttempt])
   useEffect(() => {
     if (!real) return
     let active = true
@@ -45,7 +56,7 @@ export function WorkshopDashboard() {
     <div className="dashboard">
       <PageHeader title={t('dashboard.title')} subtitle={t('dashboard.subtitle')} search={{ value: query, onChange: setQuery }} />
       {real && <AnnouncementAction />}
-      <SummaryStrip live={attendance.data} liveTables={liveTables} />
+      <SummaryStrip live={attendance.data} liveTables={liveTables} equipment={equipment} />
 
       <div className="dashboard-grid">
         <section className="panel map-panel" aria-labelledby="dash-map">
@@ -74,7 +85,7 @@ export function WorkshopDashboard() {
         <div className="side-stack">
           <AttendancePanel live={attendance.data} error={attendance.error} retry={attendance.retry} />
           <AvailabilityPanel />
-          <HandoverPanel />
+          <HandoverPanel equipment={equipment} error={equipmentError} retry={() => setEquipmentAttempt(value => value + 1)} />
           <ReportPanel />
         </div>
       </div>

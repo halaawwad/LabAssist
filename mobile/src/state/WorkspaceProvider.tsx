@@ -178,3 +178,26 @@ export function useRole(role: Role) {
   );
   return matches;
 }
+
+/**
+ * Re-provides the workspace with live data so an original screen can render API-backed state
+ * without changing its presentation (Sprint 5 live messaging).
+ */
+export function WorkspaceOverride({
+  state,
+  actorId,
+  act,
+  children,
+}: {
+  state: Partial<Workspace>;
+  actorId: string;
+  act: (action: Action) => Promise<boolean>;
+  children: ReactNode;
+}) {
+  const parent = useWorkspace();
+  return (
+    <Context.Provider value={{ ...parent, state: { ...parent.state, ...state }, actorId, act }}>
+      {children}
+    </Context.Provider>
+  );
+}

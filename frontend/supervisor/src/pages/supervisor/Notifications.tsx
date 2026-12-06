@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { apiMode, webClient } from '../../../../../shared/auth/web-session'
 import { attendanceNoticeText } from '../../../../../shared/attendance/notice'
+import { isMeetingNotification, meetingNotificationTitle } from '../../../../../shared/meetings/notifications'
 import {
   CalendarDays,
   Check,
@@ -39,26 +40,27 @@ export function Notifications() {
 }
 
 function LiveAttendanceNotifications() {
-  type Notice = { id: string; category: string | null; body: string | null; title?: string | null; priority?: 'URGENT' | 'IMPORTANT' | 'NORMAL' | null; createdAt: string; readAt: string | null }
+  type Notice = { id: string; kind?: string; data?: Record<string, unknown>; category: string | null; body: string | null; title?: string | null; priority?: 'URGENT' | 'IMPORTANT' | 'NORMAL' | null; createdAt: string; readAt: string | null }
   const [notices, setNotices] = useState<Notice[] | null>(null)
   const [error, setError] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const [readFilter, setReadFilter] = useState<ReadFilter>('all')
   const [attendanceFilter, setAttendanceFilter] = useState(false)
+  const [meetingFilter, setMeetingFilter] = useState(false)
   const { language } = useI18n()
   const ar = language === 'ar'
   useEffect(() => {
     let active = true
     webClient(import.meta.env).authorizedRequest<Notice[]>('/notifications')
-      .then((rows) => { if (active) { setNotices(rows.filter(row => row.category === 'attendance' || row.category === 'announcement')); setError(false) } }).catch(() => { if (active) setError(true) })
+      .then((rows) => { if (active) { setNotices(rows.filter(row => row.category === 'attendance' || row.category === 'announcement' || isMeetingNotification(row.kind))); setError(false) } }).catch(() => { if (active) setError(true) })
     return () => { active = false }
   }, [attempt])
-  const visible = (notices ?? []).filter(n => (readFilter === 'all' || !n.readAt) && (!attendanceFilter || n.category === 'attendance'))
+  const visible = (notices ?? []).filter(n => (readFilter === 'all' || !n.readAt) && (!attendanceFilter || n.category === 'attendance') && (!meetingFilter || isMeetingNotification(n.kind)))
   const mark = (id: string) => { void webClient(import.meta.env).authorizedRequest(`/notifications/${id}/read`, 'POST').then(() => setAttempt(value => value + 1)).catch(() => setError(true)) }
   return <><SupervisorTopBar /><section className="account-page notifications-page" dir={ar ? 'rtl' : 'ltr'}>
-    <header className="account-heading"><div><h1>{ar ? 'الإشعارات' : 'Notifications'}</h1><p>{ar ? 'إشعارات الحضور والتصحيحات' : 'Attendance and correction notifications'}</p></div></header>
-    <div className="notifications-toolbar"><div className="tasks-filters" role="group" aria-label={ar ? 'تصفية القراءة' : 'Read filter'}><button aria-pressed={readFilter === 'all'} onClick={() => setReadFilter('all')}>{ar ? 'الكل' : 'All'}</button><button aria-pressed={readFilter === 'unread'} onClick={() => setReadFilter('unread')}>{ar ? 'غير مقروء' : 'Unread'}</button></div><div className="tasks-filters notifications-type-filters"><button aria-pressed={attendanceFilter} onClick={() => setAttendanceFilter(!attendanceFilter)}><UserX size={15} /> {ar ? 'الحضور' : 'Attendance'}</button></div></div>
-    <section className="glass-panel notifications-panel">{error ? <><p role="alert">{ar ? 'تعذر تحميل الإشعارات.' : 'Could not load notifications.'}</p><button className="dialog-secondary-button" onClick={() => setAttempt(v => v + 1)}>{ar ? 'إعادة المحاولة' : 'Retry'}</button></> : !notices ? <p role="status">{ar ? 'جارٍ التحميل…' : 'Loading…'}</p> : <ul className="notification-list">{visible.map(n => <li className={`notification-row ${n.readAt ? '' : 'is-unread'}`} key={n.id}>{n.category === 'announcement' ? <button className="notification-open" onClick={() => mark(n.id)}><span className="notification-icon type-workshop"><Megaphone size={20} /></span><span className="notification-copy"><strong>{n.title}</strong><small style={{ color: n.priority === 'URGENT' ? '#b42318' : n.priority === 'IMPORTANT' ? '#b54708' : '#386640' }}>{n.priority}</small><span>{n.body}</span><small><time dateTime={n.createdAt}>{n.createdAt.slice(0, 10)}</time></small></span>{!n.readAt && <i className="notification-dot" />}</button> : <Link className="notification-open" to="/supervisor/students" onClick={() => { if (!n.readAt) mark(n.id) }}><span className="notification-icon type-attendance"><UserX size={20} /></span><span className="notification-copy"><strong>{ar ? 'الحضور' : 'Attendance'}</strong><span>{attendanceNoticeText(n.body ?? '', ar)}</span><small><time dateTime={n.createdAt}>{n.createdAt.slice(0, 10)}</time></small></span>{!n.readAt && <i className="notification-dot" />}</Link>}</li>)}{!visible.length && <li className="tasks-empty">{ar ? 'لا توجد إشعارات.' : 'No notifications.'}</li>}</ul>}</section>
+    <header className="account-heading"><div><h1>{ar ? 'الإشعارات' : 'Notifications'}</h1><p>{ar ? 'إشعارات الحضور والاجتماعات' : 'Attendance and meeting notifications'}</p></div></header>
+    <div className="notifications-toolbar"><div className="tasks-filters" role="group" aria-label={ar ? 'تصفية القراءة' : 'Read filter'}><button aria-pressed={readFilter === 'all'} onClick={() => setReadFilter('all')}>{ar ? 'الكل' : 'All'}</button><button aria-pressed={readFilter === 'unread'} onClick={() => setReadFilter('unread')}>{ar ? 'غير مقروء' : 'Unread'}</button></div><div className="tasks-filters notifications-type-filters"><button aria-pressed={attendanceFilter} onClick={() => setAttendanceFilter(!attendanceFilter)}><UserX size={15} /> {ar ? 'الحضور' : 'Attendance'}</button><button aria-pressed={meetingFilter} onClick={() => setMeetingFilter(!meetingFilter)}><CalendarDays size={15} /> {ar ? 'الاجتماعات' : 'Meetings'}</button></div></div>
+    <section className="glass-panel notifications-panel">{error ? <><p role="alert">{ar ? 'تعذر تحميل الإشعارات.' : 'Could not load notifications.'}</p><button className="dialog-secondary-button" onClick={() => setAttempt(v => v + 1)}>{ar ? 'إعادة المحاولة' : 'Retry'}</button></> : !notices ? <p role="status">{ar ? 'جارٍ التحميل…' : 'Loading…'}</p> : <ul className="notification-list">{visible.map(n => <li className={`notification-row ${n.readAt ? '' : 'is-unread'}`} key={n.id}>{isMeetingNotification(n.kind) ? <Link className="notification-open" to="/supervisor/meetings" onClick={() => { if (!n.readAt) mark(n.id) }}><span className="notification-icon type-meeting"><CalendarDays size={20} /></span><span className="notification-copy"><strong>{meetingNotificationTitle(n.kind, ar ? 'ar' : 'en', n.data)}</strong><span>{n.body}</span><small><time dateTime={n.createdAt}>{n.createdAt.slice(0, 10)}</time></small></span>{!n.readAt && <i className="notification-dot" />}</Link> : n.category === 'announcement' ? <button className="notification-open" onClick={() => mark(n.id)}><span className="notification-icon type-workshop"><Megaphone size={20} /></span><span className="notification-copy"><strong>{n.title}</strong><small style={{ color: n.priority === 'URGENT' ? '#b42318' : n.priority === 'IMPORTANT' ? '#b54708' : '#386640' }}>{n.priority}</small><span>{n.body}</span><small><time dateTime={n.createdAt}>{n.createdAt.slice(0, 10)}</time></small></span>{!n.readAt && <i className="notification-dot" />}</button> : <Link className="notification-open" to="/supervisor/students" onClick={() => { if (!n.readAt) mark(n.id) }}><span className="notification-icon type-attendance"><UserX size={20} /></span><span className="notification-copy"><strong>{ar ? 'الحضور' : 'Attendance'}</strong><span>{attendanceNoticeText(n.body ?? '', ar)}</span><small><time dateTime={n.createdAt}>{n.createdAt.slice(0, 10)}</time></small></span>{!n.readAt && <i className="notification-dot" />}</Link>}</li>)}{!visible.length && <li className="tasks-empty">{ar ? 'لا توجد إشعارات.' : 'No notifications.'}</li>}</ul>}</section>
   </section></>
 }
 

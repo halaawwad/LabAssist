@@ -1,0 +1,66 @@
+import { PrismaClient } from '@prisma/client';
+import { randomUUID } from 'node:crypto';
+import { CommunicationDirectoryService } from '../../src/communication/communication-directory.module';
+import { Database } from '../../src/database/database.service';
+import { Actor } from '../../src/common/security/identity';
+import { attendanceFixture } from './attendance-fixture';
+
+describe('communication groups and unread', () => {
+ const db = new PrismaClient();
+ const service = new CommunicationDirectoryService(db as unknown as Database);
+ const actor = (id:string) => ({id} as Actor);
+ afterAll(async () => db.$disconnect());
+ it('synchronizes official changes without undoing manual removals and protects history', async () => {
+  const f = await db.$transaction(tx => attendanceFixture(tx), {timeout:30000});
+  const groups = await db.$queryRaw<{id:string;group_scope:string;name:string}[]>`SELECT id,group_scope,name FROM labassist_student.conversations WHERE group_project_id=${f.project}::uuid ORDER BY group_scope`;
+  expect(groups).toHaveLength(2);
+  const team = groups.find(x=>x.group_scope==='PROJECT_STUDENTS')!;
+  const supervision = groups.find(x=>x.group_scope==='PROJECT_SUPERVISOR')!;
+  expect(team.name).toBe('Fixture project — Team');
+  expect(supervision.name).toBe('Fixture project — Supervision');
+  const m = await service.sendGroup(actor(f.students[0]),team.id,{requestId:randomUUID(),body:'hello team'});
+  await service.changeMember(actor(f.students[0]),team.id,f.students[1],false);
+  await expect(service.readDirect(actor(f.students[1]),team.id,undefined,'GROUP')).rejects.toThrow();
+  await db.$executeRaw`SELECT labassist_student.sync_automatic_communication_groups(${f.project}::uuid)`;
+  await expect(service.sendGroup(actor(f.students[1]),team.id,{requestId:randomUUID(),body:'no'})).rejects.toThrow();
+  await service.changeMember(actor(f.students[0]),team.id,f.foreign,true);
+  expect(await service.readDirect(actor(f.foreign),team.id,undefined,'GROUP')).toEqual(expect.arrayContaining([expect.objectContaining({id:m.id})]));
+  const list = await service.list(actor(f.foreign)) as {id:string;unread:number}[];
+  expect(list.find(x=>x.id===team.id)?.unread).toBe(1);
+  await service.markRead(actor(f.foreign),team.id,m.id);
+  expect(((await service.list(actor(f.foreign))) as {id:string;unread:number}[]).find(x=>x.id===team.id)?.unread).toBe(0);
+  await service.renameGroup(actor(f.foreign),team.id,'Renamed');
+  await service.changeMember(actor(f.foreign),team.id,f.foreign,false);
+  await expect(service.renameGroup(actor(f.foreign),team.id,'Denied')).rejects.toThrow();
+  await db.$executeRaw`UPDATE labassist_student.project_students SET supervisor_id=NULL WHERE project_id=${f.project}::uuid AND student_id=${f.students[0]}::uuid`;
+  await expect(service.readDirect(actor(f.students[0]),supervision.id,undefined,'GROUP')).rejects.toThrow();
+  await db.$executeRaw`UPDATE labassist_student.project_students SET supervisor_id=${f.supervisor}::uuid WHERE project_id=${f.project}::uuid AND student_id=${f.students[0]}::uuid`;
+  expect(await service.readDirect(actor(f.students[0]),supervision.id,undefined,'GROUP')).toEqual([]);
+  expect(await db.$queryRaw`SELECT id FROM labassist_student.conversations WHERE group_project_id=${f.project}::uuid`).toHaveLength(2);
+ });
+ it('allows active users to manage custom groups and denies nonmembers', async () => {
+  const f = await db.$transaction(tx => attendanceFixture(tx), {timeout:30000});
+  const g = await service.createGroup(actor(f.head),{name:'Custom',members:[f.supervisor]});
+  const msg = await service.sendGroup(actor(f.head),g.id,{requestId:randomUUID(),body:'earlier'});
+  const second = await service.sendGroup(actor(f.head),g.id,{requestId:randomUUID(),body:'later'});
+  await expect(service.changeMember(actor(f.foreign),g.id,f.students[0],true)).rejects.toThrow();
+  await service.changeMember(actor(f.supervisor),g.id,f.students[0],true);
+  expect(await service.readDirect(actor(f.students[0]),g.id,undefined,'GROUP')).toEqual(expect.arrayContaining([expect.objectContaining({id:msg.id})]));
+  const history=await service.readDirect(actor(f.students[0]),g.id,undefined,'GROUP') as {id:string;sequence:string}[];
+  const cursor=history.find(x=>x.id===second.id)!.sequence;
+  expect(await service.readDirect(actor(f.students[0]),g.id,cursor,'GROUP')).toEqual([expect.objectContaining({id:msg.id})]);
+ });
+ it('creates separate supervised groups for multiple supervisors', async () => {
+  const f=await db.$transaction(tx=>attendanceFixture(tx),{timeout:30000});
+  await db.$executeRaw`INSERT INTO labassist_student.project_supervisors(project_id,supervisor_id) VALUES(${f.project}::uuid,${f.foreign}::uuid)`;
+  await db.$executeRaw`UPDATE labassist_student.project_students SET supervisor_id=${f.foreign}::uuid WHERE project_id=${f.project}::uuid AND student_id=${f.students[1]}::uuid`;
+  const groups=await db.$queryRaw<{id:string;group_supervisor_id:string;name:string}[]>`SELECT id,group_supervisor_id,name FROM labassist_student.conversations WHERE group_project_id=${f.project}::uuid AND group_scope='PROJECT_SUPERVISOR'`;
+  expect(groups).toHaveLength(2);
+  const first=groups.find(g=>g.group_supervisor_id===f.supervisor)!;
+  const second=groups.find(g=>g.group_supervisor_id===f.foreign)!;
+  expect(first.name).toBe('Fixture project — supervisor');
+  expect(second.name).toBe('Fixture project — foreign');
+  await expect(service.readDirect(actor(f.students[1]),first.id,undefined,'GROUP')).rejects.toThrow();
+  expect(await service.readDirect(actor(f.students[1]),second.id,undefined,'GROUP')).toEqual([]);
+ });
+});

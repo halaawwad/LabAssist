@@ -10,7 +10,8 @@ import { useLanguage } from "@/i18n";
 import { colors } from "@/theme";
 import { attendanceNoticeText } from "../../../../shared/attendance/notice";
 import { notificationsChanged } from "./notificationInbox";
-import { groupNotifications, notificationMapTarget, type InboxNotification } from "./notificationModel";
+import { groupNotifications, notificationTarget, type InboxNotification } from "./notificationModel";
+import { isMeetingNotification, meetingNotificationTitle } from "../../../../shared/meetings/notifications";
 import { useNativeSession } from "@/state/NativeSession";
 import { router } from "@/native/router";
 
@@ -54,9 +55,9 @@ export function NotificationCenter({ showUnresolved = false }: { showUnresolved?
       {group.rows.map(row => {
         const attendance = row.category === "attendance";
         const Icon = attendance ? CalendarCheck : row.kind === "MESSAGE" ? MessageSquare : row.kind.startsWith("MEETING") ? CalendarCheck : row.kind.startsWith("REPORT") ? FileText : row.kind === "WORKSHOP_UPDATE" ? Megaphone : Bell;
-        const title = row.category === "announcement" && row.title ? row.title : attendance ? t("Workshop attendance", "حضور الورشة") : row.kind === "MESSAGE" ? t("New message", "رسالة جديدة") : row.kind.startsWith("MEETING") ? t("Meeting update", "تحديث اجتماع") : row.kind.startsWith("REPORT") ? t("Report update", "تحديث تقرير") : t("Workshop update", "تحديث الورشة");
+        const title = row.category === "announcement" && row.title ? row.title : attendance ? t("Workshop attendance", "حضور الورشة") : row.kind === "MESSAGE" ? t("New message", "رسالة جديدة") : isMeetingNotification(row.kind) ? meetingNotificationTitle(row.kind, language === "ar" ? "ar" : "en", row.data) : row.kind.startsWith("MEETING") ? t("Meeting update", "تحديث اجتماع") : row.kind.startsWith("REPORT") ? t("Report update", "تحديث تقرير") : t("Workshop update", "تحديث الورشة");
         const body = attendance && row.body ? attendanceNoticeText(row.body, language === "ar") : row.body ?? t("You have an update.", "لديك تحديث جديد.");
-        return <TouchTarget key={row.id} disabled={busy} onPress={() => { if (!row.readAt) void mark(row.id); const target = notificationMapTarget(row.category, account?.role); if (target) router.push(target); }} accessibilityLabel={`${title}. ${body}`} style={[styles.row, !row.readAt && styles.unread, isRTL && styles.reverse]}>
+        return <TouchTarget key={row.id} disabled={busy} onPress={() => { if (!row.readAt) void mark(row.id); const target = notificationTarget(row, account?.role); if (target) router.push(target as import("expo-router").Href); }} accessibilityLabel={`${title}. ${body}`} style={[styles.row, !row.readAt && styles.unread, isRTL && styles.reverse]}>
           <View style={styles.icon}><Icon size={21} color={colors.primary} /></View><View style={styles.text}><AppText weight={row.readAt ? "semibold" : "bold"}>{title}</AppText>{row.category === "announcement" && row.priority && <AppText variant="caption" style={{ color: row.priority === "URGENT" ? "#b42318" : row.priority === "IMPORTANT" ? "#b54708" : "#386640" }}>{row.priority === "URGENT" ? t("Urgent", "عاجل") : row.priority === "IMPORTANT" ? t("Important", "مهم") : t("Normal", "عادي")}</AppText>}<AppText>{body}</AppText><AppText tone="muted" variant="caption">{formatRelative(row.createdAt)}</AppText></View>{!row.readAt && <View accessibilityLabel={t("Unread", "غير مقروء")} style={styles.dot} />}
         </TouchTarget>;
       })}

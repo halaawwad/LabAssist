@@ -39,6 +39,8 @@ import { AttendancePanel } from "./WorkshopScreen";
 import { AnnouncementAction } from "./AnnouncementAction";
 import { authClient, demoMode } from "@/features/auth/client";
 import type { AttendanceDay, AttendanceTerm } from "../../../../shared/contracts/workshop-attendance";
+import type { EquipmentGroup } from "../../../../shared/equipment/types";
+import { equipmentSummary } from "../../../../shared/equipment/summary";
 import { router } from "@/native/router";
 type Duty = { status: "onDuty" | "away" | "absent"; from: string; until: string; reason: string };
 type Copy = (en: string, ar: string) => string;
@@ -154,6 +156,18 @@ export function WebWorkshopScreen({ page }: { page: string }) {
   const [liveAttendance, setLiveAttendance] = useState<AttendanceDay | null>(null);
   const [attendanceError, setAttendanceError] = useState(false);
   const [attendanceAttempt, setAttendanceAttempt] = useState(0);
+  const [liveTables, setLiveTables] = useState<{ id: string; assignments: { name: string | null; projectNumber: string | null }[] }[] | null>(null);
+  const [liveEquipment, setLiveEquipment] = useState<EquipmentGroup[] | null>(null);
+  const [dashboardError, setDashboardError] = useState(false);
+  const [dashboardAttempt, setDashboardAttempt] = useState(0);
+  useEffect(() => {
+    if (demoMode || page !== "dashboard") return;
+    let active = true;
+    Promise.all([authClient.authorizedRequest<typeof liveTables>("/workshop-tables"), authClient.authorizedRequest<EquipmentGroup[]>("/workshop-equipment")])
+      .then(([tablesData, equipmentData]) => { if (active) { setLiveTables(tablesData); setLiveEquipment(equipmentData); setDashboardError(false); } })
+      .catch(() => { if (active) { setLiveTables(null); setLiveEquipment(null); setDashboardError(true); } });
+    return () => { active = false; };
+  }, [page, dashboardAttempt]);
   useEffect(() => {
     if (demoMode || page !== "dashboard") return;
     let active = true;
@@ -250,7 +264,7 @@ export function WebWorkshopScreen({ page }: { page: string }) {
           id: "tables",
           icon: LayoutGrid,
           tone: "blue",
-          value: demoMode ? ltr(`${tables.filter((t) => tableStatus(t) !== "free").length}/${tables.length}`) : "—",
+          value: demoMode ? ltr(`${tables.filter((t) => tableStatus(t) !== "free").length}/${tables.length}`) : liveTables ? ltr(`${liveTables.filter(table => table.assignments.length > 0).length}/${liveTables.length}`) : "—",
           label: tr("Occupied tables", "الطاولات المشغولة"),
           onPress: () => route("map"),
         },
@@ -258,7 +272,7 @@ export function WebWorkshopScreen({ page }: { page: string }) {
           id: "handovers",
           icon: ArrowLeftRight,
           tone: "violet",
-          value: demoMode ? handover.length - checked : "—",
+          value: demoMode ? handover.length - checked : liveEquipment ? equipmentSummary(liveEquipment).pending : "—",
           label: tr("Pending handovers", "تسليمات معلقة"),
           onPress: () => route("handover"),
         },
@@ -283,21 +297,22 @@ export function WebWorkshopScreen({ page }: { page: string }) {
   const availability = (
     <Panel title={tr("Manager availability", "توفر مسؤول الورشة")}>
       <AppText weight="bold">
-        {duty.status === "onDuty"
+        {!demoMode ? "—" : duty.status === "onDuty"
           ? tr("On duty", "على رأس العمل")
           : duty.status === "away"
             ? tr("Temporarily away", "غائب مؤقتًا")
             : tr("Absent today", "غائب اليوم")}
       </AppText>
       <AppText>
-        {tr("Working hours", "ساعات العمل")} {ltr(`${workingHours.start} – ${workingHours.end}`)}
+        {tr("Working hours", "ساعات العمل")} {demoMode ? ltr(`${workingHours.start} – ${workingHours.end}`) : "—"}
       </AppText>
-      {duty.status === "away" && (
+      {demoMode && duty.status === "away" && (
         <AppText>
           {duty.from} – {duty.until} · {duty.reason}
         </AppText>
       )}
-      <View style={kit.wrap}>
+      {!demoMode && <AppText>{tr("Availability data is not available yet.", "بيانات التوفر غير متاحة حالياً.")}</AppText>}
+      {demoMode && <View style={kit.wrap}>
         <Button
           title={tr("Notify temporary absence", "الإبلاغ عن غياب مؤقت")}
           size="sm"
@@ -320,7 +335,7 @@ export function WebWorkshopScreen({ page }: { page: string }) {
             }}
           />
         )}
-      </View>
+      </View>}
     </Panel>
   );
   const sheetTitle =
@@ -448,8 +463,7 @@ export function WebWorkshopScreen({ page }: { page: string }) {
           {!demoMode && <AnnouncementAction />}
           {summary}
           <Panel title={tr("Workshop map", "خريطة الورشة")}>
-              {!demoMode && <AppText tone="muted">{tr("Local preview", "معاينة محلية")}</AppText>}
-            {tables.slice(0, 3).map((table) => (
+            {demoMode ? tables.slice(0, 3).map((table) => (
               <MenuRow
                 key={table.code}
                 title={
@@ -468,7 +482,8 @@ export function WebWorkshopScreen({ page }: { page: string }) {
                 }
                 onPress={() => selectTable(table.code)}
               />
-            ))}
+            )) : liveTables?.filter(table => table.assignments.length > 0).slice(0, 3).map(table => <MenuRow key={table.id} title={table.assignments.map(group => group.projectNumber || group.name || "").join(" · ")} subtitle={tr("Assigned", "مخصصة")} onPress={() => route("map")} />)}
+            {!demoMode && dashboardError && <Button title={tr("Retry", "إعادة المحاولة")} variant="secondary" onPress={() => setDashboardAttempt(value => value + 1)} />}
             <MenuRow title={tr("View all", "عرض الكل")} onPress={() => route("map")} />
           </Panel>
           <Panel title={tr("Attendance today", "حضور اليوم")}>
@@ -487,7 +502,7 @@ export function WebWorkshopScreen({ page }: { page: string }) {
           {availability}
           <Panel title={tr("Team handovers", "تسليمات الفرق")}>
             <AppText>
-              {checked} {tr("checked", "تم فحصها")} · {handover.length - checked}{" "}
+              {demoMode ? checked : liveEquipment ? equipmentSummary(liveEquipment).returned : "—"} {tr("checked", "تم فحصها")} · {demoMode ? handover.length - checked : liveEquipment ? equipmentSummary(liveEquipment).pending : "—"}{" "}
               {tr("pending", "معلقة")}
             </AppText>
             <Button

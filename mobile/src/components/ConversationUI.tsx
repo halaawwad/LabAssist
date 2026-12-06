@@ -43,7 +43,7 @@ export function ConversationInboxRow({
   onPress: () => void;
 }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={name} onPress={onPress} style={s.row}>
+    <Pressable accessibilityRole="button" accessibilityLabel={name} onPress={onPress} style={[s.row, unread > 0 && { backgroundColor: "#edf4e9" }]}>
       {avatar}
       <View style={s.grow}>
         <View style={s.name}>

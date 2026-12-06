@@ -1,3 +1,6 @@
+import { LiveNativeMessages } from "./LiveNativeMessages";
+import { LiveMeetingsPanel } from "./LiveMeetingsPanel";
+import { EquipmentPanel } from "@/features/workshop/EquipmentPanel";
 import { SupervisedProjects } from "./SupervisedProjects";
 import { LiveStudentsAttendance } from "@/features/supervisor/screens/LiveStudentsAttendance";
 import { NotificationCenter } from "@/features/shared/NotificationCenter";
@@ -113,9 +116,13 @@ export function NativeScreen({ role, page }: { role: Role; page: string }) {
           onOpen={(id) => router.push(pageHref(role, id) as import("expo-router").Href)}
         />
       ) : page === "messages" ? (
-        <NativeMessages embedded onConversationChange={setConversation} />
+        demoMode ? <NativeMessages embedded onConversationChange={setConversation} /> : <LiveNativeMessages onConversationChange={setConversation} />
       ) : page === "notifications" ? (
         <NotificationCenter />
+      ) : page === "meetings" && !demoMode && (role === "student" || role === "supervisor") ? (
+        <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
+          <LiveMeetingsPanel role={role} />
+        </ScrollView>
       ) : page === "map" && !demoMode ? (
         <LiveWorkshopMap role={role} />
       ) : role === "student" ? (
@@ -147,6 +154,8 @@ export function NativeScreen({ role, page }: { role: Role; page: string }) {
         ) : (
           <SupervisorScreen key={page} page={page as SupervisorPageId} />
         )
+      ) : page === "handover" && !demoMode ? (
+        <ScrollView contentContainerStyle={s.content}><EquipmentPanel manager /></ScrollView>
       ) : page === "attendance" ? (
         // Owns its scroll so the present/absent summary stays fixed above the list.
         demoMode ? <AttendancePanel /> : <LiveManagerAttendance />

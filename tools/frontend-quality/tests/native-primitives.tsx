@@ -60,6 +60,7 @@ export const TouchTarget = ({
     </button>
   );
 };
+export const Pressable = TouchTarget;
 export const MobileInput = React.forwardRef<HTMLInputElement, any>(
   ({ accessibilityLabel, onChangeText, secureTextEntry, onSubmitEditing, value }: any, ref) => (
     <input
