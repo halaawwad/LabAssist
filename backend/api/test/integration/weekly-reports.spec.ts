@@ -1,3 +1,4 @@
+import { overlap } from "../helpers/concurrent";
 import { randomUUID } from "node:crypto";
 import "reflect-metadata";
 import { Test } from "@nestjs/testing";
@@ -576,6 +577,23 @@ describe("Sprint 3A weekly drafts", () => {
       await api("put", "", "a", { expectedRevision: saved.revision, content: data() }).expect(409);
       saved = updated.body;
       expect((await api("get").expect(200)).body.revision).toBe(saved.revision);
+    });
+    it("overlapping Noor and Hala edits have one winner, preserve its content and history, then allow an explicit fresh-revision reconciliation", async () => {
+      const before = (await api("get").expect(200)).body;
+      const versionCount = (await api("get", "/versions").expect(200)).body.items.length;
+      const named = (name: string) => kind === "FINAL" ? { ...data(), meta: { ...baseData().meta, title: name } } : { ...data(), title: name };
+      const replies = await overlap(
+        "SELECT pg_advisory_xact_lock(hashtextextended($1::text,0))", [pid],
+        () => ["a", "b"].map(async (who, index) => await api("put", "", who, { expectedRevision: before.revision, content: named(index === 0 ? "Noor simultaneous" : "Hala simultaneous") })),
+      );
+      expect(replies.map((r: any) => r.status).sort()).toEqual([200, 409]);
+      const winner = replies.find((r: any) => r.status === 200) as any;
+      const current = (await api("get", "", "b").expect(200)).body;
+      expect(current.revision).toBe(before.revision + 1);
+      expect(current.content).toEqual(winner.body.content);
+      expect((await api("get", "/versions").expect(200)).body.items).toHaveLength(versionCount + 1);
+      await api("put", "", "a", { expectedRevision: before.revision, content: named("Rejected stale retry") }).expect(409);
+      saved = (await api("put", "", "b", { expectedRevision: current.revision, content: data() }).expect(200)).body;
     });
     it("keeps named ideas separate from history and restores their complete team content after starting new", async () => {
       expect((await api("get", "/drafts").expect(200)).body).toEqual([]);
