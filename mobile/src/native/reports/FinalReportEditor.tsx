@@ -1,3 +1,4 @@
+import { ReportConflictNative } from "./ReportConflictNative";
 import { SavedProjectDrafts } from "./SavedProjectDrafts";
 import { ReportImportNative } from "./ReportImportNative";
 import { authClient } from "@/features/auth/client";
@@ -100,7 +101,9 @@ export function FinalReportEditor({
   supervisor?: boolean;
   onClose: () => void;
 }) {
-  const { state, act } = useReportEditorWorkspace(report.id);
+  const workspace = useReportEditorWorkspace(report.id);
+  const { state, act } = workspace;
+  const conflict = "draftConflict" in workspace ? workspace.draftConflict(report.id) : null;
   const t = useCopy();
   const statusLabel = useStatusLabel();
   const project = state.projects.find((p) => p.id === report.projectId)!;
@@ -488,6 +491,17 @@ export function FinalReportEditor({
               : t("Team report workspace", "مساحة تقرير الفريق")}
         </AppText>
       </Panel>
+      {conflict && "resolveDraftConflict" in workspace && (
+        <ReportConflictNative
+          key={conflict.latest.revision}
+          conflict={conflict}
+          onResolve={async (choices) => {
+            const ok = await workspace.resolveDraftConflict(report.id, choices);
+            if (ok) setDirty(false);
+            return ok;
+          }}
+        />
+      )}
       <SourceReportPanelNative
         projectId={report.projectId}
         verifiedFacts={

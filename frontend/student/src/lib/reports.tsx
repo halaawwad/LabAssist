@@ -314,6 +314,8 @@ function useReportsState() {
     finalLoading: !!client && (!remote.loaded || liveProject.loading),
     finalSaving: remote.saving,
     finalError: remote.error,
+    finalConflict: remote.conflict,
+    resolveFinalConflict: remote.resolveConflict,
     finalLive: !!client,
     finalProjectId: linkedProject?.id,
     finalArchived: !!linkedProject?.readOnly,

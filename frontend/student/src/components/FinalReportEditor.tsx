@@ -1,3 +1,4 @@
+import { ReportConflictPanel } from "../../../../shared/reports/ReportConflictPanel";
 import { SavedProjectDrafts } from "./SavedProjectDrafts";
 import { ReportImportPanel } from "../../../../shared/reports/ReportImportPanel";
 import { SourceReportPanel } from "../../../../shared/reports/SourceReportPanel";
@@ -73,6 +74,8 @@ export function FinalReportEditor() {
     finalLoading,
     finalSaving,
     finalError,
+    finalConflict,
+    resolveFinalConflict,
     finalLive,
     finalProjectId,
     finalArchived,
@@ -261,6 +264,14 @@ export function FinalReportEditor() {
   };
   return (
     <div className="final-report-workspace">
+      {finalConflict && (
+        <ReportConflictPanel
+          key={finalConflict.latest.revision}
+          conflict={finalConflict}
+          onResolve={resolveFinalConflict}
+          busy={finalSaving}
+        />
+      )}
       <div className="final-report-banner">
         <span>
           <CheckCircle2 size={15} />

@@ -1,3 +1,4 @@
+import type { DraftChoice } from "../../../../shared/reports/draft-merge";
 import { ReportAssets } from "../../../../shared/reports/report-assets";
 import {
   currentProjectTerm,
@@ -19,12 +20,18 @@ import {
   ReportWorkspaceClient,
   reportFailure,
   type ReportKind,
+  type ReportDraftConflict,
   type ReportWindow,
 } from "../../../../shared/reports/useReportWorkspace";
 import type { ProjectWorkspace } from "../../../../shared/contracts/project-work";
 import type { Workspace, Report, Action, Project, User } from "@/domain/workspace";
 import type { LiveReportsData } from "./liveWeekly";
 type EditorContext = {
+  draftConflict: (reportId: string) => ReportDraftConflict<any> | null;
+  resolveDraftConflict: (
+    reportId: string,
+    choices: Record<string, DraftChoice>,
+  ) => Promise<boolean>;
   history: (
     reportId: string,
     before?: number,
@@ -417,9 +424,40 @@ export function LiveProjectReports({
       if (epoch.current === generation) busy.current = false;
     }
   }
+  async function resolveDraftConflict(reportId: string, choices: Record<string, DraftChoice>) {
+    const store = current?.stores.get(reportId.split(":")[0]);
+    if (!store || busy.current) return false;
+    const generation = epoch.current;
+    busy.current = true;
+    try {
+      await store.resolveConflict(choices);
+      if (epoch.current !== generation) return false;
+      setError("");
+      redraw((value) => value + 1);
+      return true;
+    } catch (cause) {
+      if (epoch.current === generation) {
+        setError(reportFailure(cause));
+        redraw((value) => value + 1);
+      }
+      return false;
+    } finally {
+      if (epoch.current === generation) busy.current = false;
+    }
+  }
   const state = { ...local.state, projects, users, reports, tasks: [] };
   return (
-    <Context.Provider value={{ actorId: account?.id ?? "", state, act, history, restore }}>
+    <Context.Provider
+      value={{
+        actorId: account?.id ?? "",
+        state,
+        act,
+        history,
+        restore,
+        resolveDraftConflict,
+        draftConflict: (id) => current?.stores.get(id.split(":")[0])?.conflict ?? null,
+      }}
+    >
       {/* act reads request locks only when the child invokes an event, never during this render. */}
       {/* eslint-disable-next-line react-hooks/refs */}
       {render({

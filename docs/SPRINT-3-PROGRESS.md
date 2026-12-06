@@ -1,6 +1,6 @@
 # Sprint 3A: connected weekly reports
 
-Status: the original student and supervisor weekly screens are connected on web and Expo. Sprint 3A remains open for its remaining frontend coverage, load and final acceptance checks. Final report and presentation integration belongs to Sprint 3B.
+Current closure status (2026-12-06): see [the Sprint 3 closure audit](SPRINT-3-CLOSURE.md) for verified concurrency results and the remaining delivery checks. The early 3A/3B checkpoints below are historical; later follow-ups supersede their implementation and migration notes.
 
 The existing modular monolith uses report controllers, DTOs, services and repositories with the original PostgreSQL report functions. Original page layouts, paper previews, sections, dialogs and attachment controls are retained.
 
@@ -172,3 +172,7 @@ All assigned groups in the selected semester are selectable independently of whe
 ### Supervisor submitted PDF data parity — 2026-12-06
 Verified the actual API: Ashraf has CropBot and Multi-Floor Automated Parking System in the current semester, plus archived ShopMate. CropBot's final report has a submitted, approved version 26 while its newer team workspace is DRAFT revision 42. Native loads and decodes the selected submitted snapshot (including report-file asset references) before mounting its viewer; Refresh reports reloads metadata and content without presenting an empty editor buffer. Added tools/supervisor-mobile-submitted-pdf.browser.cjs using credentials from environment variables. Actual phone-size test: both current projects selectable; after Refresh reports, CropBot Preview PDF generated from 14 sections, 444 blocks and 29 images, with zero unresolved asset references and no browser errors. Submission-control browser checks and mobile 97/97 passed. No project data, submissions or permissions changed.
 
+
+
+## Concurrent team editing — 2026-12-06
+Implemented three-way final-report merging for separate edits and explicit conflict review on web/native for the same values. Two real PostgreSQL connections prove CAS exclusion, and live web/mobile tests prove both disjoint edits survive and either interface can review a competing field without losing its local buffer. API 115/115; shared 160/160 (90.98% branches); mobile 97/97. All write checks used the dedicated test database and API3193. Full evidence and remaining closure work: [SPRINT-3-CLOSURE.md](SPRINT-3-CLOSURE.md).
