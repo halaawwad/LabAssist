@@ -85,7 +85,7 @@ vi.mock("@/components/MobileModal", () => ({
 vi.mock("react-native-safe-area-context", () => ({
   SafeAreaView: ({ children }: any) => <div>{children}</div>,
 }));
-vi.mock("react-native", async (original) => ({
+vi.mock("@report-native-primitives", async (original) => ({
   ...(await original<any>()),
   ImageBackground: ({ children }: any) => <article>{children}</article>,
 }));

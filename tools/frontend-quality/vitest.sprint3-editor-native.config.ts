@@ -1,7 +1,15 @@
 import { defineConfig } from "vitest/config";
 import base from "./vitest.sprint2-native.config";
+import path from "node:path";
 export default defineConfig({
   ...base,
+  resolve: {
+    ...base.resolve,
+    alias: {
+      ...base.resolve?.alias,
+      "@report-native-primitives": path.resolve(import.meta.dirname, "tests/native-primitives.tsx"),
+    },
+  },
   plugins: [
     ...(base.plugins ?? []),
     {
@@ -27,7 +35,9 @@ export default defineConfig({
       },
       transform(code, id) {
         if (id.replace(/\\/g, "/").includes("mobile/src/"))
-          return code.replace(/require\(["'][^"']+\.(?:png|jpg)["']\)/g, "1");
+          return code
+            .replace(/require\(["'][^"']+\.(?:png|jpg)["']\)/g, "1")
+            .replace(/from (["'])react-native\1/g, 'from "@report-native-primitives"');
         return null;
       },
     },

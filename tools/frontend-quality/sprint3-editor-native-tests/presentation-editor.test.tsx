@@ -1,5 +1,5 @@
 import React from "react";
-import { Platform } from "react-native";
+import { Platform } from "@report-native-primitives";
 import { render, screen, fireEvent, waitFor, act, cleanup, within } from "@testing-library/react";
 import { vi, it, expect, beforeEach, afterEach } from "vitest";
 import { PresentationEditor } from "../../../mobile/src/native/reports/PresentationEditor";
@@ -90,7 +90,7 @@ vi.mock("@/components/MobileModal", () => ({
 vi.mock("react-native-safe-area-context", () => ({
   SafeAreaView: ({ children }: any) => <div>{children}</div>,
 }));
-vi.mock("react-native", async (original) => ({
+vi.mock("@report-native-primitives", async (original) => ({
   ...(await original<any>()),
   Text: ({ children }: any) => <span>{children}</span>,
   Platform: { OS: "web" },

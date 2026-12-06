@@ -3,7 +3,7 @@ import { render, screen, fireEvent, act, cleanup } from "@testing-library/react"
 import { it, expect, vi, afterEach, beforeEach } from "vitest";
 import { SlideReorderStrip } from "../../../mobile/src/native/reports/SlideReorderStrip";
 const f = vi.hoisted(() => ({ pans: [] as any[], scroll: vi.fn() }));
-vi.mock("react-native", () => ({
+vi.mock("@report-native-primitives", () => ({
   PanResponder: {
     create: (handlers: any) => {
       f.pans.push(handlers);
