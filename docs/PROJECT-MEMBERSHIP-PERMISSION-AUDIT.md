@@ -48,3 +48,14 @@ Removed raw whitespace children in the student-details Disclosure and table cont
 - Real laptop browser checks with Hala: web and Expo Web at 390×844 show canonical read-only roster and no add/remove controls; no Unexpected text node error. Saved-draft confirmation, cancel and removal tested in both UIs with intercepted requests, so no operational saved idea was deleted.
 - API tests exercise actual PostgreSQL removal, preserved history, role/project boundaries, sharing persistence after reset and saved-idea deletion, and explicit revocation on a disposable database.
 - Physical iPhone remains the separately agreed follow-up. This change does not close all Sprint 3 release acceptance work.
+
+
+## Follow-up: explicit saved ideas and slide reordering
+
+- Opening a saved idea requires confirmation before replacing unsaved screen edits. It never creates a named snapshot. Start new is a separate confirmed action and does not save/bookmark the current editor first. Explicit Save Draft remains the way to add a saved idea.
+- The backend deduplicates active saved bookmarks by meaningful JSON content, ignoring only top-level savedAt/submittedAt/status bookkeeping. Existing immutable history remains intact. Deleting an idea does not revoke template sharing.
+- Navigation/export/submission preparation in native editors saves the working document without adding an item to Saved drafts. Failed actions retain editor content.
+- Web thumbnails support mouse drag and keyboard Alt+arrows. Native has a drag handle with edge scrolling and screen-reader move actions. Moving a slide preserves its identity, objects and original layout; it stays unsaved until explicit save.
+- Archived weekly drafts render read-only on web. Native weekly creation and final/presentation editing also enforce archive state even if an old open flag remains true.
+- Student profile omits academic study year; the default program is Bachelor degree in Computer Engineering. Staff notebooks do not receive a student degree label. Historical report originals are preserved.
+- Actual laptop verification: both original PDF/presentation draft flows pass the intercepted-write browser test; both web mouse drag and Expo Web native gesture move slide 10 to 4 without operational writes. API report suite: 122/122.

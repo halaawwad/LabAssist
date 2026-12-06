@@ -176,3 +176,24 @@ Verified the actual API: Ashraf has CropBot and Multi-Floor Automated Parking Sy
 
 ## Concurrent team editing — 2026-12-06
 Implemented three-way final-report merging for separate edits and explicit conflict review on web/native for the same values. Two real PostgreSQL connections prove CAS exclusion, and live web/mobile tests prove both disjoint edits survive and either interface can review a competing field without losing its local buffer. API 115/115; shared 160/160 (90.98% branches); mobile 97/97. All write checks used the dedicated test database and API3193. Full evidence and remaining closure work: [SPRINT-3-CLOSURE.md](SPRINT-3-CLOSURE.md).
+
+
+## Release-candidate follow-up — 2026-12-06
+
+Implemented explicit-only saved ideas, start-new without saving, duplicate snapshot prevention, visible confirmed draft deletion, and stable design sharing. Added slide drag ordering to web and native with identity-preserving moves and native edge scrolling. Removed student academic-year presentation and defaulted new report covers to Computer Engineering. Rechecked archived report write controls.
+
+Validated API 122/122; shared report runtime 182/182 (91.10% branches); mobile 98/98. Real web/native gesture checks moved slide 10 to 4 without operational writes. Intercepted browser checks exercised start-new and reopening in both report kinds without adding named snapshots. Read k6: 36 actors, 2412/2412 checks, 0% HTTP failures, p95 reads 13.54 ms and login 2.01 s. Write k6: 2 colliding actors, 150/150 checks, 30 accepted saves and 60 expected stale conflicts, p95 writes 71.12 ms. Tests used only isolated localhost databases/APIs. See `test:load:reports:write` and the guarded load script; private actor files/tokens remain ignored.
+
+New complete editor coverage configurations are being verified. Their 90% gates remain unchanged; passing shared/API coverage does not replace the editor coverage requirement. Sprint 3 is not yet declared closed until those gates and combined release acceptance are complete.
+
+## Editor coverage release verification — 2026-12-06
+
+The defined student report-editor UI suites now pass all four 90% global gates. Web: statements 93.81%, branches 90.56%, functions 95.27%, lines 95.45%. Native: statements 93.23%, branches 90.36%, functions 91.11%, lines 95.26%. These gates cover the editor files listed explicitly in the two new Vitest configs; they do not claim 90% across every supervisor or legacy project screen. The GitHub frontend coverage workflow now runs both commands after installing native dependencies.
+
+The tests cover explicit saved ideas versus working saves/history, start-new confirmation and failure, hidden-content preservation, template text retention/idempotence, layout reset, safe restore validation, disjoint/stale edit handling, optional/archived weeks, native file sharing failures, import validation and slide reorder/cancellation. The restore invalid-content regression failed before the fix and passed afterwards. TypeScript passed for student/native; targeted student lint has no errors and one existing hook warning. Browser start-new/reopen checks passed for FINAL/PRESENTATION with all workspace mutations intercepted. No operational report contents were replaced. Final combined acceptance and remote CI remain required before delivery.
+
+## Combined laptop acceptance — 2026-12-06
+
+`tools/reports-browser.cjs` passed web save/reload, the same team draft on Expo Web, mobile edits back on web, real PDF export, immutable final submission, supervisor revision feedback returned to the student, supervisor reopen, presentation save/reload, real PowerPoint/PDF exports and presentation submission. Zero browser exceptions. The script proxies every browser API call to the isolated API3193 and selects the explicit fixture project; no operational report writes occurred. It prepares required test slide headings through the original editor controls rather than bypassing submission readiness.
+
+Latest scoped counts: web editors 121/121; native editors 110/110; shared runtime 182/182; report API 122/122; existing native tests 98/98. Final remote CI evidence remains pending. Existing individual archive/import/large-file validation checks remain documented separately; this round-trip alone is not a claim that every manual or physical-device scenario was rerun.
