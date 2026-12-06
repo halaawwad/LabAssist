@@ -171,6 +171,22 @@ export class ReportImportService {
             })),
           };
     const content = { ...initial, ...(doc?.content ?? {}), importedSourceId: id };
+    if (kind === "FINAL") {
+      const students = await this.db.$queryRawUnsafe<{ name: string; number: string }[]>(
+        "SELECT a.full_name AS name,a.university_number AS number FROM labassist_student.project_students m JOIN labassist_student.accounts a ON a.id=m.student_id WHERE m.project_id=$1::uuid AND m.left_at IS NULL ORDER BY m.joined_at,a.id",
+        project,
+      );
+      const supervisors = await this.db.$queryRawUnsafe<{ name: string }[]>(
+        "SELECT a.full_name AS name FROM labassist_student.project_supervisors m JOIN labassist_student.accounts a ON a.id=m.supervisor_id WHERE m.project_id=$1::uuid ORDER BY a.full_name",
+        project,
+      );
+      content.meta = {
+        ...content.meta,
+        students,
+        supervisor: supervisors.map((p) => p.name).join(" / "),
+      };
+    }
+
     // A replacement upload must load its new package, not reuse the last imported canvas.
     if (kind === "PRESENTATION") delete (content as any).imported;
     if (kind === "FINAL") delete (content as any).convertedFrom;

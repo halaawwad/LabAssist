@@ -1,3 +1,4 @@
+import { zipSync, strToU8 } from "fflate";
 import { overlap } from "../helpers/concurrent";
 import { randomUUID } from "node:crypto";
 import "reflect-metadata";
@@ -472,6 +473,13 @@ describe("Sprint 3A weekly drafts", () => {
     >`SELECT count(*)::int n FROM labassist_student.report_feedback WHERE submission_id=${submission.id}::uuid`;
     expect(count.n).toBe(0);
   });
+  it("only the department head can provision accounts or add/remove project members and supervisors",async()=>{
+    for(const who of ["a","sup"]) {
+      for(const [method,path] of [["post","/v1/department/project-groups"],["patch","/v1/department/project-groups/"+pid],["delete","/v1/department/project-groups/terms/"+pid+"/people/"+ids.b],["post","/v1/accounts"],["delete","/v1/accounts/"+ids.b]]) {
+        await (request(app.getHttpServer()) as any)[method](path).set("Authorization","Bearer "+tokens[who]).send({}).expect(403);
+      }
+    }
+  });
   describe.each(["FINAL", "PRESENTATION"])("Connected %s workspace", (kind) => {
     let sharedAsset: string | undefined;
     const baseData = () =>
@@ -614,7 +622,52 @@ describe("Sprint 3A weekly drafts", () => {
       expect((await api("get", "/drafts").expect(200)).body).toHaveLength(1);
       saved = (await api("put", "", "a", { expectedRevision: saved.revision, content: data() }).expect(200)).body;
     });
+    it("removes a saved idea for the team without deleting its immutable version, files or working draft", async () => {
+      const before=(await api("get","/drafts").expect(200)).body.length;
+      saved=(await api("put","","a",{expectedRevision:saved.revision,content:data(),draftName:"Remove this saved idea"}).expect(200)).body;
+      const version=(await api("get","/drafts").expect(200)).body[0].id;
+      await api("delete","/drafts/"+version,"sup").expect(403);
+      await api("delete","/drafts/"+version,"c").expect(404);
+      await api("delete","/drafts/"+randomUUID(),"a").expect(404);
+      await api("delete","/drafts/"+version,"b").expect(200);
+      await api("delete","/drafts/"+version,"a").expect(200);
+      expect((await api("get","/drafts").expect(200)).body).toHaveLength(before);
+      expect((await api("get","/versions/"+version).expect(200)).body.content).toEqual(data());
+      expect((await api("get").expect(200)).body.revision).toBe(saved.revision);
+    });
+    if(kind==='FINAL') it("refuses foreign, removed or malformed report authors and an invented supervisor without changing group relationships", async()=>{
+      const students=[{name:"a",number:"20265001"},{name:"b",number:"20265002"}];
+      for(const meta of [ {students:[...students,{name:"Outsider",number:"20265003"}]}, {students:students.slice(0,1)}, {students:[{name:"Wrong",number:"20265001"},students[1]]}, {students:[null]}, {supervisor:"Invented supervisor"} ]) {
+        await api("put","","a",{expectedRevision:saved.revision,content:{...data(),meta:{...baseData().meta,...meta}}}).expect(400);
+      }
+      saved=(await api("put","","b",{expectedRevision:saved.revision,content:{...data(),meta:{...baseData().meta,students,supervisor:"sup"}}}).expect(200)).body;
+      const members=await db.$queryRaw<{student_id:string}[]>`SELECT student_id FROM labassist_student.project_students WHERE project_id=${pid}::uuid AND left_at IS NULL`;
+      expect(members.map(m=>m.student_id).sort()).toEqual([ids.a,ids.b].sort());
+      saved=(await api("put","","a",{expectedRevision:saved.revision,content:data()}).expect(200)).body;
+    });
+    if(kind==='PRESENTATION') it("keeps the explicitly shared uploaded design after Save and start new and removes it only on revocation", async()=>{
+      const pptx=Buffer.from(zipSync({'[Content_Types].xml':strToU8('<Types/>'),'ppt/presentation.xml':strToU8('<p:presentation xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:sldSz cx="9144000" cy="5143500"/></p:presentation>'),'ppt/slides/slide1.xml':strToU8('<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><p:cSld><p:spTree><p:sp><p:txBody><a:p><a:r><a:t>PRIVATE PROJECT TEXT</a:t></a:r></a:p></p:txBody></p:sp></p:spTree></p:cSld></p:sld>')}));
+      const uploaded=(await request(app.getHttpServer()).post(`/v1/projects/${pid}/report-imports/PRESENTATION`).set('Authorization','Bearer '+tokens.a).field('expectedRevision',String(saved.revision)).attach('file',pptx,{filename:'shared-design.pptx',contentType:'application/vnd.openxmlformats-officedocument.presentationml.presentation'}).expect(201)).body;
+      saved=uploaded.document;
+      await request(app.getHttpServer()).patch('/v1/report-templates/presentations/permission/'+pid).set('Authorization','Bearer '+tokens.a).send({allowed:true}).expect(200);
+      const library=()=>request(app.getHttpServer()).get('/v1/report-templates/presentations').set('Authorization','Bearer '+tokens.b);
+      const before=(await library().expect(200)).body.find((p:any)=>p.id===pid);
+      expect(before).toBeDefined();
+      saved=(await api('put','','a',{expectedRevision:saved.revision,content:saved.content,draftName:'Shared design saved idea'}).expect(200)).body;
+      const idea=(await api('get','/drafts').expect(200)).body.find((d:any)=>d.name==='Shared design saved idea');
+      saved=(await api('put','','a',{expectedRevision:saved.revision,content:{title:'New idea',slides:[]},startNew:true}).expect(200)).body;
+      expect((await library().expect(200)).body.find((p:any)=>p.id===pid)?.sha256).toBe(before.sha256);
+      await api('delete','/drafts/'+idea.id,'b').expect(200);
+      expect((await library().expect(200)).body.find((p:any)=>p.id===pid)?.sha256).toBe(before.sha256);
+      await request(app.getHttpServer()).get('/v1/report-templates/presentations/'+pid).set('Authorization','Bearer '+tokens.b).expect(200);
+      await request(app.getHttpServer()).patch('/v1/report-templates/presentations/permission/'+pid).set('Authorization','Bearer '+tokens.b).send({allowed:false}).expect(200);
+      expect((await library().expect(200)).body.some((p:any)=>p.id===pid)).toBe(false);
+      await request(app.getHttpServer()).get('/v1/report-templates/presentations/'+pid).set('Authorization','Bearer '+tokens.b).expect(404);
+      saved=(await api('put','','a',{expectedRevision:saved.revision,content:data()}).expect(200)).body;
+    });
     it("pages through immutable draft history and restores into a new revision only", async () => {
+      // Independent baseline after tests that intentionally exercise different cover/source snapshots.
+      for(let i=0;i<2;i++) saved=(await api("put","","a",{expectedRevision:saved.revision,content:data(),startNew:true}).expect(200)).body;
       const priorCount = (await api("get", "/versions").expect(200)).body.items.length;
       const listed = (await api("get", "/versions?limit=1").expect(200)).body;
       expect(listed.items).toHaveLength(1);

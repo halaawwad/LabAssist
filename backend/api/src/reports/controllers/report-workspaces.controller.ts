@@ -6,6 +6,7 @@ import { ReportReviewDto, ReportCommentDto } from "../dto/report-workspace.dto";
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   ParseUUIDPipe,
@@ -42,7 +43,17 @@ export class ReportWorkspacesController {
     @Req() r: { actor: Actor },
     @Param("projectId", ParseUUIDPipe) p: string,
     @Param("kind") k: string,
-  ) { return this.reports.drafts(r.actor, p, k); }
+  ) {
+    return this.reports.drafts(r.actor, p, k);
+  }
+  @Delete("drafts/:versionId") removeDraft(
+    @Req() r: { actor: Actor },
+    @Param("projectId", ParseUUIDPipe) p: string,
+    @Param("kind") k: string,
+    @Param("versionId", ParseUUIDPipe) v: string,
+  ) {
+    return this.reports.removeDraft(r.actor, p, k, v);
+  }
   @Get("window") windowState(
     @Req() r: { actor: Actor },
     @Param("projectId", ParseUUIDPipe) p: string,

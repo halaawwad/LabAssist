@@ -116,7 +116,8 @@ model accounts {
   report_feedback_report_feedback_seen_by_student_idToaccounts                report_feedback[]                             @relation("report_feedback_seen_by_student_idToaccounts")
   report_feedback_report_feedback_updated_byToaccounts                        report_feedback[]                             @relation("report_feedback_updated_byToaccounts")
   report_imports                                                              report_imports[]
-  report_saved_drafts                                                         report_saved_drafts[]
+  report_saved_drafts                                                         report_saved_drafts[]                         @relation("saved_draft_creator")
+  report_saved_drafts_deleted                                                 report_saved_drafts[]                         @relation("saved_draft_deleter")
   report_submission_windows                                                   report_submission_windows[]
   report_submissions_report_submissions_changed_byToaccounts                  report_submissions[]                          @relation("report_submissions_changed_byToaccounts")
   report_submissions_report_submissions_first_viewed_byToaccounts             report_submissions[]                          @relation("report_submissions_first_viewed_byToaccounts")
@@ -2017,41 +2018,47 @@ model project_source_documents {
 }
 
 model report_imports {
-  id            String   @id @db.Uuid
-  project_id    String   @db.Uuid
-  kind          String
-  uploaded_by   String   @db.Uuid
-  original_name String
-  mime_type     String
-  sha256        String   @db.Char(64)
-  byte_size     Int
-  page_count    Int
-  content       Bytes
-  text_content  String
-  sections      Json     @default("[]")
-  created_at    DateTime @default(now()) @db.Timestamptz(6)
-  project       projects @relation(fields: [project_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  uploader      accounts @relation(fields: [uploaded_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  id                 String                         @id @db.Uuid
+  project_id         String                         @db.Uuid
+  kind               String
+  uploaded_by        String                         @db.Uuid
+  original_name      String
+  mime_type          String
+  sha256             String                         @db.Char(64)
+  byte_size          Int
+  page_count         Int
+  content            Bytes
+  text_content       String
+  sections           Json                           @default("[]")
+  created_at         DateTime                       @default(now()) @db.Timestamptz(6)
+  shared_permissions project_template_permissions[]
+  project            projects                       @relation(fields: [project_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  uploader           accounts                       @relation(fields: [uploaded_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
 }
 
 model project_template_permissions {
-  project_id   String   @id @db.Uuid
-  allowed      Boolean  @default(false)
-  consented_by String   @db.Uuid
-  updated_at   DateTime @default(now()) @db.Timestamptz(6)
-  accounts     accounts @relation(fields: [consented_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  projects     projects @relation(fields: [project_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  project_id       String          @id @db.Uuid
+  allowed          Boolean         @default(false)
+  consented_by     String          @db.Uuid
+  updated_at       DateTime        @default(now()) @db.Timestamptz(6)
+  shared_import_id String?         @db.Uuid
+  accounts         accounts        @relation(fields: [consented_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  projects         projects        @relation(fields: [project_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  shared_import    report_imports? @relation(fields: [shared_import_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model report_saved_drafts {
-  id              String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  version_id      String          @db.Uuid
-  name            String          @db.VarChar(120)
-  created_by      String          @db.Uuid
-  created_at      DateTime        @default(now()) @db.Timestamptz(6)
-  accounts        accounts        @relation(fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  report_versions report_versions @relation(fields: [version_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  id                 String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  version_id         String          @db.Uuid
+  name               String          @db.VarChar(120)
+  created_by         String          @db.Uuid
+  created_at         DateTime        @default(now()) @db.Timestamptz(6)
+  deleted_at         DateTime?       @db.Timestamptz(6)
+  deleted_by         String?         @db.Uuid
+  accounts           accounts        @relation("saved_draft_creator", fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  deleted_by_account accounts?       @relation("saved_draft_deleter", fields: [deleted_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  report_versions    report_versions @relation(fields: [version_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@index([version_id], map: "report_saved_drafts_version_idx")
 }

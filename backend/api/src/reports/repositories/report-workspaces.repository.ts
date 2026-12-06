@@ -1,4 +1,9 @@
-import { ConflictException, Injectable, NotFoundException } from "@nestjs/common";
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common";
 import { Prisma } from "@prisma/client";
 import { Database } from "../../database/database.service";
 import { Actor } from "../../common/security/identity";
@@ -12,9 +17,15 @@ import {
 @Injectable()
 export class ReportWorkspacesRepository {
   constructor(private readonly db: Database) {}
-  async importExists(project:string,kind:string,id:unknown) {
-    if(typeof id!=='string'||!/^[a-f0-9-]{36}$/i.test(id))return false;
-    const rows=await this.db.$queryRawUnsafe<any[]>('SELECT id FROM labassist_student.report_imports WHERE id=$1::uuid AND project_id=$2::uuid AND kind=$3',id,project,kind);return rows.length===1;
+  async importExists(project: string, kind: string, id: unknown) {
+    if (typeof id !== "string" || !/^[a-f0-9-]{36}$/i.test(id)) return false;
+    const rows = await this.db.$queryRawUnsafe<any[]>(
+      "SELECT id FROM labassist_student.report_imports WHERE id=$1::uuid AND project_id=$2::uuid AND kind=$3",
+      id,
+      project,
+      kind,
+    );
+    return rows.length === 1;
   }
   async validateAssets(project: string, ids: string[]) {
     if (!ids.length) return;
@@ -35,13 +46,25 @@ export class ReportWorkspacesRepository {
     return row?.document ?? null;
   }
   async drafts(project: string, kind: ReportWorkspaceKind) {
-    return this.db.$queryRaw<{id:string; name:string; savedAt:Date}[]>`
+    return this.db.$queryRaw<{ id: string; name: string; savedAt: Date }[]>`
       SELECT b.version_id AS id,b.name,b.created_at AS "savedAt"
       FROM labassist_student.report_saved_drafts b
       JOIN labassist_student.report_versions v ON v.id=b.version_id
       JOIN labassist_student.report_documents d ON d.id=v.document_id
-      WHERE d.project_id=${project}::uuid AND d.kind=${kind} AND d.deleted_at IS NULL
+      WHERE d.project_id=${project}::uuid AND d.kind=${kind} AND d.deleted_at IS NULL AND b.deleted_at IS NULL
       ORDER BY b.created_at DESC,b.id DESC`;
+  }
+  async removeDraft(actor: Actor, project: string, kind: ReportWorkspaceKind, versionId: string) {
+    return this.mutate(actor, project, false, async (tx) => {
+      const rows = await tx.$queryRaw<
+        { id: string }[]
+      >`SELECT b.id FROM labassist_student.report_saved_drafts b
+        JOIN labassist_student.report_versions v ON v.id=b.version_id JOIN labassist_student.report_documents d ON d.id=v.document_id
+        WHERE b.version_id=${versionId}::uuid AND d.project_id=${project}::uuid AND d.kind=${kind} AND d.deleted_at IS NULL FOR UPDATE OF b`;
+      if (!rows.length) throw new NotFoundException("Saved draft not found.");
+      await tx.$executeRaw`UPDATE labassist_student.report_saved_drafts SET deleted_at=COALESCE(deleted_at,now()),deleted_by=COALESCE(deleted_by,${actor.id}::uuid) WHERE version_id=${versionId}::uuid`;
+      return { removed: true };
+    });
   }
   async windowState(project: string, kind: ReportWorkspaceKind) {
     const [row] = await this.db.$queryRaw<
@@ -72,6 +95,42 @@ export class ReportWorkspacesRepository {
   }
   save(actor: Actor, project: string, kind: ReportWorkspaceKind, input: SaveReportWorkspaceDto) {
     return this.mutate(actor, project, false, async (tx) => {
+      if (kind === "FINAL") {
+        const meta = input.content.meta as
+          { students?: { name?: string; number?: string }[]; supervisor?: string } | undefined;
+        if (meta?.students !== undefined) {
+          const people = await tx.$queryRaw<
+            { name: string; number: string }[]
+          >`SELECT a.full_name AS name,a.university_number AS number FROM labassist_student.project_students m JOIN labassist_student.accounts a ON a.id=m.student_id WHERE m.project_id=${project}::uuid AND m.left_at IS NULL`;
+          const canonical = (rows: { name?: string; number?: string }[]) =>
+            rows
+              .map(
+                (p) =>
+                  `${typeof p?.number === "string" ? p.number.trim() : ""}:${typeof p?.name === "string" ? p.name.trim() : ""}`,
+              )
+              .sort();
+          if (
+            !Array.isArray(meta.students) ||
+            JSON.stringify(canonical(meta.students)) !== JSON.stringify(canonical(people))
+          )
+            throw new BadRequestException(
+              "Report students must match the department-managed project roster.",
+            );
+        }
+        if (meta?.supervisor !== undefined) {
+          const people = await tx.$queryRaw<
+            { name: string }[]
+          >`SELECT a.full_name AS name FROM labassist_student.project_supervisors m JOIN labassist_student.accounts a ON a.id=m.supervisor_id WHERE m.project_id=${project}::uuid`;
+          if (
+            typeof meta.supervisor !== "string" ||
+            JSON.stringify(meta.supervisor.split(/\s*\/\s*/).sort()) !==
+              JSON.stringify(people.map((p) => p.name).sort())
+          )
+            throw new BadRequestException(
+              "Report supervisors must match the department-managed project assignment.",
+            );
+        }
+      }
       // One shared document per project/kind; a parallel initial save must conflict, never overwrite.
       let [doc] = await tx.$queryRaw<
         {

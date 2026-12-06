@@ -29,6 +29,11 @@ export const eligible = `FROM (
        WHERE sub.document_id=d.id AND sub.state='SUBMITTED' AND v.content->>'importedSourceId'=i.id::text
        AND (SELECT f.decision FROM labassist_student.report_feedback f WHERE f.submission_id=sub.id AND f.kind='REVIEW' ORDER BY f.created_at DESC,f.id DESC LIMIT 1)='APPROVED')
    )
+  UNION ALL
+  SELECT i.project_id,i.page_count,i.sha256,i.mime_type,i.content,3 AS priority
+  FROM labassist_student.project_template_permissions permission
+  JOIN labassist_student.report_imports i ON i.id=permission.shared_import_id AND i.project_id=permission.project_id AND i.kind='PRESENTATION'
+  WHERE permission.allowed
  ) sources ORDER BY project_id,priority DESC,sha256
 ) s JOIN labassist_student.projects p ON p.id=s.project_id JOIN labassist_student.project_template_permissions permission ON permission.project_id=p.id AND permission.allowed WHERE s.mime_type='application/vnd.openxmlformats-officedocument.presentationml.presentation'`;
 @Controller("report-templates/presentations")
@@ -69,7 +74,15 @@ export class PresentationTemplatesController {
     if (typeof allowed !== "boolean")
       throw new BadRequestException("Choose whether to share your design.");
     await this.db.$executeRawUnsafe(
-      "INSERT INTO labassist_student.project_template_permissions(project_id,allowed,consented_by) VALUES($1::uuid,$2,$3::uuid) ON CONFLICT(project_id) DO UPDATE SET allowed=EXCLUDED.allowed,consented_by=EXCLUDED.consented_by,updated_at=now()",
+      `INSERT INTO labassist_student.project_template_permissions(project_id,allowed,consented_by,shared_import_id)
+       VALUES($1::uuid,$2,$3::uuid,CASE WHEN $2 THEN (
+         SELECT i.id FROM labassist_student.report_documents d JOIN labassist_student.report_imports i
+          ON i.id::text=d.draft_content->>'importedSourceId' AND i.project_id=d.project_id AND i.kind='PRESENTATION'
+         WHERE d.project_id=$1::uuid AND d.kind='PRESENTATION' AND d.deleted_at IS NULL
+         AND i.mime_type='application/vnd.openxmlformats-officedocument.presentationml.presentation'
+       ) ELSE NULL END)
+       ON CONFLICT(project_id) DO UPDATE SET allowed=EXCLUDED.allowed,consented_by=EXCLUDED.consented_by,
+       shared_import_id=COALESCE(EXCLUDED.shared_import_id,labassist_student.project_template_permissions.shared_import_id),updated_at=now()`,
       id,
       allowed,
       req.actor.id,
@@ -90,11 +103,17 @@ export class PresentationTemplatesController {
     );
     if (!row) throw new NotFoundException("Shared project template not found.");
     // Never return the source package. Only generated, blank design geometry is shared.
-    return {
-      id: row.id,
-      name: row.name,
-      fileName: "Project-template.pptx",
-      ...completedTemplate(row.content),
-    };
+    try {
+      return {
+        id: row.id,
+        name: row.name,
+        fileName: "Project-template.pptx",
+        ...completedTemplate(row.content),
+      };
+    } catch {
+      throw new BadRequestException(
+        "This uploaded file cannot be used as a presentation template.",
+      );
+    }
   }
 }

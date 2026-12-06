@@ -46,11 +46,8 @@ const fs = require("fs"),
         title: "Shared concurrency baseline",
         department: "Computer Engineering",
         specialization: "Computer Engineering",
-        supervisor: "Test supervisor",
-        students: [
-          { name: "Noor test", number: "20265001" },
-          { name: "Hala test", number: "20265002" },
-        ],
+        supervisor: project.supervisors.map((p) => p.name).join(" / "),
+        students: project.students.map((p) => ({ name: p.name, number: p.universityNumber ?? "" })),
         date: "2026-12-06",
       },
       sections: [
