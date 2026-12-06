@@ -258,15 +258,34 @@ function useReportsState() {
     };
     const content = normalizeFinalDocument(remote.document?.content, fallback);
     setFinalOwner(finalOwnerKey);
-    setMeta(content.meta);
+    setMeta(
+      linkedProject && !linkedProject.readOnly
+        ? {
+            ...content.meta,
+            students: fallback.meta.students,
+            supervisor: fallback.meta.supervisor,
+          }
+        : content.meta,
+    );
     setSections(content.sections);
     setFinalSavedAt(remote.document?.savedAt ?? "");
   }, [client, linkedProject?.id, remote.document, finalOwnerKey]);
+  const canonicalFinalMeta =
+    linkedProject && !linkedProject.readOnly
+      ? {
+          ...meta,
+          students: linkedProject.students.map((p) => ({
+            name: p.name,
+            number: p.universityNumber ?? "",
+          })),
+          supervisor: linkedProject.supervisors.map((p) => p.name).join(" / "),
+        }
+      : meta;
   const saveFinal = async () => {
     if (client) {
       if (!finalEditable) return false;
       return remote.save(
-        { ...remote.document?.content, meta, sections },
+        { ...remote.document?.content, meta: canonicalFinalMeta, sections },
         { draftName: (meta.title || "Final report").slice(0, 120) },
       );
     }
@@ -278,7 +297,10 @@ function useReportsState() {
     setWeekly,
     saveFinal,
     resetFinal: async () => {
-      const fresh = { meta, sections: sectionTemplate.map((s) => ({ ...s, blocks: [] })) };
+      const fresh = {
+        meta: canonicalFinalMeta,
+        sections: sectionTemplate.map((s) => ({ ...s, blocks: [] })),
+      };
       if (client) return remote.save(fresh, { startNew: true });
       persistFinal({ ...fresh, savedAt: new Date().toISOString() });
       setSections(fresh.sections);
@@ -287,7 +309,7 @@ function useReportsState() {
     meta:
       client && finalOwner !== finalOwnerKey
         ? { title: "", specialization: "", department: "", supervisor: "", date: "", students: [] }
-        : meta,
+        : canonicalFinalMeta,
     setMeta: (action: import("react").SetStateAction<FinalMeta>) => {
       if (finalEditable) setMeta(action);
     },
@@ -306,7 +328,7 @@ function useReportsState() {
       if (!client || !finalCanSubmit) return false;
       if (
         !remote.submissionPending &&
-        !(await remote.save({ ...remote.document?.content, meta, sections }))
+        !(await remote.save({ ...remote.document?.content, meta: canonicalFinalMeta, sections }))
       )
         return false;
       return remote.submit();

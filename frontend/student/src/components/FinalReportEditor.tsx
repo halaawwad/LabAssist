@@ -732,7 +732,8 @@ export function FinalReportEditor() {
                         id="final-supervisor"
                         value={meta.supervisor}
                         maxLength={100}
-                        onChange={(e) => setMeta({ ...meta, supervisor: e.target.value })}
+                        readOnly
+                        aria-readonly="true"
                       />
                     </label>
                     <label htmlFor="final-date">
@@ -745,64 +746,30 @@ export function FinalReportEditor() {
                       />
                     </label>
                   </div>
-                  <h3>Students · 2–3 equal teammates</h3>
-                  {meta.students.map((s, i) => (
-                    <div className="final-student-fields" key={i}>
-                      <label htmlFor={`final-student-${i}`}>
+                  <h3>Project students</h3>
+                  <p>Students and supervisors are managed by the Department Head.</p>
+                  {meta.students.map((student, index) => (
+                    <div className="final-student-fields" key={student.number || index}>
+                      <label htmlFor={`final-student-${index}`}>
                         Name
                         <input
-                          id={`final-student-${i}`}
-                          value={s.name}
-                          maxLength={100}
-                          onChange={(e) =>
-                            setMeta({
-                              ...meta,
-                              students: meta.students.map((p, j) =>
-                                j === i ? { ...p, name: e.target.value } : p,
-                              ),
-                            })
-                          }
+                          id={`final-student-${index}`}
+                          value={student.name}
+                          readOnly
+                          aria-readonly="true"
                         />
                       </label>
-                      <label htmlFor={`final-number-${i}`}>
+                      <label htmlFor={`final-number-${index}`}>
                         Student number
                         <input
-                          id={`final-number-${i}`}
-                          value={s.number}
-                          maxLength={30}
-                          onChange={(e) =>
-                            setMeta({
-                              ...meta,
-                              students: meta.students.map((p, j) =>
-                                j === i ? { ...p, number: e.target.value } : p,
-                              ),
-                            })
-                          }
+                          id={`final-number-${index}`}
+                          value={student.number}
+                          readOnly
+                          aria-readonly="true"
                         />
                       </label>
-                      {meta.students.length > 2 && (
-                        <button
-                          aria-label={`Remove student ${i + 1}`}
-                          onClick={() =>
-                            setMeta({ ...meta, students: meta.students.filter((_, j) => j !== i) })
-                          }
-                        >
-                          <Trash2 size={13} />
-                        </button>
-                      )}
                     </div>
                   ))}
-                  {meta.students.length < 3 && (
-                    <button
-                      className="insight-text-link"
-                      onClick={() =>
-                        setMeta({ ...meta, students: [...meta.students, { name: "", number: "" }] })
-                      }
-                    >
-                      <Plus size={13} />
-                      Add third student
-                    </button>
-                  )}
                   <p className="final-cover-statement">
                     Presented in partial fulfilment of the requirements for Bachelor degree in{" "}
                     {meta.specialization || "[Name of Specialization]"}.

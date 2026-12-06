@@ -107,7 +107,7 @@ export function FinalReportEditor({
   const t = useCopy();
   const statusLabel = useStatusLabel();
   const project = state.projects.find((p) => p.id === report.projectId)!;
-  const [document, setDocument] = useState<FinalDocument>(
+  const [bufferDocument, setDocument] = useState<FinalDocument>(
     () =>
       report.document ?? {
         meta: {
@@ -141,6 +141,23 @@ export function FinalReportEditor({
         }),
       },
   );
+  const document: FinalDocument =
+    project.readOnly || supervisor
+      ? bufferDocument
+      : {
+          ...bufferDocument,
+          meta: {
+            ...bufferDocument.meta,
+            students: project.studentIds.map((id) => {
+              const user = state.users.find((u) => u.id === id);
+              return { name: user?.name ?? "", number: user?.universityNumber ?? "" };
+            }),
+            supervisor: project.supervisorIds
+              .map((id) => state.users.find((u) => u.id === id)?.name)
+              .filter(Boolean)
+              .join(" / "),
+          },
+        };
   const [abstractPages, setAbstractPages] = useState<number | null>(null);
   const [selected, setSelected] = useState("cover"),
     [drawer, setDrawer] = useState<"outline" | "checks" | null>(null),
@@ -586,67 +603,28 @@ export function FinalReportEditor({
               (v) => setMeta({ ...meta, department: v }),
               100,
             )}
-            {field(
-              t("Supervisor name", "اسم المشرف"),
-              meta.supervisor,
-              (v) => setMeta({ ...meta, supervisor: v }),
-              100,
-            )}
+            <AppText weight="semibold">{t("Supervisor name", "اسم المشرف")}</AppText>
+            <AppText>{meta.supervisor}</AppText>
             {field(
               t("Report date (YYYY-MM-DD)", "تاريخ التقرير (YYYY-MM-DD)"),
               meta.date,
               (v) => setMeta({ ...meta, date: v }),
               10,
             )}
-            <Disclosure title={t("Student details", "بيانات الطالب")}>
-              {" "}
+            <Disclosure title={t("Student details", "بيانات الطلاب")}>
+              <AppText tone="muted">
+                {t(
+                  "Students and supervisors are managed by the Department Head.",
+                  "إضافة الطلاب والمشرفين وحذفهم وتعيينهم من صلاحيات رئيس القسم.",
+                )}
+              </AppText>
               {meta.students.map((student, index) => (
-                <View key={index} style={s.student}>
-                  {field(
-                    t(`Student ${index + 1} name`, `اسم الطالب ${index + 1}`),
-                    student.name,
-                    (v) =>
-                      setMeta({
-                        ...meta,
-                        students: meta.students.map((p, i) =>
-                          i === index ? { ...p, name: v } : p,
-                        ),
-                      }),
-                    100,
-                  )}
-                  {field(
-                    t(`Student ${index + 1} number`, `رقم الطالب ${index + 1}`),
-                    student.number,
-                    (v) =>
-                      setMeta({
-                        ...meta,
-                        students: meta.students.map((p, i) =>
-                          i === index ? { ...p, number: v } : p,
-                        ),
-                      }),
-                    8,
-                  )}
-                  {editable && meta.students.length > 2 && (
-                    <Button
-                      title={t(`Remove student ${index + 1}`, `إزالة الطالب ${index + 1}`)}
-                      variant="ghost"
-                      onPress={() =>
-                        setMeta({ ...meta, students: meta.students.filter((_, i) => i !== index) })
-                      }
-                    />
-                  )}
+                <View key={student.number || index} style={s.student}>
+                  <AppText weight="semibold">{student.name}</AppText>
+                  <AppText>{student.number}</AppText>
                 </View>
               ))}
             </Disclosure>
-            {editable && meta.students.length < 3 && (
-              <Button
-                title={t("Add third student", "إضافة طالب ثالث")}
-                variant="soft"
-                onPress={() =>
-                  setMeta({ ...meta, students: [...meta.students, { name: "", number: "" }] })
-                }
-              />
-            )}
             <AppText style={s.serif}>
               Presented in partial fulfilment of the requirements for Bachelor degree in{" "}
               {meta.specialization || "[Name of Specialization]"}.
@@ -931,7 +909,7 @@ export function FinalReportEditor({
                                     variant="ghost"
                                     onPress={() => update(b.id, { rows: b.rows!.slice(0, -1) })}
                                   />
-                                )}{" "}
+                                )}
                                 {(b.rows?.[0]?.length ?? 0) > 2 && (
                                   <Button
                                     title={t("− Column", "− عمود")}
