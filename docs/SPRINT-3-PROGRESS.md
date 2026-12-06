@@ -160,3 +160,7 @@ New uploaded PowerPoints load into the original slide canvas without depending o
 - Fixed the stray text child in presentation import/export and hid student saved-draft actions from supervisors. Loaded submission feedback is retained in the report workspace.
 
 Validation: mobile unit tests 96/96; mobile TypeScript; scoped ESLint (no errors); desktop browser at 390×844 checked current CropBot versus archived ShopMate, retained semester across tabs, grouped report list, readable saved AI review, compact history, archive read-only controls, student restore enabled with open window, and import/export without unexpected text-node errors. Browser checks did not save/restore documents, submit feedback, send emails, or run AI. Physical iPhone validation remains separate. This is a Sprint 3 report-flow check, not a claim that every unrelated application feature was retested.
+
+### Mobile PDF font fix — 2026-12-06
+The offline report engine now embeds every TTF registered by the original web renderer, including Tinos regular/bold as well as Amiri. The build validates font signatures, and a regression test checks that the generated bundle contains the actual font bytes with no unresolved report-fonts URLs. Verified offline PDF generation, rendered A4 cover and Arabic/English text pages, and actual student Preview PDF at 390x844 without browser errors. Mobile tests: 97/97. Previous follow-up CI at 84f09a0 completed successfully, including frontend coverage and Mobile checks.
+
