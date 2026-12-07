@@ -13,7 +13,8 @@ type Personal = {
 };
 const empty: Personal = { note: "", tasks: [], reminders: [] };
 export function PersonalNotebook() {
-  const { actorId } = useWorkspace();
+  const { actorId, state } = useWorkspace();
+  const student = state.users.find((u) => u.id === actorId)?.role === "student";
   const t = useCopy();
   const [data, setData] = useState<Personal>(empty);
   const [ready, setReady] = useState(false);
@@ -25,8 +26,7 @@ export function PersonalNotebook() {
   const details = data.details ?? {};
   const profileFields = [
     ["birthYear", "Birth year", "سنة الميلاد"],
-    ["major", "Major", "التخصص"],
-    ["year", "Academic year", "السنة الأكاديمية"],
+    ...(!student ? [["major", "Major", "التخصص"] as const] : []),
     ["phone", "Phone number", "رقم الهاتف"],
     ["github", "GitHub", "GitHub"],
   ] as const;
@@ -60,6 +60,11 @@ export function PersonalNotebook() {
     <View style={kit.stack}>
       {!!error && <AppText tone="danger">{error}</AppText>}
       <Panel title={t("My information", "معلوماتي")}>
+        {student && (
+          <AppText>
+            {t("Bachelor degree · Computer Engineering", "بكالوريوس · هندسة حاسوب")}
+          </AppText>
+        )}
         {profileFields.map(([key, en, ar]) =>
           editing ? (
             <Field

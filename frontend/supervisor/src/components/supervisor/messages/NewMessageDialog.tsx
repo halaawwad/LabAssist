@@ -1,3 +1,4 @@
+import {StyledSelect} from "../../StyledSelect";
 import { MessageSquarePlus } from 'lucide-react'
 import { progressProjects } from '../../../data/supervisor/progressMockData'
 import { useI18n } from '../../../i18n/i18nContext'
@@ -37,7 +38,7 @@ export function NewMessageDialog({ onClose, onSend }: NewMessageDialogProps) {
     >
       <label className="dialog-field">
         <span>{t('messages.newDialog.student')}</span>
-        <select name="student" required defaultValue="">
+        <StyledSelect name="student" required defaultValue="">
           <option value="" disabled>
             {t('messages.newDialog.selectStudent')}
           </option>
@@ -50,7 +51,7 @@ export function NewMessageDialog({ onClose, onSend }: NewMessageDialogProps) {
               ))}
             </optgroup>
           ))}
-        </select>
+        </StyledSelect>
       </label>
       <label className="dialog-field">
         <span>{t('messages.newDialog.message')}</span>

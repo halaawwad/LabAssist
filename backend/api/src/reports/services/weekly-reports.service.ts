@@ -27,7 +27,7 @@ export class WeeklyReportsService {
     await this.access(actor, project);
     return {
       projectId: project,
-      periods: await this.reports.periods(project),
+      periods: await this.reports.periods(project, true),
       documents: await this.reports.documents(actor, project),
     };
   }

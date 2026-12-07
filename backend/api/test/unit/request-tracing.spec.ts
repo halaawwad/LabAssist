@@ -59,3 +59,25 @@ describe("Safe request tracing", () => {
     expect(JSON.parse(f.write.mock.calls[0][0]).statusCode).toBe(499);
   });
 });
+
+// Report quotas must isolate authenticated teams without weakening public auth limits.
+import { ProjectReportThrottleGuard } from "../../src/common/guards/project-report-throttle.guard";
+describe("Verified report request quotas", () => {
+  const tracker = (authenticate = jest.fn().mockResolvedValue({account:{id:"student"}})) => {
+    const guard = Object.create(ProjectReportThrottleGuard.prototype);
+    guard.auth = {authenticate};
+    return {get:(req:unknown)=>guard.getTracker(req),authenticate};
+  };
+  it.each([["report-files", "assets"], ["report-sources", "sources"], ["report-imports", "imports"], ["report-workspaces", "workspace"], ["weekly-reports", "workspace"]])("isolates %s by verified account and bucket", async (endpoint,bucket) => {
+    const f=tracker();
+    await expect(f.get({originalUrl:"/v1/projects/p/"+endpoint+"?page=1",headers:{authorization:"Bearer token"},ip:"127.0.0.1"})).resolves.toBe("report-account:student:"+bucket);
+    expect(f.authenticate).toHaveBeenCalledWith("token");
+  });
+  it.each([{url:"/v1/auth/login"},{url:"/v1/projects/p/report-files"},{url:"/v1/projects/p/report-files",headers:{authorization:42}},{url:"/v1/projects/p/report-files",headers:{authorization:"Basic token"}},{}])("keeps non-session requests on IP quotas: %j", async req=>{
+    const f=tracker();await expect(f.get({...req,ip:"127.0.0.1"})).resolves.toBe("127.0.0.1");expect(f.authenticate).not.toHaveBeenCalled();
+  });
+  it("uses IP quota for revoked credentials and supports the URL fallback", async()=>{
+    const f=tracker(jest.fn().mockRejectedValue(Error("revoked")));
+    await expect(f.get({url:"/v1/projects/p/report-files",headers:{authorization:"Bearer revoked"},ip:"127.0.0.1"})).resolves.toBe("127.0.0.1");
+  });
+});

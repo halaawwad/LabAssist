@@ -17,6 +17,9 @@ export type User = {
   bio: string;
 };
 export type Project = {
+  termName?: string;
+  currentTerm?: boolean;
+  readOnly?: boolean;
   termId?: string;
   tableHistory?: { table: string; releasedAt: string }[];
   canonicalId?: string;
@@ -462,6 +465,7 @@ export type Action =
       deck?: Deck;
       attachments?: ReportAttachment[];
       autosave?: boolean;
+      startNew?: boolean;
       draftOnly?: boolean;
     }
   | { type: "report.publish"; id: string; fields: Record<string, string>; attachments?: ReportAttachment[] }

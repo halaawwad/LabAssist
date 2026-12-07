@@ -1,3 +1,4 @@
+import { reportFilesRoot } from "../common/storage/report-files-root";
 import { BadRequestException, Body, Controller, Get, Injectable, Module, NotFoundException, Param, ParseUUIDPipe, Post, Req, Res, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ArrayMaxSize, ArrayMinSize, ArrayUnique, IsArray, IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
@@ -40,7 +41,7 @@ function fileMime(name:string,bytes:Buffer):string {
 @Injectable()
 export class CommunicationFilesService {
  constructor(private db:Database) {}
- private root(){return resolve(process.env.REPORT_FILES_ROOT||'.local/report-files');}
+ private root(){return reportFilesRoot();}
  private async check(tx:Prisma.TransactionClient,actor:Actor,thread:string) {
   const rows=await tx.$queryRaw<{id:string}[]>`SELECT id FROM labassist_student.conversations WHERE id=${thread}::uuid AND kind IN ('DIRECT','GROUP') FOR UPDATE`;
   const a=await tx.$queryRaw<{ok:boolean}[]>`SELECT labassist_student.communication_active_member(${actor.id}::uuid,${thread}::uuid) AS ok`;

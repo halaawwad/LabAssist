@@ -44,14 +44,64 @@ export const Route = createFileRoute("/")({
 function Dashboard() {
   const navigate = useNavigate();
   const projectWorkspace = useProjectWorkspace();
-  const workspace = projectWorkspace.demo;
+  const workspace = projectWorkspace;
+  const liveProject = projectWorkspace.project;
+  const people = projectWorkspace.members;
+  const projectStatus = projectWorkspace.live
+    ? liveProject?.status === "COMPLETED" || liveProject?.status === "ARCHIVED"
+      ? "Completed"
+      : liveProject?.status === "ON_HOLD"
+        ? "On hold"
+        : "In Progress"
+    : project.status;
+  const milestones = projectWorkspace.live
+    ? {
+        current:
+          liveProject?.status === "COMPLETED"
+            ? 5
+            : Math.min(5, 1 + Math.floor(workspace.progress / 25)),
+        count: 5,
+      }
+    : { current: project.milestone, count: project.milestoneCount };
+  const upcoming = projectWorkspace.live
+    ? workspace.teamTasks
+        .filter((t) => t.due && !workspace.completed.includes(t.id))
+        .sort((a, b) => a.due.localeCompare(b.due))
+        .slice(0, 3)
+        .map((t) => ({
+          name: t.title,
+          day: t.due.slice(8),
+          month: new Date(t.due + "T12:00:00Z")
+            .toLocaleDateString("en", { month: "short", timeZone: "UTC" })
+            .toUpperCase(),
+          date: t.due,
+          owner: people[t.owner]?.name ?? "Team",
+          type: "Task",
+          tone: "olive",
+        }))
+    : deadlines;
   const budget = projectWorkspace.finance.data?.budget;
   const { profile } = useStudentProfile();
   const avatar = profile.photo;
   const [menu, setMenu] = useState(false);
   const [query, setQuery] = useState("");
   const [dialog, setDialog] = useState<string | null>(null);
-  const today = { tasks: workspace.teamTasks.filter((task) => task.owner === 0) };
+  const currentDay = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Hebron" }).format(
+    new Date(),
+  );
+  const today = {
+    tasks: workspace.teamTasks
+      .filter(
+        (task) =>
+          task.owner === 0 &&
+          (!projectWorkspace.live ||
+            (liveProject?.readOnly
+              ? workspace.completed.includes(task.id)
+              : !!task.due && task.due <= currentDay && !workspace.completed.includes(task.id))),
+      )
+      .sort((a, b) => b.due.localeCompare(a.due))
+      .slice(0, 3),
+  };
   const doneToday = today.tasks.filter((task) => workspace.completed.includes(task.id)).length;
   const recentActivity = [
     ...(workspace.issues.length
@@ -68,7 +118,7 @@ function Dashboard() {
     ...workspace.teamActivity.slice(0, 3).map((item) => ({
       id: item.id,
       name: item.text,
-      detail: `${item.owner === 0 ? profile.name : teammates[item.owner]?.name || "Teammate"} · ${item.time}`,
+      detail: `${item.owner === 0 ? profile.name : people[item.owner]?.name || "Teammate"} · ${item.time}`,
       icon: item.owner === 1 ? FileText : item.owner === 2 ? Zap : Cpu,
       tone: ["olive", "blue", "purple"][item.owner] || "olive",
     })),
@@ -165,6 +215,10 @@ function Dashboard() {
               progress={workspace.progress}
               completed={workspace.completedCount}
               total={workspace.taskCount}
+              name={workspace.details.name}
+              status={projectStatus}
+              milestone={milestones.current}
+              milestoneCount={milestones.count}
               onOpen={() => openProject()}
             />
           </section>
@@ -173,15 +227,15 @@ function Dashboard() {
               {
                 icon: Zap,
                 label: "Current milestone",
-                value: `${project.milestone} / ${project.milestoneCount}`,
-                note: "Prototype testing",
+                value: `${milestones.current} / ${milestones.count}`,
+                note: projectStatus === "Completed" ? "Project completed" : "Project progress",
                 tone: "olive",
                 tab: "overview" as const,
               },
               {
                 icon: Users,
                 label: "Working together",
-                value: String(teammates.length),
+                value: String(people.length),
                 note: "Equal teammates",
                 tone: "blue",
                 tab: "team" as const,
@@ -189,8 +243,12 @@ function Dashboard() {
               {
                 icon: CircleAlert,
                 label: "Open issues",
-                value: String(3 + workspace.issues.length),
-                note: "1 needs attention",
+                value: String(
+                  projectWorkspace.live
+                    ? (liveProject?.issues ?? []).filter((i) => i.status !== "RESOLVED").length
+                    : 3 + workspace.issues.length,
+                ),
+                note: projectStatus === "Completed" ? "Archived project" : "Project issues",
                 tone: "orange",
                 tab: "overview" as const,
               },
@@ -239,10 +297,10 @@ function Dashboard() {
                   </h2>
                   <span className="project-badge">
                     <span className="insight-dot" />
-                    In Progress
+                    {projectStatus}
                   </span>
                   <div className="insight-avatar-stack">
-                    {teammates.map((person, i) =>
+                    {people.map((person, i) =>
                       i === 0 ? (
                         <img key={person.name} src={avatar} alt={person.name} />
                       ) : (
@@ -268,7 +326,7 @@ function Dashboard() {
                 <div className="insight-section-heading">
                   <div>
                     <p className="insight-eyebrow">MAKE TODAY COUNT</p>
-                    <h2>Your focus today</h2>
+                    <h2>{liveProject?.readOnly ? "Latest completed tasks" : "Your focus today"}</h2>
                   </div>
                   <span className="insight-count-pill">
                     {doneToday} / {today.tasks.length}
@@ -319,7 +377,7 @@ function Dashboard() {
                   <CalendarDays size={18} className="text-muted-foreground" />
                 </div>
                 <ol className="insight-deadlines">
-                  {deadlines.map((item) => (
+                  {upcoming.map((item) => (
                     <li key={item.name} className={`tone-${item.tone}`}>
                       <div className="insight-date">
                         <small>{item.month}</small>

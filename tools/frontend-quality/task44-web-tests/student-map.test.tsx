@@ -70,4 +70,13 @@ describe('student full workshop map', () => {
     await act(async () => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' })))
     expect(closed).not.toHaveBeenCalled()
   })
+  it('shows Arabic retry and loading states without leaking a previous map', async () => {
+    const closed=vi.fn();state.request.mockRejectedValueOnce(Error('offline'));
+    await act(async()=>root.render(<WorkshopMapViewer env={{} as never} onClose={closed} ar />));await flush();
+    expect(host.querySelector('[role="alert"]')?.textContent).toContain('تعذر تحميل الخريطة');
+    await act(async()=>host.querySelector<HTMLButtonElement>('[role="alert"] button')!.click());await flush();
+    expect(host.querySelector('.is-highlighted')).toBeTruthy();
+    await act(async()=>host.querySelector<HTMLButtonElement>('button[aria-label="إغلاق"]')!.click());expect(closed).toHaveBeenCalledOnce();
+  })
+
 })

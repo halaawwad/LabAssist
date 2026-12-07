@@ -1,3 +1,4 @@
+import {StyledSelect} from "../../components/StyledSelect";
 import { useEffect, useState } from "react";
 import { useSearchParams } from 'react-router-dom';
 import {
@@ -117,7 +118,7 @@ export function Issues() {
     onChange: (value: string) => void,
     options: { value: string; label: string }[],
   ) => (
-    <select
+    <StyledSelect
       aria-label={label}
       value={value}
       onChange={(e) => {
@@ -131,7 +132,7 @@ export function Issues() {
           {o.label}
         </option>
       ))}
-    </select>
+    </StyledSelect>
   );
   return (
     <div className="issues-workspace">
@@ -249,10 +250,10 @@ export function Issues() {
           )}
           <label className="issues-sort">
             <ArrowDownUp size={16} />
-            <select aria-label={l.newest} value={sort} onChange={(e) => setSort(e.target.value)}>
+            <StyledSelect aria-label={l.newest} value={sort} onChange={(e) => setSort(e.target.value)}>
               <option value="newest">{l.newest}</option>
               <option value="oldest">{l.oldest}</option>
-            </select>
+            </StyledSelect>
           </label>
         </div>
         <div className="issues-list" aria-live="polite">
@@ -418,33 +419,33 @@ export function Issues() {
           </label>
           <label className="dialog-field">
             <span>{l.project}</span>
-            <select name="project">
+            <StyledSelect name="project">
               {issueProjects.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name} · {p.team}
                 </option>
               ))}
-            </select>
+            </StyledSelect>
           </label>
           <label className="dialog-field">
             <span>{l.priority}</span>
-            <select name="priority">
+            <StyledSelect name="priority">
               {priorities.map((p) => (
                 <option key={p} value={p}>
                   {l[p]}
                 </option>
               ))}
-            </select>
+            </StyledSelect>
           </label>
           <label className="dialog-field">
             <span>{l.type}</span>
-            <select name="type">
+            <StyledSelect name="type">
               {types.map((p) => (
                 <option key={p} value={p}>
                   {l[p]}
                 </option>
               ))}
-            </select>
+            </StyledSelect>
           </label>
         </ActionDialog>
       )}
@@ -471,13 +472,13 @@ export function Issues() {
           <IssueSourceDetails issue={selected} />
           <label className="dialog-field">
             <span>{l.status}</span>
-            <select key={selected.id} name="status" defaultValue={selected.status}>
+            <StyledSelect key={selected.id} name="status" defaultValue={selected.status}>
               {statuses.map((s) => (
                 <option key={s} value={s}>
                   {l[s]}
                 </option>
               ))}
-            </select>
+            </StyledSelect>
           </label>
           <h3>{l.comments}</h3>
           {selected.comments.length ? (

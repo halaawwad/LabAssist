@@ -10,6 +10,7 @@ export type ProjectIssueStatus = "OPEN" | "MONITORING" | "RESOLVED";
 export type ProjectIssuePriority = "LOW" | "MEDIUM" | "HIGH";
 
 export type ProjectTask = {
+  createdOn?: string;
   id: string;
   assignedTo: string;
   title: string;
@@ -39,6 +40,7 @@ export type ProjectWorkspace = {
   status: "DRAFT" | "IN_PROGRESS" | "ON_HOLD" | "COMPLETED" | "ARCHIVED";
   updatedAt: string;
   term: { id: string; name: string; startsOn?: string; endsOn?: string | null };
+  originalDocuments?: { kind: string; name: string; pages: number }[];
   readOnly?: boolean;
   students: ProjectMember[];
   supervisors: ProjectMember[];
@@ -69,8 +71,14 @@ export type ProjectGroupRecord = {
 };
 
 export type ProjectGroupList = {
-  terms?: {id:string;name:string;startsOn:string;endsOn:string|null;readOnly:boolean}[];
-  roster?: {termId:string;accountId:string;leftAt:string|null}[];
+  terms?: {
+    id: string;
+    name: string;
+    startsOn: string;
+    endsOn: string | null;
+    readOnly: boolean;
+  }[];
+  roster?: { termId: string; accountId: string; leftAt: string | null }[];
   groups: ProjectGroupRecord[];
   openTerms: { id: string; name: string }[];
 };

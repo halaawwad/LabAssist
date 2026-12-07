@@ -47,20 +47,24 @@ export function unpackPresentation(bytes: Uint8Array) {
     filter: (entry) => {
       size += entry.originalSize;
       count++;
-      if (size > 100 * 1024 * 1024 || count > 6000)
-        throw Error("This presentation is too large to open here. Limit: 100 MB expanded.");
+      if (size > 300_000_000 || count > 6000)
+        throw Error("This presentation is too large to open here. Limit: 300 MB expanded.");
       return true;
     },
   });
   if (!files["ppt/presentation.xml"]) throw Error("Choose a PowerPoint .pptx file.");
   return files;
 }
-export async function importPowerPoint(bytes: Uint8Array, name: string): Promise<Deck> {
+export async function importPowerPoint(
+  bytes: Uint8Array,
+  name: string,
+  options: { template?: boolean } = {},
+): Promise<Deck> {
   if (!/\.pptx$/i.test(name))
     throw Error(
       "Choose a .pptx file. For an older .ppt file, save it as .pptx in PowerPoint first.",
     );
-  if (bytes.length > 25 * 1024 * 1024) throw Error("Choose a PowerPoint up to 25 MB.");
+  if (bytes.length > 100_000_000) throw Error("Choose a PowerPoint up to 100 MB.");
   const files = unpackPresentation(bytes),
     warnings = new Set<string>();
   const read = (part: string) => (files[part] ? parseXml(strFromU8(files[part]!)) : undefined);
@@ -294,7 +298,7 @@ export async function importPowerPoint(bytes: Uint8Array, name: string): Promise
           z: objects.length,
         };
         let object: CanvasObject;
-        if (el.localName === "pic") {
+        if (el.localName === "pic" || first(el, "blipFill")) {
           const src = imageSource(el, owner);
           if (!src) continue;
           object = { ...base, kind: "image", src, fit: "contain" };
@@ -302,7 +306,11 @@ export async function importPowerPoint(bytes: Uint8Array, name: string): Promise
             warnings.add(
               "Cropped photos use their full image in the preview; the original crop stays in PowerPoint until that photo is edited.",
             );
-        } else if (textBody && text.trim()) {
+        } else if (
+          textBody &&
+          (text.trim() ||
+            (options.template && first(el, "cNvPr", P)?.getAttribute("name") === "Template text"))
+        ) {
           const runs = elements(textBody!, "rPr"),
             rpr =
               runs[0] ??
@@ -354,7 +362,7 @@ export async function importPowerPoint(bytes: Uint8Array, name: string): Promise
             geometry: geom === "ellipse" ? "ellipse" : "rect",
             radius: geom === "roundRect" ? 16 : 0,
             fill: fill ? color(fill, "transparent") : "transparent",
-            ...(ln ? { stroke: color(ln, scheme["accent1"]!) } : {}),
+            ...(ln && !first(ln, "noFill") ? { stroke: color(ln, scheme["accent1"]!) } : {}),
           };
         }
         if (first(el, "gradFill") || first(el, "effectLst")?.children.length)
@@ -435,6 +443,13 @@ export async function importPowerPoint(bytes: Uint8Array, name: string): Promise
     theme: "sage",
     status: "Draft",
     slides,
-    imported: { name, package: base64(bytes), width, height, warnings: [...warnings] },
+    imported: {
+      name,
+      template: !!options.template,
+      package: base64(bytes),
+      width,
+      height,
+      warnings: [...warnings],
+    },
   };
 }

@@ -12,7 +12,10 @@
     "test": "node --test tests/*.test.cjs tests/unit/*.test.cjs",
     "test:e2e:auth": "node tests/e2e/auth.browser.cjs",
     "build:ios:preview": "expo export --platform ios --output-dir .expo-preview",
-    "test:unit": "node --test tests/*.test.cjs tests/unit/*.test.cjs"
+    "test:unit": "node --test tests/*.test.cjs tests/unit/*.test.cjs",
+    "build:viewer": "node tools/build-viewer.cjs",
+    "check:viewer": "node tools/build-viewer.cjs --check",
+    "test:viewer": "node tests/lab-viewer.cjs"
   },
   "dependencies": {
     "@expo-google-fonts/inter": "^0.4.2",

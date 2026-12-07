@@ -89,10 +89,16 @@ jobs:
         run: npm run test:sprint2:web --prefix tools/frontend-quality
       - name: Sprint 2 native task and finance coverage
         run: npm run test:sprint2:native --prefix tools/frontend-quality
+      - name: Sprint 3 report client minimum 90 percent coverage
+        run: npm run test:sprint3:shared --prefix tools/frontend-quality
       - name: Existing role suite coverage baselines
         run: node tools/frontend-quality/run-role-coverage.cjs
       - name: Install locked mobile dependencies for native coverage
         run: npm ci --prefix mobile --ignore-scripts
+      - name: Sprint 3 web report editor minimum 90 percent coverage
+        run: npm run test:sprint3:editors:web --prefix tools/frontend-quality
+      - name: Sprint 3 native report editor minimum 90 percent coverage
+        run: npm run test:sprint3:editors:native --prefix tools/frontend-quality
       - name: Task 4.4 Web and Mobile coverage gates
         working-directory: tools/frontend-quality
         run: |

@@ -1,14 +1,25 @@
+import { SlideReorderStrip } from "./SlideReorderStrip";
+import { moveSlideTo } from "../../../../shared/reports/slide-order";
+import { SavedProjectDrafts } from "./SavedProjectDrafts";
+import {
+  applyCompletedTemplate,
+  applyBuiltInTemplate,
+  newStyledImportedSlide,
+} from "../../../../shared/reports/presentation-template";
+import { ReportImportNative } from "./ReportImportNative";
+import { authClient } from "@/features/auth/client";
+import { ReportHistory } from "./ReportHistory";
 import { TouchTarget as Pressable } from "@/components/TouchTarget";
 import { Disclosure } from "@/components/Disclosure";
 import { MobileModal as Modal } from "@/components/MobileModal";
 import { useEffect, useRef, useState } from "react";
-import { Image, Platform, ScrollView, Text, View, useWindowDimensions } from "react-native";
+import { Image, Platform, Text, View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import * as ImagePicker from "expo-image-picker";
 import * as DocumentPicker from "expo-document-picker";
 import { AppText, Button } from "@/components";
 import { Chips, Field, Panel, kit, useCopy } from "@/components/MobileKit";
-import { useWorkspace } from "@/state/WorkspaceProvider";
+import { useReportEditorWorkspace } from "./liveProjectReports";
 import { useStatusLabel } from "@/features/shared/reportLabels";
 import {
   starterDeck,
@@ -30,7 +41,7 @@ import type { Report } from "@/domain/workspace";
 import DeckEngine from "./DeckEngine";
 import type { DeckEngineProps, DeckEngineReply } from "./deckEngineTypes";
 
-function SlidePage({
+export function SlidePage({
   deck,
   index,
   width,
@@ -154,7 +165,7 @@ export function PresentationEditor({
 }) {
   const t = useCopy();
   const statusLabel = useStatusLabel();
-  const { state, act } = useWorkspace();
+  const { state, act } = useReportEditorWorkspace(report.id);
   const project = state.projects.find((p) => p.id === report.projectId)!;
   const [deck, setDeck] = useState<Deck>(() => report.deck ?? starterDeck(project.title)),
     [index, setIndex] = useState(0),
@@ -166,12 +177,124 @@ export function PresentationEditor({
     [feedback, setFeedback] = useState("");
   const [request, setRequest] = useState<DeckEngineProps["request"]>(null),
     [busy, setBusy] = useState(false);
+  useEffect(() => {
+    // A server restore replaces the externally owned deck; local edits remain event driven.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (report.deck) setDeck(report.deck);
+  }, [report.deck]);
+  useEffect(() => {
+    let active = true;
+    const saved = report.deck as any;
+    if (saved?.imported?.package && saved.slides?.some((s: any) => s.objects?.length)) return;
+    if (!(project as any).readOnly && !saved?.importedSourceId) return;
+    // Reflect the asynchronous original-file load, not a derived render calculation.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setBusy(true);
+    authClient
+      .authorizedRequest<{ base64: string; name: string }>(
+        "/projects/" + report.projectId + "/report-sources/PRESENTATION",
+      )
+      .then((file) => {
+        if (active)
+          setRequest({
+            id: "original-" + Date.now(),
+            operation: "import",
+            base64: file.base64,
+            name: file.name,
+          });
+      })
+      .catch(() => {
+        if (active) {
+          setBusy(false);
+          setNotice("Could not load the original presentation. Reload and retry.");
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [report.projectId]);
+  const [completedTemplates, setCompletedTemplates] = useState<
+    { id: string; name: string; slides: number }[]
+  >([]);
+  const templateName = useRef<string | null>(null);
+  const [sharingRevision, refreshSharedTemplates] = useState(0);
+  useEffect(() => {
+    let active = true;
+    authClient
+      .authorizedRequest<typeof completedTemplates>("/report-templates/presentations")
+      .then((rows) => {
+        if (active) setCompletedTemplates(rows);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [sharingRevision]);
+  async function applyCompletedProjectTemplate(item: { id: string; name: string }) {
+    if (!editable || busy) return;
+    setBusy(true);
+    try {
+      const file = await authClient.authorizedRequest<{ base64: string; fileName: string }>(
+        "/report-templates/presentations/" + item.id,
+      );
+      templateName.current = item.name;
+      setRequest({
+        // Event-only request identity; this function is invoked by onPress after the fetch.
+        // eslint-disable-next-line react-hooks/purity
+        id: "template-" + Date.now(),
+        operation: "import",
+        base64: file.base64,
+        name: file.fileName,
+        template: true,
+      });
+    } catch {
+      setBusy(false);
+      setNotice("Could not load template. / تعذر تحميل القالب.");
+    }
+  }
+  const [sharing, setSharing] = useState(false),
+    [sharingReady, setSharingReady] = useState(false);
+  useEffect(() => {
+    let active = true;
+    if (!supervisor)
+      authClient
+        .authorizedRequest<{ allowed: boolean }>(
+          "/report-templates/presentations/permission/" + report.projectId,
+        )
+        .then((v) => {
+          if (active) {
+            setSharing(v.allowed);
+            setSharingReady(true);
+          }
+        })
+        .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [report.projectId, supervisor]);
+  async function shareDesign(allowed = true) {
+    if (!sharingReady) return;
+    setSharingReady(false);
+    try {
+      await authClient.authorizedRequest(
+        "/report-templates/presentations/permission/" + report.projectId,
+        "PATCH",
+        { allowed },
+      );
+      setSharing(allowed);
+      refreshSharedTemplates((n) => n + 1);
+    } catch {
+      setNotice("Could not save sharing permission. / تعذر حفظ الموافقة.");
+    } finally {
+      setSharingReady(true);
+    }
+  }
   const size = useWindowDimensions(),
     width = Math.max(200, size.width - 36);
   const slide = deck.slides[Math.min(index, deck.slides.length - 1)];
   const scene = slideScene(deck, slide, index),
     node = scene.objects.find((o) => o.id === object);
-  const editable = !supervisor && report.status === "draft" && project.presentationOpen;
+  const editable = !supervisor && !project.readOnly && project.presentationOpen;
   useEffect(() => {
     if (!busy) return;
     const timer = setTimeout(() => {
@@ -198,7 +321,7 @@ export function PresentationEditor({
       slides: d.slides.map((s) => (s.id === slide.id ? patchSlideObject(s, id, change) : s)),
     }));
   }
-  async function save() {
+  async function save(bookmark = true) {
     if (!editable) return false;
     if (!validDeck(deck)) {
       setNotice(
@@ -214,6 +337,7 @@ export function PresentationEditor({
     );
     const ok = await act({
       type: "report.save",
+      autosave: !bookmark,
       id: report.id,
       fields,
       template: deck.template ?? "margin",
@@ -284,9 +408,9 @@ export function PresentationEditor({
       });
       if (r.canceled) return;
       const asset = r.assets[0];
-      if ((asset.size ?? 0) > 25 * 1024 * 1024)
+      if ((asset.size ?? 0) > 100_000_000)
         return setNotice(
-          t("Choose a PowerPoint file under 25 MB.", "اختر ملف PowerPoint بحجم أقل من 25 MB."),
+          t("Choose a PowerPoint file under 100 MB.", "اختر ملف PowerPoint بحجم أقل من 100 MB."),
         );
       let base64: string;
       if (Platform.OS === "web") {
@@ -309,9 +433,16 @@ export function PresentationEditor({
     if (reply.type === "ready" || reply.id !== request?.id) return;
     setBusy(false);
     setRequest(null);
-    if (reply.type === "error") return setNotice(reply.message);
+    if (reply.type === "error") {
+      templateName.current = null;
+      return setNotice(reply.message);
+    }
     if (reply.deck) {
-      setDeck(reply.deck);
+      if (templateName.current) {
+        const name = templateName.current;
+        setDeck((current) => applyCompletedTemplate(current, reply.deck!, name));
+        templateName.current = null;
+      } else setDeck(reply.deck);
       setIndex(0);
       setNotice(
         reply.deck.imported?.warnings.join(" · ") ||
@@ -345,13 +476,37 @@ export function PresentationEditor({
   }
   async function exportFile(operation: "pdf" | "pptx") {
     if (busy) return;
-    if (editable && !(await save())) return;
+    if (editable && !(await save(false))) return;
     setBusy(true);
     setRequest({ id: String(Date.now()), operation, deck });
   }
   return (
     <View style={kit.stack}>
+      <ReportImportNative
+        projectId={report.projectId}
+        kind="PRESENTATION"
+        archived={(project as any).readOnly}
+        onSaved={onClose}
+      />
       <DeckEngine request={request} onResult={result} />
+      {!supervisor && (
+        <Button
+          title={
+            sharing
+              ? "Sharing allowed · التصميم مشترك"
+              : "Allow reuse of my design · السماح بمشاركة قالبي"
+          }
+          disabled={!sharingReady}
+          onPress={() => void shareDesign()}
+        />
+      )}
+      {sharing && (
+        <Button
+          title="Stop sharing design"
+          variant="ghost"
+          onPress={() => void shareDesign(false)}
+        />
+      )}
       <View style={kit.wrap}>
         <Button
           title={t("Back to reports", "العودة إلى التقارير")}
@@ -361,15 +516,45 @@ export function PresentationEditor({
         />
         <Button title={t("Present", "عرض")} size="sm" onPress={() => setPresent(true)} />
         {editable && (
-          <Button title={t("Save Draft", "حفظ كمسودة")} size="sm" variant="soft" onPress={save} />
+          <Button
+            title={t("Save Draft", "حفظ كمسودة")}
+            size="sm"
+            variant="soft"
+            onPress={() => void save()}
+          />
         )}
       </View>
+      {!supervisor && (
+        <SavedProjectDrafts
+          reportId={report.id}
+          kind="PRESENTATION"
+          editable={editable}
+          save={save}
+          reset={async () => {
+            const fresh = {
+              ...starterDeck(project.title),
+              slides: [{ ...newSlide("cover"), title: project.title }],
+            };
+            const ok = await act({
+              type: "report.save",
+              id: report.id,
+              fields: {},
+              deck: fresh,
+              startNew: true,
+            });
+            if (ok) {
+              setDeck(fresh);
+              setIndex(0);
+            }
+            return ok;
+          }}
+        />
+      )}
       <AppText variant="title">{t("Presentation Studio", "استوديو العروض")}</AppText>
       <AppText variant="caption" tone="muted">
         {project.title} · {statusLabel(report.status)} · {deck.slides.length} {t("slides", "شرائح")}
       </AppText>
       <Disclosure title={t("Import & export", "الاستيراد والتصدير")}>
-        {" "}
         <View style={kit.wrap}>
           <Button
             title={t("Export PowerPoint", "تصدير PowerPoint")}
@@ -427,6 +612,15 @@ export function PresentationEditor({
           onPress={() => setIndex(index + 1)}
         />
       </View>
+      <ReportHistory
+        reportId={report.id}
+        editable={editable}
+        onRestored={() =>
+          setNotice(
+            t("Earlier version restored as a new draft.", "تم استرجاع النسخة كمسودة جديدة."),
+          )
+        }
+      />
       <Chips
         value={tab}
         onChange={setTab}
@@ -440,27 +634,27 @@ export function PresentationEditor({
       />
       {tab === "Slides" && (
         <Panel title={t("Slides", "الشرائح")}>
-          <ScrollView horizontal contentContainerStyle={{ gap: 10 }}>
-            {deck.slides.map((v, i) => (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t(`Select slide ${i + 1}`, `اختيار الشريحة ${i + 1}`)}
-                key={v.id}
-                onPress={() => setIndex(i)}
-                style={{
-                  padding: 5,
-                  borderWidth: 2,
-                  borderColor: i === index ? "#839a6e" : "transparent",
-                  borderRadius: 9,
-                }}
-              >
-                <SlidePage deck={deck} index={i} width={145} />
-                <AppText variant="caption">
-                  {i + 1}. {v.title.slice(0, 22)}
-                </AppText>
-              </Pressable>
-            ))}
-          </ScrollView>
+          <SlideReorderStrip
+            slides={deck.slides}
+            selected={index}
+            editable={editable}
+            onSelect={setIndex}
+            onMove={(from, to) => {
+              if (!editable) return;
+              const next = moveSlideTo(deck.slides, from, to);
+              if (next === deck.slides) return;
+              const selectedId = slide.id;
+              setDeck({ ...deck, slides: next });
+              setIndex(next.findIndex((s) => s.id === selectedId));
+              setNotice(
+                t(
+                  `Slide ${from + 1} moved to position ${to + 1}.`,
+                  `تم نقل الشريحة ${from + 1} إلى الموضع ${to + 1}.`,
+                ),
+              );
+            }}
+            renderSlide={(i) => <SlidePage deck={deck} index={i} width={145} />}
+          />
           {editable && (
             <>
               <Chips
@@ -488,7 +682,24 @@ export function PresentationEditor({
                   size="sm"
                   disabled={deck.slides.length >= 40}
                   onPress={() => {
-                    setDeck({ ...deck, slides: [...deck.slides, newSlide()] });
+                    setDeck({
+                      ...deck,
+                      slides: [
+                        ...deck.slides,
+                        deck.imported
+                          ? newStyledImportedSlide(
+                              slide.sourcePart
+                                ? slide
+                                : (deck.slides
+                                    .slice(0, index)
+                                    .reverse()
+                                    .find((s) => s.sourcePart) ?? slide),
+                              960,
+                              deck.imported.height,
+                            )
+                          : newSlide(),
+                      ],
+                    });
                     setIndex(deck.slides.length);
                   }}
                 />
@@ -538,13 +749,28 @@ export function PresentationEditor({
       )}
       {tab === "Design" && (
         <Panel title={t("Design library", "مكتبة التصاميم")}>
+          {!!completedTemplates.length && (
+            <View style={kit.stack}>
+              <AppText weight="bold">
+                {t("Shared student templates", "قوالب الطلاب المشتركة")}
+              </AppText>
+              {completedTemplates.map((item) => (
+                <Button
+                  key={item.id}
+                  title={item.name + " · " + item.slides}
+                  disabled={!editable || busy}
+                  onPress={() => void applyCompletedProjectTemplate(item)}
+                />
+              ))}
+            </View>
+          )}
           <AppText variant="caption">
             {t(
               "20 different layouts. Color is a separate choice.",
               "20 تخطيطًا مختلفًا. اللون اختيار منفصل.",
             )}
           </AppText>
-          {deck.imported ? (
+          {deck.imported && (
             <AppText>
               {t("Imported template:", "القالب المستورد:")} {deck.imported.name}.{" "}
               {t(
@@ -552,50 +778,50 @@ export function PresentationEditor({
                 "تبقى عناصر الشرائح الأصلية قابلة للتعديل.",
               )}
             </AppText>
-          ) : (
-            <View style={kit.wrap}>
-              {templates.map((v) => (
-                <Pressable
-                  accessibilityRole="button"
-                  key={v.id}
-                  onPress={() => editable && setDeck({ ...deck, template: v.id })}
-                  style={{
-                    width: "47%",
-                    padding: 8,
-                    borderRadius: 13,
-                    backgroundColor: "#fff",
-                    borderWidth: 1,
-                    borderColor: deck.template === v.id ? "#748c5d" : "#e1e5da",
-                  }}
-                >
-                  <SlidePage
-                    deck={{ ...deck, template: v.id }}
-                    index={index}
-                    width={Math.max(100, (width - 64) / 2)}
-                  />
-                  <AppText variant="caption" weight="bold">
-                    {v.name}
-                  </AppText>
-                  <AppText variant="caption" tone="muted">
-                    {t(
-                      v.category,
-                      (
-                        {
-                          Minimal: "بسيط",
-                          Editorial: "تحريري",
-                          Modern: "حديث",
-                          Creative: "إبداعي",
-                          Photo: "صور",
-                          Formal: "رسمي",
-                          Electronics: "إلكترونيات",
-                        } as Record<string, string>
-                      )[v.category] ?? v.category,
-                    )}
-                  </AppText>
-                </Pressable>
-              ))}
-            </View>
           )}
+          <View style={kit.wrap}>
+            {templates.map((v) => (
+              <Pressable
+                accessibilityRole="button"
+                key={v.id}
+                onPress={() => editable && setDeck(applyBuiltInTemplate(deck, v.id))}
+                style={{
+                  width: "47%",
+                  padding: 8,
+                  borderRadius: 13,
+                  backgroundColor: "#fff",
+                  borderWidth: 1,
+                  borderColor: deck.template === v.id ? "#748c5d" : "#e1e5da",
+                }}
+              >
+                <SlidePage
+                  deck={applyBuiltInTemplate(deck, v.id)}
+                  index={index}
+                  width={Math.max(100, (width - 64) / 2)}
+                />
+                <AppText variant="caption" weight="bold">
+                  {v.name}
+                </AppText>
+                <AppText variant="caption" tone="muted">
+                  {t(
+                    v.category,
+                    (
+                      {
+                        Minimal: "بسيط",
+                        Editorial: "تحريري",
+                        Modern: "حديث",
+                        Creative: "إبداعي",
+                        Photo: "صور",
+                        Formal: "رسمي",
+                        Electronics: "إلكترونيات",
+                      } as Record<string, string>
+                    )[v.category] ?? v.category,
+                  )}
+                </AppText>
+              </Pressable>
+            ))}
+          </View>
+
           <Chips
             value={deck.theme}
             onChange={(v) => editable && setDeck({ ...deck, theme: v, accent: undefined })}
@@ -821,10 +1047,10 @@ export function PresentationEditor({
       {editable && (
         <Button
           title={t("Submit presentation", "تسليم العرض التقديمي")}
-          onPress={async () => (await save()) && setConfirm(true)}
+          onPress={async () => (await save(false)) && setConfirm(true)}
         />
       )}
-      {supervisor && (
+      {supervisor && !project.readOnly && (
         <Panel title={t("Supervisor feedback", "ملاحظات المشرف")}>
           <Chips
             value={String(index)}
@@ -902,8 +1128,8 @@ export function PresentationEditor({
           <Panel title={t("Submit shared presentation?", "تسليم العرض المشترك؟")}>
             <AppText>
               {t(
-                "The saved deck will be sent for supervisor review in this local preview.",
-                "سيُرسل العرض المحفوظ لمراجعة المشرف في هذه المعاينة المحلية.",
+                "The saved project presentation will be submitted for supervisor review.",
+                "سيُسلّم عرض المشروع المحفوظ لمراجعة المشرف.",
               )}
             </AppText>
             <Button

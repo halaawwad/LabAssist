@@ -1,3 +1,4 @@
+import {StyledSelect} from "../../StyledSelect";
 import { useState } from 'react'
 import { CalendarDays, ChartColumn, Check, FilePlus2, MessageCircle } from 'lucide-react'
 import {
@@ -244,13 +245,13 @@ export function SendFeedbackDialog({ onClose, onNotice }: DialogProps) {
       ) : null}
       <label className="dialog-field">
         <span>{t('tasks.dialogs.feedback.topic')}</span>
-        <select name="topic" defaultValue={feedbackTopics[0]}>
+        <StyledSelect name="topic" defaultValue={feedbackTopics[0]}>
           {feedbackTopics.map((topic) => (
             <option value={topic} key={topic}>
               {t(`tasks.dialogs.feedback.topics.${topic}`)}
             </option>
           ))}
-        </select>
+        </StyledSelect>
       </label>
       <label className="dialog-field">
         <span>{t('tasks.dialogs.feedback.message')}</span>

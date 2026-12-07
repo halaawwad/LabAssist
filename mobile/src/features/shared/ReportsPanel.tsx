@@ -1,3 +1,4 @@
+import { LiveProjectReports } from "@/native/reports/liveProjectReports";
 import {
   LiveWeeklyStudent,
   LiveWeeklySupervisor,
@@ -15,13 +16,14 @@ import * as Print from "expo-print";
 import * as Sharing from "expo-sharing";
 import Svg, { Rect, Ellipse, Text as SvgText } from "react-native-svg";
 import { AppText, Button } from "@/components";
-import { Chips, Field, Panel, kit, useCopy } from "@/components/MobileKit";
+import { Chips, Field, Panel, SelectField, kit, useCopy } from "@/components/MobileKit";
 import { useWorkspace } from "@/state/WorkspaceProvider";
 import { useStatusLabel } from "@/features/shared/reportLabels";
 import type { Report, ReportKind } from "@/domain/workspace";
 import { colors } from "@/theme";
 import templates from "../../../assets/data/templates.json";
 import { FinalReportEditor } from "@/native/reports/FinalReportEditor";
+import { Disclosure } from "@/components/Disclosure";
 import { WeeklyReportEditor } from "@/native/reports/WeeklyReportEditor";
 
 const labels: Record<string, [string, string]> = {
@@ -50,10 +52,20 @@ export function ReportsPanel({
   supervisor = false,
   onlyFinal = false,
   liveData,
+  initialKind,
   onKindChange,
+  semesterFilter,
+  onSemesterFilterChange,
+  chosenGroup,
+  onGroupChange,
 }: {
+  chosenGroup?: string | null;
+  onGroupChange?: (id: string) => void;
+  semesterFilter?: string;
+  onSemesterFilterChange?: (semester: string) => void;
   onKindChange?: (kind: ReportKind) => void;
   liveData?: LiveReportsData;
+  initialKind?: ReportKind;
   supervisor?: boolean;
   onlyFinal?: boolean;
 }) {
@@ -63,7 +75,9 @@ export function ReportsPanel({
     act = liveData?.act ?? local.act;
   const t = useCopy();
   const statusLabel = useStatusLabel();
-  const [kind, setLocalKind] = useState<ReportKind>(onlyFinal ? "final" : "weekly");
+  const [kind, setLocalKind] = useState<ReportKind>(
+    initialKind ?? (onlyFinal ? "final" : "weekly"),
+  );
   const setKind = (next: ReportKind) => {
     setLocalKind(next);
     onKindChange?.(next);
@@ -77,10 +91,137 @@ export function ReportsPanel({
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState("");
   const [showDrafts, setShowDrafts] = useState(false);
+  const [changingWindow, setChangingWindow] = useState<string | null>(null);
+  const [localChosenProject, setLocalChosenProject] = useState<string | null>(null);
+  const chosenProject = chosenGroup !== undefined ? chosenGroup : localChosenProject;
+  const setChosenProject = (id: string) => {
+    setLocalChosenProject(id);
+    onGroupChange?.(id);
+  };
+  const [localSemester, setLocalSemester] = useState("current");
+  const semester = semesterFilter ?? localSemester;
+  const setSemester = (value: string) => {
+    setLocalSemester(value);
+    onSemesterFilterChange?.(value);
+  };
+  const semesterProjects = state.projects.filter((p) =>
+    semester === "current" ? p.currentTerm !== false : p.termId === semester,
+  );
+  const previousTerms = [
+    ...new Map(
+      state.projects
+        .filter((p) => p.currentTerm === false && p.termId)
+        .map((p) => [p.termId!, p.termName || t("Previous semester", "الفصل السابق")]),
+    ).entries(),
+  ];
+  const semesterPicker = supervisor && (
+    <Panel>
+      <SelectField
+        label={t("Semester", "الفصل الدراسي")}
+        value={semester}
+        options={[
+          { id: "current", label: t("Current semester", "الفصل الحالي") },
+          ...previousTerms.map(([id, label]) => ({
+            id,
+            label,
+            detail: t("Read only", "للقراءة فقط"),
+          })),
+        ]}
+        onChange={(value) => {
+          setSemester(value);
+          setSelected(null);
+          setFields(null);
+        }}
+      />
+      {semester !== "current" && (
+        <AppText tone="muted">
+          {t("Previous semester · Read only", "فصل سابق · للقراءة فقط")}
+        </AppText>
+      )}
+    </Panel>
+  );
+  const assignedGroups = semesterProjects.filter((p) => p.supervisorIds.includes(actorId));
+  const activeGroup = assignedGroups.find((p) => p.id === chosenProject) ?? assignedGroups[0];
+  const groupPicker = supervisor && kind !== "weekly" && assignedGroups.length > 0 && (
+    <Panel>
+      {liveData?.refreshReports && (
+        <Button
+          title={t("Refresh reports", "تحديث التقارير")}
+          variant="ghost"
+          size="sm"
+          onPress={liveData.refreshReports}
+        />
+      )}
+      <SelectField
+        label={t("Project group", "المجموعة / المشروع")}
+        value={activeGroup?.id ?? ""}
+        options={assignedGroups.map((p) => ({ id: p.id, label: p.title }))}
+        onChange={(id) => {
+          setChosenProject(id);
+          setSelected(null);
+          setFields(null);
+        }}
+      />
+    </Panel>
+  );
+  const windowControls = supervisor && kind !== "weekly" && liveData?.setReportWindow && (
+    <Panel tint={colors.primaryWash}>
+      <AppText variant="heading">{t("Submission settings", "فتح وإغلاق التسليم")}</AppText>
+      <AppText tone="muted">
+        {kind === "final" ? t("Final report", "التقرير النهائي") : t("Presentation", "البرزنتيشن")}
+      </AppText>
+      {assignedGroups
+        .filter((p) => p.id === activeGroup?.id)
+        .map((project) => {
+          const isOpen = kind === "final" ? project.finalOpen : project.presentationOpen;
+          return (
+            <View
+              key={project.id}
+              style={{ gap: 10, paddingVertical: 12, borderTopWidth: 1, borderTopColor: "#d7e0cc" }}
+            >
+              <AppText weight="semibold">{project.title}</AppText>
+              <AppText tone="muted">
+                {project.readOnly
+                  ? t("Archived · Read only", "مؤرشف · للقراءة فقط")
+                  : isOpen
+                    ? t("Open for editing and submission", "مفتوح للتعديل والتسليم")
+                    : t("Editing and submission closed", "التعديل والتسليم مغلقان")}
+              </AppText>
+              {!project.readOnly && (
+                <Button
+                  title={
+                    isOpen
+                      ? t("Close submissions", "إغلاق التسليم")
+                      : t("Open submissions", "فتح التسليم")
+                  }
+                  variant={isOpen ? "soft" : "primary"}
+                  loading={changingWindow === project.id}
+                  disabled={changingWindow !== null}
+                  onPress={async () => {
+                    setChangingWindow(project.id);
+                    try {
+                      await liveData.setReportWindow!(project.id, !isOpen);
+                    } finally {
+                      setChangingWindow(null);
+                    }
+                  }}
+                />
+              )}
+            </View>
+          );
+        })}
+      {!!liveData.error && (
+        <AppText accessibilityRole="alert" tone="danger">
+          {liveData.error}
+        </AppText>
+      )}
+    </Panel>
+  );
   const reports = state.reports.filter(
     (r) =>
       r.kind === kind &&
-      state.projects.some(
+      (!supervisor || kind === "weekly" || r.projectId === activeGroup?.id) &&
+      semesterProjects.some(
         (p) =>
           p.id === r.projectId &&
           (supervisor ? p.supervisorIds.includes(actorId) : p.studentIds.includes(actorId)),
@@ -142,16 +283,57 @@ export function ReportsPanel({
       </AppText>
     </View>
   );
+  if (liveData?.loading)
+    return (
+      <Panel>
+        <AppText>{t("Loading reports…", "جارٍ تحميل التقارير…")}</AppText>
+      </Panel>
+    );
+  if (kind !== "weekly" && !demoMode && !liveData) {
+    return (
+      <LiveProjectReports
+        kind={kind}
+        selectedProject={chosenProject}
+        selectedSemester={semester}
+        render={(data) => (
+          <ReportsPanel
+            key={kind}
+            supervisor={supervisor}
+            liveData={data}
+            chosenGroup={chosenProject}
+            onGroupChange={setChosenProject}
+            semesterFilter={semester}
+            onSemesterFilterChange={setSemester}
+            initialKind={kind}
+            onKindChange={setKind}
+          />
+        )}
+      />
+    );
+  }
   if (kind === "weekly" && !demoMode && !liveData) {
     if (supervisor)
       return (
         <LiveWeeklySupervisor
-          render={(data) => <ReportsPanel supervisor liveData={data} onKindChange={setKind} />}
+          render={(data) => (
+            <ReportsPanel
+              supervisor
+              liveData={data}
+              onKindChange={setKind}
+              chosenGroup={chosenProject}
+              onGroupChange={setChosenProject}
+              semesterFilter={semester}
+              onSemesterFilterChange={setSemester}
+            />
+          )}
         />
       );
     return (
       <View style={kit.stack}>
         {hero}
+        {semesterPicker}
+        {groupPicker}
+        {windowControls}
         <Chips
           options={[
             { id: "weekly", label: t("Weekly", "أسبوعي") },
@@ -163,7 +345,17 @@ export function ReportsPanel({
         />
         {supervisor ? (
           <LiveWeeklySupervisor
-            render={(data) => <ReportsPanel supervisor liveData={data} onKindChange={setKind} />}
+            render={(data) => (
+              <ReportsPanel
+                supervisor
+                liveData={data}
+                onKindChange={setKind}
+                chosenGroup={chosenProject}
+                onGroupChange={setChosenProject}
+                semesterFilter={semester}
+                onSemesterFilterChange={setSemester}
+              />
+            )}
           />
         ) : (
           <LiveWeeklyStudent />
@@ -176,6 +368,9 @@ export function ReportsPanel({
     return (
       <View style={kit.stack}>
         {hero}
+        {semesterPicker}
+        {groupPicker}
+        {windowControls}
         {!!liveData?.error && (
           <AppText accessibilityRole="alert" tone="danger">
             {liveData.error}
@@ -201,6 +396,9 @@ export function ReportsPanel({
     const deckReport = report ?? reports[0];
     return (
       <View style={kit.stack}>
+        {semesterPicker}
+        {groupPicker}
+        {windowControls}
         <Chips
           value={kind}
           onChange={(v) => {
@@ -213,19 +411,6 @@ export function ReportsPanel({
             { id: "presentation", label: t("Presentation", "العرض") },
           ]}
         />
-        {supervisor && (
-          <Chips
-            value={deckReport.id}
-            onChange={async (id) => {
-              const r = reports.find((r) => r.id === id);
-              if (r) await open(r);
-            }}
-            options={reports.map((r) => ({
-              id: r.id,
-              label: state.projects.find((p) => p.id === r.projectId)?.title ?? r.projectId,
-            }))}
-          />
-        )}
         <PresentationEditor
           key={deckReport.id}
           report={deckReport}
@@ -243,6 +428,9 @@ export function ReportsPanel({
     return (
       <View style={kit.stack}>
         {hero}
+        {semesterPicker}
+        {groupPicker}
+        {windowControls}
         {!!liveData?.error && (
           <AppText accessibilityRole="alert" tone="danger">
             {liveData.error}
@@ -260,19 +448,6 @@ export function ReportsPanel({
             setSelected(null);
           }}
         />
-        {supervisor && (
-          <Chips
-            value={finalReport.id}
-            options={reports.map((r) => ({
-              id: r.id,
-              label: state.projects.find((p) => p.id === r.projectId)?.title ?? r.projectId,
-            }))}
-            onChange={async (id) => {
-              const r = reports.find((r) => r.id === id);
-              if (r) await open(r);
-            }}
-          />
-        )}
         <FinalReportEditor
           key={finalReport.id}
           report={finalReport}
@@ -288,6 +463,9 @@ export function ReportsPanel({
   return (
     <View style={kit.stack}>
       {hero}
+      {semesterPicker}
+      {groupPicker}
+      {windowControls}
       {!!liveData?.error && (
         <AppText accessibilityRole="alert" tone="danger">
           {liveData.error}
@@ -333,18 +511,61 @@ export function ReportsPanel({
         />
       )}
       {!report &&
+        supervisor &&
+        semesterProjects
+          .filter((p) => reports.some((r) => r.projectId === p.id))
+          .map((project) => (
+            <Panel key={project.id}>
+              <AppText variant="heading">{project.title}</AppText>
+              <AppText tone="muted">{project.termName}</AppText>
+              <Disclosure
+                title={`${t("Reports", "التقارير")} · ${reports.filter((r) => r.projectId === project.id).length}`}
+              >
+                {reports
+                  .filter((r) => r.projectId === project.id)
+                  .sort((a, b) => b.week - a.week)
+                  .map((r) => (
+                    <View
+                      key={r.id}
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        gap: 12,
+                        paddingVertical: 10,
+                        borderTopWidth: 1,
+                        borderTopColor: "#e3e8db",
+                      }}
+                    >
+                      <View style={{ flex: 1, gap: 4 }}>
+                        <AppText weight="semibold">
+                          {t(`Week ${r.week}`, `الأسبوع ${r.week}`)}
+                        </AppText>
+                        <AppText variant="caption" tone="muted">
+                          {statusLabel(r.status)}
+                        </AppText>
+                      </View>
+                      <Button
+                        title={t("Open", "فتح")}
+                        variant="soft"
+                        size="sm"
+                        onPress={async () => await open(r)}
+                      />
+                    </View>
+                  ))}
+              </Disclosure>
+            </Panel>
+          ))}
+      {!report &&
+        !supervisor &&
         reports
-          .filter((r) => supervisor || r.status !== "draft" || showDrafts)
+          .filter((r) => r.status !== "draft" || showDrafts)
           .map((r) => (
             <Panel key={r.id}>
               <AppText variant="heading">
                 {state.projects.find((p) => p.id === r.projectId)?.title}
               </AppText>
               <AppText tone="muted">
-                {r.kind === "weekly"
-                  ? t(`Week ${r.week}`, `الأسبوع ${r.week}`)
-                  : t("Team workspace", "مساحة الفريق")}{" "}
-                · {statusLabel(r.status)}
+                {t(`Week ${r.week}`, `الأسبوع ${r.week}`)} · {statusLabel(r.status)}
               </AppText>
               <Button title={t("Open", "فتح")} variant="soft" onPress={async () => await open(r)} />
             </Panel>
@@ -352,7 +573,14 @@ export function ReportsPanel({
       {!report && !reports.length && (
         <Panel>
           <AppText>
-            {t("No submitted work to review yet.", "لا توجد تسليمات للمراجعة حاليًا.")}
+            {t(
+              activeGroup && kind !== "weekly"
+                ? `No ${kind === "final" ? "final report PDF" : "presentation"} has been submitted by ${activeGroup.title} yet.`
+                : "No submitted work to review yet.",
+              activeGroup && kind !== "weekly"
+                ? `لم تسلّم مجموعة ${activeGroup.title} ${kind === "final" ? "ملف التقرير النهائي" : "البرزنتيشن"} بعد.`
+                : "لا توجد تسليمات للمراجعة حاليًا.",
+            )}
           </AppText>
         </Panel>
       )}
@@ -488,7 +716,7 @@ export function ReportsPanel({
               <AppText>{f.body}</AppText>
             </Panel>
           ))}
-          {supervisor && (
+          {supervisor && !state.projects.find((p) => p.id === report.projectId)?.readOnly && (
             <Panel title={t("Supervisor feedback", "ملاحظات المشرف")}>
               <Field
                 label={t("Section / slide (optional)", "القسم / السلايد (اختياري)")}

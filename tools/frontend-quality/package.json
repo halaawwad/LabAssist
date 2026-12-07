@@ -6,7 +6,10 @@
     "test": "vitest run --coverage",
     "test:sprint1": "vitest run --config vitest.sprint1.config.ts --coverage && node check-sprint1-coverage.mjs",
     "test:sprint2:web": "vitest run --config vitest.sprint2-web.config.ts --coverage",
-    "test:sprint2:native": "vitest run --config vitest.sprint2-native.config.ts --coverage"
+    "test:sprint2:native": "vitest run --config vitest.sprint2-native.config.ts --coverage",
+    "test:sprint3:shared": "vitest run --config vitest.sprint3-shared.config.ts --coverage",
+    "test:sprint3:editors:web": "vitest run --config vitest.sprint3-editor-web.config.ts --coverage",
+    "test:sprint3:editors:native": "vitest run --config vitest.sprint3-editor-native.config.ts --coverage"
   },
   "devDependencies": {
     "@testing-library/react": "16.3.0",

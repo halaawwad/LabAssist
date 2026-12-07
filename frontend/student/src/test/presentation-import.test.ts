@@ -148,3 +148,39 @@ describe("free placement and PowerPoint import", () => {
     ).toThrow("PowerPoint");
   });
 });
+
+it("imports a blank original template with editable text slots and marks the source as a template", async () => {
+  const exported = await bytes(await exportDeckPptx(starterDeck("Template")));
+  const files = unzipSync(exported);
+  for (const key of Object.keys(files).filter((k) => /^ppt\/slides\/slide\d+\.xml$/.test(k))) {
+    const doc = new DOMParser().parseFromString(strFromU8(files[key]!), "application/xml");
+    for (const shape of Array.from(
+      doc.getElementsByTagNameNS(
+        "http://schemas.openxmlformats.org/presentationml/2006/main",
+        "sp",
+      ),
+    )) {
+      if (
+        shape.getElementsByTagNameNS("http://schemas.openxmlformats.org/drawingml/2006/main", "t")
+          .length
+      )
+        shape
+          .getElementsByTagNameNS(
+            "http://schemas.openxmlformats.org/presentationml/2006/main",
+            "cNvPr",
+          )[0]
+          ?.setAttribute("name", "Template text");
+    }
+    for (const text of Array.from(
+      doc.getElementsByTagNameNS("http://schemas.openxmlformats.org/drawingml/2006/main", "t"),
+    ))
+      text.textContent = "";
+    files[key] = strToU8(new XMLSerializer().serializeToString(doc));
+  }
+  const imported = await importPowerPoint(zipSync(files), "Blank-template.pptx", {
+    template: true,
+  });
+  expect(imported.imported?.template).toBe(true);
+  expect(imported.slides[0]!.objects?.some((o) => o.kind === "text" && o.text === "")).toBe(true);
+  expect(validDeck(imported)).toBe(true);
+});

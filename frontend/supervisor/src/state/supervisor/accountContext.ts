@@ -1,3 +1,4 @@
+import {apiMode,webClient} from '../../../../../shared/auth/web-session';
 import { createContext, useContext } from 'react'
 import type { SupervisorProfile } from '../../data/supervisor/profileMockData'
 
@@ -15,7 +16,9 @@ export const AccountContext = createContext<AccountContextValue | null>(null)
 export function useAccount() {
   const context = useContext(AccountContext)
   if (!context) throw new Error('useAccount must be used inside <AccountProvider>.')
-  return context
+  if(!apiMode(import.meta.env))return context;
+  const account=webClient(import.meta.env).account;
+  return {...context,profile:{...context.profile,accountId:account?.id,name:account?.fullName??"",email:account?.email??""}}
 }
 
 /** First letter of the name, shown when there is no profile photo. */
