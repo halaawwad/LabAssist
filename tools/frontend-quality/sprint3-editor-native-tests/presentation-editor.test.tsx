@@ -375,12 +375,16 @@ it("uses explicit sharing and revocation without changing the deck", async () =>
   });
   click("Stop sharing design");
   await waitFor(() =>
-    expect(f.request).toHaveBeenLastCalledWith(
-      "/report-templates/presentations/permission/p",
-      "PATCH",
-      { allowed: false },
-    ),
+    expect(
+      f.request.mock.calls
+        .filter(
+          ([path, method]) =>
+            path === "/report-templates/presentations/permission/p" && method === "PATCH",
+        )
+        .at(-1),
+    ).toEqual(["/report-templates/presentations/permission/p", "PATCH", { allowed: false }]),
   );
+  expect(await screen.findByRole("button", { name: /Allow reuse/ })).toBeTruthy();
   expect(f.act).not.toHaveBeenCalled();
 });
 it("does not allow supervisor editing or explicit draft creation", () => {

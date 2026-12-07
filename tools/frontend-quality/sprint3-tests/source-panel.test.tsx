@@ -55,7 +55,14 @@ it("shows saved advisory findings to supervisors with no review-request control"
       : ({
           status: "SUCCEEDED",
           result: {
+            projectMatch: {
+              version: "project-match-v2",
+              status: "aligned",
+              projectName: "CropBot",
+              reviewScope: "project",
+            },
             reviewSchema: 2,
+            pipelineVersion: "report-evidence-grounded-v8",
             summary: "Saved review",
             coverage: "Extracts only",
             findings: [
@@ -90,7 +97,14 @@ it("preserves text while requesting a real review, then opens the indicated sect
       ? ({
           status: "SUCCEEDED",
           result: {
+            projectMatch: {
+              version: "project-match-v2",
+              status: "aligned",
+              projectName: "CropBot",
+              reviewScope: "project",
+            },
             reviewSchema: 2,
+            pipelineVersion: "report-evidence-grounded-v8",
             summary: "New review",
             coverage: "Extracts",
             findings: [
@@ -190,7 +204,7 @@ it("uses a separate presentation review and download without a PDF iframe", asyn
 vi.mock("../../../shared/reports/PdfEditDialog", () => ({
   PdfEditDialog: ({ onClose }: any) => <button onClick={onClose}>Close PDF editor fixture</button>,
 }));
-it("shows a verified percentage, excludes not-applicable criteria and retains evidence pages", async () => {
+it("does not turn excerpt evidence into a grade and retains evidence pages", async () => {
   const c = fixture("SUPERVISOR");
   c.authorizedRequest.mockImplementation(async (path) =>
     path.endsWith("/FINAL")
@@ -198,7 +212,14 @@ it("shows a verified percentage, excludes not-applicable criteria and retains ev
       : ({
           status: "SUCCEEDED",
           result: {
+            projectMatch: {
+              version: "project-match-v2",
+              status: "aligned",
+              projectName: "CropBot",
+              reviewScope: "project",
+            },
             reviewSchema: 2,
+            pipelineVersion: "report-evidence-grounded-v8",
             summary: "Checked",
             coverage: "Extracts",
             findings: [
@@ -237,9 +258,10 @@ it("shows a verified percentage, excludes not-applicable criteria and retains ev
         } as any),
   );
   render(<SourceReportPanel client={c as any} projectId="p" archived />);
-  expect(await screen.findByText("33%")).toBeTruthy();
+  await screen.findByText("Evidence review, not a grade · مراجعة أدلة وليست علامة");
+  expect(screen.queryByText("33%")).toBeNull();
   expect(screen.getByText("Pages · الصفحات: 3")).toBeTruthy();
-  expect(screen.getByText(/1 \/ 3 applicable/)).toBeTruthy();
+  expect(screen.getByText(/متطلبًا للمراجعة/)).toBeTruthy();
 });
 it("reruns an outdated review only after consent and then allows viewing the saved result", async () => {
   const c = fixture();
@@ -261,7 +283,20 @@ it("reruns an outdated review only after consent and then allows viewing the sav
       ? {
           status: "SUCCEEDED",
           result:
-            method === "POST" ? { ...result, reviewSchema: 2, summary: "Verified review" } : result,
+            method === "POST"
+              ? {
+                  ...result,
+                  projectMatch: {
+                    version: "project-match-v2",
+                    status: "aligned",
+                    projectName: "CropBot",
+                    reviewScope: "project",
+                  },
+                  reviewSchema: 2,
+                  pipelineVersion: "report-evidence-grounded-v8",
+                  summary: "Verified review",
+                }
+              : result,
         }
       : path.endsWith("/FINAL")
         ? file
@@ -370,7 +405,14 @@ it("shows a separate reading-style review screen without repeating the PDF", asy
       : ({
           status: "SUCCEEDED",
           result: {
+            projectMatch: {
+              version: "project-match-v2",
+              status: "aligned",
+              projectName: "CropBot",
+              reviewScope: "project",
+            },
             reviewSchema: 2,
+            pipelineVersion: "report-evidence-grounded-v8",
             summary: "Independent review",
             coverage: "Extracts",
             findings: [
@@ -427,8 +469,266 @@ it("keeps native report mode free of the PDF viewer and manual conversion button
   expect(screen.queryByRole("link", { name: "Download original PDF" })).toBeNull();
 });
 
-it("reconciles saved AI claims with known editor failures in the score and evidence",async()=>{
- const client=fixture();client.authorizedRequest.mockImplementation(async(path:string)=>path.includes('/review')?{status:"SUCCEEDED",result:{reviewSchema:2,summary:"All passed",coverage:"Extracts",findings:[{criterionId:"cover",status:"present",requirement:"Complete cover",evidence:'[Section cover] {"title":"CropBot","department":""}',suggestion:"No changes"},{criterionId:"abstract",status:"present",requirement:"One page",evidence:"Abstract",suggestion:"No changes"}]}}:file);
- render(<SourceReportPanel client={client as any} projectId="p" mode="review" verifiedFacts={[{criterionId:"cover",status:"missing",suggestion:"Fill department"},{criterionId:"abstract",status:"partial",suggestion:"Abstract is two pages"}]}/>);
- await screen.findByText("cover · Missing · ناقص");expect(screen.getByText("0%")).toBeTruthy();expect(screen.getByText("Abstract is two pages")).toBeTruthy();expect(screen.getByText(/Department: Not provided/)).toBeTruthy();expect(screen.queryByText("All passed")).toBeNull();
+it("reconciles saved AI claims with known editor failures in the score and evidence", async () => {
+  const client = fixture();
+  client.authorizedRequest.mockImplementation(async (path: string) =>
+    path.includes("/review")
+      ? {
+          status: "SUCCEEDED",
+          result: {
+            projectMatch: {
+              version: "project-match-v2",
+              status: "aligned",
+              projectName: "CropBot",
+              reviewScope: "project",
+            },
+            reviewSchema: 2,
+            pipelineVersion: "report-evidence-grounded-v8",
+            summary: "All passed",
+            coverage: "Extracts",
+            findings: [
+              {
+                criterionId: "cover",
+                status: "present",
+                requirement: "Complete cover",
+                evidence: '[Section cover] {"title":"CropBot","department":""}',
+                suggestion: "No changes",
+              },
+              {
+                criterionId: "abstract",
+                status: "present",
+                requirement: "One page",
+                evidence: "Abstract",
+                suggestion: "No changes",
+              },
+            ],
+          },
+        }
+      : file,
+  );
+  render(
+    <SourceReportPanel
+      client={client as any}
+      projectId="p"
+      mode="review"
+      verifiedFacts={[
+        { criterionId: "cover", status: "missing", suggestion: "Fill department" },
+        { criterionId: "abstract", status: "partial", suggestion: "Abstract is two pages" },
+      ]}
+    />,
+  );
+  await screen.findByText("cover · Missing · ناقص");
+  expect(screen.queryByText("0%")).toBeNull();
+  expect(screen.getByText("Abstract is two pages")).toBeTruthy();
+  expect(screen.getByText(/Department: Not provided/)).toBeTruthy();
+  expect(screen.queryByText("All passed")).toBeNull();
+});
+
+it("shows provider-independent checks before any external AI request", async () => {
+  const c = fixture();
+  c.authorizedRequest.mockImplementation(async (path) =>
+    path.endsWith("/analysis")
+      ? ({
+          independentChecks: [
+            {
+              id: "pdf-page-size",
+              status: "warning",
+              message: "Local page-size warning",
+              pages: [4],
+            },
+          ],
+        } as any)
+      : path.endsWith("/FINAL")
+        ? file
+        : ({} as any),
+  );
+  render(<SourceReportPanel client={c as any} projectId="p" mode="review" />);
+  expect(await screen.findByText(/Local page-size warning/)).toBeTruthy();
+  expect(screen.getByText(/الصفحات: 4/)).toBeTruthy();
+  expect(c.authorizedRequest.mock.calls.every((call) => call[1] !== "POST")).toBe(true);
+});
+it("separates stored local checks from model suggestions", async () => {
+  const c = fixture("SUPERVISOR");
+  c.authorizedRequest.mockImplementation(async (path) =>
+    path.includes("/review")
+      ? ({
+          status: "SUCCEEDED",
+          result: {
+            projectMatch: {
+              version: "project-match-v2",
+              status: "aligned",
+              projectName: "CropBot",
+              reviewScope: "project",
+            },
+            reviewSchema: 2,
+            pipelineVersion: "report-evidence-grounded-v8",
+            summary: "Current review",
+            coverage: "Extracts",
+            findings: [],
+            independentChecks: [
+              { id: "pdf-page-size", status: "warning", message: "Size differs", pages: [2] },
+              {
+                id: "section:abstract",
+                status: "detected",
+                message: "Section detected",
+                pages: [],
+              },
+              {
+                id: "pagination-and-index",
+                status: "needs_manual_check",
+                message: "Verify pagination",
+                pages: [],
+              },
+            ],
+          },
+        } as any)
+      : path.endsWith("/FINAL")
+        ? file
+        : ({} as any),
+  );
+  render(<SourceReportPanel client={c as any} projectId="p" mode="review" />);
+  expect(await screen.findByText("Current review")).toBeTruthy();
+  expect(screen.getByText(/Size differs/)).toBeTruthy();
+  expect(screen.getByText(/Section detected/)).toBeTruthy();
+  expect(screen.getByText(/Verify pagination/)).toBeTruthy();
+});
+
+it("does not display a stale review percentage or counts as current results", async () => {
+  const c = fixture();
+  c.authorizedRequest.mockImplementation(async (path) =>
+    path.includes("/review")
+      ? ({
+          status: "SUCCEEDED",
+          result: {
+            projectMatch: {
+              version: "project-match-v2",
+              status: "aligned",
+              projectName: "CropBot",
+              reviewScope: "project",
+            },
+            reviewSchema: 2,
+            pipelineVersion: "old",
+            summary: "Old",
+            coverage: "Extracts",
+            findings: [
+              {
+                criterionId: "abstract",
+                status: "present",
+                evidence: "Previous",
+                suggestion: "Old suggestion",
+              },
+            ],
+          },
+        } as any)
+      : path.endsWith("/FINAL")
+        ? file
+        : ({} as any),
+  );
+  render(<SourceReportPanel client={c as any} projectId="p" mode="review" />);
+  expect(await screen.findByText(/Older review — update/)).toBeTruthy();
+  expect(screen.queryByText("100%")).toBeNull();
+  expect(document.querySelector(".report-review-counts")).toBeNull();
+  expect(screen.queryByText(/1 \/ 1 applicable/)).toBeNull();
+});
+
+it("explains the token-per-minute limit instead of a generic provider failure", async () => {
+  const c = fixture();
+  const { ApiError } = await import("../../../shared/auth/session-client");
+  c.authorizedRequest.mockImplementation(async (path, method) => {
+    if (method === "POST") throw new ApiError(429);
+    return (path.endsWith("/FINAL") ? file : {}) as any;
+  });
+  render(<SourceReportPanel client={c as any} projectId="p" />);
+  await screen.findByTitle("Original submitted report PDF");
+  fireEvent.click(screen.getByRole("checkbox"));
+  fireEvent.click(screen.getByRole("button"));
+  expect(await screen.findByText(/AI token limit reached/)).toBeTruthy();
+});
+
+it("uploaded report evidence is not overruled by empty editor fields", async () => {
+  const c = fixture("SUPERVISOR");
+  c.authorizedRequest.mockImplementation(async (path) =>
+    path.includes("/review")
+      ? ({
+          status: "SUCCEEDED",
+          result: {
+            projectMatch: {
+              version: "project-match-v2",
+              status: "aligned",
+              projectName: "CropBot",
+              reviewScope: "project",
+            },
+            reviewSchema: 2,
+            pipelineVersion: "report-evidence-grounded-v8",
+            reviewSource: "uploaded_pdf",
+            summary: "Original PDF review",
+            coverage: "Source extracts",
+            findings: [
+              {
+                criterionId: "disclaimer",
+                status: "present",
+                evidence: "University liability disclaimer",
+                suggestion: "Source verified",
+              },
+            ],
+          },
+        } as any)
+      : path.endsWith("/FINAL")
+        ? file
+        : ({} as any),
+  );
+  render(
+    <SourceReportPanel
+      client={c as any}
+      projectId="p"
+      mode="review"
+      verifiedFacts={[
+        { criterionId: "disclaimer", status: "missing", suggestion: "Set department" },
+      ]}
+    />,
+  );
+  expect(await screen.findByText("Original PDF review")).toBeTruthy();
+  expect(screen.getByText("disclaimer · Evidence found · موجود")).toBeTruthy();
+  expect(screen.queryByText("Set department")).toBeNull();
+});
+
+it("separates a different project report from the project assessment", async () => {
+  const client = fixture("SUPERVISOR");
+  client.authorizedRequest.mockImplementation(async (path) =>
+    path.endsWith("/FINAL")
+      ? file
+      : {
+          status: "SUCCEEDED",
+          result: {
+            reviewSchema: 2,
+            pipelineVersion: "report-evidence-grounded-v8",
+            findings: [],
+            summary: "General checks",
+            coverage: "Extracts",
+            projectMatch: {
+              version: "project-match-v2",
+              status: "mismatch",
+              projectName: "CropBot",
+              reviewScope: "document_only",
+              projectEvidence: "Plant detection and spraying",
+              reportEvidence: "Converts images into drawings",
+              message: "فحص الملف فقط",
+              explanation: "الغرض مختلف",
+            },
+            consistencyFindings: [
+              {
+                firstEvidence: "The pen moves vertically",
+                secondEvidence: "No pen lifting mechanism",
+                explanation: "تعارض محتمل",
+                suggestion: "وضحي آلية رفع القلم",
+              },
+            ],
+          },
+        },
+  );
+  render(<SourceReportPanel client={client as any} projectId="p" />);
+  expect(await screen.findByRole("alert")).toHaveTextContent("التقرير لا يبدو متعلقًا بمشروعك");
+  expect(screen.getByText("فحص عام للملف — ليس تقييمًا للمشروع")).toBeTruthy();
+  expect(screen.getByText("Converts images into drawings")).toBeTruthy();
+  expect(screen.getByText("وضحي آلية رفع القلم")).toBeTruthy();
 });

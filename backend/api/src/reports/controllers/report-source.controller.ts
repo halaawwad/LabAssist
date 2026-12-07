@@ -6,6 +6,13 @@ import { ReportSourceService } from "../services/report-source.service";
 @Controller("projects/:projectId/report-sources")
 export class ReportSourceController {
   constructor(private reports: ReportSourceService) {}
+  @Get("analysis") analysis(
+    @Req() r: { actor: Actor },
+    @Param("projectId", ParseUUIDPipe) p: string,
+    @Query("kind") kind?: string,
+  ) {
+    return this.reports.analysis(r.actor, p, kind ?? "FINAL");
+  }
   @Get("review") review(
     @Req() r: { actor: Actor },
     @Param("projectId", ParseUUIDPipe) p: string,

@@ -1130,7 +1130,7 @@ export function FinalReportEditor({
                 <AppText style={s.guidance}>
                   {t(
                     "Local structure checks are separate from the AI advisory review. Finding a keyword is not evidence of compliance or ABET approval.",
-                    "هذه فحوص محلية للبنية، منفصلة عن مراجعة AI الاسترشادية؛ وجود كلمة مفتاحية ليس دليلًا على الالتزام أو اعتماد ABET.",
+                    "هذه فحوص حقول نسخة المحرر، ولا تحكم على PDF الأصلي المرفوع. وجود كلمة مفتاحية ليس دليلًا على استيفاء المتطلب.",
                   )}
                 </AppText>
                 {checks.map((check) => (

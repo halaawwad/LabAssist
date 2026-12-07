@@ -1,3 +1,4 @@
+import { ApiError } from "../../../../shared/auth/session-client";
 import {
   reconcileReview,
   readableReviewEvidence,
@@ -9,7 +10,7 @@ import { View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { MobileModal as Modal } from "@/components/MobileModal";
 import { AppText, Button } from "@/components";
-import { Panel, Ring, kit, useCopy } from "@/components/MobileKit";
+import { Panel, kit, useCopy } from "@/components/MobileKit";
 import { authClient } from "@/features/auth/client";
 import { useNativeSession } from "@/state/NativeSession";
 import PdfDocument from "./PdfDocument";
@@ -28,6 +29,7 @@ export function SourceReportPanelNative({
   const t = useCopy();
   const { account } = useNativeSession(),
     screen = useWindowDimensions();
+  const [localChecks, setLocalChecks] = useState<any[]>([]);
   const [review, setReview] = useState<any>({}),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
@@ -41,6 +43,14 @@ export function SourceReportPanelNative({
     // Clear external review data on project identity change to avoid displaying another team review.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setReview({});
+    setLocalChecks([]);
+    if (kind === "FINAL")
+      authClient
+        .authorizedRequest<any>(`/projects/${projectId}/report-sources/analysis`)
+        .then((r) => {
+          if (active) setLocalChecks(r.independentChecks ?? []);
+        })
+        .catch(() => undefined);
     setHasSource(false);
     setSections([]);
     setUri("");
@@ -77,11 +87,15 @@ export function SourceReportPanelNative({
       suggestion: f.suggestion ?? "",
     })),
     verifiedFacts,
+    review.result?.reviewSource,
   );
-  const applicable = findings.filter((f: any) => f.status !== "not_applicable");
   const passed = findings.filter((f: any) => f.status === "present").length;
-  const percent = applicable.length ? Math.round((passed * 100) / applicable.length) : 0;
-  const outdated = !!review.result && review.result.reviewSchema !== 2;
+  const outdated =
+    !!review.result &&
+    (review.result.reviewSchema !== 2 ||
+      review.result.projectMatch?.version !== "project-match-v2" ||
+      review.result.projectContextChanged === true ||
+      (kind === "FINAL" && review.result.pipelineVersion !== "report-evidence-grounded-v8"));
   const names: Record<string, [string, string]> = {
     cover: ["Cover", "الغلاف"],
     acknowledgment: ["Acknowledgment", "الشكر والتقدير"],
@@ -138,9 +152,11 @@ export function SourceReportPanelNative({
           {},
         ),
       );
-    } catch {
+    } catch (cause) {
       setError(
-        "AI unavailable or quota reached; report unchanged. / المراجعة غير متاحة؛ لم يتغير التقرير.",
+        cause instanceof ApiError && cause.status === 429
+          ? "AI token limit reached. Try again after one minute; report unchanged. / وصلنا حد الرموز بالدقيقة؛ أعيدي المحاولة بعد دقيقة. التقرير لم يتغيّر."
+          : "AI unavailable or quota reached; report unchanged. / المراجعة غير متاحة؛ لم يتغير التقرير.",
       );
     } finally {
       setBusy(false);
@@ -206,8 +222,8 @@ export function SourceReportPanelNative({
         <Button
           title={
             consent
-              ? "✓ Sending extracts to Groq allowed"
-              : "Allow sending report extracts to Groq · السماح بإرسال مقتطفات للمراجعة"
+              ? "✓ Report extracts and project description allowed"
+              : "السماح بإرسال مقتطفات التقرير ووصف المشروع إلى Groq لفحص التطابق والمراجعة"
           }
           onPress={() => setConsent((v) => !v)}
         />
@@ -225,6 +241,64 @@ export function SourceReportPanelNative({
         />
       )}
       {!!error && <AppText accessibilityRole="alert">{error}</AppText>}
+      {(!review.result || outdated) && localChecks.length > 0 && (
+        <Disclosure title={t("Independent document checks", "فحوص المستند المستقلة")}>
+          <AppText>
+            فحوص محلية بدون إرسال التقرير لأي خدمة AI؛ اكتشاف القسم لا يثبت اكتماله.
+          </AppText>
+          {localChecks.map((check: any) => (
+            <AppText key={check.id}>
+              {check.message + (check.pages.length ? " — الصفحات: " + check.pages.join(", ") : "")}
+            </AppText>
+          ))}
+        </Disclosure>
+      )}
+      {!outdated && review.result?.projectMatch && (
+        <View
+          style={{
+            gap: 10,
+            padding: 16,
+            borderRadius: 16,
+            backgroundColor:
+              review.result.projectMatch.status === "mismatch" ? "#fff2dc" : "#eff4e8",
+          }}
+        >
+          <AppText weight="bold">
+            {review.result.projectMatch.status === "mismatch"
+              ? "التقرير لا يبدو متعلقًا بمشروعك"
+              : review.result.projectMatch.status === "aligned"
+                ? "فكرة التقرير متوافقة مع المشروع"
+                : "تطابق فكرة التقرير يحتاج تأكيدًا"}
+          </AppText>
+          <AppText>المشروع المحدد: {review.result.projectMatch.projectName}</AppText>
+          <AppText>{review.result.projectMatch.message}</AppText>
+          <AppText>{review.result.projectMatch.explanation}</AppText>
+          {!!review.result.projectMatch.projectEvidence && (
+            <AppText>من وصف المشروع: {review.result.projectMatch.projectEvidence}</AppText>
+          )}
+          {!!review.result.projectMatch.reportEvidence && (
+            <AppText>
+              من التقرير
+              {review.result.projectMatch.reportPage
+                ? ` — صفحة ${review.result.projectMatch.reportPage}`
+                : ""}
+              : {review.result.projectMatch.reportEvidence}
+            </AppText>
+          )}
+        </View>
+      )}
+      {!outdated && !!review.result?.consistencyFindings?.length && (
+        <Disclosure title="اتساق محتوى التقرير — نقاط تحتاج توضيحًا">
+          {review.result.consistencyFindings.map((item: any, i: number) => (
+            <View key={i} style={{ gap: 8 }}>
+              <AppText>{item.explanation}</AppText>
+              <AppText>{item.firstEvidence}</AppText>
+              <AppText>{item.secondEvidence}</AppText>
+              <AppText>{item.suggestion}</AppText>
+            </View>
+          ))}
+        </Disclosure>
+      )}
       {review.result && (
         <View style={{ gap: 16 }}>
           <View
@@ -237,13 +311,17 @@ export function SourceReportPanelNative({
               borderRadius: 16,
             }}
           >
-            {!outdated && <Ring value={percent} />}
+            {!outdated && <AppText>—</AppText>}
             <View style={{ flex: 1, gap: 6 }}>
-              <AppText weight="bold">{t("Requirement review", "مراجعة المتطلبات")}</AppText>
+              <AppText weight="bold">
+                {review.result.projectMatch?.reviewScope === "document_only"
+                  ? "فحص عام للملف — ليس تقييمًا للمشروع"
+                  : t("Requirement review", "مراجعة المتطلبات")}
+              </AppText>
               <AppText>
                 {outdated
                   ? t("Saved review needs updating", "المراجعة المحفوظة تحتاج تحديثًا")
-                  : `${passed} / ${applicable.length} ${t("evidence found", "متطلبات متحققة")}`}
+                  : `${passed} ${t("criteria with evidence; not a grade", "بنود لها دليل؛ ليست علامة")}`}
               </AppText>
               <AppText variant="caption" tone="muted">
                 {t(
@@ -264,12 +342,38 @@ export function SourceReportPanelNative({
               )}
             </AppText>
           )}
+          <AppText>
+            {review.result.reviewSource === "uploaded_pdf"
+              ? "المصدر: ملف PDF المرفوع؛ حقول المحرر وتعديلاته غير المصدرة لا تغيّر حكم الملف."
+              : "المصدر: محتوى المحرر المحفوظ."}
+          </AppText>
           <Disclosure title={t("Review summary", "ملخص المراجعة")}>
-            <AppText>{review.result.summary}</AppText>
+            <AppText>
+              {outdated
+                ? t("Saved review needs updating", "المراجعة المحفوظة تحتاج تحديثًا")
+                : review.result.summary}
+            </AppText>
             <AppText variant="caption" tone="muted">
               {review.result.coverage}
             </AppText>
           </Disclosure>
+          {!outdated && !!review.result.independentChecks?.length && (
+            <Disclosure title={t("Independent document checks", "فحوص المستند المستقلة")}>
+              <AppText>فحوص برمجية منفصلة عن النموذج؛ اكتشاف القسم لا يثبت اكتماله.</AppText>
+              {review.result.independentChecks.map((check: any) => (
+                <AppText key={check.id} style={{ lineHeight: 23 }}>
+                  {(check.status === "detected"
+                    ? "تم الكشف"
+                    : check.status === "warning"
+                      ? "تنبيه"
+                      : "يحتاج تحققًا") +
+                    ": " +
+                    check.message +
+                    (check.pages.length ? " — الصفحات: " + check.pages.join(", ") : "")}
+                </AppText>
+              ))}
+            </Disclosure>
+          )}
           {findings.map((finding: any) => {
             const label = names[finding.criterionId];
             const status = statuses[finding.status] ?? statuses.needs_manual_check;
@@ -295,6 +399,9 @@ export function SourceReportPanelNative({
                       {readableReviewEvidence(finding.criterionId, finding.evidence)}
                     </AppText>
                   </View>
+                )}
+                {!!finding.issueEvidence && (
+                  <AppText>{"دليل الملاحظة: " + finding.issueEvidence}</AppText>
                 )}
                 {!suggestion && !finding.evidence && (
                   <AppText tone="muted">

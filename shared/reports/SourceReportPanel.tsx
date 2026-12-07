@@ -14,7 +14,30 @@ type Review = {
   status?: string;
   error?: string;
   result?: {
+    consistencyFindings?: {
+      firstEvidence: string;
+      secondEvidence: string;
+      explanation: string;
+      suggestion: string;
+    }[];
+    projectContextChanged?: boolean;
+    projectMatch?: {
+      version: string;
+      status: string;
+      projectName: string;
+      projectEvidence: string;
+      reportEvidence: string;
+      reportPage?: number;
+      explanation: string;
+      message: string;
+      reviewScope: string;
+    };
     reviewSchema?: number;
+    reviewSource?: "uploaded_pdf" | "editor";
+    assessmentMode?: string;
+    pipelineVersion?: string;
+    retrieval?: { method: string; totalChunks: number; selectedChunks: number };
+    independentChecks?: { id: string; status: string; message: string; pages: number[] }[];
     summary: string;
     coverage: string;
     findings: {
@@ -22,6 +45,7 @@ type Review = {
       requirement: string;
       status: string;
       evidence: string;
+      issueEvidence?: string;
       pages?: number[];
       sections?: string[];
       suggestion: string;
@@ -60,6 +84,9 @@ export function SourceReportPanel({
   const [refresh, setRefresh] = useState(0),
     [fileRevision, setFileRevision] = useState(-1);
   const [consent, setConsent] = useState(false);
+  const [localChecks, setLocalChecks] = useState<
+    NonNullable<NonNullable<Review["result"]>["independentChecks"]>
+  >([]);
   useEffect(() => {
     const reload = () => setRefresh((n) => n + 1);
     window.addEventListener("labassist-report-imported", reload);
@@ -86,6 +113,16 @@ export function SourceReportPanel({
     setEditorReady(false);
     setFile(null);
     setReview({});
+    setLocalChecks([]);
+    if (kind === "FINAL" && mode !== "document")
+      client
+        .authorizedRequest<{
+          independentChecks?: NonNullable<Review["result"]>["independentChecks"];
+        }>(`/projects/${projectId}/report-sources/analysis`)
+        .then((r) => {
+          if (active && n === seq.current) setLocalChecks(r.independentChecks ?? []);
+        })
+        .catch(() => undefined);
     setError("");
     if (!archived && kind === "FINAL" && client.account?.role === "STUDENT")
       Promise.all([
@@ -96,8 +133,7 @@ export function SourceReportPanel({
           if (active && n === seq.current) {
             setEditorReady(!!doc.content?.sections?.some((s: any) => s.blocks?.length));
             setCanEdit(
-                window.isOpen &&
-                (!window.closesAt || Date.parse(window.closesAt) > Date.now()),
+              window.isOpen && (!window.closesAt || Date.parse(window.closesAt) > Date.now()),
             );
           }
         })
@@ -170,10 +206,12 @@ export function SourceReportPanel({
         {},
       );
       if (n === seq.current) setReview(r);
-    } catch {
+    } catch (cause) {
       if (n === seq.current)
         setError(
-          "AI review unavailable or quota reached. Retry later; your report was not changed.",
+          cause instanceof ApiError && cause.status === 429
+            ? "AI token limit reached. Try again after one minute; your report was not changed. / وصلنا حد الرموز بالدقيقة؛ أعيدي المحاولة بعد دقيقة. التقرير لم يتغيّر."
+            : "AI review unavailable or quota reached. Retry later; your report was not changed.",
         );
     } finally {
       if (n === seq.current) setBusy(false);
@@ -186,11 +224,18 @@ export function SourceReportPanel({
     not_applicable: "Not applicable · لا ينطبق",
     needs_manual_check: "Manual verification · تحقق يدوي",
   };
-  const findings = reconcileReview(review.result?.findings ?? [], verifiedFacts);
-  const applicable = findings.filter((f) => f.status !== "not_applicable");
+  const findings = reconcileReview(
+    review.result?.findings ?? [],
+    verifiedFacts,
+    review.result?.reviewSource,
+  );
   const passed = findings.filter((f) => f.status === "present").length;
-  const percent = applicable.length ? Math.round((passed * 100) / applicable.length) : 0;
-  const outdated = !!review.result && review.result.reviewSchema !== 2;
+  const outdated =
+    !!review.result &&
+    (review.result.reviewSchema !== 2 ||
+      review.result.projectMatch?.version !== "project-match-v2" ||
+      review.result.projectContextChanged === true ||
+      (kind === "FINAL" && review.result.pipelineVersion !== "report-evidence-grounded-v8"));
   if (nativeEditor)
     return (
       <>
@@ -321,8 +366,8 @@ export function SourceReportPanel({
                   checked={consent}
                   onChange={(e) => setConsent(e.target.checked)}
                 />{" "}
-                Send selected report extracts to Groq for advisory review · أوافق على إرسال مقتطفات
-                من التقرير للمراجعة
+                Send report extracts and project description to Groq · أوافق على إرسال مقتطفات
+                التقرير ووصف المشروع لفحص التطابق والمراجعة
               </label>
             )}
             {client.account?.role === "STUDENT" && (
@@ -364,48 +409,147 @@ export function SourceReportPanel({
             )}
             {review.status === "FAILED" && <p role="alert">{review.error}</p>}
             {error && <p role="alert">{error}</p>}
+            {(!review.result || outdated) && localChecks.length > 0 && (
+              <details className="report-finding">
+                <summary>Independent document checks · فحوص المستند المستقلة</summary>
+                <p>تعمل هذه الفحوص بدون إرسال التقرير لأي خدمة AI. اكتشاف القسم لا يثبت اكتماله.</p>
+                {localChecks.map((check) => (
+                  <p key={check.id}>
+                    {check.message}
+                    {check.pages.length ? ` — الصفحات: ${check.pages.join(", ")}` : ""}
+                  </p>
+                ))}
+              </details>
+            )}
+            {!outdated && review.result?.projectMatch && (
+              <section
+                className="report-review-explainer report-project-match"
+                data-status={review.result.projectMatch.status}
+                aria-label="مطابقة التقرير مع المشروع"
+                role={review.result.projectMatch.status === "mismatch" ? "alert" : "status"}
+              >
+                <h3>
+                  {review.result.projectMatch.status === "mismatch"
+                    ? "التقرير لا يبدو متعلقًا بمشروعك"
+                    : review.result.projectMatch.status === "aligned"
+                      ? "فكرة التقرير متوافقة مع المشروع"
+                      : "تطابق فكرة التقرير يحتاج تأكيدًا"}
+                </h3>
+                <p>
+                  <strong>المشروع المحدد: {review.result.projectMatch.projectName}</strong>
+                </p>
+                <p>{review.result.projectMatch.message}</p>
+                <p>{review.result.projectMatch.explanation}</p>
+                {review.result.projectMatch.projectEvidence && (
+                  <p>
+                    <strong>من وصف المشروع: </strong>
+                    {review.result.projectMatch.projectEvidence}
+                  </p>
+                )}
+                {review.result.projectMatch.reportEvidence && (
+                  <p>
+                    <strong>
+                      من التقرير
+                      {review.result.projectMatch.reportPage
+                        ? ` — صفحة ${review.result.projectMatch.reportPage}`
+                        : ""}
+                      :{" "}
+                    </strong>
+                    {review.result.projectMatch.reportEvidence}
+                  </p>
+                )}
+              </section>
+            )}
+            {!outdated && !!review.result?.consistencyFindings?.length && (
+              <details className="report-finding">
+                <summary>اتساق محتوى التقرير — نقاط تحتاج توضيحًا</summary>
+                {review.result.consistencyFindings.map((item, i) => (
+                  <div key={i}>
+                    <p>{item.explanation}</p>
+                    <blockquote>{item.firstEvidence}</blockquote>
+                    <blockquote>{item.secondEvidence}</blockquote>
+                    <p>{item.suggestion}</p>
+                  </div>
+                ))}
+              </details>
+            )}
             {review.result && (
               <>
                 <div
                   id={"review-details-" + projectId + "-" + kind}
                   className="report-review-explainer"
                 >
-                  <strong>Review ready · المراجعة جاهزة</strong>
+                  <strong>
+                    {outdated
+                      ? "Saved review needs updating · المراجعة المحفوظة تحتاج تحديثًا"
+                      : review.result.projectMatch?.reviewScope === "document_only"
+                        ? "فحص عام للملف — ليس تقييمًا للمشروع"
+                        : "Review ready · المراجعة جاهزة"}
+                  </strong>
+                  <p>
+                    {review.result.reviewSource === "uploaded_pdf"
+                      ? "المصدر: ملف PDF المرفوع والمحـفوظ. حقول المحرر وتعديلاته غير المصدّرة لا تغيّر حكم هذا الملف."
+                      : "المصدر: محتوى المحرر المحفوظ."}
+                  </p>
                   <p>
                     هاي ملاحظات استرشادية، مش علامة أو موافقة من المشرف. افتحي أي بند تحت لتشوفي
                     الدليل والاقتراح؛ البنود غير المؤكدة بدها مراجعة يدوية.
                   </p>
-                  <div className="report-review-counts">
-                    <span>
-                      {findings.filter((f) => f.status === "present").length} Evidence
-                      found
-                    </span>
-                    <span>
-                      {findings.filter((f) => f.status === "partial").length} Needs
-                      improvement
-                    </span>
-                    <span>{findings.filter(f => f.status === "missing").length} Missing · ناقص</span>
-                    <span>
-                      {
-                        findings.filter(
-                          (f) => !["present", "partial", "missing", "not_applicable"].includes(f.status),
-                        ).length
-                      }{" "}
-                      To verify
-                    </span>
-                  </div>
+                  {!outdated && (
+                    <div className="report-review-counts">
+                      <span>
+                        {findings.filter((f) => f.status === "present").length} Evidence found
+                      </span>
+                      <span>
+                        {findings.filter((f) => f.status === "partial").length} Needs improvement
+                      </span>
+                      <span>
+                        {findings.filter((f) => f.status === "missing").length} Missing · ناقص
+                      </span>
+                      <span>
+                        {
+                          findings.filter(
+                            (f) =>
+                              !["present", "partial", "missing", "not_applicable"].includes(
+                                f.status,
+                              ),
+                          ).length
+                        }{" "}
+                        To verify
+                      </span>
+                    </div>
+                  )}
                 </div>
                 <details className="report-finding">
                   <summary>Review summary · ملخص المراجعة</summary>
                   <p>
                     {outdated
                       ? "هذه مراجعة قديمة. حدّثي المراجعة للتحقق من الاقتباسات والصفحات قبل اعتماد نتيجتها."
-                      : verifiedFacts.length
-                        ? `Evidence found: ${passed}; needs improvement: ${findings.filter(f => f.status === "partial").length}; missing: ${findings.filter(f => f.status === "missing").length}; verify manually: ${findings.filter(f => f.status === "needs_manual_check").length}. Current editor checks take precedence over the saved AI suggestions.`
+                      : verifiedFacts.length && review.result.reviewSource !== "uploaded_pdf"
+                        ? `Evidence found: ${passed}; needs improvement: ${findings.filter((f) => f.status === "partial").length}; missing: ${findings.filter((f) => f.status === "missing").length}; verify manually: ${findings.filter((f) => f.status === "needs_manual_check").length}. Current editor checks take precedence over the saved AI suggestions.`
                         : review.result.summary}
                   </p>
                 </details>
                 <p>{review.result.coverage}</p>
+                {!outdated && !!review.result.independentChecks?.length && (
+                  <details className="report-finding">
+                    <summary>Independent document checks · فحوص المستند المستقلة</summary>
+                    <p>
+                      هذه فحوص برمجية منفصلة عن النموذج؛ اكتشاف القسم ليس علامة أو إثبات اكتماله.
+                    </p>
+                    {review.result.independentChecks.map((check) => (
+                      <p key={check.id}>
+                        {check.status === "detected"
+                          ? "تم الكشف"
+                          : check.status === "warning"
+                            ? "تنبيه"
+                            : "يحتاج تحققًا"}
+                        : {check.message}
+                        {check.pages.length > 0 ? ` — الصفحات: ${check.pages.join(", ")}` : ""}
+                      </p>
+                    ))}
+                  </details>
+                )}
                 <div className="report-findings-grid">
                   {findings.map((f) => (
                     <details key={f.criterionId} className="report-finding">
@@ -423,7 +567,15 @@ export function SourceReportPanel({
                           Pages · الصفحات: {f.pages.join(", ")}
                         </p>
                       )}
-                      {f.evidence && <blockquote>{readableReviewEvidence(f.criterionId, f.evidence)}</blockquote>}
+                      {f.evidence && (
+                        <blockquote>{readableReviewEvidence(f.criterionId, f.evidence)}</blockquote>
+                      )}
+                      {f.issueEvidence && (
+                        <blockquote>
+                          <strong>دليل الملاحظة: </strong>
+                          {f.issueEvidence}
+                        </blockquote>
+                      )}
                       <p dir="auto">{f.suggestion}</p>
                       {onSection && !archived && !file && (
                         <button
@@ -448,28 +600,30 @@ export function SourceReportPanel({
           {review.result && (
             <aside className="report-review-score" aria-label="Report requirement compliance">
               <h3>Requirement review</h3>
-              <div
-                className="report-score-ring"
-                style={{ background: `conic-gradient(#617950 ${percent}%,#e5eadf 0)` }}
-              >
-                <strong>{percent}%</strong>
-              </div>
-              <p>Criteria with supporting evidence · بنود لها دليل</p>
-              <small>
-                {passed} / {applicable.length} applicable criteria. Advisory, not a grade.
-              </small>
-              {[
-                ["present", "Evidence found · يوجد دليل"],
-                ["partial", "Needs improvement · يحتاج تحسين"],
-                ["missing", "Missing · ناقص"],
-                ["needs_manual_check", "To verify · بحاجة تحقق"],
-                ["not_applicable", "Not applicable · لا ينطبق"],
-              ].map(([status, label]) => (
-                <div className={"report-score-row status-" + status} key={status}>
-                  <span>{label}</span>
-                  <b>{findings.filter((f) => f.status === status).length}</b>
-                </div>
-              ))}
+              {!outdated && (
+                <>
+                  <div className="report-score-ring">
+                    <strong>—</strong>
+                  </div>
+                  <p>Evidence review, not a grade · مراجعة أدلة وليست علامة</p>
+                  <small>
+                    {findings.length} متطلبًا للمراجعة. وجود دليل لا يثبت استيفاء جميع تفاصيل
+                    المتطلب.
+                  </small>
+                  {[
+                    ["present", "Evidence found · يوجد دليل"],
+                    ["partial", "Needs improvement · يحتاج تحسين"],
+                    ["missing", "Missing · ناقص"],
+                    ["needs_manual_check", "To verify · بحاجة تحقق"],
+                    ["not_applicable", "Not applicable · لا ينطبق"],
+                  ].map(([status, label]) => (
+                    <div className={"report-score-row status-" + status} key={status}>
+                      <span>{label}</span>
+                      <b>{findings.filter((f) => f.status === status).length}</b>
+                    </div>
+                  ))}
+                </>
+              )}
               {outdated && (
                 <p role="status">Older review — update before relying on the percentage.</p>
               )}

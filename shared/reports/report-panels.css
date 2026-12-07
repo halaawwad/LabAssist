@@ -738,3 +738,11 @@ section.supervisor-feedback-note textarea {
     padding: 18px;
   }
 }
+
+.report-project-match[data-status="mismatch"] {
+  background: #fff4df;
+  border: 1px solid #d6ae68;
+}
+.report-project-match p {
+  overflow-wrap: anywhere;
+}

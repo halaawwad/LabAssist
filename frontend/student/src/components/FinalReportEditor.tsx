@@ -1081,8 +1081,8 @@ export function FinalReportEditor() {
               <span className="final-review-icon">
                 <CheckCircle2 size={21} />
               </span>
-              <h2>Requirement Review</h2>
-              <p>Based on your supplied university Word form.</p>
+              <h2>Editor structure · بنية المحرر</h2>
+              <p>فحوص حقول نسخة المحرر وفق نموذج الجامعة؛ ليست حكمًا على PDF الأصلي المرفوع.</p>
             </div>
             <div className="final-coverage">
               <strong>
