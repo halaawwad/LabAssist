@@ -1,3 +1,4 @@
+import { reportFilesRoot } from "../../common/storage/report-files-root";
 import { Throttle } from "@nestjs/throttler";
 import {
   BadRequestException,
@@ -45,7 +46,7 @@ export function fileType(bytes: Buffer, name: string) {
 export class ReportFilesController {
   constructor(private db: Database) {}
   private root() {
-    return resolve(process.env.REPORT_FILES_ROOT || ".local/report-files");
+    return reportFilesRoot();
   }
   @Post() async upload(
     @Req() req: { actor: Actor },
