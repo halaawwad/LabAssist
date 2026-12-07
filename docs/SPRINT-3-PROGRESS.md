@@ -201,3 +201,8 @@ Latest scoped counts: web editors 121/121; native editors 110/110; shared runtim
 ## Final acceptance completed — 2026-12-06
 
 The remaining import/large-file/archive/advisory checks passed. Found and fixed source selection when re-reviewing an archived original alongside demonstration editor content. Full report API now 123/123, 92.85% branches. Fresh ShopMate Groq review is schema 2 with 17 findings and 13 cited findings; source bytes and workspace unchanged. Credential-free advisory evidence is packaged in the guarded Docker shared update and verified for transactional replay. See SPRINT-3-CLOSURE.md for the final matrix.
+
+
+## Grounded review and delivery follow-up — 2026-12-07
+
+The final AI/source and file-storage follow-up is recorded in [SPRINT-3-CLOSURE.md](SPRINT-3-CLOSURE.md#grounded-review-and-storage-follow-up--2026-12-07). It adds criterion-bound evidence, stable local content detection, separately cached project relevance, explicit source-backed advice and a launch-directory-independent report-file root. Report text, editor designs, saved ideas, submission snapshots and existing Docker data are preserved. Latest API verification: 179 tests; shared runtime: 190 tests; both full editor coverage gates pass. Physical iPhone remains a separate follow-up. Delivery targets `noor` and PR #76, with remote checks tracked on the PR.
