@@ -1,0 +1,20 @@
+{
+  "database": "labassist_wiring_knowledge_test",
+  "releases": [
+    {
+      "version": "wiring-knowledge-2026-12-09-v6",
+      "checksum": "ec5268998fdbf78181db14f0a4638f6cf2eeb45aaf2bbf5d53dfac3f425055ab",
+      "circuit_count": 0
+    },
+    {
+      "version": "wiring-knowledge-2026-12-09-v6-canonical-library",
+      "checksum": "8f25058b7fb529087e1c2bfcdddea4b8b0fee9e6c75299cc38fe4a3c5cb6e156",
+      "circuit_count": 3342
+    },
+    {
+      "version": "wiring-knowledge-2026-12-09-v6-library",
+      "checksum": "9e70dfcc000c069747c572fc4247c70e06cb64ac2ceed5713192c1db84d77b85",
+      "circuit_count": 3342
+    }
+  ]
+}

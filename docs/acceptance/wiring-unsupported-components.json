@@ -1,0 +1,1694 @@
+{
+  "unsupported": [
+    {
+      "model": "esp8266",
+      "conditions": [
+        "Only explicit documented subfeatures may be used"
+      ],
+      "groundPins": [
+        "GND",
+        "GND_L10",
+        "GND_L14",
+        "GND_R7",
+        "GND_R14"
+      ],
+      "catalogName": "ESP8266 NodeMCU LoLin V3",
+      "evidenceIds": [],
+      "capabilities": null,
+      "modelVersion": 1,
+      "identityConflict": false,
+      "knownLimitations": [
+        "Exact physical manufacturer/assembly revision",
+        "Operating and absolute limits not explicitly documented here",
+        "Load/inrush/current budget and thermal mounting conditions"
+      ],
+      "componentRevision": "Unattested physical specimen; renderer catalog v1",
+      "requiredSupplyPins": [
+        "VIN"
+      ],
+      "verificationStatus": "unidentified_variant",
+      "fullElectricalCoverage": false,
+      "manufacturerIdentityVerified": false
+    },
+    {
+      "model": "ir-obstacle",
+      "conditions": [
+        "Only explicit documented subfeatures may be used"
+      ],
+      "groundPins": [
+        "GND"
+      ],
+      "catalogName": "IR Obstacle Sensor",
+      "evidenceIds": [],
+      "capabilities": null,
+      "modelVersion": 1,
+      "identityConflict": false,
+      "knownLimitations": [
+        "Exact physical manufacturer/assembly revision",
+        "Operating and absolute limits not explicitly documented here",
+        "Load/inrush/current budget and thermal mounting conditions",
+        "Module schematic, regulator, pull-ups and connector pin ordering"
+      ],
+      "componentRevision": "Unattested physical specimen; renderer catalog v1",
+      "requiredSupplyPins": [
+        "VCC"
+      ],
+      "verificationStatus": "unidentified_variant",
+      "fullElectricalCoverage": false,
+      "manufacturerIdentityVerified": false
+    },
+    {
+      "model": "flame",
+      "conditions": [
+        "Only explicit documented subfeatures may be used"
+      ],
+      "groundPins": [
+        "GND"
+      ],
+      "catalogName": "Flame Sensor Module",
+      "evidenceIds": [],
+      "capabilities": null,
+      "modelVersion": 1,
+      "identityConflict": false,
+      "knownLimitations": [
+        "Exact physical manufacturer/assembly revision",
+        "Operating and absolute limits not explicitly documented here",
+        "Load/inrush/current budget and thermal mounting conditions",
+        "Module schematic, regulator, pull-ups and connector pin ordering"
+      ],
+      "componentRevision": "Unattested physical specimen; renderer catalog v1",
+      "requiredSupplyPins": [
+        "VCC"
+      ],
+      "verificationStatus": "unidentified_variant",
+      "fullElectricalCoverage": false,
+      "manufacturerIdentityVerified": false
+    },
+    {
+      "model": "mq2",
+      "conditions": [
+        "Only explicit documented subfeatures may be used"
+      ],
+      "groundPins": [
+        "GND"
+      ],
+      "catalogName": "MQ-2 Gas Sensor",
+      "evidenceIds": [],
+      "capabilities": null,
+      "modelVersion": 1,
+      "identityConflict": false,
+      "knownLimitations": [
+        "Exact physical manufacturer/assembly revision",
+        "Operating and absolute limits not explicitly documented here",
+        "Load/inrush/current budget and thermal mounting conditions",
+        "Module schematic, regulator, pull-ups and connector pin ordering"
+      ],
+      "componentRevision": "Unattested physical specimen; renderer catalog v1",
+      "requiredSupplyPins": [
+        "VCC"
+      ],
+      "verificationStatus": "unidentified_variant",
+      "fullElectricalCoverage": false,
+      "manufacturerIdentityVerified": false
+    },
+    {
+      "model": "water-level",
+      "conditions": [
+        "Only explicit documented subfeatures may be used"
+      ],
+      "groundPins": [
+        "GND"
+      ],
+      "catalogName": "Water Level Sensor",
+      "evidenceIds": [],
+      "capabilities": null,
+      "modelVersion": 1,
+      "identityConflict": false,
+      "knownLimitations": [
+        "Exact physical manufacturer/assembly revision",
+        "Operating and absolute limits not explicitly documented here",
+        "Load/inrush/current budget and thermal mounting conditions",
+        "Module schematic, regulator, pull-ups and connector pin ordering"
+      ],
+      "componentRevision": "Unattested physical specimen; renderer catalog v1",
+      "requiredSupplyPins": [
+        "VCC"
+      ],
+      "verificationStatus": "unidentified_variant",
+      "fullElectricalCoverage": false,
+      "manufacturerIdentityVerified": false
+    },
+    {
+      "model": "ldr",
+      "conditions": [
+        "Only explicit documented subfeatures may be used"
+      ],
+      "groundPins": [
+        "GND"
+      ],
+      "catalogName": "LDR Sensor Module",
+      "evidenceIds": [],
+      "capabilities": null,
+      "modelVersion": 1,
+      "identityConflict": false,
+      "knownLimitations": [
+        "Exact physical manufacturer/assembly revision",
+        "Operating and absolute limits not explicitly documented here",
+        "Load/inrush/current budget and thermal mounting conditions",
+        "Module schematic, regulator, pull-ups and connector pin ordering"
+      ],
+      "componentRevision": "Unattested physical specimen; renderer catalog v1",
+      "requiredSupplyPins": [
+        "VCC"
+      ],
+      "verificationStatus": "unidentified_variant",
+      "fullElectricalCoverage": false,
+      "manufacturerIdentityVerified": false
+    },
+    {
+      "model": "breadboard",
+      "conditions": [
+        "Only explicit documented subfeatures may be used"
+      ],
+      "groundPins": [],
+      "catalogName": "Breadboard (830 points)",
+      "evidenceIds": [],
+      "capabilities": null,
+      "modelVersion": 1,
+      "identityConflict": false,
+      "knownLimitations": [
+        "Physical rail continuity, center splits and contact current ratings; graph uses catalog internalNet only"
+      ],
+      "componentRevision": "Unattested physical specimen; renderer catalog v1",
+      "requiredSupplyPins": [],
+      "verificationStatus": "unidentified_variant",
+      "fullElectricalCoverage": false,
+      "manufacturerIdentityVerified": false
+    },
+    {
+      "model": "breadboard-400",
+      "conditions": [
+        "Only explicit documented subfeatures may be used"
+      ],
+      "groundPins": [],
+      "catalogName": "Breadboard (400 points)",
+      "evidenceIds": [],
+      "capabilities": null,
+      "modelVersion": 1,
+      "identityConflict": false,
+      "knownLimitations": [
+        "Physical rail continuity, center splits and contact current ratings; graph uses catalog internalNet only"
+      ],
+      "componentRevision": "Unattested physical specimen; renderer catalog v1",
+      "requiredSupplyPins": [],
+      "verificationStatus": "unidentified_variant",
+      "fullElectricalCoverage": false,
+      "manufacturerIdentityVerified": false
+    },
+    {
+      "model": "mg995",
+      "conditions": [
+        "Only explicit documented subfeatures may be used"
+      ],
+      "groundPins": [
+        "GND"
+      ],
+      "catalogName": "MG995 Servo",
+      "evidenceIds": [],
+      "capabilities": null,
+      "modelVersion": 1,
+      "identityConflict": false,
+      "knownLimitations": [
+        "Exact physical manufacturer/assembly revision",
+        "Operating and absolute limits not explicitly documented here",
+        "Load/inrush/current budget and thermal mounting conditions",
+        "Module schematic, regulator, pull-ups and connector pin ordering"
+      ],
+      "componentRevision": "Unattested physical specimen; renderer catalog v1",
+      "requiredSupplyPins": [
+        "VCC"
+      ],
+      "verificationStatus": "unidentified_variant",
+      "fullElectricalCoverage": false,
+      "manufacturerIdentityVerified": false
+    },
+    {
+      "model": "dc-motor",
+      "conditions": [
+        "Only explicit documented subfeatures may be used"
+      ],
+      "groundPins": [],
+      "catalogName": "DC Motor",
+      "evidenceIds": [],
+      "capabilities": null,
+      "modelVersion": 1,
+      "identityConflict": false,
+      "knownLimitations": [
+        "Exact physical manufacturer/assembly revision",
+        "Operating and absolute limits not explicitly documented here",
+        "Load/inrush/current budget and thermal mounting conditions",
+        "Module schematic, regulator, pull-ups and connector pin ordering"
+      ],
+      "componentRevision": "Unattested physical specimen; renderer catalog v1",
+      "requiredSupplyPins": [],
+      "verificationStatus": "unidentified_variant",
+      "fullElectricalCoverage": false,
+      "manufacturerIdentityVerified": false
+    },
+    {
+      "model": "stepper",
+      "conditions": [
+        "Only explicit documented subfeatures may be used"
+      ],
+      "groundPins": [],
+      "catalogName": "28BYJ-48 Stepper Motor",
+      "evidenceIds": [],
+      "capabilities": null,
+      "modelVersion": 1,
+      "identityConflict": false,
+      "knownLimitations": [
+        "Exact physical manufacturer/assembly revision",
+        "Operating and absolute limits not explicitly documented here",
+        "Load/inrush/current budget and thermal mounting conditions",
+        "Module schematic, regulator, pull-ups and connector pin ordering"
+      ],
+      "componentRevision": "Unattested physical specimen; renderer catalog v1",
+      "requiredSupplyPins": [
+        "VCC"
+      ],
+      "verificationStatus": "unidentified_variant",
+      "fullElectricalCoverage": false,
+      "manufacturerIdentityVerified": false
+    },
+    {
+      "model": "buzzer",
+      "conditions": [
+        "Only explicit documented subfeatures may be used"
+      ],
+      "groundPins": [
+        "MINUS"
+      ],
+      "catalogName": "Active Buzzer",
+      "evidenceIds": [],
+      "capabilities": null,
+      "modelVersion": 1,
+      "identityConflict": false,
+      "knownLimitations": [
+        "Exact physical manufacturer/assembly revision",
+        "Operating and absolute limits not explicitly documented here",
+        "Load/inrush/current budget and thermal mounting conditions",
+        "Module schematic, regulator, pull-ups and connector pin ordering"
+      ],
+      "componentRevision": "Unattested physical specimen; renderer catalog v1",
+      "requiredSupplyPins": [
+        "PLUS"
+      ],
+      "verificationStatus": "unidentified_variant",
+      "fullElectricalCoverage": false,
+      "manufacturerIdentityVerified": false
+    },
+    {
+      "model": "relay",
+      "conditions": [
+        "Only explicit documented subfeatures may be used"
+      ],
+      "groundPins": [
+        "GND"
+      ],
+      "catalogName": "5 V Relay Module",
+      "evidenceIds": [],
+      "capabilities": null,
+      "modelVersion": 1,
+      "identityConflict": false,
+      "knownLimitations": [
+        "Exact physical manufacturer/assembly revision",
+        "Operating and absolute limits not explicitly documented here",
+        "Load/inrush/current budget and thermal mounting conditions",
+        "Module schematic, regulator, pull-ups and connector pin ordering"
+      ],
+      "componentRevision": "Unattested physical specimen; renderer catalog v1",
+      "requiredSupplyPins": [
+        "VCC"
+      ],
+      "verificationStatus": "unidentified_variant",
+      "fullElectricalCoverage": false,
+      "manufacturerIdentityVerified": false
+    },
+    {
+      "model": "relay-2",
+      "conditions": [
+        "Only explicit documented subfeatures may be used"
+      ],
+      "groundPins": [
+        "GND"
+      ],
+      "catalogName": "2 Channel 5 V Relay Module",
+      "evidenceIds": [],
+      "capabilities": null,
+      "modelVersion": 1,
+      "identityConflict": false,
+      "knownLimitations": [
+        "Exact physical manufacturer/assembly revision",
+        "Operating and absolute limits not explicitly documented here",
+        "Load/inrush/current budget and thermal mounting conditions",
+        "Module schematic, regulator, pull-ups and connector pin ordering"
+      ],
+      "componentRevision": "Unattested physical specimen; renderer catalog v1",
+      "requiredSupplyPins": [
+        "VCC",
+        "JD_VCC"
+      ],
+      "verificationStatus": "unidentified_variant",
+      "fullElectricalCoverage": false,
+      "manufacturerIdentityVerified": false
+    },
+    {
+      "model": "relay-8",
+      "conditions": [
+        "Only explicit documented subfeatures may be used"
+      ],
+      "groundPins": [
+        "GND"
+      ],
+      "catalogName": "8 Channel 5 V Relay Module",
+      "evidenceIds": [],
+      "capabilities": null,
+      "modelVersion": 1,
+      "identityConflict": false,
+      "knownLimitations": [
+        "Exact physical manufacturer/assembly revision",
+        "Operating and absolute limits not explicitly documented here",
+        "Load/inrush/current budget and thermal mounting conditions",
+        "Module schematic, regulator, pull-ups and connector pin ordering"
+      ],
+      "componentRevision": "Unattested physical specimen; renderer catalog v1",
+      "requiredSupplyPins": [
+        "VCC",
+        "JD_VCC"
+      ],
+      "verificationStatus": "unidentified_variant",
+      "fullElectricalCoverage": false,
+      "manufacturerIdentityVerified": false
+    },
+    {
+      "model": "lcd-i2c",
+      "conditions": [
+        "Only explicit documented subfeatures may be used"
+      ],
+      "groundPins": [
+        "GND"
+      ],
+      "catalogName": "LCD 16×2 I2C",
+      "evidenceIds": [],
+      "capabilities": null,
+      "modelVersion": 1,
+      "identityConflict": false,
+      "knownLimitations": [
+        "Exact physical manufacturer/assembly revision",
+        "Operating and absolute limits not explicitly documented here",
+        "Load/inrush/current budget and thermal mounting conditions"
+      ],
+      "componentRevision": "Unattested physical specimen; renderer catalog v1",
+      "requiredSupplyPins": [
+        "VCC"
+      ],
+      "verificationStatus": "unidentified_variant",
+      "fullElectricalCoverage": false,
+      "manufacturerIdentityVerified": false
+    },
+    {
+      "model": "lcd-1602",
+      "conditions": [
+        "Only explicit documented subfeatures may be used"
+      ],
+      "groundPins": [
+        "VSS",
+        "LEDK"
+      ],
+      "catalogName": "LCD 16×2 (16 pins)",
+      "evidenceIds": [],
+      "capabilities": null,
+      "modelVersion": 1,
+      "identityConflict": false,
+      "knownLimitations": [
+        "Exact physical manufacturer/assembly revision",
+        "Operating and absolute limits not explicitly documented here",
+        "Load/inrush/current budget and thermal mounting conditions"
+      ],
+      "componentRevision": "Unattested physical specimen; renderer catalog v1",
+      "requiredSupplyPins": [
+        "VDD",
+        "LEDA"
+      ],
+      "verificationStatus": "unidentified_variant",
+      "fullElectricalCoverage": false,
+      "manufacturerIdentityVerified": false
+    },
+    {
+      "model": "oled",
+      "conditions": [
+        "Only explicit documented subfeatures may be used"
+      ],
+      "groundPins": [
+        "GND"
+      ],
+      "catalogName": "0.96 inch OLED SSD1306",
+      "evidenceIds": [],
+      "capabilities": null,
+      "modelVersion": 1,
+      "identityConflict": false,
+      "knownLimitations": [
+        "Exact physical manufacturer/assembly revision",
+        "Operating and absolute limits not explicitly documented here",
+        "Load/inrush/current budget and thermal mounting conditions"
+      ],
+      "componentRevision": "Unattested physical specimen; renderer catalog v1",
+      "requiredSupplyPins": [
+        "VCC"
+      ],
+      "verificationStatus": "unidentified_variant",
+      "fullElectricalCoverage": false,
+      "manufacturerIdentityVerified": false
+    },
+    {
+      "model": "seven-seg",
+      "conditions": [
+        "Only explicit documented subfeatures may be used"
+      ],
+      "groundPins": [],
+      "catalogName": "Single Digit 7-Segment Display",
+      "evidenceIds": [],
+      "capabilities": null,
+      "modelVersion": 1,
+      "identityConflict": false,
+      "knownLimitations": [
+        "Exact physical manufacturer/assembly revision",
+        "Operating and absolute limits not explicitly documented here",
+        "Load/inrush/current budget and thermal mounting conditions"
+      ],
+      "componentRevision": "Unattested physical specimen; renderer catalog v1",
+      "requiredSupplyPins": [],
+      "verificationStatus": "unidentified_variant",
+      "fullElectricalCoverage": false,
+      "manufacturerIdentityVerified": false
+    },
+    {
+      "model": "led-green",
+      "conditions": [
+        "Only explicit documented subfeatures may be used"
+      ],
+      "groundPins": [],
+      "catalogName": "Green LED 5 mm",
+      "evidenceIds": [],
+      "capabilities": null,
+      "modelVersion": 1,
+      "identityConflict": false,
+      "knownLimitations": [
+        "Exact physical manufacturer/assembly revision",
+        "Operating and absolute limits not explicitly documented here",
+        "Load/inrush/current budget and thermal mounting conditions"
+      ],
+      "componentRevision": "Unattested physical specimen; renderer catalog v1",
+      "requiredSupplyPins": [],
+      "verificationStatus": "unidentified_variant",
+      "fullElectricalCoverage": false,
+      "manufacturerIdentityVerified": false
+    },
+    {
+      "model": "led-rgb",
+      "conditions": [
+        "Only explicit documented subfeatures may be used"
+      ],
+      "groundPins": [],
+      "catalogName": "RGB LED",
+      "evidenceIds": [],
+      "capabilities": null,
+      "modelVersion": 1,
+      "identityConflict": false,
+      "knownLimitations": [
+        "Exact physical manufacturer/assembly revision",
+        "Operating and absolute limits not explicitly documented here",
+        "Load/inrush/current budget and thermal mounting conditions"
+      ],
+      "componentRevision": "Unattested physical specimen; renderer catalog v1",
+      "requiredSupplyPins": [],
+      "verificationStatus": "unidentified_variant",
+      "fullElectricalCoverage": false,
+      "manufacturerIdentityVerified": false
+    },
+    {
+      "model": "resistor-220",
+      "conditions": [
+        "Only explicit documented subfeatures may be used"
+      ],
+      "groundPins": [],
+      "catalogName": "220 ohm Resistor",
+      "evidenceIds": [],
+      "capabilities": null,
+      "modelVersion": 1,
+      "identityConflict": false,
+      "knownLimitations": [
+        "Exact physical manufacturer/assembly revision",
+        "Operating and absolute limits not explicitly documented here",
+        "Load/inrush/current budget and thermal mounting conditions"
+      ],
+      "componentRevision": "Unattested physical specimen; renderer catalog v1",
+      "requiredSupplyPins": [],
+      "verificationStatus": "unidentified_variant",
+      "fullElectricalCoverage": false,
+      "manufacturerIdentityVerified": false
+    },
+    {
+      "model": "resistor-variable",
+      "conditions": [
+        "Only explicit documented subfeatures may be used"
+      ],
+      "groundPins": [],
+      "catalogName": "Resistor (custom value)",
+      "evidenceIds": [],
+      "capabilities": null,
+      "modelVersion": 1,
+      "identityConflict": false,
+      "knownLimitations": [
+        "Exact physical manufacturer/assembly revision",
+        "Operating and absolute limits not explicitly documented here",
+        "Load/inrush/current budget and thermal mounting conditions"
+      ],
+      "componentRevision": "Unattested physical specimen; renderer catalog v1",
+      "requiredSupplyPins": [],
+      "verificationStatus": "unidentified_variant",
+      "fullElectricalCoverage": false,
+      "manufacturerIdentityVerified": false
+    },
+    {
+      "model": "power-source",
+      "conditions": [
+        "Only explicit documented subfeatures may be used"
+      ],
+      "groundPins": [
+        "MINUS"
+      ],
+      "catalogName": "Battery / Adjustable Power Source",
+      "evidenceIds": [],
+      "capabilities": null,
+      "modelVersion": 1,
+      "identityConflict": false,
+      "knownLimitations": [
+        "Exact physical manufacturer/assembly revision",
+        "Operating and absolute limits not explicitly documented here",
+        "Load/inrush/current budget and thermal mounting conditions"
+      ],
+      "componentRevision": "Unattested physical specimen; renderer catalog v1",
+      "requiredSupplyPins": [
+        "PLUS"
+      ],
+      "verificationStatus": "unidentified_variant",
+      "fullElectricalCoverage": false,
+      "manufacturerIdentityVerified": false
+    },
+    {
+      "model": "power-switch",
+      "conditions": [
+        "Only explicit documented subfeatures may be used"
+      ],
+      "groundPins": [],
+      "catalogName": "Power Switch",
+      "evidenceIds": [],
+      "capabilities": null,
+      "modelVersion": 1,
+      "identityConflict": false,
+      "knownLimitations": [
+        "Exact physical manufacturer/assembly revision",
+        "Operating and absolute limits not explicitly documented here",
+        "Load/inrush/current budget and thermal mounting conditions"
+      ],
+      "componentRevision": "Unattested physical specimen; renderer catalog v1",
+      "requiredSupplyPins": [],
+      "verificationStatus": "unidentified_variant",
+      "fullElectricalCoverage": false,
+      "manufacturerIdentityVerified": false
+    },
+    {
+      "model": "xl4015",
+      "conditions": [
+        "Only explicit documented subfeatures may be used"
+      ],
+      "groundPins": [],
+      "catalogName": "DC-DC Converter XL4015",
+      "evidenceIds": [],
+      "capabilities": null,
+      "modelVersion": 1,
+      "identityConflict": false,
+      "knownLimitations": [
+        "Exact physical manufacturer/assembly revision",
+        "Operating and absolute limits not explicitly documented here",
+        "Load/inrush/current budget and thermal mounting conditions"
+      ],
+      "componentRevision": "Unattested physical specimen; renderer catalog v1",
+      "requiredSupplyPins": [],
+      "verificationStatus": "unidentified_variant",
+      "fullElectricalCoverage": false,
+      "manufacturerIdentityVerified": false
+    },
+    {
+      "model": "s-60-12",
+      "conditions": [
+        "Only explicit documented subfeatures may be used"
+      ],
+      "groundPins": [],
+      "catalogName": "S-60-12 · 110/220VAC → 12VDC 5A 60W",
+      "evidenceIds": [],
+      "capabilities": null,
+      "modelVersion": 1,
+      "identityConflict": false,
+      "knownLimitations": [
+        "Exact physical manufacturer/assembly revision",
+        "Operating and absolute limits not explicitly documented here",
+        "Load/inrush/current budget and thermal mounting conditions"
+      ],
+      "componentRevision": "Unattested physical specimen; renderer catalog v1",
+      "requiredSupplyPins": [],
+      "verificationStatus": "unidentified_variant",
+      "fullElectricalCoverage": false,
+      "manufacturerIdentityVerified": false
+    },
+    {
+      "model": "resistor-10k",
+      "conditions": [
+        "Only explicit documented subfeatures may be used"
+      ],
+      "groundPins": [],
+      "catalogName": "10 kohm Resistor",
+      "evidenceIds": [],
+      "capabilities": null,
+      "modelVersion": 1,
+      "identityConflict": false,
+      "knownLimitations": [
+        "Exact physical manufacturer/assembly revision",
+        "Operating and absolute limits not explicitly documented here",
+        "Load/inrush/current budget and thermal mounting conditions"
+      ],
+      "componentRevision": "Unattested physical specimen; renderer catalog v1",
+      "requiredSupplyPins": [],
+      "verificationStatus": "unidentified_variant",
+      "fullElectricalCoverage": false,
+      "manufacturerIdentityVerified": false
+    },
+    {
+      "model": "tb6600",
+      "conditions": [
+        "Only explicit documented subfeatures may be used"
+      ],
+      "groundPins": [
+        "GND"
+      ],
+      "catalogName": "TB6600 Stepper Driver",
+      "evidenceIds": [],
+      "capabilities": null,
+      "modelVersion": 1,
+      "identityConflict": false,
+      "knownLimitations": [
+        "Exact physical manufacturer/assembly revision",
+        "Operating and absolute limits not explicitly documented here",
+        "Load/inrush/current budget and thermal mounting conditions"
+      ],
+      "componentRevision": "Unattested physical specimen; renderer catalog v1",
+      "requiredSupplyPins": [
+        "VCC"
+      ],
+      "verificationStatus": "unidentified_variant",
+      "fullElectricalCoverage": false,
+      "manufacturerIdentityVerified": false
+    },
+    {
+      "model": "hc05",
+      "conditions": [
+        "Only explicit documented subfeatures may be used"
+      ],
+      "groundPins": [
+        "GND"
+      ],
+      "catalogName": "HC-05 Bluetooth Module",
+      "evidenceIds": [],
+      "capabilities": null,
+      "modelVersion": 1,
+      "identityConflict": false,
+      "knownLimitations": [
+        "Exact physical manufacturer/assembly revision",
+        "Operating and absolute limits not explicitly documented here",
+        "Load/inrush/current budget and thermal mounting conditions",
+        "Module schematic, regulator, pull-ups and connector pin ordering"
+      ],
+      "componentRevision": "Unattested physical specimen; renderer catalog v1",
+      "requiredSupplyPins": [
+        "VCC"
+      ],
+      "verificationStatus": "unidentified_variant",
+      "fullElectricalCoverage": false,
+      "manufacturerIdentityVerified": false
+    },
+    {
+      "model": "nrf24l01",
+      "conditions": [
+        "Only explicit documented subfeatures may be used"
+      ],
+      "groundPins": [
+        "GND"
+      ],
+      "catalogName": "nRF24L01+ Radio Module",
+      "evidenceIds": [],
+      "capabilities": null,
+      "modelVersion": 1,
+      "identityConflict": false,
+      "knownLimitations": [
+        "Exact physical manufacturer/assembly revision",
+        "Operating and absolute limits not explicitly documented here",
+        "Load/inrush/current budget and thermal mounting conditions",
+        "Module schematic, regulator, pull-ups and connector pin ordering"
+      ],
+      "componentRevision": "Unattested physical specimen; renderer catalog v1",
+      "requiredSupplyPins": [
+        "VCC"
+      ],
+      "verificationStatus": "unidentified_variant",
+      "fullElectricalCoverage": false,
+      "manufacturerIdentityVerified": false
+    },
+    {
+      "model": "water-pump",
+      "conditions": [
+        "Only explicit documented subfeatures may be used"
+      ],
+      "groundPins": [
+        "MINUS"
+      ],
+      "catalogName": "R385 DC 6–12 V Mini Water Pump",
+      "evidenceIds": [],
+      "capabilities": null,
+      "modelVersion": 1,
+      "identityConflict": false,
+      "knownLimitations": [
+        "Exact physical manufacturer/assembly revision",
+        "Operating and absolute limits not explicitly documented here",
+        "Load/inrush/current budget and thermal mounting conditions",
+        "Module schematic, regulator, pull-ups and connector pin ordering"
+      ],
+      "componentRevision": "Unattested physical specimen; renderer catalog v1",
+      "requiredSupplyPins": [
+        "PLUS"
+      ],
+      "verificationStatus": "unidentified_variant",
+      "fullElectricalCoverage": false,
+      "manufacturerIdentityVerified": false
+    }
+  ],
+  "partiallyDocumented": [
+    {
+      "model": "arduino-uno",
+      "conditions": [
+        "Only explicit documented subfeatures may be used"
+      ],
+      "groundPins": [
+        "GND1",
+        "GND2"
+      ],
+      "catalogName": "Arduino Uno",
+      "evidenceIds": [
+        "uno-i2c",
+        "uno-io",
+        "uno-vin"
+      ],
+      "capabilities": {
+        "adc": [
+          "A0",
+          "A1",
+          "A2",
+          "A3",
+          "A4",
+          "A5"
+        ],
+        "i2c": {
+          "A4": "sda",
+          "A5": "scl"
+        },
+        "pwm": [
+          "D3",
+          "D5",
+          "D6",
+          "D9",
+          "D10",
+          "D11"
+        ],
+        "spi": {
+          "D10": "cs",
+          "D11": "mosi",
+          "D12": "miso",
+          "D13": "sck"
+        },
+        "gpio": [
+          "D0",
+          "D1",
+          "D2",
+          "D3",
+          "D4",
+          "D5",
+          "D6",
+          "D7",
+          "D8",
+          "D9",
+          "D10",
+          "D11",
+          "D12",
+          "D13",
+          "A0",
+          "A1",
+          "A2",
+          "A3",
+          "A4",
+          "A5"
+        ],
+        "uart": {
+          "D0": "rx",
+          "D1": "tx"
+        },
+        "evidence": "uno-i2c",
+        "inputOnly": []
+      },
+      "modelVersion": 1,
+      "identityConflict": false,
+      "knownLimitations": [
+        "Exact physical manufacturer/assembly revision",
+        "Operating and absolute limits not explicitly documented here",
+        "Load/inrush/current budget and thermal mounting conditions"
+      ],
+      "componentRevision": "Unattested physical specimen; renderer catalog v1",
+      "requiredSupplyPins": [
+        "VIN"
+      ],
+      "verificationStatus": "partial_source_documentation",
+      "fullElectricalCoverage": false,
+      "manufacturerIdentityVerified": false
+    },
+    {
+      "model": "arduino-nano",
+      "conditions": [
+        "Only explicit documented subfeatures may be used"
+      ],
+      "groundPins": [
+        "GND1",
+        "GND2"
+      ],
+      "catalogName": "Arduino Nano",
+      "evidenceIds": [
+        "nano-pinout"
+      ],
+      "capabilities": {
+        "adc": [
+          "A0",
+          "A1",
+          "A2",
+          "A3",
+          "A4",
+          "A5",
+          "A6",
+          "A7"
+        ],
+        "i2c": {
+          "A4": "sda",
+          "A5": "scl"
+        },
+        "pwm": [
+          "D3",
+          "D5",
+          "D6",
+          "D9",
+          "D10",
+          "D11"
+        ],
+        "spi": {
+          "D10": "cs",
+          "D11": "mosi",
+          "D12": "miso",
+          "D13": "sck"
+        },
+        "gpio": [
+          "D0",
+          "D1",
+          "D2",
+          "D3",
+          "D4",
+          "D5",
+          "D6",
+          "D7",
+          "D8",
+          "D9",
+          "D10",
+          "D11",
+          "D12",
+          "D13",
+          "A0",
+          "A1",
+          "A2",
+          "A3",
+          "A4",
+          "A5"
+        ],
+        "uart": {
+          "D0": "rx",
+          "D1": "tx"
+        },
+        "evidence": "nano-pinout",
+        "inputOnly": [
+          "A6",
+          "A7"
+        ]
+      },
+      "modelVersion": 1,
+      "identityConflict": false,
+      "knownLimitations": [
+        "Exact physical manufacturer/assembly revision",
+        "Operating and absolute limits not explicitly documented here",
+        "Load/inrush/current budget and thermal mounting conditions"
+      ],
+      "componentRevision": "Unattested physical specimen; renderer catalog v1",
+      "requiredSupplyPins": [
+        "VIN"
+      ],
+      "verificationStatus": "partial_source_documentation",
+      "fullElectricalCoverage": false,
+      "manufacturerIdentityVerified": false
+    },
+    {
+      "model": "arduino-mega",
+      "conditions": [
+        "Only explicit documented subfeatures may be used"
+      ],
+      "groundPins": [
+        "GND1",
+        "GND2",
+        "GND3",
+        "GND4"
+      ],
+      "catalogName": "Arduino Mega 2560",
+      "evidenceIds": [
+        "mega-manual",
+        "mega-pinout"
+      ],
+      "capabilities": {
+        "adc": [
+          "A0",
+          "A1",
+          "A2",
+          "A3",
+          "A4",
+          "A5",
+          "A6",
+          "A7",
+          "A8",
+          "A9",
+          "A10",
+          "A11",
+          "A12",
+          "A13",
+          "A14",
+          "A15"
+        ],
+        "i2c": {
+          "D20": "sda",
+          "D21": "scl",
+          "SCL": "scl",
+          "SDA": "sda"
+        },
+        "pwm": [
+          "D2",
+          "D3",
+          "D4",
+          "D5",
+          "D6",
+          "D7",
+          "D8",
+          "D9",
+          "D10",
+          "D11",
+          "D12",
+          "D13",
+          "D44",
+          "D45",
+          "D46"
+        ],
+        "spi": {
+          "D50": "miso",
+          "D51": "mosi",
+          "D52": "sck",
+          "D53": "cs"
+        },
+        "gpio": [
+          "D0",
+          "D1",
+          "D2",
+          "D3",
+          "D4",
+          "D5",
+          "D6",
+          "D7",
+          "D8",
+          "D9",
+          "D10",
+          "D11",
+          "D12",
+          "D13",
+          "D14",
+          "D15",
+          "D16",
+          "D17",
+          "D18",
+          "D19",
+          "D20",
+          "D21",
+          "D22",
+          "D23",
+          "D24",
+          "D25",
+          "D26",
+          "D27",
+          "D28",
+          "D29",
+          "D30",
+          "D31",
+          "D32",
+          "D33",
+          "D34",
+          "D35",
+          "D36",
+          "D37",
+          "D38",
+          "D39",
+          "D40",
+          "D41",
+          "D42",
+          "D43",
+          "D44",
+          "D45",
+          "D46",
+          "D47",
+          "D48",
+          "D49",
+          "D50",
+          "D51",
+          "D52",
+          "D53",
+          "A0",
+          "A1",
+          "A2",
+          "A3",
+          "A4",
+          "A5",
+          "A6",
+          "A7",
+          "A8",
+          "A9",
+          "A10",
+          "A11",
+          "A12",
+          "A13",
+          "A14",
+          "A15"
+        ],
+        "uart": {
+          "D0": "rx",
+          "D1": "tx",
+          "D14": "tx",
+          "D15": "rx",
+          "D16": "tx",
+          "D17": "rx",
+          "D18": "tx",
+          "D19": "rx"
+        },
+        "evidence": "mega-pinout",
+        "inputOnly": []
+      },
+      "modelVersion": 1,
+      "internalAliases": [
+        [
+          "D20",
+          "SDA"
+        ],
+        [
+          "D21",
+          "SCL"
+        ],
+        [
+          "5V",
+          "5V2"
+        ]
+      ],
+      "identityConflict": false,
+      "knownLimitations": [
+        "Exact physical manufacturer/assembly revision",
+        "Operating and absolute limits not explicitly documented here",
+        "Load/inrush/current budget and thermal mounting conditions"
+      ],
+      "componentRevision": "Unattested physical specimen; renderer catalog v1",
+      "requiredSupplyPins": [
+        "VIN"
+      ],
+      "verificationStatus": "partial_source_documentation",
+      "fullElectricalCoverage": false,
+      "manufacturerIdentityVerified": false
+    },
+    {
+      "model": "esp32",
+      "conditions": [
+        "Only explicit documented subfeatures may be used"
+      ],
+      "groundPins": [
+        "GND",
+        "GND_R1",
+        "GND_R7"
+      ],
+      "catalogName": "ESP32 DevKit (38 pins)",
+      "evidenceIds": [
+        "esp32-io"
+      ],
+      "capabilities": null,
+      "modelVersion": 1,
+      "identityConflict": false,
+      "knownLimitations": [
+        "Exact physical manufacturer/assembly revision",
+        "Operating and absolute limits not explicitly documented here",
+        "Load/inrush/current budget and thermal mounting conditions"
+      ],
+      "componentRevision": "Unattested physical specimen; renderer catalog v1",
+      "requiredSupplyPins": [],
+      "verificationStatus": "partial_source_documentation",
+      "fullElectricalCoverage": false,
+      "manufacturerIdentityVerified": false
+    },
+    {
+      "model": "raspberry-pi-4",
+      "conditions": [
+        "Only explicit documented subfeatures may be used"
+      ],
+      "groundPins": [
+        "GND",
+        "GND9",
+        "GND14",
+        "GND20",
+        "GND25",
+        "GND30",
+        "GND34",
+        "GND39"
+      ],
+      "catalogName": "Raspberry Pi 3 Model B+",
+      "evidenceIds": [
+        "pi-header"
+      ],
+      "capabilities": null,
+      "modelVersion": 1,
+      "identityConflict": true,
+      "knownLimitations": [
+        "Exact physical manufacturer/assembly revision",
+        "Operating and absolute limits not explicitly documented here",
+        "Load/inrush/current budget and thermal mounting conditions",
+        "Catalog ID says Pi4 but display says Pi3 Model B+; no model-specific power limits applied"
+      ],
+      "componentRevision": "Unattested physical specimen; renderer catalog v1",
+      "requiredSupplyPins": [],
+      "verificationStatus": "partial_source_documentation",
+      "fullElectricalCoverage": false,
+      "manufacturerIdentityVerified": false
+    },
+    {
+      "model": "hc-sr04",
+      "conditions": [
+        "Only explicit documented subfeatures may be used"
+      ],
+      "groundPins": [
+        "GND"
+      ],
+      "catalogName": "HC-SR04 Ultrasonic Sensor",
+      "evidenceIds": [
+        "hc-sr04-elecfreaks"
+      ],
+      "capabilities": null,
+      "modelVersion": 1,
+      "identityConflict": false,
+      "knownLimitations": [
+        "Exact physical manufacturer/assembly revision",
+        "Operating and absolute limits not explicitly documented here",
+        "Load/inrush/current budget and thermal mounting conditions",
+        "Module schematic, regulator, pull-ups and connector pin ordering"
+      ],
+      "componentRevision": "Unattested physical specimen; renderer catalog v1",
+      "requiredSupplyPins": [
+        "VCC"
+      ],
+      "verificationStatus": "partial_source_documentation",
+      "fullElectricalCoverage": false,
+      "manufacturerIdentityVerified": false
+    },
+    {
+      "model": "dht11",
+      "conditions": [
+        "Only explicit documented subfeatures may be used"
+      ],
+      "groundPins": [
+        "GND"
+      ],
+      "catalogName": "DHT11 Temperature / Humidity",
+      "evidenceIds": [
+        "adafruit-dht"
+      ],
+      "capabilities": null,
+      "modelVersion": 1,
+      "identityConflict": false,
+      "knownLimitations": [
+        "Exact physical manufacturer/assembly revision",
+        "Operating and absolute limits not explicitly documented here",
+        "Load/inrush/current budget and thermal mounting conditions",
+        "Module schematic, regulator, pull-ups and connector pin ordering"
+      ],
+      "componentRevision": "Unattested physical specimen; renderer catalog v1",
+      "requiredSupplyPins": [
+        "VCC"
+      ],
+      "verificationStatus": "partial_source_documentation",
+      "fullElectricalCoverage": false,
+      "manufacturerIdentityVerified": false
+    },
+    {
+      "model": "dht22",
+      "conditions": [
+        "Only explicit documented subfeatures may be used"
+      ],
+      "groundPins": [
+        "GND"
+      ],
+      "catalogName": "DHT22 / AM2302",
+      "evidenceIds": [
+        "adafruit-dht"
+      ],
+      "capabilities": null,
+      "modelVersion": 1,
+      "identityConflict": false,
+      "knownLimitations": [
+        "Exact physical manufacturer/assembly revision",
+        "Operating and absolute limits not explicitly documented here",
+        "Load/inrush/current budget and thermal mounting conditions",
+        "Module schematic, regulator, pull-ups and connector pin ordering"
+      ],
+      "componentRevision": "Unattested physical specimen; renderer catalog v1",
+      "requiredSupplyPins": [
+        "VCC"
+      ],
+      "verificationStatus": "partial_source_documentation",
+      "fullElectricalCoverage": false,
+      "manufacturerIdentityVerified": false
+    },
+    {
+      "model": "ldr-bare",
+      "conditions": [
+        "Only explicit documented subfeatures may be used"
+      ],
+      "groundPins": [],
+      "catalogName": "Photoresistor / LDR",
+      "evidenceIds": [
+        "adafruit-ldr"
+      ],
+      "capabilities": null,
+      "modelVersion": 1,
+      "identityConflict": false,
+      "knownLimitations": [
+        "Exact physical manufacturer/assembly revision",
+        "Operating and absolute limits not explicitly documented here",
+        "Load/inrush/current budget and thermal mounting conditions",
+        "Module schematic, regulator, pull-ups and connector pin ordering"
+      ],
+      "componentRevision": "Unattested physical specimen; renderer catalog v1",
+      "requiredSupplyPins": [],
+      "verificationStatus": "partial_source_documentation",
+      "fullElectricalCoverage": false,
+      "manufacturerIdentityVerified": false
+    },
+    {
+      "model": "pir",
+      "conditions": [
+        "Only explicit documented subfeatures may be used"
+      ],
+      "groundPins": [
+        "GND"
+      ],
+      "catalogName": "HC-SR501 PIR Motion Sensor",
+      "evidenceIds": [
+        "adafruit-pir"
+      ],
+      "capabilities": null,
+      "modelVersion": 1,
+      "identityConflict": false,
+      "knownLimitations": [
+        "Exact physical manufacturer/assembly revision",
+        "Operating and absolute limits not explicitly documented here",
+        "Load/inrush/current budget and thermal mounting conditions",
+        "Module schematic, regulator, pull-ups and connector pin ordering"
+      ],
+      "componentRevision": "Unattested physical specimen; renderer catalog v1",
+      "requiredSupplyPins": [
+        "VCC"
+      ],
+      "verificationStatus": "partial_source_documentation",
+      "fullElectricalCoverage": false,
+      "manufacturerIdentityVerified": false
+    },
+    {
+      "model": "lm35",
+      "conditions": [
+        "Only explicit documented subfeatures may be used"
+      ],
+      "groundPins": [
+        "GND"
+      ],
+      "catalogName": "LM35 Temperature Sensor",
+      "evidenceIds": [
+        "lm35-supply"
+      ],
+      "capabilities": null,
+      "modelVersion": 1,
+      "identityConflict": false,
+      "knownLimitations": [
+        "Exact physical manufacturer/assembly revision",
+        "Operating and absolute limits not explicitly documented here",
+        "Load/inrush/current budget and thermal mounting conditions",
+        "Module schematic, regulator, pull-ups and connector pin ordering",
+        "Input range is supply, not a guaranteed output/ADC range; suffix and negative-temperature circuit required"
+      ],
+      "componentRevision": "Unattested physical specimen; renderer catalog v1",
+      "requiredSupplyPins": [
+        "VS"
+      ],
+      "verificationStatus": "partial_source_documentation",
+      "fullElectricalCoverage": false,
+      "manufacturerIdentityVerified": false
+    },
+    {
+      "model": "mpu6050",
+      "conditions": [
+        "Only explicit documented subfeatures may be used"
+      ],
+      "groundPins": [
+        "GND"
+      ],
+      "catalogName": "MPU-6050 IMU Module",
+      "evidenceIds": [
+        "mpu6050-chip"
+      ],
+      "capabilities": null,
+      "modelVersion": 1,
+      "identityConflict": false,
+      "knownLimitations": [
+        "Exact physical manufacturer/assembly revision",
+        "Operating and absolute limits not explicitly documented here",
+        "Load/inrush/current budget and thermal mounting conditions",
+        "Module schematic, regulator, pull-ups and connector pin ordering"
+      ],
+      "componentRevision": "Unattested physical specimen; renderer catalog v1",
+      "requiredSupplyPins": [
+        "VCC"
+      ],
+      "verificationStatus": "partial_source_documentation",
+      "fullElectricalCoverage": false,
+      "manufacturerIdentityVerified": false
+    },
+    {
+      "model": "bmp280",
+      "conditions": [
+        "Only explicit documented subfeatures may be used"
+      ],
+      "groundPins": [
+        "GND"
+      ],
+      "catalogName": "BMP280 Pressure Sensor",
+      "evidenceIds": [
+        "bmp280-chip"
+      ],
+      "capabilities": null,
+      "modelVersion": 1,
+      "identityConflict": false,
+      "knownLimitations": [
+        "Exact physical manufacturer/assembly revision",
+        "Operating and absolute limits not explicitly documented here",
+        "Load/inrush/current budget and thermal mounting conditions",
+        "Module schematic, regulator, pull-ups and connector pin ordering"
+      ],
+      "componentRevision": "Unattested physical specimen; renderer catalog v1",
+      "requiredSupplyPins": [
+        "VCC"
+      ],
+      "verificationStatus": "partial_source_documentation",
+      "fullElectricalCoverage": false,
+      "manufacturerIdentityVerified": false
+    },
+    {
+      "model": "soil",
+      "conditions": [
+        "Only explicit documented subfeatures may be used"
+      ],
+      "groundPins": [
+        "GND"
+      ],
+      "catalogName": "Soil Moisture Sensor",
+      "evidenceIds": [
+        "sparkfun-soil"
+      ],
+      "capabilities": null,
+      "modelVersion": 1,
+      "identityConflict": false,
+      "knownLimitations": [
+        "Exact physical manufacturer/assembly revision",
+        "Operating and absolute limits not explicitly documented here",
+        "Load/inrush/current budget and thermal mounting conditions",
+        "Module schematic, regulator, pull-ups and connector pin ordering"
+      ],
+      "componentRevision": "Unattested physical specimen; renderer catalog v1",
+      "requiredSupplyPins": [
+        "VCC"
+      ],
+      "verificationStatus": "partial_source_documentation",
+      "fullElectricalCoverage": false,
+      "manufacturerIdentityVerified": false
+    },
+    {
+      "model": "push-button",
+      "conditions": [
+        "Only explicit documented subfeatures may be used"
+      ],
+      "groundPins": [],
+      "catalogName": "Push Button",
+      "evidenceIds": [
+        "arduino-button"
+      ],
+      "capabilities": null,
+      "modelVersion": 1,
+      "identityConflict": false,
+      "knownLimitations": [
+        "Exact physical manufacturer/assembly revision",
+        "Operating and absolute limits not explicitly documented here",
+        "Load/inrush/current budget and thermal mounting conditions"
+      ],
+      "componentRevision": "Unattested physical specimen; renderer catalog v1",
+      "requiredSupplyPins": [],
+      "verificationStatus": "partial_source_documentation",
+      "fullElectricalCoverage": false,
+      "manufacturerIdentityVerified": false
+    },
+    {
+      "model": "sg90",
+      "conditions": [
+        "Only explicit documented subfeatures may be used"
+      ],
+      "groundPins": [
+        "GND"
+      ],
+      "catalogName": "SG90 Micro Servo",
+      "evidenceIds": [
+        "sg90-maker"
+      ],
+      "capabilities": null,
+      "modelVersion": 1,
+      "identityConflict": false,
+      "knownLimitations": [
+        "Exact physical manufacturer/assembly revision",
+        "Operating and absolute limits not explicitly documented here",
+        "Load/inrush/current budget and thermal mounting conditions",
+        "Module schematic, regulator, pull-ups and connector pin ordering"
+      ],
+      "componentRevision": "Unattested physical specimen; renderer catalog v1",
+      "requiredSupplyPins": [
+        "VCC"
+      ],
+      "verificationStatus": "partial_source_documentation",
+      "fullElectricalCoverage": false,
+      "manufacturerIdentityVerified": false
+    },
+    {
+      "model": "led-red",
+      "conditions": [
+        "Only explicit documented subfeatures may be used"
+      ],
+      "groundPins": [],
+      "catalogName": "Red LED 5 mm",
+      "evidenceIds": [
+        "kingbright-red"
+      ],
+      "capabilities": null,
+      "modelVersion": 1,
+      "identityConflict": false,
+      "knownLimitations": [
+        "Exact physical manufacturer/assembly revision",
+        "Operating and absolute limits not explicitly documented here",
+        "Load/inrush/current budget and thermal mounting conditions"
+      ],
+      "componentRevision": "Unattested physical specimen; renderer catalog v1",
+      "requiredSupplyPins": [],
+      "verificationStatus": "partial_source_documentation",
+      "fullElectricalCoverage": false,
+      "manufacturerIdentityVerified": false
+    },
+    {
+      "model": "potentiometer",
+      "conditions": [
+        "Only explicit documented subfeatures may be used"
+      ],
+      "groundPins": [],
+      "catalogName": "10 kohm Potentiometer",
+      "evidenceIds": [
+        "arduino-analog"
+      ],
+      "capabilities": null,
+      "modelVersion": 1,
+      "identityConflict": false,
+      "knownLimitations": [
+        "Exact physical manufacturer/assembly revision",
+        "Operating and absolute limits not explicitly documented here",
+        "Load/inrush/current budget and thermal mounting conditions"
+      ],
+      "componentRevision": "Unattested physical specimen; renderer catalog v1",
+      "requiredSupplyPins": [],
+      "verificationStatus": "partial_source_documentation",
+      "fullElectricalCoverage": false,
+      "manufacturerIdentityVerified": false
+    },
+    {
+      "model": "l298n",
+      "conditions": [
+        "Only explicit documented subfeatures may be used"
+      ],
+      "groundPins": [
+        "GND"
+      ],
+      "catalogName": "L298N Dual H-Bridge Driver",
+      "evidenceIds": [
+        "l298-scope"
+      ],
+      "capabilities": null,
+      "modelVersion": 1,
+      "identityConflict": false,
+      "knownLimitations": [
+        "Exact physical manufacturer/assembly revision",
+        "Operating and absolute limits not explicitly documented here",
+        "Load/inrush/current budget and thermal mounting conditions"
+      ],
+      "componentRevision": "Unattested physical specimen; renderer catalog v1",
+      "requiredSupplyPins": [
+        "VS",
+        "5V_LOGIC"
+      ],
+      "verificationStatus": "partial_source_documentation",
+      "fullElectricalCoverage": false,
+      "manufacturerIdentityVerified": false
+    },
+    {
+      "model": "uln2003",
+      "conditions": [
+        "Only explicit documented subfeatures may be used"
+      ],
+      "groundPins": [
+        "GND"
+      ],
+      "catalogName": "ULN2003 Driver Board",
+      "evidenceIds": [
+        "uln2003-chip"
+      ],
+      "capabilities": null,
+      "modelVersion": 1,
+      "identityConflict": false,
+      "knownLimitations": [
+        "Exact physical manufacturer/assembly revision",
+        "Operating and absolute limits not explicitly documented here",
+        "Load/inrush/current budget and thermal mounting conditions"
+      ],
+      "componentRevision": "Unattested physical specimen; renderer catalog v1",
+      "requiredSupplyPins": [
+        "VCC"
+      ],
+      "verificationStatus": "partial_source_documentation",
+      "fullElectricalCoverage": false,
+      "manufacturerIdentityVerified": false
+    },
+    {
+      "model": "esp8266-module",
+      "conditions": [
+        "Only explicit documented subfeatures may be used"
+      ],
+      "groundPins": [
+        "GND"
+      ],
+      "catalogName": "ESP8266 Wi-Fi Module",
+      "evidenceIds": [
+        "esp8266ex"
+      ],
+      "capabilities": null,
+      "modelVersion": 1,
+      "identityConflict": false,
+      "knownLimitations": [
+        "Exact physical manufacturer/assembly revision",
+        "Operating and absolute limits not explicitly documented here",
+        "Load/inrush/current budget and thermal mounting conditions",
+        "Module schematic, regulator, pull-ups and connector pin ordering"
+      ],
+      "componentRevision": "Unattested physical specimen; renderer catalog v1",
+      "requiredSupplyPins": [
+        "VCC"
+      ],
+      "verificationStatus": "partial_source_documentation",
+      "fullElectricalCoverage": false,
+      "manufacturerIdentityVerified": false
+    },
+    {
+      "model": "rfid-rc522",
+      "conditions": [
+        "Only explicit documented subfeatures may be used"
+      ],
+      "groundPins": [
+        "GND"
+      ],
+      "catalogName": "MFRC522 RFID Reader",
+      "evidenceIds": [
+        "mfrc522-chip"
+      ],
+      "capabilities": null,
+      "modelVersion": 1,
+      "identityConflict": false,
+      "knownLimitations": [
+        "Exact physical manufacturer/assembly revision",
+        "Operating and absolute limits not explicitly documented here",
+        "Load/inrush/current budget and thermal mounting conditions",
+        "Module schematic, regulator, pull-ups and connector pin ordering"
+      ],
+      "componentRevision": "Unattested physical specimen; renderer catalog v1",
+      "requiredSupplyPins": [],
+      "verificationStatus": "partial_source_documentation",
+      "fullElectricalCoverage": false,
+      "manufacturerIdentityVerified": false
+    }
+  ]
+}

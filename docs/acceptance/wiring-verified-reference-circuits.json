@@ -1,0 +1,864 @@
+{
+  "classification": "source-checked wiring only; not physically bench verified",
+  "circuits": [
+    {
+      "id": "arduino-external-blink",
+      "parts": [
+        {
+          "x": 0,
+          "z": 0,
+          "id": "u",
+          "rot": 0,
+          "type": "arduino-uno",
+          "modelVersion": 1
+        },
+        {
+          "x": 0,
+          "z": 0,
+          "id": "r",
+          "rot": 0,
+          "type": "resistor-220",
+          "resistance": 220,
+          "modelVersion": 1
+        },
+        {
+          "x": 0,
+          "z": 0,
+          "id": "l",
+          "rot": 0,
+          "type": "led-red",
+          "modelVersion": 1
+        }
+      ],
+      "title": "UNO external LED, official Blink",
+      "conditions": [
+        "Board USB supply is outside this graph",
+        "Resistor 220 ohm in source; actual LED forward voltage/current and resistor power must be verified"
+      ],
+      "connections": [
+        [
+          "u",
+          "D13",
+          "r",
+          "P1"
+        ],
+        [
+          "r",
+          "P2",
+          "l",
+          "ANODE"
+        ],
+        [
+          "l",
+          "CATHODE",
+          "u",
+          "GND1"
+        ]
+      ],
+      "evidenceIds": [
+        "led-series"
+      ],
+      "sourceLocation": "Circuit section, external LED paragraph",
+      "knownLimitations": [
+        "No physical test was performed",
+        "Generic component current ratings must be supplied",
+        "Reference documentation is not a complete electrical safety certificate"
+      ],
+      "analysisConditions": {
+        "pinFunctions": {
+          "u": {
+            "D13": "gpio-output"
+          }
+        },
+        "resistorPowerW": {
+          "r": 0.25
+        },
+        "externalBoardPower": {
+          "u": {
+            "entry": "usb",
+            "voltageV": 5,
+            "currentLimitA": 0.5,
+            "operatingCondition": "Explicit example assumption: enumerated USB5V source; available current must be verified"
+          }
+        }
+      },
+      "physicalValidation": false,
+      "verificationStatus": "source_checked_wiring_only",
+      "resolvedInformation": [
+        "External USB entry modeled explicitly where present",
+        "Declared resistor values and0.25W power assumption recorded",
+        "GPIO roles declared except time-varying DHT data"
+      ],
+      "remainingInformation": [
+        "USB availability, thermal/current envelopes and physical variants must still be checked",
+        "Declared example parameters are not manufacturer ratings"
+      ],
+      "canonicalEndpointsResolved": true,
+      "staticStatus": "needs_information",
+      "findingCodes": [
+        "MODEL",
+        "DECLARED_BUDGET",
+        "MODEL"
+      ]
+    },
+    {
+      "id": "arduino-button-pulldown",
+      "parts": [
+        {
+          "x": 0,
+          "z": 0,
+          "id": "u",
+          "rot": 0,
+          "type": "arduino-uno",
+          "modelVersion": 1
+        },
+        {
+          "x": 0,
+          "z": 0,
+          "id": "r",
+          "rot": 0,
+          "type": "resistor-10k",
+          "resistance": 10000,
+          "modelVersion": 1
+        },
+        {
+          "x": 0,
+          "z": 0,
+          "id": "s",
+          "rot": 0,
+          "type": "push-button",
+          "enabled": false,
+          "modelVersion": 1
+        }
+      ],
+      "title": "UNO D2 switch with 10k pulldown",
+      "conditions": [
+        "Logical contact mapping only; physical switch layout requires continuity check",
+        "USB power outside graph"
+      ],
+      "connections": [
+        [
+          "u",
+          "5V",
+          "s",
+          "P1"
+        ],
+        [
+          "s",
+          "P2",
+          "u",
+          "D2"
+        ],
+        [
+          "u",
+          "D2",
+          "r",
+          "P1"
+        ],
+        [
+          "r",
+          "P2",
+          "u",
+          "GND1"
+        ]
+      ],
+      "evidenceIds": [
+        "arduino-button"
+      ],
+      "sourceLocation": "Circuit description",
+      "knownLimitations": [
+        "No physical test was performed",
+        "Generic component current ratings must be supplied",
+        "Reference documentation is not a complete electrical safety certificate"
+      ],
+      "analysisConditions": {
+        "pinFunctions": {
+          "u": {
+            "D2": "gpio-input"
+          }
+        },
+        "resistorPowerW": {
+          "r": 0.25
+        },
+        "externalBoardPower": {
+          "u": {
+            "entry": "usb",
+            "voltageV": 5,
+            "currentLimitA": 0.5,
+            "operatingCondition": "Explicit example assumption: enumerated USB5V source; available current must be verified"
+          }
+        }
+      },
+      "physicalValidation": false,
+      "verificationStatus": "source_checked_wiring_only",
+      "resolvedInformation": [
+        "External USB entry modeled explicitly where present",
+        "Declared resistor values and0.25W power assumption recorded",
+        "GPIO roles declared except time-varying DHT data"
+      ],
+      "remainingInformation": [
+        "USB availability, thermal/current envelopes and physical variants must still be checked",
+        "Declared example parameters are not manufacturer ratings"
+      ],
+      "canonicalEndpointsResolved": true,
+      "staticStatus": "needs_information",
+      "findingCodes": [
+        "MODEL",
+        "MODEL",
+        "DECLARED_BUDGET"
+      ]
+    },
+    {
+      "id": "ti-lm35-basic",
+      "parts": [
+        {
+          "x": 0,
+          "z": 0,
+          "id": "b",
+          "rot": 0,
+          "type": "power-source",
+          "voltage": 5,
+          "modelVersion": 1
+        },
+        {
+          "x": 0,
+          "z": 0,
+          "id": "t",
+          "rot": 0,
+          "type": "lm35",
+          "modelVersion": 1
+        }
+      ],
+      "title": "TI LM35 basic positive-temperature connection",
+      "conditions": [
+        "Output OUT measured by external instrument, not part of modeled graph",
+        "Basic circuit limited to positive temperature range shown by source",
+        "Package pin mapping and suffix remain to be identified"
+      ],
+      "connections": [
+        [
+          "b",
+          "PLUS",
+          "t",
+          "VS"
+        ],
+        [
+          "b",
+          "MINUS",
+          "t",
+          "GND"
+        ]
+      ],
+      "evidenceIds": [
+        "lm35-supply"
+      ],
+      "sourceLocation": "SNIS159H p1 and p15 figure14",
+      "knownLimitations": [
+        "No physical test was performed",
+        "Generic component current ratings must be supplied",
+        "Reference documentation is not a complete electrical safety certificate"
+      ],
+      "analysisConditions": {
+        "pinFunctions": {}
+      },
+      "physicalValidation": false,
+      "verificationStatus": "source_checked_wiring_only",
+      "resolvedInformation": [
+        "External USB entry modeled explicitly where present",
+        "Declared resistor values and0.25W power assumption recorded",
+        "GPIO roles declared except time-varying DHT data"
+      ],
+      "remainingInformation": [
+        "USB availability, thermal/current envelopes and physical variants must still be checked",
+        "Declared example parameters are not manufacturer ratings"
+      ],
+      "canonicalEndpointsResolved": true,
+      "staticStatus": "needs_information",
+      "findingCodes": [
+        "POWER_BUDGET",
+        "MODEL"
+      ]
+    },
+    {
+      "id": "arduino-potentiometer-input",
+      "parts": [
+        {
+          "x": 0,
+          "z": 0,
+          "id": "u",
+          "rot": 0,
+          "type": "arduino-uno",
+          "modelVersion": 1
+        },
+        {
+          "x": 0,
+          "z": 0,
+          "id": "p",
+          "rot": 0,
+          "type": "potentiometer",
+          "modelVersion": 1
+        }
+      ],
+      "title": "Official Arduino AnalogInput potentiometer wiring",
+      "conditions": [
+        "USB board supply outside graph",
+        "END1/END2 are logical outer terminals; verify physical wiper before assembly"
+      ],
+      "connections": [
+        [
+          "u",
+          "5V",
+          "p",
+          "END1"
+        ],
+        [
+          "p",
+          "END2",
+          "u",
+          "GND1"
+        ],
+        [
+          "p",
+          "WIPER",
+          "u",
+          "A0"
+        ]
+      ],
+      "evidenceIds": [
+        "arduino-analog"
+      ],
+      "sourceLocation": "Circuit section, three potentiometer wires",
+      "knownLimitations": [
+        "Potentiometer resistance, power rating and ADC reference must be specified",
+        "No physical bench or firmware simulation was performed"
+      ],
+      "analysisConditions": {
+        "pinFunctions": {},
+        "externalBoardPower": {
+          "u": {
+            "entry": "usb",
+            "voltageV": 5,
+            "currentLimitA": 0.5,
+            "operatingCondition": "Explicit example assumption: enumerated USB5V source; available current must be verified"
+          }
+        }
+      },
+      "physicalValidation": false,
+      "verificationStatus": "source_checked_wiring_only",
+      "resolvedInformation": [
+        "External USB entry modeled explicitly where present",
+        "Declared resistor values and0.25W power assumption recorded",
+        "GPIO roles declared except time-varying DHT data"
+      ],
+      "remainingInformation": [
+        "USB availability, thermal/current envelopes and physical variants must still be checked",
+        "Declared example parameters are not manufacturer ratings"
+      ],
+      "canonicalEndpointsResolved": true,
+      "staticStatus": "needs_information",
+      "findingCodes": [
+        "MODEL",
+        "MODE",
+        "DECLARED_BUDGET"
+      ]
+    },
+    {
+      "id": "arduino-fade-pwm",
+      "parts": [
+        {
+          "x": 0,
+          "z": 0,
+          "id": "u",
+          "rot": 0,
+          "type": "arduino-uno",
+          "modelVersion": 1
+        },
+        {
+          "x": 0,
+          "z": 0,
+          "id": "r",
+          "rot": 0,
+          "type": "resistor-220",
+          "resistance": 220,
+          "modelVersion": 1
+        },
+        {
+          "x": 0,
+          "z": 0,
+          "id": "l",
+          "rot": 0,
+          "type": "led-red",
+          "modelVersion": 1
+        }
+      ],
+      "title": "Arduino D9 PWM LED",
+      "pinRoles": {
+        "u": {
+          "D9": "output"
+        }
+      },
+      "conditions": [
+        "Declared USB5V supply",
+        "D9 PWM; LED and resistor ratings required"
+      ],
+      "connections": [
+        [
+          "u",
+          "D9",
+          "r",
+          "P1"
+        ],
+        [
+          "r",
+          "P2",
+          "l",
+          "ANODE"
+        ],
+        [
+          "l",
+          "CATHODE",
+          "u",
+          "GND1"
+        ]
+      ],
+      "evidenceIds": [
+        "arduino-fade"
+      ],
+      "sourceLocation": "Circuit paragraph",
+      "knownLimitations": [
+        "Logical canonical adaptation only; exact module selection/physical ordering required",
+        "No physical or simulator run is claimed"
+      ],
+      "analysisConditions": {
+        "pinFunctions": {
+          "u": {
+            "D9": "pwm"
+          }
+        },
+        "resistorPowerW": {
+          "r": 0.25
+        },
+        "externalBoardPower": {
+          "u": {
+            "entry": "usb",
+            "voltageV": 5,
+            "currentLimitA": 0.5,
+            "operatingCondition": "Explicit example assumption: enumerated USB5V source; available current must be verified"
+          }
+        }
+      },
+      "physicalValidation": false,
+      "verificationStatus": "source_checked_wiring_only",
+      "resolvedInformation": [
+        "External USB entry modeled explicitly where present",
+        "Declared resistor values and0.25W power assumption recorded",
+        "GPIO roles declared except time-varying DHT data"
+      ],
+      "remainingInformation": [
+        "USB availability, thermal/current envelopes and physical variants must still be checked",
+        "Declared example parameters are not manufacturer ratings"
+      ],
+      "canonicalEndpointsResolved": true,
+      "staticStatus": "needs_information",
+      "findingCodes": [
+        "MODEL",
+        "DECLARED_BUDGET",
+        "MODEL"
+      ]
+    },
+    {
+      "id": "arduino-internal-pullup",
+      "parts": [
+        {
+          "x": 0,
+          "z": 0,
+          "id": "u",
+          "rot": 0,
+          "type": "arduino-uno",
+          "modelVersion": 1
+        },
+        {
+          "x": 0,
+          "z": 0,
+          "id": "s",
+          "rot": 0,
+          "type": "push-button",
+          "enabled": false,
+          "modelVersion": 1
+        }
+      ],
+      "title": "Arduino active-low internal pullup button",
+      "pinRoles": {
+        "u": {
+          "D2": "input"
+        }
+      },
+      "conditions": [
+        "D2 input with internal pullup enabled; no external pulldown",
+        "Physical contact mapping required"
+      ],
+      "connections": [
+        [
+          "u",
+          "D2",
+          "s",
+          "P1"
+        ],
+        [
+          "s",
+          "P2",
+          "u",
+          "GND1"
+        ]
+      ],
+      "evidenceIds": [
+        "arduino-pullup"
+      ],
+      "sourceLocation": "Circuit and internal pullup paragraph",
+      "knownLimitations": [
+        "Logical canonical adaptation only; exact module selection/physical ordering required",
+        "No physical or simulator run is claimed"
+      ],
+      "analysisConditions": {
+        "pinFunctions": {
+          "u": {
+            "D2": "gpio-input"
+          }
+        },
+        "externalBoardPower": {
+          "u": {
+            "entry": "usb",
+            "voltageV": 5,
+            "currentLimitA": 0.5,
+            "operatingCondition": "Explicit example assumption: enumerated USB5V source; available current must be verified"
+          }
+        }
+      },
+      "physicalValidation": false,
+      "verificationStatus": "source_checked_wiring_only",
+      "resolvedInformation": [
+        "External USB entry modeled explicitly where present",
+        "Declared resistor values and0.25W power assumption recorded",
+        "GPIO roles declared except time-varying DHT data"
+      ],
+      "remainingInformation": [
+        "USB availability, thermal/current envelopes and physical variants must still be checked",
+        "Declared example parameters are not manufacturer ratings"
+      ],
+      "canonicalEndpointsResolved": true,
+      "staticStatus": "needs_information",
+      "findingCodes": [
+        "MODEL",
+        "DECLARED_BUDGET"
+      ]
+    },
+    {
+      "id": "adafruit-dht11-pullup",
+      "parts": [
+        {
+          "x": 0,
+          "z": 0,
+          "id": "u",
+          "rot": 0,
+          "type": "arduino-uno",
+          "modelVersion": 1
+        },
+        {
+          "x": 0,
+          "z": 0,
+          "id": "s",
+          "rot": 0,
+          "type": "dht11",
+          "modelVersion": 1
+        },
+        {
+          "x": 0,
+          "z": 0,
+          "id": "r",
+          "rot": 0,
+          "type": "resistor-10k",
+          "resistance": 10000,
+          "modelVersion": 1
+        }
+      ],
+      "title": "Adafruit dht11 with external10k",
+      "pinRoles": {},
+      "conditions": [
+        "DATA bidirectional protocol; GPIO changes direction during transaction",
+        "Guide sensor selection and onboard pullups must match"
+      ],
+      "connections": [
+        [
+          "u",
+          "5V",
+          "s",
+          "VCC"
+        ],
+        [
+          "u",
+          "GND1",
+          "s",
+          "GND"
+        ],
+        [
+          "u",
+          "D2",
+          "s",
+          "DATA"
+        ],
+        [
+          "r",
+          "P1",
+          "s",
+          "VCC"
+        ],
+        [
+          "r",
+          "P2",
+          "s",
+          "DATA"
+        ]
+      ],
+      "evidenceIds": [
+        "adafruit-dht"
+      ],
+      "sourceLocation": "Connecting to a DHTxx Sensor",
+      "knownLimitations": [
+        "Logical canonical adaptation only; exact module selection/physical ordering required",
+        "No physical or simulator run is claimed"
+      ],
+      "analysisConditions": {
+        "pinFunctions": {},
+        "resistorPowerW": {
+          "r": 0.25
+        },
+        "externalBoardPower": {
+          "u": {
+            "entry": "usb",
+            "voltageV": 5,
+            "currentLimitA": 0.5,
+            "operatingCondition": "Explicit example assumption: enumerated USB5V source; available current must be verified"
+          }
+        }
+      },
+      "physicalValidation": false,
+      "verificationStatus": "source_checked_wiring_only",
+      "resolvedInformation": [
+        "External USB entry modeled explicitly where present",
+        "Declared resistor values and0.25W power assumption recorded",
+        "GPIO roles declared except time-varying DHT data"
+      ],
+      "remainingInformation": [
+        "USB availability, thermal/current envelopes and physical variants must still be checked",
+        "Declared example parameters are not manufacturer ratings"
+      ],
+      "canonicalEndpointsResolved": true,
+      "staticStatus": "needs_information",
+      "findingCodes": [
+        "MODEL",
+        "MODEL",
+        "MODE",
+        "DECLARED_BUDGET"
+      ]
+    },
+    {
+      "id": "adafruit-dht22-pullup",
+      "parts": [
+        {
+          "x": 0,
+          "z": 0,
+          "id": "u",
+          "rot": 0,
+          "type": "arduino-uno",
+          "modelVersion": 1
+        },
+        {
+          "x": 0,
+          "z": 0,
+          "id": "s",
+          "rot": 0,
+          "type": "dht22",
+          "modelVersion": 1
+        },
+        {
+          "x": 0,
+          "z": 0,
+          "id": "r",
+          "rot": 0,
+          "type": "resistor-10k",
+          "resistance": 10000,
+          "modelVersion": 1
+        }
+      ],
+      "title": "Adafruit dht22 with external10k",
+      "pinRoles": {},
+      "conditions": [
+        "DATA bidirectional protocol; GPIO changes direction during transaction",
+        "Guide sensor selection and onboard pullups must match"
+      ],
+      "connections": [
+        [
+          "u",
+          "5V",
+          "s",
+          "VCC"
+        ],
+        [
+          "u",
+          "GND1",
+          "s",
+          "GND"
+        ],
+        [
+          "u",
+          "D2",
+          "s",
+          "DATA"
+        ],
+        [
+          "r",
+          "P1",
+          "s",
+          "VCC"
+        ],
+        [
+          "r",
+          "P2",
+          "s",
+          "DATA"
+        ]
+      ],
+      "evidenceIds": [
+        "adafruit-dht"
+      ],
+      "sourceLocation": "Connecting to a DHTxx Sensor",
+      "knownLimitations": [
+        "Logical canonical adaptation only; exact module selection/physical ordering required",
+        "No physical or simulator run is claimed"
+      ],
+      "analysisConditions": {
+        "pinFunctions": {},
+        "resistorPowerW": {
+          "r": 0.25
+        },
+        "externalBoardPower": {
+          "u": {
+            "entry": "usb",
+            "voltageV": 5,
+            "currentLimitA": 0.5,
+            "operatingCondition": "Explicit example assumption: enumerated USB5V source; available current must be verified"
+          }
+        }
+      },
+      "physicalValidation": false,
+      "verificationStatus": "source_checked_wiring_only",
+      "resolvedInformation": [
+        "External USB entry modeled explicitly where present",
+        "Declared resistor values and0.25W power assumption recorded",
+        "GPIO roles declared except time-varying DHT data"
+      ],
+      "remainingInformation": [
+        "USB availability, thermal/current envelopes and physical variants must still be checked",
+        "Declared example parameters are not manufacturer ratings"
+      ],
+      "canonicalEndpointsResolved": true,
+      "staticStatus": "needs_information",
+      "findingCodes": [
+        "MODEL",
+        "MODEL",
+        "MODE",
+        "DECLARED_BUDGET"
+      ]
+    },
+    {
+      "id": "adafruit-pir-arduino",
+      "parts": [
+        {
+          "x": 0,
+          "z": 0,
+          "id": "u",
+          "rot": 0,
+          "type": "arduino-uno",
+          "modelVersion": 1
+        },
+        {
+          "x": 0,
+          "z": 0,
+          "id": "s",
+          "rot": 0,
+          "type": "pir",
+          "modelVersion": 1
+        }
+      ],
+      "title": "Adafruit PIR on D2",
+      "pinRoles": {
+        "u": {
+          "D2": "input"
+        }
+      },
+      "conditions": [
+        "5V guide module; verify output logic before substitution"
+      ],
+      "connections": [
+        [
+          "u",
+          "5V",
+          "s",
+          "VCC"
+        ],
+        [
+          "u",
+          "GND1",
+          "s",
+          "GND"
+        ],
+        [
+          "u",
+          "D2",
+          "s",
+          "OUT"
+        ]
+      ],
+      "evidenceIds": [
+        "adafruit-pir"
+      ],
+      "sourceLocation": "Using a PIR with Arduino",
+      "knownLimitations": [
+        "Logical canonical adaptation only; exact module selection/physical ordering required",
+        "No physical or simulator run is claimed"
+      ],
+      "analysisConditions": {
+        "pinFunctions": {
+          "u": {
+            "D2": "gpio-input"
+          }
+        },
+        "externalBoardPower": {
+          "u": {
+            "entry": "usb",
+            "voltageV": 5,
+            "currentLimitA": 0.5,
+            "operatingCondition": "Explicit example assumption: enumerated USB5V source; available current must be verified"
+          }
+        }
+      },
+      "physicalValidation": false,
+      "verificationStatus": "source_checked_wiring_only",
+      "resolvedInformation": [
+        "External USB entry modeled explicitly where present",
+        "Declared resistor values and0.25W power assumption recorded",
+        "GPIO roles declared except time-varying DHT data"
+      ],
+      "remainingInformation": [
+        "USB availability, thermal/current envelopes and physical variants must still be checked",
+        "Declared example parameters are not manufacturer ratings"
+      ],
+      "canonicalEndpointsResolved": true,
+      "staticStatus": "needs_information",
+      "findingCodes": [
+        "MODEL",
+        "DECLARED_BUDGET"
+      ]
+    }
+  ]
+}

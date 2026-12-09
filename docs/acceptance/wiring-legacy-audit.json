@@ -1,0 +1,371 @@
+{
+  "audit": {
+    "facts": [
+      {
+        "id": "uno-vin-range",
+        "result": "Confirmed within stated conditions; nominal is not absolute maximum",
+        "evidenceIds": [
+          "uno-vin"
+        ]
+      },
+      {
+        "id": "uno-logic",
+        "result": "Confirmed within stated conditions; nominal is not absolute maximum",
+        "evidenceIds": [
+          "uno-io"
+        ]
+      },
+      {
+        "id": "uno-3v3",
+        "result": "Confirmed within stated conditions; nominal is not absolute maximum",
+        "evidenceIds": [
+          "uno-io"
+        ]
+      },
+      {
+        "id": "uno-io-current",
+        "result": "Confirmed within stated conditions; nominal is not absolute maximum",
+        "evidenceIds": [
+          "uno-io"
+        ]
+      },
+      {
+        "id": "uno-3v3-current",
+        "result": "Confirmed within stated conditions; nominal is not absolute maximum",
+        "evidenceIds": [
+          "uno-io"
+        ]
+      },
+      {
+        "id": "esp32-logic",
+        "result": "Confirmed within stated conditions; nominal is not absolute maximum",
+        "evidenceIds": [
+          "esp32-io"
+        ]
+      },
+      {
+        "id": "esp32-input-only",
+        "result": "Confirmed within stated conditions; nominal is not absolute maximum",
+        "evidenceIds": [
+          "esp32-io"
+        ]
+      },
+      {
+        "id": "lm35-supply-range",
+        "result": "Confirmed within stated conditions; nominal is not absolute maximum",
+        "evidenceIds": [
+          "lm35-supply"
+        ]
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "uno-vin-9v",
+        "result": "Corrected: known voltage wiring remains valid, but unknown current budget requires needs_information.",
+        "evidenceIds": [
+          "uno-vin",
+          "net-rules"
+        ]
+      },
+      {
+        "id": "uno-switched",
+        "result": "Corrected: known voltage wiring remains valid, but unknown current budget requires needs_information.",
+        "evidenceIds": [
+          "uno-vin",
+          "net-rules"
+        ]
+      },
+      {
+        "id": "uno-open-switch",
+        "result": "Retained as synthetic test, not verified reference circuit",
+        "evidenceIds": [
+          "net-rules",
+          "uno-vin"
+        ]
+      },
+      {
+        "id": "uno-9v-to-5v",
+        "result": "Retained as synthetic test, not verified reference circuit",
+        "evidenceIds": [
+          "uno-vin",
+          "uno-io"
+        ]
+      },
+      {
+        "id": "uno-24v-vin",
+        "result": "Retained as synthetic test, not verified reference circuit",
+        "evidenceIds": [
+          "uno-vin"
+        ]
+      },
+      {
+        "id": "short-source",
+        "result": "Retained as synthetic test, not verified reference circuit",
+        "evidenceIds": [
+          "net-rules"
+        ]
+      },
+      {
+        "id": "reversed-ground",
+        "result": "Retained as synthetic test, not verified reference circuit",
+        "evidenceIds": [
+          "net-rules"
+        ]
+      },
+      {
+        "id": "source-unknown",
+        "result": "Retained as synthetic test, not verified reference circuit",
+        "evidenceIds": [
+          "net-rules"
+        ]
+      },
+      {
+        "id": "lm35-5v",
+        "result": "Retained as synthetic test, not verified reference circuit",
+        "evidenceIds": [
+          "lm35-supply",
+          "uno-io"
+        ]
+      },
+      {
+        "id": "lm35-undervoltage",
+        "result": "Retained as synthetic test, not verified reference circuit",
+        "evidenceIds": [
+          "lm35-supply",
+          "uno-io"
+        ]
+      },
+      {
+        "id": "esp32-input-output",
+        "result": "Retained as synthetic test, not verified reference circuit",
+        "evidenceIds": [
+          "esp32-io"
+        ]
+      },
+      {
+        "id": "uno-esp32-level",
+        "result": "Retained as synthetic test, not verified reference circuit",
+        "evidenceIds": [
+          "uno-io",
+          "esp32-io"
+        ]
+      }
+    ]
+  },
+  "results": [
+    {
+      "id": "uno-vin-9v",
+      "passed": true,
+      "status": "needs_information",
+      "codes": [
+        "POWER_BUDGET"
+      ],
+      "expected": {
+        "status": "needs_information",
+        "requiredCodes": [
+          "POWER_BUDGET"
+        ],
+        "forbiddenCodes": [
+          "VOLTAGE",
+          "SHORT_SOURCE"
+        ]
+      }
+    },
+    {
+      "id": "uno-switched",
+      "passed": true,
+      "status": "needs_information",
+      "codes": [
+        "POWER_BUDGET"
+      ],
+      "expected": {
+        "status": "needs_information",
+        "requiredCodes": [
+          "POWER_BUDGET"
+        ],
+        "forbiddenCodes": [
+          "MODE",
+          "SHORT_SOURCE"
+        ]
+      }
+    },
+    {
+      "id": "uno-open-switch",
+      "passed": true,
+      "status": "needs_information",
+      "codes": [
+        "SUPPLY_UNKNOWN",
+        "POWER_PATH"
+      ],
+      "expected": {
+        "status": "needs_information",
+        "requiredCodes": [
+          "POWER_PATH"
+        ],
+        "forbiddenCodes": [
+          "SHORT_SOURCE"
+        ]
+      }
+    },
+    {
+      "id": "uno-9v-to-5v",
+      "passed": true,
+      "status": "issues_found",
+      "codes": [
+        "VOLTAGE",
+        "POWER_PATH"
+      ],
+      "expected": {
+        "status": "issues_found",
+        "requiredCodes": [
+          "VOLTAGE"
+        ],
+        "forbiddenCodes": []
+      }
+    },
+    {
+      "id": "uno-24v-vin",
+      "passed": true,
+      "status": "issues_found",
+      "codes": [
+        "VOLTAGE",
+        "POWER_PATH",
+        "POWER_BUDGET"
+      ],
+      "expected": {
+        "status": "issues_found",
+        "requiredCodes": [
+          "VOLTAGE"
+        ],
+        "forbiddenCodes": []
+      }
+    },
+    {
+      "id": "short-source",
+      "passed": true,
+      "status": "issues_found",
+      "codes": [
+        "POLARITY",
+        "SHORT_SOURCE",
+        "SHORT_SOURCE",
+        "POWER_PATH",
+        "POWER_BUDGET"
+      ],
+      "expected": {
+        "status": "issues_found",
+        "requiredCodes": [
+          "SHORT_SOURCE"
+        ],
+        "forbiddenCodes": []
+      }
+    },
+    {
+      "id": "reversed-ground",
+      "passed": true,
+      "status": "issues_found",
+      "codes": [
+        "POLARITY",
+        "POWER_PATH",
+        "SUPPLY_UNKNOWN"
+      ],
+      "expected": {
+        "status": "issues_found",
+        "requiredCodes": [
+          "POLARITY"
+        ],
+        "forbiddenCodes": []
+      }
+    },
+    {
+      "id": "source-unknown",
+      "passed": true,
+      "status": "needs_information",
+      "codes": [
+        "SOURCE_VALUE",
+        "POWER_PATH",
+        "SUPPLY_UNKNOWN",
+        "SUPPLY_UNKNOWN"
+      ],
+      "expected": {
+        "status": "needs_information",
+        "requiredCodes": [
+          "SOURCE_VALUE"
+        ],
+        "forbiddenCodes": [
+          "VOLTAGE"
+        ]
+      }
+    },
+    {
+      "id": "lm35-5v",
+      "passed": true,
+      "status": "needs_information",
+      "codes": [
+        "POWER_BUDGET",
+        "MODEL"
+      ],
+      "expected": {
+        "status": "needs_information",
+        "requiredCodes": [
+          "MODEL"
+        ],
+        "forbiddenCodes": [
+          "VOLTAGE",
+          "SHORT_SOURCE"
+        ]
+      }
+    },
+    {
+      "id": "lm35-undervoltage",
+      "passed": true,
+      "status": "issues_found",
+      "codes": [
+        "VOLTAGE",
+        "POWER_BUDGET",
+        "MODEL"
+      ],
+      "expected": {
+        "status": "issues_found",
+        "requiredCodes": [
+          "VOLTAGE"
+        ],
+        "forbiddenCodes": []
+      }
+    },
+    {
+      "id": "esp32-input-output",
+      "passed": true,
+      "status": "issues_found",
+      "codes": [
+        "DIRECTION",
+        "RESISTOR",
+        "MODEL",
+        "MODEL"
+      ],
+      "expected": {
+        "status": "issues_found",
+        "requiredCodes": [
+          "DIRECTION"
+        ],
+        "forbiddenCodes": []
+      }
+    },
+    {
+      "id": "uno-esp32-level",
+      "passed": true,
+      "status": "issues_found",
+      "codes": [
+        "VOLTAGE",
+        "POWER_BUDGET",
+        "MODEL"
+      ],
+      "expected": {
+        "status": "issues_found",
+        "requiredCodes": [
+          "VOLTAGE"
+        ],
+        "forbiddenCodes": []
+      }
+    }
+  ]
+}

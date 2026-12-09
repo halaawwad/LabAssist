@@ -1,0 +1,203 @@
+{
+  "policy": "Known candidate URLs only; fetch success does not verify claims or licenses. No AI auto-promotion.",
+  "sources": [
+    {
+      "id": "adafruit-dht",
+      "url": "https://learn.adafruit.com/dht/connecting-to-a-dhtxx-sensor",
+      "declaredRevision": "Online guide snapshot 2026-12-09",
+      "license": "Factual paraphrase only; no source body redistributed. Source-specific reuse permissions must be checked before importing code or diagrams.",
+      "status": "fetched-unreviewed",
+      "sha256": "2dc64050a4d150f3ba07ad67d731808f2a68145ab9fc687d12071a51a37fbd4e",
+      "bytes": 67727,
+      "retrievedAt": "2026-12-09T14:43:15.603Z"
+    },
+    {
+      "id": "adafruit-ldr",
+      "url": "https://learn.adafruit.com/photocells/using-a-photocell",
+      "declaredRevision": "Last edited 2024-03-08; snapshot 2026-12-09",
+      "license": "Factual paraphrase only; no source body redistributed. Source-specific reuse permissions must be checked before importing code or diagrams.",
+      "status": "fetched-unreviewed",
+      "sha256": "111c1b32a4028a446546101cc395994b568b745863c8c2c686c15dabffc7e9d3",
+      "bytes": 80060,
+      "retrievedAt": "2026-12-09T14:43:15.742Z"
+    },
+    {
+      "id": "adafruit-oled",
+      "url": "https://learn.adafruit.com/monochrome-oled-breakouts?view=all",
+      "declaredRevision": "Last edited 2024-03-08; snapshot 2026-12-09",
+      "license": "Factual paraphrase only; no source body redistributed. Source-specific reuse permissions must be checked before importing code or diagrams.",
+      "status": "fetched-unreviewed",
+      "sha256": "1bcb57a910c73ede01813715214031e55c970b17a485e02ccf6de088640aa798",
+      "bytes": 430835,
+      "retrievedAt": "2026-12-09T14:43:16.012Z"
+    },
+    {
+      "id": "adafruit-pir",
+      "url": "https://learn.adafruit.com/pir-passive-infrared-proximity-motion-sensor/using-a-pir-w-arduino",
+      "declaredRevision": "Online guide snapshot 2026-12-09",
+      "license": "Factual paraphrase only; no source body redistributed. Source-specific reuse permissions must be checked before importing code or diagrams.",
+      "status": "fetched-unreviewed",
+      "sha256": "bf5bc493b701489cb3b7c51fd1b3336b5c741f345ff7ecdc7dac8a1a7a7fcdb8",
+      "bytes": 74326,
+      "retrievedAt": "2026-12-09T14:43:15.758Z"
+    },
+    {
+      "id": "arduino-calibration",
+      "url": "https://raw.githubusercontent.com/arduino/docs-content/main/content/built-in-examples/03.analog/Calibration/Calibration.md",
+      "declaredRevision": "Official example; fetched snapshot",
+      "license": "Factual paraphrase only; no source body redistributed. Source-specific reuse permissions must be checked before importing code or diagrams.",
+      "status": "fetched-unreviewed",
+      "sha256": "ccc56ea2ce25ccf7a93db2dfa07228df768c37ab416f32b202e4f2a6bf9cc4d9",
+      "bytes": 2624,
+      "retrievedAt": "2026-12-09T14:43:16.664Z"
+    },
+    {
+      "id": "arduino-debounce",
+      "url": "https://raw.githubusercontent.com/arduino/docs-content/main/content/built-in-examples/02.digital/Debounce/Debounce.md",
+      "declaredRevision": "Official example; fetched snapshot",
+      "license": "Factual paraphrase only; no source body redistributed. Source-specific reuse permissions must be checked before importing code or diagrams.",
+      "status": "fetched-unreviewed",
+      "sha256": "8c5c335d719ab31d41c907c0e21852022f3473a25ab1ed14cdbea0ac36774208",
+      "bytes": 1739,
+      "retrievedAt": "2026-12-09T14:43:16.466Z"
+    },
+    {
+      "id": "arduino-fade",
+      "url": "https://raw.githubusercontent.com/arduino/docs-content/main/content/built-in-examples/01.basics/Fade/Fade.md",
+      "declaredRevision": "Official example; fetched snapshot",
+      "license": "Factual paraphrase only; no source body redistributed. Source-specific reuse permissions must be checked before importing code or diagrams.",
+      "status": "fetched-unreviewed",
+      "sha256": "2c367550735596accc387505c9e219482e5c49f3ad0c0b117d33e1b8e37af6aa",
+      "bytes": 2664,
+      "retrievedAt": "2026-12-09T14:43:16.385Z"
+    },
+    {
+      "id": "arduino-knob",
+      "url": "https://docs.arduino.cc/tutorials/generic/knob/",
+      "declaredRevision": "Official servo guide; fetched snapshot",
+      "license": "Factual paraphrase only; no source body redistributed. Source-specific reuse permissions must be checked before importing code or diagrams.",
+      "status": "unavailable",
+      "reason": "HTTP 404"
+    },
+    {
+      "id": "arduino-lcd",
+      "url": "https://docs.arduino.cc/learn/electronics/lcd-displays/",
+      "declaredRevision": "Official LCD guide; fetched snapshot",
+      "license": "Factual paraphrase only; no source body redistributed. Source-specific reuse permissions must be checked before importing code or diagrams.",
+      "status": "fetched-unreviewed",
+      "sha256": "54d74fa283e30e109316a1419064bffdb247f3d9aa5dfdbc00254e2528f3c153",
+      "bytes": 384281,
+      "retrievedAt": "2026-12-09T14:43:17.100Z"
+    },
+    {
+      "id": "arduino-pullup",
+      "url": "https://raw.githubusercontent.com/arduino/docs-content/main/content/built-in-examples/02.digital/InputPullupSerial/InputPullupSerial.md",
+      "declaredRevision": "Official example; fetched snapshot",
+      "license": "Factual paraphrase only; no source body redistributed. Source-specific reuse permissions must be checked before importing code or diagrams.",
+      "status": "fetched-unreviewed",
+      "sha256": "87c760eace5813b94e4d5ed57e0137694617d398b6cb1a1ebb27012eca3c45f0",
+      "bytes": 3626,
+      "retrievedAt": "2026-12-09T14:43:16.608Z"
+    },
+    {
+      "id": "arduino-smoothing",
+      "url": "https://raw.githubusercontent.com/arduino/docs-content/main/content/built-in-examples/03.analog/Smoothing/Smoothing.md",
+      "declaredRevision": "Official example; fetched snapshot",
+      "license": "Factual paraphrase only; no source body redistributed. Source-specific reuse permissions must be checked before importing code or diagrams.",
+      "status": "fetched-unreviewed",
+      "sha256": "6f59ae7d2a54e73ec72ba21b5802417436f869140723c029b737f8f765b1984d",
+      "bytes": 1979,
+      "retrievedAt": "2026-12-09T14:43:16.816Z"
+    },
+    {
+      "id": "arduino-sweep",
+      "url": "https://docs.arduino.cc/tutorials/generic/sweep/",
+      "declaredRevision": "Official servo guide; fetched snapshot",
+      "license": "Factual paraphrase only; no source body redistributed. Source-specific reuse permissions must be checked before importing code or diagrams.",
+      "status": "unavailable",
+      "reason": "HTTP 404"
+    },
+    {
+      "id": "esp8266ex",
+      "url": "https://www.espressif.com/sites/default/files/documentation/0a-esp8266ex_datasheet_en.pdf",
+      "declaredRevision": "Revision to be read from fetched document",
+      "license": "Factual paraphrase only; no source body redistributed. Source-specific reuse permissions must be checked before importing code or diagrams.",
+      "status": "fetched-unreviewed",
+      "sha256": "3a038e2fd3040ad06d95d41b16afc8292090339e9f8e728ce46a83db439cecf1",
+      "bytes": 1244466,
+      "retrievedAt": "2026-12-09T14:43:15.479Z"
+    },
+    {
+      "id": "hc-sr04-elecfreaks",
+      "url": "https://cdn.sparkfun.com/datasheets/Sensors/Proximity/HCSR04.pdf",
+      "declaredRevision": "Unversioned ElecFreaks document; retrieved 2026-12-09",
+      "license": "Factual paraphrase only; no source body redistributed. Source-specific reuse permissions must be checked before importing code or diagrams.",
+      "status": "fetched-unreviewed",
+      "sha256": "4ebdc3e1f70d84a1ca856d8fcd7f8b1f9e548a94e4012cd86d14ca0b30543b06",
+      "bytes": 80625,
+      "retrievedAt": "2026-12-09T14:43:14.925Z"
+    },
+    {
+      "id": "kingbright-red",
+      "url": "https://www.kingbrightusa.com/images/catalog/SPEC/WP7113ID.pdf",
+      "declaredRevision": "DSAF0012 Rev V14A 2026-01-08",
+      "license": "Factual paraphrase only; no source body redistributed. Source-specific reuse permissions must be checked before importing code or diagrams.",
+      "status": "fetched-unreviewed",
+      "sha256": "b5bb33f69c13fd92ab6d47a8fd71168b6e7ee685139c8f381957aeea9286c9da",
+      "bytes": 362307,
+      "retrievedAt": "2026-12-09T14:43:16.754Z"
+    },
+    {
+      "id": "pi-header-source",
+      "url": "https://raw.githubusercontent.com/raspberrypi/documentation/develop/documentation/asciidoc/computers/raspberry-pi/gpio.adoc",
+      "declaredRevision": "Repository snapshot; commit acquired separately",
+      "license": "Factual paraphrase only; no source body redistributed. Source-specific reuse permissions must be checked before importing code or diagrams.",
+      "status": "unavailable",
+      "reason": "HTTP 404"
+    },
+    {
+      "id": "sparkfun-soil",
+      "url": "https://learn.sparkfun.com/tutorials/soil-moisture-sensor-hookup-guide/all",
+      "declaredRevision": "Online guide snapshot 2026-12-09",
+      "license": "Factual paraphrase only; no source body redistributed. Source-specific reuse permissions must be checked before importing code or diagrams.",
+      "status": "fetched-unreviewed",
+      "sha256": "8ae10fbc8192809e751584f3702509c370d0359c15f069f4fd22714d618eaf07",
+      "bytes": 66605,
+      "retrievedAt": "2026-12-09T14:43:16.447Z"
+    },
+    {
+      "id": "ti-txs0108",
+      "url": "https://www.ti.com/lit/ds/symlink/txs0108e.pdf",
+      "declaredRevision": "SCES642L / 2024-11",
+      "license": "Factual paraphrase only; no source body redistributed. Source-specific reuse permissions must be checked before importing code or diagrams.",
+      "status": "fetched-unreviewed",
+      "sha256": "55d31ed7b22e7a188c96b52a4320bf85f81ce03f408dff9378e1432d7722a53d",
+      "bytes": 2620548,
+      "retrievedAt": "2026-12-09T14:43:17.716Z"
+    },
+    {
+      "id": "winsen-mq2",
+      "url": "https://www.winsen-sensor.com/d/files/manual/mq-2.pdf",
+      "declaredRevision": "1.6 / 2021-07-01",
+      "license": "Factual paraphrase only; no source body redistributed. Source-specific reuse permissions must be checked before importing code or diagrams.",
+      "status": "unavailable",
+      "reason": "HTTP 403"
+    }
+  ],
+  "reviewedEvidenceIds": [
+    "adafruit-dht",
+    "adafruit-ldr",
+    "adafruit-oled",
+    "adafruit-pir",
+    "arduino-calibration",
+    "arduino-fade",
+    "arduino-pullup",
+    "arduino-smoothing",
+    "esp8266ex",
+    "hc-sr04-elecfreaks",
+    "kingbright-red",
+    "sparkfun-soil",
+    "ti-txs0108"
+  ],
+  "reviewPolicy": "Only the listed reviewed factual evidence records are used in v6. Other fetched candidates remain unreviewed or unresolved. No document body or source code is redistributed."
+}
