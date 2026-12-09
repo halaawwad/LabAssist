@@ -7,5 +7,7 @@ COPY prisma.config.ts ./
 COPY prisma ./prisma
 COPY src/config/environment.ts ./src/config/environment.ts
 COPY tools/env.cjs tools/prepare.cjs tools/compose-db-update.cjs tools/shared-data-updates.cjs tools/shared-data.cjs tools/repository-cohorts.cjs ./tools/
+COPY tools/wiring-knowledge-seed.cjs ./tools/
+COPY src/circuit-advisory/data ./src/circuit-advisory/data
 COPY shared-data ./shared-data
 CMD ["node", "tools/compose-db-update.cjs"]

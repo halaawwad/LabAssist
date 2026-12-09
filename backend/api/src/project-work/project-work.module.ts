@@ -1,3 +1,12 @@
+import {
+  CircuitAdvisoryController,
+  CircuitAdvisoryService,
+} from "../circuit-advisory/advisory.controller";
+import { CircuitsController, CircuitsService } from "./circuits.controller";
+import {
+  ArchivedCircuitsController,
+  ArchivedCircuitsService,
+} from "./archived-circuits.controller";
 import { AccountsModule } from "../accounts/accounts.module";
 import {
   DepartmentImportController,
@@ -16,8 +25,18 @@ import { ProjectWorkService } from "./project-work.service";
 
 @Module({
   imports: [AuthModule, ProjectFinanceModule, AccountsModule],
-  controllers: [ProjectWorkController, DepartmentProjectController, DepartmentImportController],
+  controllers: [
+    CircuitAdvisoryController,
+    CircuitsController,
+    ArchivedCircuitsController,
+    ProjectWorkController,
+    DepartmentProjectController,
+    DepartmentImportController,
+  ],
   providers: [
+    CircuitAdvisoryService,
+    CircuitsService,
+    ArchivedCircuitsService,
     ProjectWorkService,
     DepartmentProjectService,
     DepartmentGuard,

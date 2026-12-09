@@ -36,7 +36,16 @@
     "data:workspace:export": "node tools/share-workspace.cjs",
     "db:demo:logins": "node tools/demo-logins.cjs",
     "test:load:reports": "k6 run test/load/reports.k6.js",
-    "test:load:reports:write": "k6 run test/load/reports-write-contention.k6.js"
+    "test:load:reports:write": "k6 run test/load/reports-write-contention.k6.js",
+    "test:sprint7": "node tools/test.cjs --config jest.sprint7.config.cjs",
+    "knowledge:verify": "node tools/verify-wiring-db.cjs --apply-test",
+    "knowledge:report": "tsx tools/wiring-knowledge-report.ts",
+    "knowledge:import": "node tools/wiring-knowledge-import.cjs",
+    "knowledge:check": "tsx tools/check-wiring-knowledge.ts",
+    "knowledge:seed": "node tools/wiring-knowledge-seed.cjs",
+    "test:sprint7:advisory": "node tools/test.cjs --config jest.circuit-advisory.config.cjs",
+    "knowledge:acquire": "node tools/acquire-wiring-library.cjs --fetch",
+    "knowledge:library:check": "tsx tools/verify-wiring-library.ts"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",
