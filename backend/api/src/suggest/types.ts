@@ -19,6 +19,7 @@ export type FallbackReason =
   | "invalid-key"
   | "permission"
   | "rate-limit"
+  | "quota-exhausted"
   | "timeout"
   | "network"
   | "unavailable"

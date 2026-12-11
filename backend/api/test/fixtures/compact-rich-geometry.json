@@ -1,0 +1,12 @@
+﻿{
+ "size":[45,12,30], "package":"module",
+ "parts":[
+  {"type":"pcb","size":[45,1.6,30],"position":[0,0.8,0],"shape":"rounded-box","radius":2,"material":"pcb","color":"green","rotation":[0,0,0],"cutouts":[{"kind":"hole","shape":"cylinder","position":[-18,0,-11],"size":[3,2,3]}]},
+  {"type":"chip","size":[9,2,7],"position":[0,3,0],"rotation":[0,45,0],"shape":"box","color":"black","label":"U1"},
+  {"type":"wire","size":[1,1,1],"position":[15,2,0],"shape":"cylinder","color":"red","material":"rubber","path":[[0,0,0],[5,4,0],[10,0,0]]},
+  {"type":"resistor","size":[2,0.6,1],"position":[-7,2,0],"shape":"box","count":3,"step":[3,0,0]},
+  {"type":"socket","position":[5,3,10],"rows":2,"columns":3,"pitch":2.54}
+ ],
+ "markings":[{"text":"REV A","surface":"top","position":[0,1.6,8],"height":1.2,"color":"white"}],
+ "pins":[{"number":1,"name":"SIG","kind":"digital","function":"Output","source":0,"position":[-18,1,0],"size":[0.6,3,0.6],"shape":"cylinder","terminalType":"header-pin","exit":"-y"},{"number":2,"name":"GND","kind":"ground","function":"Ground","position":[18,1,0]}]
+}

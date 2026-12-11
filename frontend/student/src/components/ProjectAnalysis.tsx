@@ -1,4 +1,5 @@
 import { useAnalysisPersistence } from "../../../../shared/project-work/useAnalysisPersistence";
+import { loadComponentAssets } from "../../../../shared/lab/componentAsset";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { History, Loader2, Plus, Sparkles, Trash2 } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
@@ -51,6 +52,7 @@ export function ProjectAnalysis({
   const [loading, setLoading] = useState(false),
     [saving, setSaving] = useState(false);
   const [resolvingName, setResolvingName] = useState("");
+  const [generationStage, setGenerationStage] = useState('queued');
   const analysisFlight = useRef(false);
   const restoredProject = useRef<string | undefined>(undefined);
   const resolveFlight = useRef(false);
@@ -71,6 +73,9 @@ export function ProjectAnalysis({
   const [storedModels, setStoredModels] = useState<
     Record<string, NonNullable<PartDetail["generated"]>>
   >({});
+  useEffect(() => {
+    void loadComponentAssets(Object.values(storedModels), (uri) => client.componentAsset(uri));
+  }, [storedModels, client]);
   const [saved, setSaved] = useState<Saved[]>([]),
     [savedError, setSavedError] = useState("");
   const [savedRevision, setSavedRevision] = useState(0);
@@ -542,7 +547,7 @@ export function ProjectAnalysis({
                     setResolvingName(lookup);
                     setResolveError(null);
                     void client
-                      .resolveComponent(lookup)
+                      .resolveComponent(lookup, setGenerationStage)
                       .then((found) => {
                         setResult((current) => {
                           const index =
@@ -573,7 +578,7 @@ export function ProjectAnalysis({
                 >
                   {resolvingName === lookup ? (
                     <>
-                      <Loader2 className="animate-spin" size={15} /> Generating component...
+                      <Loader2 className="animate-spin" size={15} /> {({'provider-retry-2':'Provider busy; retrying (2 of 3)','provider-retry-3':'Provider busy; retrying (3 of 3)',discovery:'Searching for references',extraction:'Analyzing physical details','production-rendering':'Building 3D model','visual-verification':'Verifying model','interactive-validation':'Checking lab interaction','catalog-persistence':'Saving approved model'} as Record<string,string>)[generationStage] ?? 'Generating component...'}
                     </>
                   ) : resolveError?.name === lookup ? (
                     "Retry"

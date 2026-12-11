@@ -1,9 +1,10 @@
-﻿import { Database } from "../../src/database/database.service";
+import { Database } from "../../src/database/database.service";
 import { GeneratedCatalogService } from "../../src/generated-catalog/generated-catalog.service";
 import { Role } from "../../src/common/security/identity";
 import * as ai from "../../src/suggest/aiEngine";
 import * as sources from "../../src/generated-catalog/technical-sources";
 import { randomUUID } from "crypto";
+import { engineering, terminal } from "../helpers/component-extraction";
 
 const actor = { id: "00000000-0000-4000-8000-000000000001", role: Role.STUDENT } as any;
 // Specific identities (they contain digits) are only accepted with a retrieved datasheet and image.
@@ -33,6 +34,13 @@ const generated = (name: string, manufacturer: string, model: string) => ({
       { name: "GND", kind: "ground", logicVoltage: null },
     ],
   },
+  // Pinout documented by the datasheet (source 0) without package pin numbers.
+  engineering: engineering({
+    terminals: [
+      terminal("VCC", { kind: "power", function: "Power supply input", electricalEvidence: { status: "DOCUMENTED", sourceIndex: 0 } }),
+      terminal("GND", { kind: "ground", function: "Ground connection", electricalEvidence: { status: "DOCUMENTED", sourceIndex: 0 } }),
+    ],
+  }),
 });
 describe("generated catalog persistence", () => {
   const db = new Database();
@@ -42,7 +50,7 @@ describe("generated catalog persistence", () => {
     if (!process.env.DATABASE_URL?.includes("_test"))
       throw new Error("Dedicated disposable database required");
     await db.$connect();
-    await db.$executeRaw`INSERT INTO labassist_student.catalog_categories(id,name_en,name_ar,sort_order) VALUES('sensors','Sensors','Sensors',1) ON CONFLICT DO NOTHING`;
+    await db.$executeRaw`INSERT INTO labassist_student.catalog_categories(id,name_en,name_ar,sort_order) SELECT 'sensors','Sensors','Sensors',COALESCE(MAX(sort_order),0)+1 FROM labassist_student.catalog_categories ON CONFLICT(id) DO NOTHING`;
     process.env.GEMINI_API_KEY = "test-only";
   });
   afterAll(async () => {

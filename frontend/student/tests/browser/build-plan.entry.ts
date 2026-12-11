@@ -1,0 +1,13 @@
+import * as THREE from 'three';
+import {buildModel} from '../../src/lib/lab/models';
+import {ARDUINO_NANO} from '../../src/test/fixtures/generatedComponents';
+const input = (window as any).planFixture;
+const def = structuredClone(ARDUINO_NANO);
+def.id = 'generated-plan-offline'; def.engineering = input.engineering; def.spec = input.partSpec; def.pins = [];
+const model = buildModel(def);
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#eef2f1'); scene.add(model);
+scene.add(new THREE.HemisphereLight('white','#78817f',3));
+const light = new THREE.DirectionalLight('white',3); light.position.set(3,8,5); scene.add(light);
+const camera = new THREE.PerspectiveCamera(38, 1.5, .01, 100); camera.position.set(2.5,3.1,3.7); camera.lookAt(0,.2,0);
+const renderer = new THREE.WebGLRenderer({antialias:true}); renderer.setSize(1200,800); document.body.appendChild(renderer.domElement);
+renderer.render(scene,camera); (window as any).planRendered = model.getObjectByName('build-plan')?.children.length;

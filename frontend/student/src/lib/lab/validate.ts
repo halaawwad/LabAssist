@@ -1,5 +1,6 @@
 import { CATALOG_MAP, placedDefinition, type PinDef } from "./catalog";
 import type { CircuitData } from "./types";
+import { generatedStatusText } from "../../../../../shared/lab/generatedComponent";
 
 export type IssueType =
   | "Missing Power"
@@ -21,8 +22,11 @@ export interface Issue {
 
 export interface ValidationResult {
   issues: Issue[];
+  /** Wires with no detected problem whose pins all have documented roles. */
   okWires: number;
   badWires: number;
+  /** Wires touching a terminal whose electrical role is undocumented: neither ok nor faulty. */
+  unconfirmedWires: number;
 }
 
 const key = (partId: string, pin: number) => `${partId}:${pin}`;
@@ -31,11 +35,11 @@ const SIGNAL = new Set(["digital", "analog", "pwm", "sda", "scl", "tx", "rx", "s
 export function validate(data: CircuitData): ValidationResult {
   const issues: Issue[] = [];
   for (const part of data.parts.filter((item) => item.type.startsWith("generated-"))) {
+    const def = CATALOG_MAP[part.type];
     issues.push({
       type: "Compatibility Warning",
       severity: "warning",
-      message:
-        "This AI-generated model and pinout are unverified. Wiring checks cannot establish electrical safety; consult a manufacturer source.",
+      message: `${def ? `${def.name}: ${generatedStatusText(def)} ` : ""}This AI-generated model is unverified. Wiring checks cannot establish electrical safety; consult a manufacturer source.`,
       partIds: [part.id],
       wireIds: [],
     });
@@ -61,7 +65,31 @@ export function validate(data: CircuitData): ValidationResult {
   };
   const degree = new Map<string, number>();
   const badWire = new Set<string>();
-  const wires = data.wires.filter((w) => partById.has(w.from.partId) && partById.has(w.to.partId));
+  const unconfirmed = new Set<string>();
+  const endpointExists = (ref: { partId: string; pin: number }) => {
+    const part = partById.get(ref.partId);
+    return !!part && !!placedDefinition(part).pins[ref.pin];
+  };
+  // A saved wire may point to a pin that a replacement model no longer has.
+  for (const w of data.wires) {
+    if (!partById.has(w.from.partId) || !partById.has(w.to.partId)) continue;
+    if (endpointExists(w.from) && endpointExists(w.to)) continue;
+    issues.push({
+      type: "Compatibility Warning",
+      severity: "error",
+      message: `This wire ends on a pin that no longer exists on ${partName(endpointExists(w.from) ? w.to.partId : w.from.partId)}. Reconnect it to a valid pin.`,
+      partIds: [w.from.partId, w.to.partId],
+      wireIds: [w.id],
+    });
+    badWire.add(w.id);
+  }
+  const wires = data.wires.filter(
+    (w) =>
+      partById.has(w.from.partId) &&
+      partById.has(w.to.partId) &&
+      endpointExists(w.from) &&
+      endpointExists(w.to),
+  );
   // Breadboard strips and rails conduct without an explicit wire between holes.
   for (const part of data.parts) {
     const buses = new Map<string, string>();
@@ -103,6 +131,17 @@ export function validate(data: CircuitData): ValidationResult {
     const ids = { partIds: [w.from.partId, w.to.partId], wireIds: [w.id] };
     const kinds = [pa.kind, pb.kind].sort().join("-");
     if (w.from.partId === w.to.partId && w.from.pin === w.to.pin) continue;
+    // Unknown is not safe: a terminal with an undocumented role makes the wire unconfirmed.
+    if (pa.unverified || pb.unverified) {
+      issues.push({
+        type: "Compatibility Warning",
+        severity: "warning",
+        message: `Electrical compatibility cannot be confirmed: ${label(a)} → ${label(b)} (terminal function not documented).`,
+        ...ids,
+      });
+      unconfirmed.add(w.id);
+      continue;
+    }
     if (pa.kind === "passive" || pb.kind === "passive") continue;
 
     if (
@@ -360,5 +399,11 @@ export function validate(data: CircuitData): ValidationResult {
     }
   }
 
-  return { issues, okWires: wires.length - badWire.size, badWires: badWire.size };
+  const unconfirmedOnly = [...unconfirmed].filter((id) => !badWire.has(id)).length;
+  return {
+    issues,
+    okWires: wires.filter((w) => !badWire.has(w.id) && !unconfirmed.has(w.id)).length,
+    badWires: badWire.size,
+    unconfirmedWires: unconfirmedOnly,
+  };
 }

@@ -161,7 +161,8 @@ export type Circuit = {
   published: "private" | "view" | "copy";
   versions: {
     id: string;
-    nodes: { model: string; x: number; z: number }[];
+    /** `rot`: optional quarter turns (0-3), as in the web lab; absent means 0. */
+    nodes: { model: string; x: number; z: number; rot?: number }[];
     wires: {
       from: number;
       fromPin: number;
@@ -169,6 +170,9 @@ export type Circuit = {
       toPin: number;
       color: string;
       kind: string;
+      /** Stable terminal ids of generated parts (same ids as the web `PinRef.pinId`). */
+      fromPinId?: string;
+      toPinId?: string;
     }[];
     createdAt: string;
   }[];
@@ -1273,10 +1277,18 @@ export function applyAction(
           type: n.model,
           x: n.x,
           z: n.z,
-          rot: 0,
+          rot: n.rot ?? 0,
         })),
         wires: [],
       };
+      const optionalId = (value: unknown) =>
+        value === undefined || (typeof value === "string" && value.length > 0 && value.length <= 120);
+      insist(
+        action.nodes.every(
+          (n) => n.rot === undefined || (Number.isInteger(n.rot) && n.rot >= 0 && n.rot <= 3),
+        ),
+        "invalid_input",
+      );
       insist(
         action.wires.length <= 200 &&
           action.wires.every(
@@ -1286,6 +1298,8 @@ export function applyAction(
               Number.isInteger(w.fromPin) &&
               Number.isInteger(w.toPin) &&
               /^#[0-9a-f]{6}$/i.test(w.color) &&
+              optionalId(w.fromPinId) &&
+              optionalId(w.toPinId) &&
               ["jumper-mm", "jumper-mf", "jumper-fm", "jumper-ff", "power"].includes(w.kind) &&
               !(w.from === w.to && w.fromPin === w.toPin) &&
               checkWireFit(

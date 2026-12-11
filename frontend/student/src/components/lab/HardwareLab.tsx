@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { generatedStatusText } from "../../../../../shared/lab/generatedComponent";
 import { LabAssistBrand } from "../../../../../shared/web/LabAssistBrand";
 import {
   AlertTriangle,
@@ -262,7 +263,31 @@ export function HardwareLab({
         })),
     });
     engineRef.current = eng;
-    return () => eng.dispose();
+    // Read-only coordinates and state for the real browser acceptance test.
+    // This hook is absent from ordinary development and production builds.
+    if (import.meta.env.DEV && import.meta.env['VITE_LAB_E2E'] === '1') {
+      (window as any).__labAcceptance = {
+        data: () => structuredClone(pRef.current.active.data),
+        pin: (ref:PinRef) => eng.connectionScreenPoint(ref),
+        center: (id:string) => {
+          const state=eng as any, group=state.parts.get(id)?.group;
+          if (!group) return null;
+          const point=group.position.clone(); point.y+=0.1; point.project(state.camera);
+          return {x:(point.x+1)*hostRef.current!.clientWidth/2,y:(1-point.y)*hostRef.current!.clientHeight/2};
+        },
+        wireGaps: () => {
+          const state=eng as any;
+          return pRef.current.active.data.wires.map(w => {
+            const wire=state.wireMeshes.get(w.id);
+            return [w.from,w.to].map((end,index) => {
+              const pin=state.parts.get(end.partId)?.pins[end.pin];
+              return pin && wire ? pin.getWorldPosition(pin.position.clone()).distanceTo(wire.geometry.parameters.path.getPoint(index)) : null;
+            });
+          });
+        },
+      };
+    }
+    return () => { delete (window as any).__labAcceptance; eng.dispose(); };
   }, []);
 
   const flagged = useMemo(() => {
@@ -435,10 +460,19 @@ export function HardwareLab({
     <div className="hardware-lab flex h-screen flex-col bg-background text-foreground">
       <Toaster position="bottom-center" />
       {active.data.parts.some((part) => part.type.startsWith("generated-")) && (
-        <p role="status" className="border-b bg-amber-100 px-3 py-2 text-xs text-amber-950">
-          AI-generated component models are approximate and their pinouts are unverified. Consult a
-          manufacturer source before wiring.
-        </p>
+        <div role="status" className="border-b bg-amber-100 px-3 py-2 text-xs text-amber-950">
+          <p>
+            AI-generated component models are unverified. Grey pins have no documented function;
+            wires to them cannot be confirmed as safe. Consult a manufacturer source before wiring.
+          </p>
+          {[...new Set(active.data.parts.map((part) => part.type))]
+            .filter((type) => type.startsWith("generated-") && CATALOG_MAP[type])
+            .map((type) => (
+              <p key={type} className="mt-0.5">
+                <b>{CATALOG_MAP[type]!.name}:</b> {generatedStatusText(CATALOG_MAP[type]!)}
+              </p>
+            ))}
+        </div>
       )}
       {/* ===== Toolbar */}
       <header className="lab-main-toolbar flex h-14 shrink-0 items-center gap-1 border-b bg-panel px-3">
@@ -773,7 +807,15 @@ export function HardwareLab({
                   <div className="mt-0.5 text-xs text-muted-foreground">{def.name}</div>
                   <dl className="mt-2 grid grid-cols-2 gap-y-1 font-mono text-xs">
                     <dt className="text-muted-foreground">Type</dt>
-                    <dd className="uppercase">{pin.kind}</dd>
+                    <dd className="uppercase">{pin.unverified ? "Unknown" : pin.kind}</dd>
+                    {def.id.startsWith("generated-") && (
+                      <>
+                        <dt className="text-muted-foreground">Evidence</dt>
+                        <dd>{pin.unverified ? "Not documented" : "Datasheet"}</dd>
+                        <dt className="text-muted-foreground">Position</dt>
+                        <dd>{pin.positionSource ?? "approximate"}</dd>
+                      </>
+                    )}
                     <dt className="text-muted-foreground">Connector</dt>
                     <dd>{connectorLabels[connectorFor(part!.type, pinInfo.ref.pin)]}</dd>
                     <dt className="text-muted-foreground">Direction</dt>
@@ -1089,6 +1131,12 @@ export function HardwareLab({
                     tone="text-warning"
                   />
                 </div>
+                {result.unconfirmedWires > 0 && (
+                  <p className="mt-2 px-3 text-xs text-muted-foreground">
+                    {result.unconfirmedWires} wire{result.unconfirmedWires === 1 ? "" : "s"} cannot
+                    be confirmed: a connected terminal has no documented function.
+                  </p>
+                )}
                 <div className="mt-3 flex-1 space-y-1.5 overflow-y-auto px-3 pb-3">
                   {!result.issues.length && (
                     <div className="flex items-center gap-2 rounded-md bg-accent p-3 text-sm text-accent-foreground">

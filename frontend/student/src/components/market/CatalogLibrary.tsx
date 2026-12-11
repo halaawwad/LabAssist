@@ -3,6 +3,8 @@ import { Box, Check, CircuitBoard, Cpu, Filter, Package, Search, X, Zap } from "
 import { Button } from "@/components/ui/button";
 import { catalogCategories, type BomEntry, type CatalogComponent } from "@/lib/componentCatalog";
 import { localPartForKey } from "@/lib/market/partKeys";
+import { isGeneratedKey, useGeneratedParts } from "@/lib/market/generatedParts";
+import { generatedVerificationLabel } from "../../../../../shared/lab/generatedComponent";
 import { useMarketClient } from "@/lib/market/session";
 import { useDebouncedValue, usePagedResource } from "@/lib/market/useMarketData";
 import { LocalWiringSheet } from "./LocalWiringSheet";
@@ -19,17 +21,23 @@ export function CatalogLibrary({
   previews: Record<string, string>;
   bom: BomEntry[];
   onDetails: (key: string) => void;
-  onShowOnBench: (item: CatalogComponent) => void;
+  onShowOnBench: (item: CatalogComponent, preview?: string) => void;
   onAdd: (item: CatalogComponent) => void;
   onLab: (item: CatalogComponent) => void;
 }) {
   const client = useMarketClient();
   const [resolving, setResolving] = useState(false);
+  const [generationStage, setGenerationStage] = useState("queued");
   const [resolveError, setResolveError] = useState("");
   const [query, setQuery] = useState(""),
     [category, setCategory] = useState("All"),
     [voltage, setVoltage] = useState("All");
   const search = useDebouncedValue(query.trim());
+  // The search that the API confirmed as exactly one existing part (unified identity registry).
+  const [exact, setExact] = useState<{ search: string; key: string | null }>({
+    search: "",
+    key: null,
+  });
   const categories = usePagedResource(
     "categories",
     (cursor, signal) => client.categories({ limit: 100, cursor }, signal),
@@ -38,23 +46,31 @@ export function CatalogLibrary({
   const parts = usePagedResource(
     `${search}|${category}`,
     (cursor, signal) =>
-      client.parts(
-        {
-          search: search || undefined,
-          category: category === "All" ? undefined : category,
-          limit: 24,
-          cursor,
-        },
-        signal,
-      ),
+      client
+        .parts(
+          {
+            search: search || undefined,
+            category: category === "All" ? undefined : category,
+            limit: 24,
+            cursor,
+          },
+          signal,
+        )
+        .then((page) => {
+          if (!cursor) setExact({ search, key: page.exactMatch ?? null });
+          return page;
+        }),
     client,
   );
   const tone = new Map(categories.items.map((c, index) => [c.id, index]));
   const categoryName = (id: string) => categories.items.find((c) => c.id === id)?.nameEn ?? id;
   // The API has no voltage filter, so it applies to the parts loaded so far (stated in the UI).
-  const shown = parts.items.filter(
+  const shown = [...new Map(parts.items.map((p) => [p.key, p])).values()].filter(
     (p) => voltage === "All" || p.typicalSupplyVoltage === Number(voltage),
   );
+  const generated = useGeneratedParts(client, shown);
+  const exactListed =
+    exact.search === search && !!exact.key && shown.some((p) => p.key === exact.key);
   const clear = () => {
     setQuery("");
     setCategory("All");
@@ -113,7 +129,7 @@ export function CatalogLibrary({
         )}
         {parts.status === "ready" && <span>{loadedLabel} components</span>}
       </div>
-      {search.length >= 2 && parts.status === "ready" && (
+      {search.length >= 2 && parts.status === "ready" && !exactListed && (
         <div className="glass-inset rounded-xl p-3 text-sm">
           <p>
             Request this exact component identity if it is not listed; generated information is
@@ -125,7 +141,7 @@ export function CatalogLibrary({
               setResolveError("");
               setResolving(true);
               void client
-                .resolveComponent(search)
+                .resolveComponent(search, setGenerationStage)
                 .then(
                   (result) => {
                     parts.retry();
@@ -139,7 +155,22 @@ export function CatalogLibrary({
                 .finally(() => setResolving(false));
             }}
           >
-            {resolving ? "Requesting component…" : "Request component"}
+            {resolving
+              ? ((
+                  {
+                    queued: "Waiting to start",
+                    configuration: "Preparing",
+                    discovery: "Searching for references",
+                    extraction: "Analyzing physical details",
+                    "provider-retry-2": "Provider busy; retrying (2 of 3)",
+                    "provider-retry-3": "Provider busy; retrying (3 of 3)",
+                    "production-rendering": "Building the 3D model",
+                    "visual-verification": "Verifying visual accuracy",
+                    "interactive-validation": "Checking lab interaction",
+                    "catalog-persistence": "Finalizing component",
+                  } as Record<string, string>
+                )[generationStage] ?? "Processing…")
+              : "Request component"}
           </Button>
           {resolveError && <p role="alert">{resolveError}</p>}
         </div>
@@ -170,7 +201,8 @@ export function CatalogLibrary({
                 >
                   <span className="catalog-category-dot" />
                   <span>
-                    {c.nameEn} <span dir="rtl">· {c.nameAr}</span>
+                    {c.nameEn}
+                    {c.nameAr && c.nameAr !== c.nameEn && <span dir="rtl"> · {c.nameAr}</span>}
                   </span>
                 </button>
               ))
@@ -230,7 +262,10 @@ export function CatalogLibrary({
                 className="catalog-library-grid catalog-bubble-grid grid gap-4 sm:grid-cols-2 2xl:grid-cols-3"
               >
                 {shown.map((part) => {
-                  const local = localPartForKey(part.key);
+                  const stored = generated[part.key];
+                  const local = localPartForKey(part.key) ?? stored?.item ?? null;
+                  const preview = local ? (previews[local.model] ?? stored?.preview) : undefined;
+                  const loadingStored = !local && isGeneratedKey(part.key);
                   return (
                     <article
                       key={part.key}
@@ -244,12 +279,12 @@ export function CatalogLibrary({
                       {local ? (
                         <button
                           aria-label={`Show ${part.nameEn} on workbench`}
-                          onClick={() => onShowOnBench(local)}
+                          onClick={() => onShowOnBench(local, preview)}
                           className="catalog-image flex h-44 items-center justify-center rounded-2xl"
                         >
-                          {previews[local.model] ? (
+                          {preview ? (
                             <img
-                              src={previews[local.model]}
+                              src={preview}
                               alt={part.nameEn}
                               loading="lazy"
                               className="h-36 w-full object-contain"
@@ -263,7 +298,9 @@ export function CatalogLibrary({
                         <div className="catalog-image flex h-44 flex-col items-center justify-center rounded-2xl">
                           <Cpu size={42} className="text-primary" />
                           <span className="mt-2 text-[10px] text-muted-foreground">
-                            No local 3D model for this key
+                            {loadingStored
+                              ? "Loading stored 3D model…"
+                              : "No local 3D model for this key"}
                           </span>
                         </div>
                       )}
@@ -285,11 +322,20 @@ export function CatalogLibrary({
                               ? `${part.typicalSupplyVoltage}V supply`
                               : "Supply voltage unknown"}
                           </span>
+                          {stored && (
+                            <span>
+                              <Box size={12} />
+                              {generatedVerificationLabel(stored.verification)}
+                            </span>
+                          )}
                         </div>
                       </div>
                       <div className="catalog-card-footer">
                         {local && (
-                          <button className="catalog-to-bench" onClick={() => onShowOnBench(local)}>
+                          <button
+                            className="catalog-to-bench"
+                            onClick={() => onShowOnBench(local, preview)}
+                          >
                             <CircuitBoard size={13} />
                             Show on workbench <span aria-hidden="true">↗</span>
                           </button>
@@ -326,7 +372,9 @@ export function CatalogLibrary({
                           </div>
                         ) : (
                           <p className="text-[10px] text-muted-foreground">
-                            BOM and 3D Lab need a local model with this exact key.
+                            {loadingStored
+                              ? "Loading the stored model for BOM and 3D Lab…"
+                              : "BOM and 3D Lab need a local model with this exact key."}
                           </p>
                         )}
                       </div>

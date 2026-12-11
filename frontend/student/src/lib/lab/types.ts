@@ -11,6 +11,8 @@ export interface PlacedPart {
 export interface PinRef {
   partId: string;
   pin: number;
+  /** Stable pin id of a generated part; keeps the wire on its terminal if pins are reordered. */
+  pinId?: string;
 }
 export type WireType = "jumper-mm" | "jumper-mf" | "jumper-fm" | "jumper-ff" | "power";
 export type PowerGauge = 18 | 20 | 22;

@@ -10,10 +10,18 @@ import {
   type SurfaceDetail,
 } from "@/lib/lab/models";
 import type { PartDef } from "@/lib/lab/catalog";
+import {
+  LEGACY_MM_PER_SCENE_UNIT,
+  MM_PER_SCENE_UNIT,
+} from "../../../../shared/lab/generatedComponent";
 
 type Physical = NonNullable<NonNullable<PartDef["spec"]>["physical"]>;
 
-/** Mirrors customPartDefinition: millimetres become scene units (/10). */
+/**
+ * A generated definition stored before `geometryScale` existed: millimetres became scene
+ * units with /10. The lab converts such definitions once to its own scale (20 mm per
+ * unit), so world-space expectations below are written in legacy units through `lab()`.
+ */
 function generated(
   type: string,
   mm: { width: number; depth: number; height: number },
@@ -45,6 +53,8 @@ function generated(
   };
 }
 const bounds = (model: THREE.Object3D) => new THREE.Box3().setFromObject(model);
+/** Legacy (mm / 10) scene units expressed at the lab scale. */
+const lab = (legacyUnits: number) => (legacyUnits * LEGACY_MM_PER_SCENE_UNIT) / MM_PER_SCENE_UNIT;
 const meshes = (model: THREE.Object3D) => {
   const found: THREE.Mesh[] = [];
   model.traverse((child) => {
@@ -90,8 +100,8 @@ describe("generated part dimensions", () => {
       { width: 100, depth: 10, height: 10 },
     ]) {
       const box = bounds(buildModel(generated("tube", mm)));
-      expect(box.max.x - box.min.x).toBeCloseTo(10, 2);
-      expect(box.max.y - box.min.y).toBeCloseTo(1, 2);
+      expect(box.max.x - box.min.x).toBeCloseTo(lab(10), 2);
+      expect(box.max.y - box.min.y).toBeCloseTo(lab(1), 2);
       expect(box.min.y).toBeCloseTo(0, 5);
     }
   });
@@ -111,29 +121,29 @@ describe("generated part dimensions", () => {
         ),
       ),
     );
-    expect(cable.max.x).toBeLessThanOrEqual(5 + 1e-6);
-    expect(cable.min.x).toBeGreaterThanOrEqual(-5 - 1e-6);
+    expect(cable.max.x).toBeLessThanOrEqual(lab(5) + 1e-6);
+    expect(cable.min.x).toBeGreaterThanOrEqual(lab(-5) - 1e-6);
     const pump = bounds(buildModel(generated("pump", { width: 35, depth: 35, height: 55 })));
-    expect(pump.max.x).toBeLessThanOrEqual(2.75 + 0.03);
-    expect(pump.min.x).toBeGreaterThanOrEqual(-2.75 - 0.03);
-    expect(pump.max.y).toBeLessThanOrEqual(3.5 + 1e-6);
+    expect(pump.max.x).toBeLessThanOrEqual(lab(2.75 + 0.03));
+    expect(pump.min.x).toBeGreaterThanOrEqual(lab(-2.75 - 0.03));
+    expect(pump.max.y).toBeLessThanOrEqual(lab(3.5) + 1e-6);
   });
 
   it("sizes a motor, capacitor and switch from their given dimensions", () => {
     const lying = bounds(buildModel(generated("motor", { width: 60, depth: 24, height: 24 })));
-    expect(lying.max.x - lying.min.x).toBeCloseTo(6, 2);
-    expect(lying.max.y).toBeCloseTo(2.4, 2);
+    expect(lying.max.x - lying.min.x).toBeCloseTo(lab(6), 2);
+    expect(lying.max.y).toBeCloseTo(lab(2.4), 2);
     const standing = bounds(buildModel(generated("motor", { width: 30, depth: 30, height: 40 })));
-    expect(standing.max.y).toBeCloseTo(4, 2);
-    expect(standing.max.x - standing.min.x).toBeCloseTo(3, 2);
+    expect(standing.max.y).toBeCloseTo(lab(4), 2);
+    expect(standing.max.x - standing.min.x).toBeCloseTo(lab(3), 2);
     const capacitor = bounds(
       buildModel(generated("capacitor", { width: 16, depth: 16, height: 30 })),
     );
-    expect(capacitor.max.y).toBeCloseTo(3, 2);
-    expect(capacitor.max.x - capacitor.min.x).toBeCloseTo(1.6, 1);
+    expect(capacitor.max.y).toBeCloseTo(lab(3), 2);
+    expect(capacitor.max.x - capacitor.min.x).toBeCloseTo(lab(1.6), 1);
     const button = bounds(buildModel(generated("switch", { width: 20, depth: 20, height: 12 })));
-    expect(button.max.y).toBeCloseTo(1.2, 2);
-    expect(button.max.x - button.min.x).toBeCloseTo(2, 2);
+    expect(button.max.y).toBeCloseTo(lab(1.2), 2);
+    expect(button.max.x - button.min.x).toBeCloseTo(lab(2), 2);
   });
 
   it("takes PCB thickness from the smallest dimension", () => {
@@ -203,9 +213,9 @@ describe("generated element placement", () => {
       },
     );
     const box = bounds(buildModel(part));
-    expect(box.max.x).toBeLessThanOrEqual(1.5 + 1e-6);
-    expect(box.max.z).toBeLessThanOrEqual(1 + 1e-6);
-    expect(box.max.y).toBeLessThanOrEqual(1 + 0.1 + 1e-6);
+    expect(box.max.x).toBeLessThanOrEqual(lab(1.5) + 1e-6);
+    expect(box.max.z).toBeLessThanOrEqual(lab(1) + 1e-6);
+    expect(box.max.y).toBeLessThanOrEqual(lab(1 + 0.1) + 1e-6);
   });
 });
 
@@ -328,12 +338,12 @@ describe("generated power supply model", () => {
   it("sinks vent, jack and mounting-hole floors below the surface instead of stacking them on top", () => {
     const model = buildModel(supply());
     const floors = darkFloors(model).map(worldCenter);
-    const top = floors.filter((center) => center.y > 2);
-    const back = floors.filter((center) => center.z < -3);
+    const top = floors.filter((center) => center.y > lab(2));
+    const back = floors.filter((center) => center.z < lab(-3));
     expect(top.length).toBe(7); // six vent slots and one mounting hole
     expect(back.length).toBe(1);
-    for (const center of top) expect(center.y).toBeLessThan(3);
-    for (const center of back) expect(center.z).toBeGreaterThan(-3.5);
+    for (const center of top) expect(center.y).toBeLessThan(lab(3));
+    for (const center of back) expect(center.z).toBeGreaterThan(lab(-3.5));
     expect(meshes(model).filter((mesh) => mesh.geometry.type === "ExtrudeGeometry")).toHaveLength(
       2,
     );
@@ -342,14 +352,14 @@ describe("generated power supply model", () => {
   it("keeps the enclosure at its stated size and puts terminals on the front face", () => {
     const model = buildModel(supply());
     const box = bounds(model);
-    expect(box.min.x).toBeCloseTo(-5, 5);
-    expect(box.max.x).toBeCloseTo(5, 5);
-    expect(box.max.y).toBeCloseTo(3, 5);
+    expect(box.min.x).toBeCloseTo(lab(-5), 5);
+    expect(box.max.x).toBeCloseTo(lab(5), 5);
+    expect(box.max.y).toBeCloseTo(lab(3), 5);
     const front = model.getObjectByName("generated-face-front")!;
     expect(front).toBeDefined();
     const screws = meshes(front).filter((mesh) => mesh.geometry.type === "CylinderGeometry");
     expect(screws).toHaveLength(5);
-    for (const screw of screws) expect(worldCenter(screw).z).toBeGreaterThan(3.5);
+    for (const screw of screws) expect(worldCenter(screw).z).toBeGreaterThan(lab(3.5));
   });
 
   it("leaves a plain generic box unchanged when no details are given", () => {

@@ -10,8 +10,8 @@ export class NotificationsService {
 
   list(actor: Actor) {
     return this.db.$queryRaw<{ id: string; kind: string; body: string | null; category: string | null; title: string | null; priority: string | null; createdAt: Date; readAt: Date | null; meetingId: string | null; meetingRequestId: string | null; data: Record<string, unknown> }[]>`
-      SELECT e.id,e.kind,COALESCE(r.body,NULLIF(COALESCE(edit.body,m.body),''),meeting.title,request.title) AS body,r.category,r.title,r.priority,e.created_at AS "createdAt",i.read_at AS "readAt",
-      e.meeting_id AS "meetingId",e.meeting_request_id AS "meetingRequestId",CASE WHEN e.meeting_id IS NOT NULL OR e.meeting_request_id IS NOT NULL THEN e.data ELSE '{}'::jsonb END AS data
+      SELECT e.id,e.kind,COALESCE(r.body,NULLIF(COALESCE(edit.body,m.body),''),meeting.title,request.title,CASE WHEN e.component_generation_job_id IS NOT NULL THEN e.data->>'message' END) AS body,r.category,r.title,r.priority,e.created_at AS "createdAt",i.read_at AS "readAt",
+      e.meeting_id AS "meetingId",e.meeting_request_id AS "meetingRequestId",CASE WHEN e.meeting_id IS NOT NULL OR e.meeting_request_id IS NOT NULL OR e.component_generation_job_id IS NOT NULL THEN e.data ELSE '{}'::jsonb END AS data
       FROM labassist_student.notification_inbox i
       JOIN labassist_student.notification_events e ON e.id=i.event_id
       LEFT JOIN labassist_student.workshop_records r ON r.id=e.workshop_record_id
@@ -27,6 +27,7 @@ export class NotificationsService {
       AND (e.feedback_id IS NULL OR EXISTS(SELECT 1 FROM labassist_student.report_feedback f JOIN labassist_student.report_submissions s ON s.id=f.submission_id JOIN labassist_student.report_documents d ON d.id=s.document_id WHERE f.id=e.feedback_id AND labassist_student.team_member(${actor.id}::uuid,d.project_id)))
       AND (e.document_id IS NULL OR EXISTS(SELECT 1 FROM labassist_student.report_documents d WHERE d.id=e.document_id AND labassist_student.team_member(${actor.id}::uuid,d.project_id)))
       AND (e.workshop_record_id IS NULL OR labassist_student.workshop_record_access(${actor.id}::uuid,e.workshop_record_id))
+      AND (e.component_generation_job_id IS NULL OR EXISTS(SELECT 1 FROM labassist_student.component_generation_job_requesters g WHERE g.job_id=e.component_generation_job_id AND g.account_id=${actor.id}::uuid))
       ORDER BY e.created_at DESC,e.id DESC`;
   }
 

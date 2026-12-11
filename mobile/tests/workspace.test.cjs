@@ -501,7 +501,9 @@ test("native catalog, floor and presentation templates retain the web source str
   const hardware = require("../assets/data/hardware.json");
   const templates = require("../assets/data/templates.json");
   const floor = require("../assets/data/floor.json");
-  assert.equal(hardware.parts.length, 43);
+  assert.equal(hardware.parts.length, 49);
+  for (const key of ["breadboard", "breadboard_400", "relay_2", "relay_8", "xl4015", "s_60_12"])
+    assert(hardware.parts.some((part) => part.key === key));
   assert.equal(hardware.models.length, 54);
   assert(
     hardware.parts.every(

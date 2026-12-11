@@ -1,6 +1,11 @@
 import { Disclosure } from "@/components/Disclosure";
+import {
+  normalizeGeneratedDefinition,
+  reconcileIndexedWires,
+} from "../../../../shared/lab/generatedComponent";
 import { MobileModal as Modal } from "@/components/MobileModal";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useLocalSearchParams } from "expo-router";
 import { View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -41,6 +46,18 @@ export function CircuitLabPanel() {
   const [generated, setGenerated] = useState<Record<string, PartDef>>({});
   const [modelError, setModelError] = useState("");
   const [retryModels, setRetryModels] = useState(0);
+  // A stored generated part opened from the catalog (`?add=generated-…`) is placed once.
+  const { add: requested } = useLocalSearchParams<{ add?: string }>();
+  const placed = useRef<string | null>(null);
+  useEffect(() => {
+    if (typeof requested !== "string" || !requested.startsWith("generated-") || placed.current === requested) return;
+    placed.current = requested;
+    setNodes((old) => old.length < 20 ? [...old, { model: requested, x: (old.length % 4) * 3 - 4, z: Math.floor(old.length / 4) * 4 }] : old);
+  }, [requested]);
+  const nodesRef = useRef(nodes);
+  useEffect(() => {
+    nodesRef.current = nodes;
+  }, [nodes]);
   const generatedIds = useMemo(() => [...new Set(nodes.map(n => n.model).filter(id => id.startsWith("generated-")))].sort().join(","), [nodes]);
   const generatedModels = useMemo(() => Object.values(generated), [generated]);
   const missingModels = generatedIds.split(",").filter(id => id && !generated[id]);
@@ -60,11 +77,13 @@ export function CircuitLabPanel() {
       if (CATALOG_MAP[id]) return CATALOG_MAP[id];
       const result = await client.part(id);
       if (!result.generated || result.generated.id !== id) throw new Error("Generated model unavailable");
-      return result.generated;
+      return normalizeGeneratedDefinition(result.generated);
     })).then(defs => {
       if (!active) return;
       setModelError("");
       defs.forEach(def => { CATALOG_MAP[def.id] = def; });
+      // Saved wires that recorded stable pin ids follow their terminals in the loaded models.
+      setWires(old => reconcileIndexedWires(old, i => CATALOG_MAP[nodesRef.current[i]?.model ?? ""]));
       setGenerated(old => Object.fromEntries([...Object.entries(old), ...defs.map(def => [def.id, def])]));
     }).catch(() => { if (active) setModelError("Could not load a saved generated component. Reconnect and retry before saving."); });
     return () => { active = false; };
@@ -77,6 +96,8 @@ export function CircuitLabPanel() {
   const [wireKind, setWireKind] = useState("power");
   const [color, setColor] = useState("#e5484d");
   const [notice, setNotice] = useState("");
+  /** First terminal chosen by touch in the 3D view; the next tap connects to it. */
+  const [pending, setPending] = useState<{ node: number; pin: number } | null>(null);
   const [full, setFull] = useState(false);
   const [fullHeight, setFullHeight] = useState(300);
   const [tab, setTab] = useState("editor");
@@ -96,13 +117,39 @@ export function CircuitLabPanel() {
         .includes(search.toLowerCase()),
   );
   function connect() {
-    const a = Number(from),
-      b = Number(to),
-      ap = Number(fromPin),
-      bp = Number(toPin);
+    connectPins(Number(from), Number(fromPin), Number(to), Number(toPin));
+  }
+  /** Plain-language description of one terminal for the touch selection notice. */
+  function describePin(node: number, pin: number) {
+    const def = CATALOG_MAP[nodes[node]?.model ?? ""],
+      p = def?.pins[pin];
+    if (!def || !p) return "";
+    const role = p.unverified
+      ? t("function not documented", "وظيفة غير موثقة")
+      : `${p.kind}${p.dir ? ` · ${p.dir}` : ""}${p.voltage !== undefined ? ` · ${p.voltage} V` : ""}`;
+    const where = p.positionSource && p.positionSource !== "documented" ? ` · ${t("position", "الموقع")}: ${p.positionSource}` : "";
+    return `${def.name} · ${p.physicalNumber ? `${t("pin", "الطرف")} ${p.physicalNumber} · ` : ""}${p.name} (${role}${where})`;
+  }
+  function pressPin(node: number, pin: number) {
+    if (pending && !(pending.node === node && pending.pin === pin)) {
+      connectPins(pending.node, pending.pin, node, pin);
+      setPending(null);
+      return;
+    }
+    if (pending) {
+      setPending(null);
+      setNotice(t("Selection cleared.", "أُلغي التحديد."));
+      return;
+    }
+    setPending({ node, pin });
+    setFrom(String(node));
+    setFromPin(String(pin));
+    setNotice(`${t("Selected", "تم اختيار")}: ${describePin(node, pin)}. ${t("Tap another terminal to connect.", "اضغط طرفًا آخر للتوصيل.")}`);
+  }
+  function connectPins(a: number, ap: number, b: number, bp: number) {
     if (!nodes[a] || !nodes[b] || (a === b && ap === bp)) return;
     const data = {
-      parts: nodes.map((n, i) => ({ id: String(i), type: n.model, x: n.x, z: n.z, rot: 0 })),
+      parts: nodes.map((n, i) => ({ id: String(i), type: n.model, x: n.x, z: n.z, rot: n.rot ?? 0 })),
       wires: [],
     };
     const fit = checkWireFit(
@@ -113,10 +160,21 @@ export function CircuitLabPanel() {
     );
     const translated = translatedWireFit(fit, t("en", "ar") as "en" | "ar");
     setNotice(`${translated.title} · ${translated.message}`);
+    const fromPinId = CATALOG_MAP[nodes[a]!.model]?.pins[ap]?.id,
+      toPinId = CATALOG_MAP[nodes[b]!.model]?.pins[bp]?.id;
     if (fit.ok)
       setWires((old) => [
         ...old,
-        { from: a, fromPin: ap, to: b, toPin: bp, color, kind: wireKind },
+        {
+          from: a,
+          fromPin: ap,
+          to: b,
+          toPin: bp,
+          color,
+          kind: wireKind,
+          ...(fromPinId ? { fromPinId } : {}),
+          ...(toPinId ? { toPinId } : {}),
+        },
       ]);
   }
   async function save() {
@@ -147,13 +205,19 @@ export function CircuitLabPanel() {
       {tab === "editor" ? (
         <>
           <Field label={t("Circuit name", "اسم الدارة")} value={name} onChangeText={setName} />
-          <LabView nodes={nodes} wires={wires} generated={generatedModels} />
-          {!!generatedIds && <AppText tone="muted">{t("AI-generated models are approximate; their pinouts are unverified. Consult the manufacturer before wiring.", "??????? ??????? ??????? ???????? ??? ?????. ???? ?????? ??????? ??? ???????.")}</AppText>}
-          {!!modelError && <><AppText tone="danger">{modelError}</AppText><Button title={t("Retry loading", "????? ????????")} variant="soft" onPress={() => setRetryModels(n => n + 1)} /></>}
+          <LabView
+            nodes={nodes}
+            wires={wires}
+            generated={generatedModels}
+            selected={pending ? [pending] : []}
+            onPinPress={pressPin}
+          />
+          {!!generatedIds && <AppText tone="muted">{t("AI-generated models are approximate; their pinouts are unverified. Consult the manufacturer before wiring.", "النماذج المولدة تقريبية وتوزيع أطرافها غير مؤكد. راجع الشركة المصنعة قبل التوصيل.")}</AppText>}
+          {!!modelError && <><AppText tone="danger">{modelError}</AppText><Button title={t("Retry loading", "إعادة التحميل")} variant="soft" onPress={() => setRetryModels(n => n + 1)} /></>}
           <AppText variant="caption" tone="muted">
             {t(
-              "Drag to orbit. Pinch to zoom. Structural 3D preview; no electrical simulation runs here.",
-              "اسحب للدوران وكبّر بإصبعين. معاينة ثلاثية الأبعاد؛ لا توجد محاكاة كهربائية هنا.",
+              "Drag to orbit. Pinch to zoom. Tap a terminal, then another terminal, to connect them. No electrical simulation runs here.",
+              "اسحب للدوران وكبّر بإصبعين. اضغط طرفًا ثم طرفًا آخر لتوصيلهما. لا توجد محاكاة كهربائية هنا.",
             )}
           </AppText>
           <View style={kit.wrap}>
@@ -234,6 +298,15 @@ export function CircuitLabPanel() {
                   />
                 ))}
                 <Button
+                  title="⟳"
+                  variant="soft"
+                  onPress={() =>
+                    setNodes((old) =>
+                      old.map((n, i) => (i === Number(part) ? { ...n, rot: ((n.rot ?? 0) + 1) % 4 } : n)),
+                    )
+                  }
+                />
+                <Button
                   title={t("Remove", "إزالة")}
                   variant="danger"
                   onPress={() => {
@@ -273,7 +346,7 @@ export function CircuitLabPanel() {
                 onChange={setFromPin}
                 options={(CATALOG_MAP[nodes[Number(from)]?.model]?.pins ?? [])
                   .slice(0, 90)
-                  .map((p, i) => ({ id: String(i), label: p.name }))}
+                  .map((p, i) => ({ id: String(i), label: p.unverified ? `${p.name} (${t("function unknown", "وظيفة غير موثقة")})` : p.name }))}
               />
               <AppText>{t("To component", "إلى القطعة")}</AppText>
               <Chips
@@ -292,7 +365,7 @@ export function CircuitLabPanel() {
                 onChange={setToPin}
                 options={(CATALOG_MAP[nodes[Number(to)]?.model]?.pins ?? [])
                   .slice(0, 90)
-                  .map((p, i) => ({ id: String(i), label: p.name }))}
+                  .map((p, i) => ({ id: String(i), label: p.unverified ? `${p.name} (${t("function unknown", "وظيفة غير موثقة")})` : p.name }))}
               />
               <Chips
                 value={wireKind}
@@ -355,7 +428,7 @@ export function CircuitLabPanel() {
                   setId(c.id);
                   setName(c.name);
                   setNodes(v.nodes);
-                  setWires(v.wires);
+                  setWires(reconcileIndexedWires(v.wires, (i) => CATALOG_MAP[v.nodes[i]?.model ?? ""]));
                   setTab("editor");
                   setNotice("");
                 }}
@@ -414,7 +487,9 @@ export function CircuitLabPanel() {
               setVersion(v);
               const snapshot = circuit.versions.find((x) => x.id === v)!;
               setNodes(snapshot.nodes);
-              setWires(snapshot.wires);
+              setWires(
+                reconcileIndexedWires(snapshot.wires, (i) => CATALOG_MAP[snapshot.nodes[i]?.model ?? ""]),
+              );
             }}
             options={circuit.versions.map((v, i) => ({
               id: v.id,
@@ -434,8 +509,15 @@ export function CircuitLabPanel() {
             style={{ flex: 1 }}
             onLayout={(event) => setFullHeight(event.nativeEvent.layout.height)}
           >
-            <LabView nodes={nodes} wires={wires} generated={generatedModels} height={fullHeight} />
-            {!!generatedIds && <AppText tone="muted">{t("AI-generated models are approximate and pinouts are unverified.", "??????? ??????? ??????? ???????? ??? ?????.")}</AppText>}
+            <LabView
+              nodes={nodes}
+              wires={wires}
+              generated={generatedModels}
+              height={fullHeight}
+              selected={pending ? [pending] : []}
+              onPinPress={pressPin}
+            />
+            {!!generatedIds && <AppText tone="muted">{t("AI-generated models are approximate and pinouts are unverified.", "??????? ??????? ??إعادة التحميل ??? ?????.")}</AppText>}
           </View>
         </SafeAreaView>
       </Modal>

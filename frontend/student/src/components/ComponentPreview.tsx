@@ -5,6 +5,7 @@ import { CATALOG_MAP, type PartDef } from "@/lib/lab/catalog";
 import { buildModel } from "@/lib/lab/models";
 import { createCatalogDemo } from "@/lib/lab/catalogDemo";
 import { RotateCcw, ZoomIn, ZoomOut } from "lucide-react";
+import { assetOf, onComponentAsset } from "../../../../shared/lab/componentAsset";
 
 export function ComponentPreview({
   model,
@@ -20,6 +21,14 @@ export function ComponentPreview({
   const host = useRef<HTMLDivElement>(null);
   const actions = useRef<{ zoom: (factor: number) => void; reset: () => void } | null>(null);
   const [failed, setFailed] = useState(false);
+  const [assetRevision, setAssetRevision] = useState(0);
+  useEffect(() => {
+    const asset = assetOf(definition?.engineering);
+    if (!asset) return;
+    return onComponentAsset((sha) => {
+      if (sha === asset.sha256) setAssetRevision((revision) => revision + 1);
+    });
+  }, [definition]);
   useEffect(() => {
     const element = host.current;
     const def = definition ?? CATALOG_MAP[model];
@@ -127,12 +136,26 @@ export function ComponentPreview({
           draw();
         },
       };
+      let previousAspect = 0;
       observer = new ResizeObserver(() => {
         const width = element.clientWidth,
           height = element.clientHeight;
         if (!width || !height) return;
         renderer!.setSize(width, height);
         camera.aspect = width / height;
+        // Fit the bounding sphere to the narrower field of view, including portrait previews.
+        const vertical = THREE.MathUtils.degToRad(camera.fov) / 2;
+        const horizontal = Math.atan(Math.tan(vertical) * camera.aspect);
+        const fitted = radius / Math.sin(Math.min(vertical, horizontal)) * (showcase ? 1.08 : 1.18);
+        if (!previousAspect || camera.aspect < previousAspect) {
+          const offset = camera.position.clone().sub(controls!.target);
+          offset.setLength(Math.max(offset.length(), fitted));
+          camera.position.copy(controls!.target).add(offset);
+          controls!.maxDistance = Math.max(radius * 9, fitted * 3);
+          controls!.update();
+          if (!previousAspect) controls!.saveState();
+        }
+        previousAspect = camera.aspect;
         camera.updateProjectionMatrix();
         draw();
       });
@@ -165,7 +188,7 @@ export function ComponentPreview({
       renderer?.forceContextLoss();
       renderer?.domElement.remove();
     };
-  }, [model, showcase, demoCategory, definition]);
+  }, [model, showcase, demoCategory, definition, assetRevision]);
   return (
     <div className={`component-preview ${showcase ? "component-preview-showcase" : ""}`}>
       <div ref={host} className="component-preview-canvas" />

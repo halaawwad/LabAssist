@@ -57,6 +57,10 @@ describe('Sprint 6 catalog, shops, prices and student offers API',()=>{
  it('pages catalog parts with bounded sizes and explicit continuation',async()=>{
   const list=await call('get','/catalog/parts?search=sprint6','noor');expect(list.status).toBe(200);expect(list.body.items.map((p:any)=>p.key)).toEqual(['sprint6_sensor']);expect(list.body.nextCursor).toBeNull();
   expect((await call('get','/catalog/parts?includeInactive=true','noor')).status).toBe(403);
+  // Only a confirmed exact identity is reported, so the client hides "Request component" for it alone.
+  expect(list.body.exactMatch).toBe('sprint6_sensor');
+  const exact=await call('get','/catalog/parts?search=arduino%20uno','noor');expect(exact.body.exactMatch).toBe('arduino_uno');expect(exact.body.items.map((p:any)=>p.key)).toContain('arduino_uno');
+  expect((await call('get','/catalog/parts?search=arduino','noor')).body.exactMatch).toBeNull();
   const first=await call('get','/catalog/parts?search=sprint6&includeInactive=true&limit=1','manager');expect(first.body.items.map((p:any)=>p.key)).toEqual(['sprint6_retired']);expect(first.body.nextCursor).toEqual(expect.any(String));
   const second=await call('get',`/catalog/parts?search=sprint6&includeInactive=true&limit=1&cursor=${first.body.nextCursor}`,'manager');expect(second.body.items.map((p:any)=>p.key)).toEqual(['sprint6_sensor']);expect(second.body.nextCursor).toBeNull();
   for(const bad of ['limit=101','limit=0','limit=2.5','cursor=not-a-cursor',`cursor=${cursorOf({other:1})}`])expect((await call('get','/catalog/parts?'+bad,'noor')).status).toBe(400);

@@ -1,4 +1,15 @@
 import { ArrowUpRight, Box, Package } from "lucide-react";
+import { useEffect, useState } from "react";
+import { loadComponentAssets } from "../../../../../shared/lab/componentAsset";
+import {
+  dimensionsQualifier,
+  formatDimensionsMm,
+  generatedIdentityText,
+  generatedStatusText,
+  generatedVerificationLabel,
+  isVerifiedGenerated,
+  normalizeGeneratedDefinition,
+} from "../../../../../shared/lab/generatedComponent";
 import { ComponentPreview } from "@/components/ComponentPreview";
 import { Button } from "@/components/ui/button";
 import {
@@ -51,6 +62,24 @@ export function CatalogPartDialog({
   );
   const local = partKey ? localPartForKey(partKey) : null;
   const part = detail.data;
+  const [assetRevision, setAssetRevision] = useState(0);
+  // Labels follow the stored verification; nothing is upgraded or re-checked here.
+  const verification = (part?.generated as { verification?: unknown } | null | undefined)
+    ?.verification;
+  const unverified = isVerifiedGenerated(verification) ? "" : " (unverified)";
+  const identity = generatedIdentityText(part?.generated?.exactIdentity);
+  useEffect(() => {
+    if (!part?.generated) return;
+    let active = true;
+    void loadComponentAssets([part.generated], (uri) => client.componentAsset(uri)).then(
+      (loaded) => {
+        if (active && loaded.length) setAssetRevision((revision) => revision + 1);
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [part?.generated, client]);
   return (
     <Dialog open={!!partKey} onOpenChange={(open) => !open && onClose()}>
       <DialogContent
@@ -78,10 +107,13 @@ export function CatalogPartDialog({
             ) : part.generated ? (
               <>
                 <p className="text-xs">
-                  Approximate AI-generated model and pin information; verify against the
-                  manufacturer before wiring.
+                  {generatedStatusText(normalizeGeneratedDefinition(part.generated))}
                 </p>
-                <ComponentPreview model={part.modelId} definition={part.generated} />
+                <ComponentPreview
+                  key={assetRevision}
+                  model={part.modelId}
+                  definition={part.generated}
+                />
               </>
             ) : (
               <p className="glass-inset rounded-xl p-3 text-xs">
@@ -95,15 +127,16 @@ export function CatalogPartDialog({
             )}
             {part.generated?.information && (
               <div className="text-sm">
+                <p>Verification: {generatedVerificationLabel(verification)}</p>
                 <p>Description: {part.generated.information.whatItIs || "Unknown"}</p>
                 <p>
-                  Physical form: {part.generated.spec?.physical?.modelType || "Unknown"}{" "}
-                  (unverified)
+                  Physical form: {part.generated.spec?.physical?.modelType || "Unknown"}
+                  {unverified}
                 </p>
                 <p>
-                  Dimensions:{" "}
-                  {part.generated.spec?.physical
-                    ? `${part.generated.spec.physical.dimensionsMm.width} x ${part.generated.spec.physical.dimensionsMm.depth} x ${part.generated.spec.physical.dimensionsMm.height} mm (approximate)`
+                  Dimensions (W × D × H):{" "}
+                  {formatDimensionsMm(part.generated.spec?.physical?.dimensionsMm)
+                    ? `${formatDimensionsMm(part.generated.spec?.physical?.dimensionsMm)} (${dimensionsQualifier(part.generated)})`
                     : "Unknown"}
                 </p>
                 <p>
@@ -112,10 +145,9 @@ export function CatalogPartDialog({
                     .map((c) => `${c.type}: ${c.location}`)
                     .join(", ") || "Unknown"}
                 </p>
-                {part.generated.exactIdentity && (
+                {identity && (
                   <p>
-                    Identity (unverified): {part.generated.exactIdentity.manufacturer}{" "}
-                    {part.generated.exactIdentity.model} {part.generated.exactIdentity.variant}
+                    Identity{unverified}: {identity}
                   </p>
                 )}
                 {part.generated.technicalDetails?.length ? (
@@ -294,7 +326,10 @@ export function CatalogPartDialog({
             )}
             {part.generated && onLabCatalog && (
               <Button onClick={() => onLabCatalog(part.key)}>
-                <Box size={15} /> Open approximate model in 3D Lab
+                <Box size={15} />{" "}
+                {isVerifiedGenerated(verification)
+                  ? "Add to 3D Lab"
+                  : "Open approximate model in 3D Lab"}
               </Button>
             )}
           </>

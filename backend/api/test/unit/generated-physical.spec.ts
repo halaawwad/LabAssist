@@ -12,7 +12,7 @@ describe("physical component specifications", () => {
   const checked=validateCustomPartSpec(raw); expect(checked.spec).not.toBeNull();
   const def=customPartDefinition({id:"generated-dip",name:"Timer DIP",spec:checked.spec!});
   expect(def.pins.map(pin=>pin.physicalNumber)).toEqual([1,2,3,4]);
-  expect(def.pins.map(pin=>pin.position?.[0])).toEqual([-0.5635,-0.5635,0.5635,0.5635]);
+  expect(def.pins.map(pin=>pin.position?.[0])).toEqual([-0.28175,-0.28175,0.28175,0.28175]);
   expect(def.pins.every(pin=>pin.position)).toBe(true);
  });
  it("does not invent a physical number when the source omits it", () => {
