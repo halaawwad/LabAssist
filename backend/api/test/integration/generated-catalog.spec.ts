@@ -3,14 +3,20 @@ import { GeneratedCatalogService } from "../../src/generated-catalog/generated-c
 import { Role } from "../../src/common/security/identity";
 import * as ai from "../../src/suggest/aiEngine";
 import * as sources from "../../src/generated-catalog/technical-sources";
-import { randomUUID } from "crypto";
+import { createHash, randomUUID } from "crypto";
 import { engineering, terminal } from "../helpers/component-extraction";
+import { syntheticEvidence, syntheticGeometry, syntheticProvider } from "../helpers/synthetic-component";
+
+// The synthetic description arrives without its build plan: it is rejected and best effort decides publication.
+const { buildPlan: _plan, ...synthetic } = syntheticGeometry();
+// This datasheet documents pin names without package pin numbers.
+const geometry = { ...synthetic, pins: synthetic.pins.map(({ number: _number, ...pin }: any) => pin) };
 
 const actor = { id: "00000000-0000-4000-8000-000000000001", role: Role.STUDENT } as any;
 // Specific identities (they contain digits) are only accepted with a retrieved datasheet and image.
 const evidence = {
   documents: [{ url: "https://maker.example/sensor.pdf", title: "Sensor datasheet", format: "PDF" as const, data: "JVBERi0xLjQ=" }],
-  image: { url: "https://maker.example/sensor.png", mimeType: "image/png", data: "iVBORw0KGgo=" },
+  image: { url: "https://maker.example/sensor.png", mimeType: "image/png", data: "iVBORw0KGgo=", sha256: createHash("sha256").update(Buffer.from("iVBORw0KGgo=", "base64")).digest("hex") },
 };
 const generated = (name: string, manufacturer: string, model: string) => ({
   exactIdentity: { manufacturer, model, variant: "Unknown", imageMatches: true },
@@ -65,12 +71,20 @@ describe("generated catalog persistence", () => {
   it("reuses exact matches and serializes generation for all students", async () => {
     const id = randomUUID();
     const name = `Test Sensor ${id}`;
-    const generateContent = jest.fn(async () => ({ text: JSON.stringify(generated(name, "Test", `Sensor ${id}`)) }));
+    // Consistent documented evidence: the datasheet, a page documenting SIG (no package pin number) and two
+    // images of the same board, read by two pin-mapping passes; the review cannot complete, so it degrades.
+    const { evidence: documented, images } = syntheticEvidence(name, evidence.documents);
+    discover.mockResolvedValue(documented);
+    const { number: _number, ...sig } = syntheticGeometry(evidence.documents.length).pins[0];
+    const provider = syntheticProvider(name, images, { ...generated(name, "Test", `Sensor ${id}`), ...syntheticGeometry(evidence.documents.length), pins: [sig] }, evidence.documents);
+    const generateContent = provider.generateContent;
     jest.spyOn(ai, "createAiClient").mockReturnValue({ models: { generateContent } } as any);
     const [a, b] = await Promise.all([service.resolve(actor, name), service.resolve(actor, name)]);
     expect(a.key).toBe(b.key);
     expect(discover).toHaveBeenCalledTimes(1);
-    expect(generateContent).toHaveBeenCalledTimes(1);
+    // Serialized: one extraction for both students.
+    expect(provider.stages.extraction).toBe(1);
+    const calls = generateContent.mock.calls.length;
     expect([a.generated, b.generated].sort()).toEqual([false, true]);
     const rows = await db.$queryRaw<
       any[]
@@ -78,17 +92,19 @@ describe("generated catalog persistence", () => {
     expect(rows[0]).toMatchObject({
       name_en: name,
       sealed: true,
-      definition: { verification: "AI_GENERATED_UNVERIFIED", approximateModel: true },
+      definition: { verification: "PARTIALLY_VERIFIED", approximateModel: true },
     });
+    expect(rows[0].definition.pins[0]).toMatchObject({ name: "SIG" });
     expect(rows[0].definition.pins[0].physicalNumber).toBeUndefined();
     await service.resolve({ ...actor, id: "00000000-0000-4000-8000-000000000002" }, name);
-    expect(generateContent).toHaveBeenCalledTimes(1);
+    expect(generateContent).toHaveBeenCalledTimes(calls);
   });
   it("rejects invalid pin specifications without persisting a component", async () => {
     const name = "Invalid Sensor ZP-48";
-    const raw = generated(name, "Invalid", "Sensor ZP-48");
+    const raw = { ...generated(name, "Invalid", "Sensor ZP-48"), ...geometry };
     // A powered pin without any ground pin is not a valid specification.
     raw.partSpec.pins = [{ name: "VCC", kind: "power", logicVoltage: null }];
+    raw.pins = [{ ...geometry.pins[0], name: "VCC", kind: "power", function: "Power supply input" }];
     jest
       .spyOn(ai, "createAiClient")
       .mockReturnValue({

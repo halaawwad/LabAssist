@@ -150,6 +150,23 @@ type Publication = { definition: any; info: any; engineering: EngineeringModel |
 class DegradedGeneration extends Error {}
 /** Configuration, lease, identity and request errors are never hidden behind a fallback model. */
 const degradable = (error: unknown) => !(error instanceof BadRequestException) && !(error instanceof GenerationInterrupted) && !(error instanceof IdentityUnconfirmed) && !/lease lost|not configured|configuration|requires budget controls|explicit (?:enablement|approval)|Multiple catalog components|credential/i.test(error instanceof Error ? error.message : String(error));
+/** Electrical contradictions in the description's own pin specification are rejected, never rebuilt. */
+const ELECTRICAL_SPEC_REJECTIONS = /powered parts need at least one ground pin|logic voltage|physical pin number|pin direction/;
+const electricallyInvalidResponse = (text: unknown) => {
+  if (typeof text !== 'string') return false;
+  try { const raw = parseCompactResponse(text) as any; return !!raw?.partSpec && validateCustomPartSpec(raw.partSpec).rejected.some(reason => ELECTRICAL_SPEC_REJECTIONS.test(reason)); }
+  catch { return false; }
+};
+/**
+ * The compact path records the whole requested name as the model; publish the model number(s) the requested
+ * identity names (original spelling), so model-number lookups find the generated part.
+ */
+const publishedIdentity = (exact: any, name: string) => {
+  if (!exact || exact.model !== name) return exact;
+  const ids = new Set(identityOf(name).ids);
+  const model = name.split(/\s+/).filter(word => ids.has(word.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ''))).join(' ');
+  return model ? { ...exact, model } : exact;
+};
 const degradationReason = (error: unknown, stage = '') => {
   const message = error instanceof Error ? error.message : String(error);
   if (error instanceof DegradedGeneration) return message;
@@ -486,6 +503,8 @@ export class GeneratedCatalogService {
                 total ? `${enabled} of ${total} documented terminals are enabled for wiring (verified mapping only); the others are disabled.` : 'No terminals are enabled for wiring.',
               ];
               diagnostics.bestEffort = { level: option.level, enabledTerminals: enabled, terminals: total, geometry, integrity };
+              // A rejected extraction left no normalized geometry: record the geometry actually published.
+              diagnostics.normalizedGeometry ??= built.prepared.engineering;
               return { definition: built.definition, info: built.prepared, engineering: built.prepared.engineering, verification: 'PARTIALLY_VERIFIED', notes, extra: { degraded: { reason, level: option.level }, ...(interactive ? { interactiveValidation: interactive } : {}) } };
             } catch (error) { if (error instanceof GenerationInterrupted) throw error.original; diagnostics.fallbackErrors ??= []; diagnostics.fallbackErrors.push({ level: option.level, reason: safeDiagnostic(error instanceof Error ? error.message : String(error)) }); }
           }
@@ -788,6 +807,7 @@ export class GeneratedCatalogService {
           // An interrupted worker publishes nothing; the checkpoint already saved lets the next job resume.
           if (error instanceof GenerationInterrupted) throw error.original;
           if (!degradable(error)) throw error;
+          if (error instanceof AiSuggestionError && error.reason === 'bad-response' && electricallyInvalidResponse(diagnostics.rawResponse)) throw error;
           diagnostics.degradation = { stage, reason: redact(error instanceof Error ? error.message : String(error), apiKey) };
           this.logger.warn({ event: "catalog-generation-degraded", attemptId, stage, reason: diagnostics.degradation.reason });
           stage = "best-effort";
@@ -831,7 +851,7 @@ export class GeneratedCatalogService {
           ...publication.extra,
           evidenceSnapshotId: diagnostics.evidenceSnapshotId,
           approximateModel: !engineering || engineering.quality.geometry !== "DOCUMENTED",
-          exactIdentity: info.exactIdentity,
+          exactIdentity: publishedIdentity(info.exactIdentity, canonicalName),
           technicalDetails: info.technicalDetails.map((item:any) => ({...item, sourceUrl:sources[item.sourceIndex]?.url, status:"UNVERIFIED"})),
           sources: {
             documents: retrievedDocuments.map(({ url, title, kind, tier }) => ({ url, title, format: kind === "pdf" ? "PDF" : "Web", tier })),

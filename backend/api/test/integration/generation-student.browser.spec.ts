@@ -72,7 +72,8 @@ it('generates from the student catalog and opens the approved model in the lab',
     for(let attempt=0;;attempt++){try{await page.goto(`${origin}/catalog`,{waitUntil:'networkidle',timeout:90000});await page.getByRole('button',{name:/Browse all components/}).click({timeout:30000,noWaitAfter:true});await page.getByLabel('Search components').waitFor({timeout:15000});break;}catch(error){if(attempt>=3)throw error;}}
     await page.getByLabel('Search components').fill(name);
     try {await page.getByRole('button',{name:'Request component'}).click({timeout:20000});} catch {throw new Error(`Generate button unavailable: ${(await page.locator('body').innerText()).slice(-3000)}`);}
-    try { await page.getByRole('button',{name:/Open .*model in 3D Lab/i}).click({timeout:90000}); await page.waitForURL('**/lab**',{timeout:30000}); }
+    try { // The review passed, so the dialog offers the visually verified model, not an approximate one.
+    await page.getByRole('button',{name:'Add to 3D Lab',exact:true}).click({timeout:90000}); await page.waitForURL('**/lab**',{timeout:30000}); }
     catch { throw new Error(`Generation UI did not complete: ${(await page.locator('body').innerText()).slice(-3000)}`); }
     expect(generate).toHaveBeenCalledTimes(5);
     const parts=await db.$queryRaw<{key:string}[]>`SELECT key FROM labassist_student.catalog_parts WHERE name_en=${name}`;expect(parts).toHaveLength(1);

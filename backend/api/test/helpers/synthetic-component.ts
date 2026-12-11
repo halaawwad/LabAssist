@@ -17,11 +17,11 @@ const BOARD = { width: 45, depth: 30 };
 export const geminiText = (value: unknown) => ({ text: JSON.stringify(value), candidates: [{ finishReason: "STOP" }] });
 const sha256 = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
 
-/** Compact description with a build plan; SIG cites the product page (source 0). */
-export function syntheticGeometry() {
+/** Compact description with a build plan; SIG cites the product page (source `pageSource`: after any documents). */
+export function syntheticGeometry(pageSource = 0) {
   const raw = JSON.parse(readFileSync(resolve("test/fixtures/compact-rich-geometry.json"), "utf8").replace(/^﻿/, ""));
   raw.revision = SYNTHETIC_REVISION;
-  raw.pins = [{ number: 1, name: "SIG", kind: "digital", function: "Signal", source: 0, position: [HOLE.x, 1, HOLE.z], size: [0.6, 3, 0.6], shape: "cylinder", terminalType: "header-pin", exit: "-y" }];
+  raw.pins = [{ number: 1, name: "SIG", kind: "digital", function: "Signal", source: pageSource, position: [HOLE.x, 1, HOLE.z], size: [0.6, 3, 0.6], shape: "cylinder", terminalType: "header-pin", exit: "-y" }];
   raw.buildPlan = [{ builder: "pcb", part: 0 }, { builder: "chip", part: 1 }, { builder: "lead", part: 2 }, { builder: "smd", part: 3, count: 3, step: [3, 0, 0] }, { builder: "femaleHeader", part: 4 }];
   return raw;
 }
@@ -40,27 +40,45 @@ function boardImage(name: string, style: "photo" | "pinout") {
   return canvas.toBuffer("image/png");
 }
 
-/** Evidence snapshot content: page 0 documents SIG; images 1 and 2 show the same board and revision. */
-export function syntheticEvidence(name: string) {
+/** Evidence content: any given documents first, then the page that documents SIG, then two images of the same board and revision. */
+export function syntheticEvidence(name: string, documents: { url: string; title: string; format: "PDF"; data: string }[] = []) {
   const images = (["photo", "pinout"] as const).map(style => boardImage(name, style));
   return {
     images,
     evidence: {
-      documents: [],
+      documents,
       pages: [{ url: "https://example.test/product", title: `${name} product page`, text: `${name} revision ${SYNTHETIC_REVISION}. Pinout: SIG signal output on the plated through-hole.`, tier: "manufacturer" as const }],
       images: images.map((bytes, k) => ({ url: `https://example.test/${k ? "pinout" : "photo"}.png`, mimeType: "image/png", tier: "manufacturer" as const, data: bytes.toString("base64"), sha256: sha256(bytes) })),
     },
   };
 }
 
-/** One independent reading: both images show SIG at the PCB's plated hole (part 0, hole 0). */
-export function pinMappingReading(name: string, images: Buffer[]) {
+/** One independent reading: both images (sources `firstImage`, `firstImage + 1`) show SIG at the PCB's plated hole (part 0, hole 0). */
+export function pinMappingReading(name: string, images: Buffer[], firstImage = 1) {
   return geminiText({
     product: name,
     revision: SYNTHETIC_REVISION,
-    observations: images.map((bytes, k) => ({ method: "image", sourceIndex: 1 + k, imageSha256: sha256(bytes), product: name, revision: SYNTHETIC_REVISION, region: [0.02, 0.1, 0.15, 0.15], view: "top", imageUp: "-z", order: "left-to-right", part: 0, holes: [0], labels: ["SIG"] })),
+    observations: images.map((bytes, k) => ({ method: "image", sourceIndex: firstImage + k, imageSha256: sha256(bytes), product: name, revision: SYNTHETIC_REVISION, region: [0.02, 0.1, 0.15, 0.15], view: "top", imageUp: "-z", order: "left-to-right", part: 0, holes: [0], labels: ["SIG"] })),
   });
 }
 
 /** A reading of evidence that shows no legible terminal labels. */
 export const illegibleReading = (name: string) => geminiText({ product: name, revision: SYNTHETIC_REVISION, observations: [] });
+
+/**
+ * Provider stub for one synthetic component, answered by stage: the extraction, two independent pin-mapping
+ * readings of its manufacturer images, and a visual review that cannot be completed, so publication degrades
+ * to a labelled partial model whose SIG terminal is enabled only through the corroborated mapping.
+ */
+export function syntheticProvider(name: string, images: Buffer[], extraction: unknown, documents: { url: string }[] = []) {
+  const stages = { extraction: 0, mapping: 0, review: 0 };
+  const generateContent = jest.fn(async (request: any) => {
+    const system = String(request?.config?.systemInstruction ?? "");
+    if (system.includes("which documented terminal sits at which physical contact")) { stages.mapping++; return pinMappingReading(name, images, documents.length + 1); }
+    if (system.includes("Independently compare the generated screenshots")) { stages.review++; return { text: "{unavailable", candidates: [{ finishReason: "STOP" }] }; }
+    stages.extraction++;
+    const retrieved = documents.map(document => ({ urlRetrievalStatus: "URL_RETRIEVAL_STATUS_SUCCESS", retrievedUrl: document.url }));
+    return { text: JSON.stringify(extraction), candidates: [{ finishReason: "STOP", ...(retrieved.length ? { urlContextMetadata: { urlMetadata: retrieved } } : {}) }] };
+  });
+  return { generateContent, stages };
+}

@@ -24,6 +24,8 @@ it('registers the built-ins idempotently, answers them with no AI call, reconcil
   Object.assign(process.env, { GEMINI_API_KEY: 'offline-test-key', COMPONENT_AI_PROVIDER: 'gemini', COMPONENT_DISCOVERY_PROVIDER: 'tavily', COMPONENT_EVIDENCE_DIRECTORY: mkdtempSync(join(tmpdir(), 'catalog-evidence-')), COMPONENT_CANDIDATE_DIRECTORY: mkdtempSync(join(tmpdir(), 'catalog-candidates-')) });
   const counts = async () => (await db.$queryRaw<any[]>`SELECT (SELECT count(*) FROM labassist_student.catalog_parts)::int AS parts, (SELECT count(*) FROM labassist_student.catalog_models)::int AS models, (SELECT count(*) FROM labassist_student.catalog_pins)::int AS pins, (SELECT count(*) FROM labassist_student.catalog_identities)::int AS identities`)[0];
   try {
+    // Self-contained: other suites truncate the catalog, so the migration itself registers the built-ins here.
+    for (const statement of statements) await db.$executeRawUnsafe(statement);
     // 1. Every built-in is a searchable catalog part with its pins and identity.
     const keys = builtins.map(p => p.key);
     const present = await db.$queryRaw<{ key: string; pins: number }[]>`SELECT p.key, (SELECT count(*) FROM labassist_student.catalog_pins c WHERE c.model_id=p.model_id AND c.model_version=p.model_version)::int AS pins FROM labassist_student.catalog_parts p WHERE p.key = ANY(${keys}::text[]) AND p.active`;

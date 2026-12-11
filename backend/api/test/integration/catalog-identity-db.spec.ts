@@ -5,7 +5,8 @@ import { findCatalogIdentityMatches } from "../../src/generated-catalog/catalog-
 import { Role } from "../../src/common/security/identity";
 import * as ai from "../../src/suggest/aiEngine";
 import * as sources from "../../src/generated-catalog/technical-sources";
-import { extraction, geminiResponse } from "../helpers/component-extraction";
+import { extraction } from "../helpers/component-extraction";
+import { syntheticEvidence, syntheticGeometry, syntheticProvider } from "../helpers/synthetic-component";
 
 /** Exercises the identity reuse SQL (regular expressions and the model-number array) on PostgreSQL. */
 describe("catalog identity reuse on PostgreSQL", () => {
@@ -25,15 +26,19 @@ describe("catalog identity reuse on PostgreSQL", () => {
 
   it("reuses a generated component by exact model number without mixing variants", async () => {
     const model = `QX${randomInt(100000, 999999)}T`;
-    jest.spyOn(sources, "findEvidence").mockResolvedValue({
-      documents: [{ url: `https://maker.example/${model}.pdf`, title: `${model} datasheet`, format: "PDF", data: "JVBERi0xLjQ=" }],
-    });
-    const generateContent = jest.fn(async () => geminiResponse(extraction("Maker", model, { exactIdentity: { manufacturer: "Maker", model, variant: "Unknown", imageMatches: false } })));
+    // Consistent documented evidence: the datasheet, a page documenting SIG and two images of the same board,
+    // read by two pin-mapping passes; the visual review cannot complete, so a labelled partial model is published.
+    const documents = [{ url: `https://maker.example/${model}.pdf`, title: `${model} datasheet`, format: "PDF" as const, data: "JVBERi0xLjQ=" }];
+    const { evidence, images } = syntheticEvidence(`Maker ${model}`, documents);
+    jest.spyOn(sources, "findEvidence").mockResolvedValue(evidence);
+    const provider = syntheticProvider(`Maker ${model}`, images, { ...extraction("Maker", model, { exactIdentity: { manufacturer: "Maker", model, variant: "Unknown", imageMatches: true } }), ...syntheticGeometry(documents.length) }, documents);
+    const generateContent = provider.generateContent;
     jest.spyOn(ai, "createAiClient").mockReturnValue({ models: { generateContent } } as any);
     const service = new GeneratedCatalogService(db);
     const actor = { id: "00000000-0000-4000-8000-000000000001", role: Role.STUDENT } as any;
     const created = await service.resolve(actor, `Maker ${model}`);
     expect(created.generated).toBe(true);
+    const calls = generateContent.mock.calls.length;
 
     expect(await findCatalogIdentityMatches(db, model)).toEqual([expect.objectContaining({ key: created.key })]);
     expect(await findCatalogIdentityMatches(db, `maker ${model.toLowerCase()}`)).toEqual([expect.objectContaining({ key: created.key })]);
@@ -41,7 +46,8 @@ describe("catalog identity reuse on PostgreSQL", () => {
     expect(await findCatalogIdentityMatches(db, model.slice(0, -1))).toEqual([]);
     // Requesting only the model number reuses the stored component: no search or AI call.
     expect(await service.resolve(actor, model)).toEqual({ key: created.key, generated: false });
-    expect(generateContent).toHaveBeenCalledTimes(1);
+    expect(provider.stages.extraction).toBe(1);
+    expect(generateContent).toHaveBeenCalledTimes(calls);
     const rows = await db.$queryRaw<any[]>`SELECT m.definition->'engineering'->>'contract' AS contract, m.definition->'generation'->>'status' AS status FROM labassist_student.catalog_models m WHERE m.id=${created.key}`;
     expect(rows[0]).toEqual({ contract: "labassist.component-geometry/1", status: "PARTIAL" });
   });

@@ -33,7 +33,8 @@ describe('real database generation transaction',()=>{
   generate.mockResolvedValueOnce({text:'{invalid',candidates:[{finishReason:'STOP'}]});
   await expect(service.resolve(actor,name)).rejects.toThrow();
   let rows=await db.$queryRaw<any[]>`SELECT outcome,stage,diagnostics FROM labassist_student.component_generation_attempts WHERE requested_name=${name} ORDER BY started_at`;
-  expect(rows[0]).toMatchObject({outcome:'FAILED',stage:'json-parsing',diagnostics:{geminiCalled:true,rawResponse:'{invalid',parsing:{ok:false}}});
+  // Unparseable output degrades to best effort, which publishes nothing; the root cause stays recorded.
+  expect(rows[0]).toMatchObject({outcome:'FAILED',stage:'best-effort',diagnostics:{geminiCalled:true,rawResponse:'{invalid',parsing:{ok:false},degradation:{stage:'json-parsing'}}});
   let parts=await db.$queryRaw<any[]>`SELECT model_version FROM labassist_student.catalog_parts WHERE key=${key}`;
   expect(parts[0].model_version).toBe(1);
   generate.mockResolvedValueOnce({text:fixture,candidates:[{finishReason:'STOP'}]});

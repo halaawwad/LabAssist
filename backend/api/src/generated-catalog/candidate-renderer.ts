@@ -27,11 +27,14 @@ async function runBrowserCandidate<T>(definition: unknown, operation: 'renderCan
     await page.route('**/*', route => route.abort());
     await page.setContent('<!doctype html><html><body></body></html>');
     await page.addScriptTag({ content: bundle.outputFiles[0]!.text });
-    return await page.evaluate(async value => {
-      const fn = (globalThis as unknown as Record<string,(candidate:unknown)=>Promise<unknown>>)[value.operation];
-      if (!fn) throw new Error('Candidate browser operation unavailable');
+    // Page code is sent as source text: a serialized function would carry host-side coverage
+    // instrumentation (undefined counters) into the isolated page.
+    const call = {operation,input:operation === 'renderReference' ? definition : {definition, ...(bytes ? {assetBase64:bytes.toString('base64')} : {})}};
+    return await page.evaluate(`(async value => {
+      const fn = globalThis[value.operation];
+      if (typeof fn !== 'function') throw new Error('Candidate browser operation unavailable');
       return fn(value.input);
-    }, {operation,input:operation === 'renderReference' ? definition : {definition, ...(bytes ? {assetBase64:bytes.toString('base64')} : {})}}) as T;
+    })(${JSON.stringify(call)})`) as T;
   } finally { clearTimeout(timer); await browser.close(); }
 }
 export async function renderReference(id: string, timeoutMs = 30000): Promise<CandidateViews> {

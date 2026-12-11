@@ -32,6 +32,8 @@
     "data:shared:check": "node tools/shared-data.cjs check",
     "data:shared:apply": "node tools/shared-data.cjs apply",
     "data:shared:export": "node tools/shared-data.cjs export-docker",
+    "test:generation-verify": "node tools/test.cjs test/integration/generation-diagnostics-db.spec.ts --testPathIgnorePatterns=/node_modules/",
+    "test:local-acceptance": "node tools/test.cjs --testPathPattern '(catalog-builtin-ui|generation-(bme280|degraded-replay|attempt5-replay|attempt6-replay|openai-replay))\\.browser\\.spec\\.ts$' --testPathIgnorePatterns=/node_modules/",
     "test:shared-data": "node --test test/tools/*.test.cjs",
     "data:workspace:export": "node tools/share-workspace.cjs",
     "db:demo:logins": "node tools/demo-logins.cjs"
@@ -70,6 +72,11 @@
     "testEnvironment": "node",
     "testMatch": [
       "**/test/**/*.spec.ts"
+    ],
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "[/\\\\]test[/\\\\]integration[/\\\\](catalog-builtin-ui|generation-(bme280|degraded-replay|attempt5-replay|attempt6-replay|openai-replay))\\.browser\\.spec\\.ts$",
+      "[/\\\\]test[/\\\\]integration[/\\\\]generation-diagnostics-db\\.spec\\.ts$"
     ],
     "testTimeout": 30000,
     "collectCoverageFrom": [

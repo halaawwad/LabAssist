@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { Database } from '../../src/database/database.service';
 import { GenerationJobsService } from '../../src/generated-catalog/generation-jobs.service';
 import { Role } from '../../src/common/security/identity';
-import { normalizedIdentity } from '../../src/generated-catalog/catalog-identity';
+import { identityOf } from '../../src/generated-catalog/identity-registry';
 import * as argon2 from 'argon2';
 
 it('deduplicates concurrent requests and preserves each requester access',async()=>{
@@ -40,7 +40,7 @@ it('carries an exact-identity failed job checkpoint into the next job',async()=>
   const jobs=new GenerationJobsService(db,{resolve:jest.fn(async()=>{await paused;return {key:'fixture',generated:false};})} as any);
   const actor={id:randomUUID(),role:Role.STUDENT} as any,name=`Maker X${randomUUID().replace(/-/g,'')}`,previous=randomUUID(),snapshot='a'.repeat(64),checkpoint={evidenceSnapshotId:snapshot,initialRaw:{parts:[]},reports:[{verdict:'NEEDS_CORRECTION'}]};
   try {
-    await db.$executeRaw`INSERT INTO labassist_student.component_generation_jobs(id,identity_key,requested_name,evidence_snapshot_id,checkpoint,requested_by,state,stage) VALUES(${previous}::uuid,${normalizedIdentity(name)},${name},${snapshot},${JSON.stringify(checkpoint)}::jsonb,${actor.id}::uuid,'FAILED','failed')`;
+    await db.$executeRaw`INSERT INTO labassist_student.component_generation_jobs(id,identity_key,requested_name,evidence_snapshot_id,checkpoint,requested_by,state,stage) VALUES(${previous}::uuid,${identityOf(name).canonical},${name},${snapshot},${JSON.stringify(checkpoint)}::jsonb,${actor.id}::uuid,'FAILED','failed')`;
     const result=await jobs.enqueue(actor,name);
     const rows=await db.$queryRaw<any[]>`SELECT checkpoint,evidence_snapshot_id,provider_requests FROM labassist_student.component_generation_jobs WHERE id=${result.jobId}::uuid`;
     expect(rows[0].checkpoint).toEqual(checkpoint);expect(rows[0].evidence_snapshot_id).toBe(snapshot);expect(rows[0].provider_requests).toBe(0);
@@ -54,7 +54,7 @@ it('reuses evidence but re-extracts after a terminal-free failed checkpoint',asy
   const actor={id:randomUUID(),role:Role.STUDENT} as any,name=`Maker X${randomUUID().replace(/-/g,'')}`,previous=randomUUID(),snapshot='b'.repeat(64);
   const checkpoint={evidenceSnapshotId:snapshot,info:{engineering:{terminals:[]}},initialRaw:{parts:[]},reports:[]};
   try {
-    await db.$executeRaw`INSERT INTO labassist_student.component_generation_jobs(id,identity_key,requested_name,evidence_snapshot_id,checkpoint,requested_by,state,stage) VALUES(${previous}::uuid,${normalizedIdentity(name)},${name},${snapshot},${JSON.stringify(checkpoint)}::jsonb,${actor.id}::uuid,'FAILED','failed')`;
+    await db.$executeRaw`INSERT INTO labassist_student.component_generation_jobs(id,identity_key,requested_name,evidence_snapshot_id,checkpoint,requested_by,state,stage) VALUES(${previous}::uuid,${identityOf(name).canonical},${name},${snapshot},${JSON.stringify(checkpoint)}::jsonb,${actor.id}::uuid,'FAILED','failed')`;
     const result=await jobs.enqueue(actor,name);
     const rows=await db.$queryRaw<any[]>`SELECT checkpoint,evidence_snapshot_id,provider_requests FROM labassist_student.component_generation_jobs WHERE id=${result.jobId}::uuid`;
     expect(rows[0]).toMatchObject({checkpoint:null,evidence_snapshot_id:snapshot,provider_requests:0});
