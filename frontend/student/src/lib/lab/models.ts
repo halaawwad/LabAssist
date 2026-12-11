@@ -1,5 +1,5 @@
-import { headerContactPositions } from '../../../../../backend/api/src/generated-catalog/assembly-transforms';
-import { buildPlanRenderErrors } from '../../../../../backend/api/src/generated-catalog/render-constraints';
+import { headerContactPositions } from "../../../../../backend/api/src/generated-catalog/assembly-transforms";
+import { buildPlanRenderErrors } from "../../../../../backend/api/src/generated-catalog/render-constraints";
 // Procedural, realistic-looking 3D models for each catalog part (vanilla Three.js).
 // Origin = part center on the ground (y = 0). Pins are added separately by the engine
 // at pinLocal() positions, so models keep their pin rows near the top edges.
@@ -9,8 +9,8 @@ import { createCatalogDemo } from "./catalogDemo";
 import { buildEngineeredModel, buildImportedModel, buildPlannedBody } from "./engineeredModel";
 import { assetOf, componentAsset } from "../../../../../shared/lab/componentAsset";
 import { validateBuildPlan } from "../../../../../shared/lab/buildPlan";
-import { anchorPosition, pointOnBoard } from './planPlacement';
-import { buildParametricTemplate } from './parametricTemplates';
+import { anchorPosition, pointOnBoard } from "./planPlacement";
+import { buildParametricTemplate } from "./parametricTemplates";
 import {
   LEGACY_MM_PER_SCENE_UNIT,
   MM_PER_SCENE_UNIT,
@@ -187,7 +187,8 @@ function pcb(
   shape.lineTo(-w / 2, -d / 2 + r);
   shape.quadraticCurveTo(-w / 2, -d / 2, -w / 2 + r, -d / 2);
   if (holes && (exactHoles || (w > 0.9 && d > 0.7))) {
-    const cutouts = exactHoles ?? mounts.map(([x, z]) => ({ x, z, radius: mountingPositions ? 0.065 : 0.045 }));
+    const cutouts =
+      exactHoles ?? mounts.map(([x, z]) => ({ x, z, radius: mountingPositions ? 0.065 : 0.045 }));
     for (const { x, z, radius } of cutouts) {
       const hole = new THREE.Path();
       hole.absarc(x, -z, radius, 0, Math.PI * 2, true);
@@ -202,7 +203,8 @@ function pcb(
   );
   if (holes && (exactHoles || (w > 0.9 && d > 0.7))) {
     const ring = metal("#d4b45a");
-    const rings = exactHoles ?? mounts.map(([x, z]) => ({ x, z, radius: mountingPositions ? 0.065 : 0.045 }));
+    const rings =
+      exactHoles ?? mounts.map(([x, z]) => ({ x, z, radius: mountingPositions ? 0.065 : 0.045 }));
     for (const { x, z, radius } of rings) {
       b.add(
         new THREE.TorusGeometry(radius * 1.3, Math.min(radius * 0.23, 0.02), 6, 24),
@@ -215,13 +217,43 @@ function pcb(
 }
 
 /** Black female/male header strips under every pin row. */
-function headers(b: B, def: PartDef | null, _top?: number, geometry?: { width: number; height: number; depth: number; color: string; contacts: THREE.Vector3[]; female: boolean; linked: boolean; linkedContacts?: THREE.Vector3[] }) {
+function headers(
+  b: B,
+  def: PartDef | null,
+  _top?: number,
+  geometry?: {
+    width: number;
+    height: number;
+    depth: number;
+    color: string;
+    contacts: THREE.Vector3[];
+    female: boolean;
+    linked: boolean;
+    linkedContacts?: THREE.Vector3[];
+  },
+) {
   if (geometry) {
     const { width, height, depth, color, contacts, female, linked, linkedContacts } = geometry;
     b.box(width, height, depth, plastic(color), 0, -height / 2, 0);
     for (const p of contacts) {
-      if (female) b.box(Math.min(width, depth, 0.1), 0.004, Math.min(width, depth, 0.1), plastic("#050607"), p.x, height / 2, p.z);
-      else if (linkedContacts ? !linkedContacts.some(q => Math.abs(q.x-p.x)<0.0001 && Math.abs(q.z-p.z)<0.0001) : !linked) b.box(0.064, 0.6, 0.064, metal("#c7ae66"), p.x, height / 2, p.z);
+      if (female)
+        b.box(
+          Math.min(width, depth, 0.1),
+          0.004,
+          Math.min(width, depth, 0.1),
+          plastic("#050607"),
+          p.x,
+          height / 2,
+          p.z,
+        );
+      else if (
+        linkedContacts
+          ? !linkedContacts.some(
+              (q) => Math.abs(q.x - p.x) < 0.0001 && Math.abs(q.z - p.z) < 0.0001,
+            )
+          : !linked
+      )
+        b.box(0.064, 0.6, 0.064, metal("#c7ae66"), p.x, height / 2, p.z);
     }
     return;
   }
@@ -245,9 +277,21 @@ function headers(b: B, def: PartDef | null, _top?: number, geometry?: { width: n
   }
 }
 
-function chip(b: B, w: number, d: number, x = 0, z = 0, legs = true, color = "#18191b", height = 0.07, bottom = PCB_T, markPinOne = true) {
+function chip(
+  b: B,
+  w: number,
+  d: number,
+  x = 0,
+  z = 0,
+  legs = true,
+  color = "#18191b",
+  height = 0.07,
+  bottom = PCB_T,
+  markPinOne = true,
+) {
   b.box(w, height, d, plastic(color), x, bottom, z);
-  if (markPinOne) b.cyl(0.025, 0.004, std("#444"), x - w / 2 + 0.07, bottom + height, z - d / 2 + 0.07, 10);
+  if (markPinOne)
+    b.cyl(0.025, 0.004, std("#444"), x - w / 2 + 0.07, bottom + height, z - d / 2 + 0.07, 10);
   if (!legs) return;
   const n = Math.max(2, Math.round(w / 0.1));
   const lm = metal();
@@ -262,32 +306,104 @@ function usbPort(b: B, x: number, z: number, w = 0.45, d = 0.5, h = 0.32, rotY =
   const m = b.box(w, h, d, metal("#b8bec4"), x, PCB_T, z);
   m.rotation.y = rotY;
 }
-function smd(b: B, x: number, z: number, color = "#7a5a3a", width = 0.08, height = 0.03, depth = 0.05, bottom = PCB_T, endCaps = false) {
+function smd(
+  b: B,
+  x: number,
+  z: number,
+  color = "#7a5a3a",
+  width = 0.08,
+  height = 0.03,
+  depth = 0.05,
+  bottom = PCB_T,
+  endCaps = false,
+) {
   b.box(width, height, depth, std(color), x, bottom, z);
-  if (endCaps) for (const side of [-1, 1]) {
-    if (width >= depth) b.box(width * 0.16, height * 1.02, depth * 1.02, metal(), x + side * width * 0.42, bottom, z);
-    else b.box(width * 1.02, height * 1.02, depth * 0.16, metal(), x, bottom, z + side * depth * 0.42);
-  }
+  if (endCaps)
+    for (const side of [-1, 1]) {
+      if (width >= depth)
+        b.box(
+          width * 0.16,
+          height * 1.02,
+          depth * 1.02,
+          metal(),
+          x + side * width * 0.42,
+          bottom,
+          z,
+        );
+      else
+        b.box(
+          width * 1.02,
+          height * 1.02,
+          depth * 0.16,
+          metal(),
+          x,
+          bottom,
+          z + side * depth * 0.42,
+        );
+    }
 }
-function terminal(b: B, n: number, x: number, z: number, color = "#2f6fd6", geometry?: { width: number; height: number; depth: number; contacts: THREE.Vector3[]; linked: boolean }) {
+function terminal(
+  b: B,
+  n: number,
+  x: number,
+  z: number,
+  color = "#2f6fd6",
+  geometry?: {
+    width: number;
+    height: number;
+    depth: number;
+    contacts: THREE.Vector3[];
+    linked: boolean;
+  },
+) {
   if (geometry) {
     const { width: w, height: h, depth: d, contacts, linked } = geometry;
     const profile = new THREE.Shape();
-    profile.moveTo(-w / 2, -h / 2); profile.lineTo(w / 2, -h / 2); profile.lineTo(w / 2, h / 2); profile.lineTo(-w / 2, h / 2); profile.closePath();
+    profile.moveTo(-w / 2, -h / 2);
+    profile.lineTo(w / 2, -h / 2);
+    profile.lineTo(w / 2, h / 2);
+    profile.lineTo(-w / 2, h / 2);
+    profile.closePath();
     const openingWidth = Math.min(0.22, w / Math.max(contacts.length * 1.4, 1.4));
     const openingHeight = Math.min(0.2, h * 0.6);
     for (const p of contacts) {
       if (Math.abs(p.x) + openingWidth / 2 >= w / 2) continue;
       const hole = new THREE.Path();
-      hole.moveTo(p.x - openingWidth / 2, -openingHeight / 2); hole.lineTo(p.x - openingWidth / 2, openingHeight / 2); hole.lineTo(p.x + openingWidth / 2, openingHeight / 2); hole.lineTo(p.x + openingWidth / 2, -openingHeight / 2); hole.closePath();
+      hole.moveTo(p.x - openingWidth / 2, -openingHeight / 2);
+      hole.lineTo(p.x - openingWidth / 2, openingHeight / 2);
+      hole.lineTo(p.x + openingWidth / 2, openingHeight / 2);
+      hole.lineTo(p.x + openingWidth / 2, -openingHeight / 2);
+      hole.closePath();
       profile.holes.push(hole);
     }
-    b.add(new THREE.ExtrudeGeometry(profile, { depth: d, bevelEnabled: false }), plastic(color), [0, 0, -d / 2]);
-    if (contacts.length) b.box(w * 0.98, h * 0.95, Math.min(d * 0.1, 0.02), plastic("#08090a"), 0, -h * 0.475, d * 0.2).name = "wire-entry-back";
+    b.add(new THREE.ExtrudeGeometry(profile, { depth: d, bevelEnabled: false }), plastic(color), [
+      0,
+      0,
+      -d / 2,
+    ]);
+    if (contacts.length)
+      b.box(
+        w * 0.98,
+        h * 0.95,
+        Math.min(d * 0.1, 0.02),
+        plastic("#08090a"),
+        0,
+        -h * 0.475,
+        d * 0.2,
+      ).name = "wire-entry-back";
     const screwRadius = Math.min(0.13, w / Math.max(contacts.length * 3, 3), d * 0.22);
-    const screws = new THREE.InstancedMesh(new THREE.CylinderGeometry(screwRadius, screwRadius, 0.04, 20), metal("#b9bdc1"), contacts.length);
-    const slots = new THREE.InstancedMesh(new THREE.BoxGeometry(screwRadius * 1.5, 0.012, screwRadius * 0.28), plastic("#2a2d30"), contacts.length);
-    screws.name = "terminal-screws"; slots.name = "screw-slots";
+    const screws = new THREE.InstancedMesh(
+      new THREE.CylinderGeometry(screwRadius, screwRadius, 0.04, 20),
+      metal("#b9bdc1"),
+      contacts.length,
+    );
+    const slots = new THREE.InstancedMesh(
+      new THREE.BoxGeometry(screwRadius * 1.5, 0.012, screwRadius * 0.28),
+      plastic("#2a2d30"),
+      contacts.length,
+    );
+    screws.name = "terminal-screws";
+    slots.name = "screw-slots";
     contacts.forEach((p, i) => {
       const y = linked ? p.y - 0.02 : h / 2 + 0.02;
       screws.setMatrixAt(i, new THREE.Matrix4().makeTranslation(p.x, y, p.z));
@@ -2990,99 +3106,279 @@ function axialFan(b: B, engineering: Engineering) {
 
 /** Adapts evidence coordinates (centres, mm) to Noor's bottom-anchored builders. */
 function noorBody(body: BodyPart): THREE.Group | null {
-  const board = body.material.kind === "pcb" && ["box", "rounded-box"].includes(body.shape) && !body.cutouts.some((hole) => hole.kind !== "hole" || hole.shape !== "cylinder" || hole.sizeMm.height < body.sizeMm.height * 0.98);
+  const board =
+    body.material.kind === "pcb" &&
+    ["box", "rounded-box"].includes(body.shape) &&
+    !body.cutouts.some(
+      (hole) =>
+        hole.kind !== "hole" ||
+        hole.shape !== "cylinder" ||
+        hole.sizeMm.height < body.sizeMm.height * 0.98,
+    );
   if (!board && (body.cutouts.length || !["box", "cylinder"].includes(body.shape))) return null;
-  const scale = 1 / MM_PER_SCENE_UNIT, local = new B();
+  const scale = 1 / MM_PER_SCENE_UNIT,
+    local = new B();
   const { width, height, depth } = body.sizeMm;
-  const holes = body.cutouts.map((hole) => ({ x: hole.positionMm.x / MM_PER_SCENE_UNIT, z: hole.positionMm.z / MM_PER_SCENE_UNIT, radius: Math.min(hole.sizeMm.width, hole.sizeMm.depth) / MM_PER_SCENE_UNIT / 2 }));
-  if (board) pcb(local, width * scale, depth * scale, body.material.color, holes.length > 0, undefined, height * scale, body.shape === "box" ? 0 : body.cornerRadiusMm * scale, holes);
+  const holes = body.cutouts.map((hole) => ({
+    x: hole.positionMm.x / MM_PER_SCENE_UNIT,
+    z: hole.positionMm.z / MM_PER_SCENE_UNIT,
+    radius: Math.min(hole.sizeMm.width, hole.sizeMm.depth) / MM_PER_SCENE_UNIT / 2,
+  }));
+  if (board)
+    pcb(
+      local,
+      width * scale,
+      depth * scale,
+      body.material.color,
+      holes.length > 0,
+      undefined,
+      height * scale,
+      body.shape === "box" ? 0 : body.cornerRadiusMm * scale,
+      holes,
+    );
   else {
-    const mat = body.material.kind === "glass" ? glass(body.material.color) : std(body.material.color, { metalness: body.material.metalness, roughness: body.material.roughness });
+    const mat =
+      body.material.kind === "glass"
+        ? glass(body.material.color)
+        : std(body.material.color, {
+            metalness: body.material.metalness,
+            roughness: body.material.roughness,
+          });
     if (body.shape === "box") local.box(width * scale, height * scale, depth * scale, mat);
-    else if (body.axis === "x") local.cylX(width * scale / 2, height * scale, mat, 0, height * scale / 2);
-    else if (body.axis === "z") local.cylZ(width * scale / 2, height * scale, mat, 0, height * scale / 2);
-    else local.cyl(width * scale / 2, height * scale, mat);
+    else if (body.axis === "x")
+      local.cylX((width * scale) / 2, height * scale, mat, 0, (height * scale) / 2);
+    else if (body.axis === "z")
+      local.cylZ((width * scale) / 2, height * scale, mat, 0, (height * scale) / 2);
+    else local.cyl((width * scale) / 2, height * scale, mat);
   }
   const frame = new THREE.Group();
   frame.name = `body:${body.id}`;
-  frame.userData["builder"] = board ? "noor-pcb" : body.shape === "cylinder" ? "noor-cylinder" : "noor-housing";
-  frame.position.set(body.positionMm.x * scale, body.positionMm.y * scale, body.positionMm.z * scale);
-  frame.rotation.set(body.rotationDeg.x * Math.PI / 180, body.rotationDeg.y * Math.PI / 180, body.rotationDeg.z * Math.PI / 180, "XYZ");
+  frame.userData["builder"] = board
+    ? "noor-pcb"
+    : body.shape === "cylinder"
+      ? "noor-cylinder"
+      : "noor-housing";
+  frame.position.set(
+    body.positionMm.x * scale,
+    body.positionMm.y * scale,
+    body.positionMm.z * scale,
+  );
+  frame.rotation.set(
+    (body.rotationDeg.x * Math.PI) / 180,
+    (body.rotationDeg.y * Math.PI) / 180,
+    (body.rotationDeg.z * Math.PI) / 180,
+    "XYZ",
+  );
   for (const child of [...local.g.children]) {
-    child.position.y -= height * scale / 2;
+    child.position.y -= (height * scale) / 2;
     frame.add(child);
   }
   return frame;
 }
 
-function noorFeature(feature: Feature, terminals: Terminal[], selectedBuilder?: string): THREE.Group | null {
-  const scale = 1 / MM_PER_SCENE_UNIT, local = new B();
+function noorFeature(
+  feature: Feature,
+  terminals: Terminal[],
+  selectedBuilder?: string,
+): THREE.Group | null {
+  const scale = 1 / MM_PER_SCENE_UNIT,
+    local = new B();
   const { width, height, depth } = feature.sizeMm;
-  const w = width * scale, h = height * scale, d = depth * scale;
+  const w = width * scale,
+    h = height * scale,
+    d = depth * scale;
   let builder: string;
   if (feature.pathMm && feature.pathMm.length >= 2 && ["cable", "tube"].includes(feature.kind)) {
-    const points = feature.pathMm.map((p) => new THREE.Vector3(p.x * scale, p.y * scale, p.z * scale));
+    const points = feature.pathMm.map(
+      (p) => new THREE.Vector3(p.x * scale, p.y * scale, p.z * scale),
+    );
     const radius = Math.min(w, d) / 2;
-    if (points.length === 2) leadBetween(local, points[0]!.toArray() as V3, points[1]!.toArray() as V3, feature.material.color, radius);
-    else local.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), Math.max(16, points.length * 8), radius, 10, false), std(feature.material.color), [0, 0, 0]);
-    if (terminals.some(item => item.featureId === feature.id) && local.g.children[0]) local.g.children[0]!.name = `terminal:${feature.id}`;
+    if (points.length === 2)
+      leadBetween(
+        local,
+        points[0]!.toArray() as V3,
+        points[1]!.toArray() as V3,
+        feature.material.color,
+        radius,
+      );
+    else
+      local.add(
+        new THREE.TubeGeometry(
+          new THREE.CatmullRomCurve3(points),
+          Math.max(16, points.length * 8),
+          radius,
+          10,
+          false,
+        ),
+        std(feature.material.color),
+        [0, 0, 0],
+      );
+    if (terminals.some((item) => item.featureId === feature.id) && local.g.children[0])
+      local.g.children[0]!.name = `terminal:${feature.id}`;
     builder = "noor-lead";
-  } else if (feature.repeat && ["box", "cylinder", "ring", "cone"].includes(feature.shape) && !terminals.some((item) => item.featureId === feature.id)) {
+  } else if (
+    feature.repeat &&
+    ["box", "cylinder", "ring", "cone"].includes(feature.shape) &&
+    !terminals.some((item) => item.featureId === feature.id)
+  ) {
     const { count, stepMm } = feature.repeat;
     const { repeat: _repeat, ...single } = feature;
-    const exemplar = noorFeature({ ...single, positionMm: { x: 0, y: 0, z: 0 }, rotationDeg: { x: 0, y: 0, z: 0 } }, []);
-    const mat = std(feature.material.color, { metalness: feature.material.metalness, roughness: feature.material.roughness });
+    const exemplar = noorFeature(
+      { ...single, positionMm: { x: 0, y: 0, z: 0 }, rotationDeg: { x: 0, y: 0, z: 0 } },
+      [],
+    );
+    const mat = std(feature.material.color, {
+      metalness: feature.material.metalness,
+      roughness: feature.material.roughness,
+    });
     for (let i = 0; i < count; i++) {
       const offset = i - (count - 1) / 2;
-      const x = stepMm.x * scale * offset, y = stepMm.y * scale * offset, z = stepMm.z * scale * offset;
-      if (exemplar) { const copy = exemplar.clone(); copy.position.set(x, y, z); local.g.add(copy); }
-      else if (feature.shape === "cylinder") local.cyl(Math.min(w, d) / 2, h, mat, x, y - h / 2, z);
+      const x = stepMm.x * scale * offset,
+        y = stepMm.y * scale * offset,
+        z = stepMm.z * scale * offset;
+      if (exemplar) {
+        const copy = exemplar.clone();
+        copy.position.set(x, y, z);
+        local.g.add(copy);
+      } else if (feature.shape === "cylinder")
+        local.cyl(Math.min(w, d) / 2, h, mat, x, y - h / 2, z);
       else local.box(w, h, d, mat, x, y - h / 2, z);
     }
     builder = "noor-repeat";
   } else if (feature.shape === "ring" && feature.innerDiameterMm !== undefined) {
     const radius = Math.min(w, d) / 2;
-    const profile = new THREE.Shape(); profile.absarc(0, 0, radius, 0, Math.PI * 2, false);
-    const hole = new THREE.Path(); hole.absarc(0, 0, feature.innerDiameterMm * scale / 2, 0, Math.PI * 2, true); profile.holes.push(hole);
-    local.add(new THREE.ExtrudeGeometry(profile, { depth: h, bevelEnabled: false, curveSegments: 32 }), std(feature.material.color, { metalness: feature.material.metalness, roughness: feature.material.roughness }), [0, -h / 2, 0], [-Math.PI / 2, 0, 0]);
+    const profile = new THREE.Shape();
+    profile.absarc(0, 0, radius, 0, Math.PI * 2, false);
+    const hole = new THREE.Path();
+    hole.absarc(0, 0, (feature.innerDiameterMm * scale) / 2, 0, Math.PI * 2, true);
+    profile.holes.push(hole);
+    local.add(
+      new THREE.ExtrudeGeometry(profile, { depth: h, bevelEnabled: false, curveSegments: 32 }),
+      std(feature.material.color, {
+        metalness: feature.material.metalness,
+        roughness: feature.material.roughness,
+      }),
+      [0, -h / 2, 0],
+      [-Math.PI / 2, 0, 0],
+    );
     builder = "noor-ring";
   } else if (feature.shape === "cone" && feature.topDiameterMm !== undefined) {
-    local.cyl(w / 2, h, std(feature.material.color, { metalness: feature.material.metalness, roughness: feature.material.roughness }), 0, -h / 2, 0, 32, feature.topDiameterMm * scale / 2);
+    local.cyl(
+      w / 2,
+      h,
+      std(feature.material.color, {
+        metalness: feature.material.metalness,
+        roughness: feature.material.roughness,
+      }),
+      0,
+      -h / 2,
+      0,
+      32,
+      (feature.topDiameterMm * scale) / 2,
+    );
     builder = "noor-cone";
-  } else if (feature.kind === "ic" && feature.shape === "box" && (selectedBuilder === 'chip' || (height >= 0.3 && !feature.array))) {
+  } else if (
+    feature.kind === "ic" &&
+    feature.shape === "box" &&
+    (selectedBuilder === "chip" || (height >= 0.3 && !feature.array))
+  ) {
     chip(local, w, d, 0, 0, false, feature.material.color, h, -h / 2, false);
-    if (feature.label) marking(local, feature.label, w * 0.8, d * 0.35, 0, h / 2 + 0.002, 0, "#ecf2ef", 150);
+    if (feature.label)
+      marking(local, feature.label, w * 0.8, d * 0.35, 0, h / 2 + 0.002, 0, "#ecf2ef", 150);
     builder = "noor-chip";
-  } else if (["male-header", "female-header", "socket", "screw-terminal"].includes(feature.kind) && feature.shape === "box") {
+  } else if (
+    ["male-header", "female-header", "socket", "screw-terminal"].includes(feature.kind) &&
+    feature.shape === "box"
+  ) {
     const linked = terminals.filter((item) => item.featureId === feature.id);
-    const inverse = new THREE.Quaternion().setFromEuler(new THREE.Euler(feature.rotationDeg.x * Math.PI / 180, feature.rotationDeg.y * Math.PI / 180, feature.rotationDeg.z * Math.PI / 180, "XYZ")).invert();
-    const linkedContacts = linked.map((item) => new THREE.Vector3((item.positionMm.x - feature.positionMm.x) * scale, (item.positionMm.y - feature.positionMm.y) * scale, (item.positionMm.z - feature.positionMm.z) * scale).applyQuaternion(inverse));
-    const contacts = feature.array ? headerContactPositions(feature.array.rows,feature.array.columns,feature.array.pitchMm * scale,h).map(([x,y,z])=>new THREE.Vector3(x,y,z)) : linkedContacts;
-    if (feature.kind === "screw-terminal") terminal(local, contacts.length, 0, 0, feature.material.color, { width: w, height: h, depth: d, contacts, linked: linked.length > 0 });
-    else headers(local, null, undefined, { width: w, height: h, depth: d, color: feature.material.color, contacts, female: feature.kind !== "male-header", linked: linked.length > 0, linkedContacts });
+    const inverse = new THREE.Quaternion()
+      .setFromEuler(
+        new THREE.Euler(
+          (feature.rotationDeg.x * Math.PI) / 180,
+          (feature.rotationDeg.y * Math.PI) / 180,
+          (feature.rotationDeg.z * Math.PI) / 180,
+          "XYZ",
+        ),
+      )
+      .invert();
+    const linkedContacts = linked.map((item) =>
+      new THREE.Vector3(
+        (item.positionMm.x - feature.positionMm.x) * scale,
+        (item.positionMm.y - feature.positionMm.y) * scale,
+        (item.positionMm.z - feature.positionMm.z) * scale,
+      ).applyQuaternion(inverse),
+    );
+    const contacts = feature.array
+      ? headerContactPositions(
+          feature.array.rows,
+          feature.array.columns,
+          feature.array.pitchMm * scale,
+          h,
+        ).map(([x, y, z]) => new THREE.Vector3(x, y, z))
+      : linkedContacts;
+    if (feature.kind === "screw-terminal")
+      terminal(local, contacts.length, 0, 0, feature.material.color, {
+        width: w,
+        height: h,
+        depth: d,
+        contacts,
+        linked: linked.length > 0,
+      });
+    else
+      headers(local, null, undefined, {
+        width: w,
+        height: h,
+        depth: d,
+        color: feature.material.color,
+        contacts,
+        female: feature.kind !== "male-header",
+        linked: linked.length > 0,
+        linkedContacts,
+      });
     builder = feature.kind === "screw-terminal" ? "noor-terminal" : "noor-headers";
-  } else if (["resistor", "inductor", "diode", "capacitor"].includes(feature.kind) && feature.shape === "box" && (selectedBuilder === 'smd' || height < 1.2)) {
+  } else if (
+    ["resistor", "inductor", "diode", "capacitor"].includes(feature.kind) &&
+    feature.shape === "box" &&
+    (selectedBuilder === "smd" || height < 1.2)
+  ) {
     smd(local, 0, 0, feature.material.color, w, h, d, -h / 2, true);
     builder = "noor-smd";
   } else if (feature.kind === "capacitor" && feature.shape === "cylinder") {
     local.cyl(Math.min(w, d) / 2, h, std(feature.material.color), 0, -h / 2, 0, 32);
     local.cyl(Math.min(w, d) * 0.42, Math.min(h * 0.04, 0.015), metal(), 0, h / 2, 0, 32);
     const r = Math.min(w, d) / 2;
-    for (const angle of [-Math.PI / 4, Math.PI / 4]) local.box(r * 1.4, 0.006, r * 0.08, plastic("#555b60"), 0, h / 2 + 0.016, 0).rotation.y = angle;
+    for (const angle of [-Math.PI / 4, Math.PI / 4])
+      local.box(r * 1.4, 0.006, r * 0.08, plastic("#555b60"), 0, h / 2 + 0.016, 0).rotation.y =
+        angle;
     builder = "noor-capacitor";
   } else if (feature.kind === "other" && ["box", "cylinder"].includes(feature.shape)) {
-    const material = std(feature.material.color, { metalness: feature.material.metalness, roughness: feature.material.roughness });
+    const material = std(feature.material.color, {
+      metalness: feature.material.metalness,
+      roughness: feature.material.roughness,
+    });
     if (feature.shape === "box") local.box(w, h, d, material, 0, -h / 2);
     else local.cyl(Math.min(w, d) / 2, h, material, 0, -h / 2, 0, 32);
     builder = "noor-primitive";
   } else return null;
-  if (feature.label && feature.kind !== "ic" && !["noor-lead", "noor-repeat"].includes(builder)) marking(local, feature.label, w * 0.8, d * 0.3, 0, h / 2 + 0.025, 0, "#ecf2ef", 150);
+  if (feature.label && feature.kind !== "ic" && !["noor-lead", "noor-repeat"].includes(builder))
+    marking(local, feature.label, w * 0.8, d * 0.3, 0, h / 2 + 0.025, 0, "#ecf2ef", 150);
   const frame = new THREE.Group();
   frame.name = `feature:${feature.kind}:${feature.id}`;
   frame.userData["builder"] = builder;
-  if (["noor-headers", "noor-terminal", "noor-smd", "noor-capacitor"].includes(builder)) frame.userData["visualApproximation"] = "Small surface details are visual estimates; contact positions come from the extracted geometry.";
-  frame.position.set(feature.positionMm.x * scale, feature.positionMm.y * scale, feature.positionMm.z * scale);
-  frame.rotation.set(feature.rotationDeg.x * Math.PI / 180, feature.rotationDeg.y * Math.PI / 180, feature.rotationDeg.z * Math.PI / 180, "XYZ");
+  if (["noor-headers", "noor-terminal", "noor-smd", "noor-capacitor"].includes(builder))
+    frame.userData["visualApproximation"] =
+      "Small surface details are visual estimates; contact positions come from the extracted geometry.";
+  frame.position.set(
+    feature.positionMm.x * scale,
+    feature.positionMm.y * scale,
+    feature.positionMm.z * scale,
+  );
+  frame.rotation.set(
+    (feature.rotationDeg.x * Math.PI) / 180,
+    (feature.rotationDeg.y * Math.PI) / 180,
+    (feature.rotationDeg.z * Math.PI) / 180,
+    "XYZ",
+  );
   frame.add(local.g);
   return frame;
 }
@@ -3090,37 +3386,80 @@ function noorFeature(feature: Feature, terminals: Terminal[], selectedBuilder?: 
 /** Execute only named builders; never infer a builder from a part's description. */
 function executeBuildPlan(engineering: Engineering): THREE.Group {
   const supplied = engineering.buildPlan!;
-  if (!Array.isArray(supplied) || supplied.length > 80 || supplied.some(op => !op || typeof op !== 'object')) throw new Error('Invalid stored build plan');
+  if (
+    !Array.isArray(supplied) ||
+    supplied.length > 80 ||
+    supplied.some((op) => !op || typeof op !== "object")
+  )
+    throw new Error("Invalid stored build plan");
   // Revalidate persisted input independently of the backend, including bounds.
-  const usedIds = [...engineering.bodies, ...engineering.features].map(item => item.id).filter(id => supplied.some(op => op.partId === id));
-  const verified = validateBuildPlan(supplied.map(op => ({...op,part:usedIds.indexOf(op.partId)})), usedIds);
-  if (!verified.plan) throw new Error(verified.error ?? 'Invalid stored build plan');
+  const usedIds = [...engineering.bodies, ...engineering.features]
+    .map((item) => item.id)
+    .filter((id) => supplied.some((op) => op.partId === id));
+  const verified = validateBuildPlan(
+    supplied.map((op) => ({ ...op, part: usedIds.indexOf(op.partId) })),
+    usedIds,
+  );
+  if (!verified.plan) throw new Error(verified.error ?? "Invalid stored build plan");
   // One geometry contract with the backend validator: the same conditions reject the same plans.
   const renderErrors = buildPlanRenderErrors(engineering);
   if (renderErrors.length) throw new Error(renderErrors[0]);
   const root = new THREE.Group();
-  root.name = 'build-plan';
+  root.name = "build-plan";
   const frames: THREE.Group[] = [];
   for (const [index, op] of engineering.buildPlan!.entries()) {
-    const body = engineering.bodies.find(p => p.id === op.partId);
-    const feature = engineering.features.find(p => p.id === op.partId);
+    const body = engineering.bodies.find((p) => p.id === op.partId);
+    const feature = engineering.features.find((p) => p.id === op.partId);
     let built: THREE.Group | null = null;
-    if (body && op.builder === 'body') built = buildPlannedBody(body);
-    else if (body && op.builder === 'pcb') {
-      const board={...body, material:{...body.material,kind:'pcb' as const}};
-      built = body.shape === 'extrusion' || body.shape === 'rounded-box' ? buildPlannedBody(board) : noorBody(board);
-    }
-    else if (feature) {
-      const kinds: Record<string,string> = {box:'other',cylinder:'other',chip:'ic',maleHeader:'male-header',femaleHeader:'female-header',terminal:'screw-terminal',smd:'resistor',lead:'cable',ring:'other',cone:'other'};
+    if (body && op.builder === "body") built = buildPlannedBody(body);
+    else if (body && op.builder === "pcb") {
+      const board = { ...body, material: { ...body.material, kind: "pcb" as const } };
+      built =
+        body.shape === "extrusion" || body.shape === "rounded-box"
+          ? buildPlannedBody(board)
+          : noorBody(board);
+    } else if (feature) {
+      const kinds: Record<string, string> = {
+        box: "other",
+        cylinder: "other",
+        chip: "ic",
+        maleHeader: "male-header",
+        femaleHeader: "female-header",
+        terminal: "screw-terminal",
+        smd: "resistor",
+        lead: "cable",
+        ring: "other",
+        cone: "other",
+      };
       const kind = kinds[op.builder];
-      const shapes: Record<string, Feature['shape']> = {box:'box',cylinder:'cylinder',chip:'box',maleHeader:'box',femaleHeader:'box',terminal:'box',smd:'box',ring:'ring',cone:'cone'};
-      const {repeat: _repeat, ...single} = feature;
-      const originalTerminals = engineering.terminals.map(item => item.builderPositionMm ? {...item,positionMm:item.builderPositionMm} : item);
+      const shapes: Record<string, Feature["shape"]> = {
+        box: "box",
+        cylinder: "cylinder",
+        chip: "box",
+        maleHeader: "box",
+        femaleHeader: "box",
+        terminal: "box",
+        smd: "box",
+        ring: "ring",
+        cone: "cone",
+      };
+      const { repeat: _repeat, ...single } = feature;
+      const originalTerminals = engineering.terminals.map((item) =>
+        item.builderPositionMm ? { ...item, positionMm: item.builderPositionMm } : item,
+      );
       if (op.template) built = buildParametricTemplate(op.template, single, op.parameters);
-      else if (kind) built = noorFeature({...single, kind, shape:shapes[op.builder] ?? feature.shape}, originalTerminals, op.builder);
+      else if (kind)
+        built = noorFeature(
+          { ...single, kind, shape: shapes[op.builder] ?? feature.shape },
+          originalTerminals,
+          op.builder,
+        );
     }
-    if (!built) throw new Error(`Build plan operation ${index} (${op.builder}) cannot construct ${op.partId}`);
-    built.userData['plannedBuilder'] = op.builder;
+    if (!built)
+      throw new Error(
+        `Build plan operation ${index} (${op.builder}) cannot construct ${op.partId}`,
+      );
+    built.userData["plannedBuilder"] = op.builder;
     const parent = op.parent === undefined ? root : frames[op.parent];
     if (!parent) throw new Error(`Invalid build plan parent at operation ${index}`);
     // Described coordinates are global unless the operation explicitly supplies a
@@ -3128,33 +3467,76 @@ function executeBuildPlan(engineering: Engineering): THREE.Group {
     root.updateMatrixWorld(true);
     parent.updateMatrixWorld(true);
     parent.attach(built);
-    if (op.rotation) built.rotation.set(...op.rotation.map(v => v * Math.PI / 180) as [number,number,number], 'XYZ');
+    if (op.rotation)
+      built.rotation.set(
+        ...(op.rotation.map((v) => (v * Math.PI) / 180) as [number, number, number]),
+        "XYZ",
+      );
     if (op.anchor) {
-      const parentOp=engineering.buildPlan![op.parent!]!;
-      const parentPart=[...engineering.bodies,...engineering.features].find(p=>p.id===parentOp.partId);
-      const childPart=body ?? feature;
-      if(!parentPart || !childPart) throw new Error(`Missing anchor geometry at operation ${index}`);
-      if(!op.rotation) built.rotation.set(childPart.rotationDeg.x*Math.PI/180,childPart.rotationDeg.y*Math.PI/180,childPart.rotationDeg.z*Math.PI/180,'XYZ');
-      const offset=op.position ?? [0,0,0];
-      if(op.anchor.endsWith('Edge') && 'outlineMm' in parentPart && parentPart.shape==='extrusion') throw new Error(`Polygon edge attachment requires an explicit segment at operation ${index}`);
-      if ((op.anchor==='top'||op.anchor==='bottom') && 'outlineMm' in parentPart && parentPart.material.kind==='pcb' && !pointOnBoard(parentPart,offset[0],offset[2])) throw new Error(`Attachment point outside PCB at operation ${index}`);
-      const rotation:[number,number,number]=[built.rotation.x,built.rotation.y,built.rotation.z].map(v=>v*180/Math.PI) as [number,number,number];
-      const p=anchorPosition(op.anchor,parentPart.sizeMm,childPart.sizeMm,rotation,offset);
-      built.position.set(p[0]/MM_PER_SCENE_UNIT,p[1]/MM_PER_SCENE_UNIT,p[2]/MM_PER_SCENE_UNIT);
-    } else if (op.position) built.position.set(...op.position.map(v => v / MM_PER_SCENE_UNIT) as [number,number,number]);
+      const parentOp = engineering.buildPlan![op.parent!]!;
+      const parentPart = [...engineering.bodies, ...engineering.features].find(
+        (p) => p.id === parentOp.partId,
+      );
+      const childPart = body ?? feature;
+      if (!parentPart || !childPart)
+        throw new Error(`Missing anchor geometry at operation ${index}`);
+      if (!op.rotation)
+        built.rotation.set(
+          (childPart.rotationDeg.x * Math.PI) / 180,
+          (childPart.rotationDeg.y * Math.PI) / 180,
+          (childPart.rotationDeg.z * Math.PI) / 180,
+          "XYZ",
+        );
+      const offset = op.position ?? [0, 0, 0];
+      if (
+        op.anchor.endsWith("Edge") &&
+        "outlineMm" in parentPart &&
+        parentPart.shape === "extrusion"
+      )
+        throw new Error(
+          `Polygon edge attachment requires an explicit segment at operation ${index}`,
+        );
+      if (
+        (op.anchor === "top" || op.anchor === "bottom") &&
+        "outlineMm" in parentPart &&
+        parentPart.material.kind === "pcb" &&
+        !pointOnBoard(parentPart, offset[0], offset[2])
+      )
+        throw new Error(`Attachment point outside PCB at operation ${index}`);
+      const rotation: [number, number, number] = [
+        built.rotation.x,
+        built.rotation.y,
+        built.rotation.z,
+      ].map((v) => (v * 180) / Math.PI) as [number, number, number];
+      const p = anchorPosition(op.anchor, parentPart.sizeMm, childPart.sizeMm, rotation, offset);
+      built.position.set(
+        p[0] / MM_PER_SCENE_UNIT,
+        p[1] / MM_PER_SCENE_UNIT,
+        p[2] / MM_PER_SCENE_UNIT,
+      );
+    } else if (op.position)
+      built.position.set(
+        ...(op.position.map((v) => v / MM_PER_SCENE_UNIT) as [number, number, number]),
+      );
     frames.push(built);
-    if ((op.count ?? 1) > 1) for (let j=1;j<op.count!;j++) {
-      const copy = built.clone();
-      copy.position.add(new THREE.Vector3(...op.step!).multiplyScalar(j / MM_PER_SCENE_UNIT));
-      parent.add(copy);
-    }
+    if ((op.count ?? 1) > 1)
+      for (let j = 1; j < op.count!; j++) {
+        const copy = built.clone();
+        copy.position.add(new THREE.Vector3(...op.step!).multiplyScalar(j / MM_PER_SCENE_UNIT));
+        parent.add(copy);
+      }
   }
   // Existing renderer owns markings and physical terminal geometry; suppress only
   // the bodies/features already created by the ordered plan.
-  root.add(buildEngineeredModel(engineering, {
-    body:()=>new THREE.Group(),
-    feature:(feature, terminals)=>feature.id.startsWith('pin-geometry-') ? noorFeature(feature, terminals) : new THREE.Group(),
-  }));
+  root.add(
+    buildEngineeredModel(engineering, {
+      body: () => new THREE.Group(),
+      feature: (feature, terminals) =>
+        feature.id.startsWith("pin-geometry-")
+          ? noorFeature(feature, terminals)
+          : new THREE.Group(),
+    }),
+  );
   return root;
 }
 
@@ -3175,20 +3557,39 @@ function buildGenerated(b: B, source: PartDef) {
     if (engineering.buildPlan) {
       try {
         b.g.add(executeBuildPlan(engineering));
-        b.g.userData['geometry'] = 'engineered';
+        b.g.userData["geometry"] = "engineered";
       } catch (error) {
-        b.g.userData['modelUnavailable'] = true;
-        b.g.userData['generationError'] = error instanceof Error ? error.message : 'Invalid build plan';
+        b.g.userData["modelUnavailable"] = true;
+        b.g.userData["generationError"] =
+          error instanceof Error ? error.message : "Invalid build plan";
       }
       return;
     }
     const hasAirOpening = engineering.bodies.some((body) =>
-      body.cutouts.some((cutout) => cutout.kind === "opening" && cutout.shape === "cylinder" && (cutout.sizeMm.height >= body.sizeMm.height * 0.8 || (cutout.sizeMm.depth >= body.sizeMm.depth * 0.98 && Math.abs(cutout.positionMm.x) + cutout.sizeMm.width / 2 < body.sizeMm.width / 2 && Math.abs(cutout.positionMm.y) + cutout.sizeMm.height / 2 < body.sizeMm.height / 2))),
+      body.cutouts.some(
+        (cutout) =>
+          cutout.kind === "opening" &&
+          cutout.shape === "cylinder" &&
+          (cutout.sizeMm.height >= body.sizeMm.height * 0.8 ||
+            (cutout.sizeMm.depth >= body.sizeMm.depth * 0.98 &&
+              Math.abs(cutout.positionMm.x) + cutout.sizeMm.width / 2 < body.sizeMm.width / 2 &&
+              Math.abs(cutout.positionMm.y) + cutout.sizeMm.height / 2 < body.sizeMm.height / 2)),
+      ),
     );
     const hasRotor = engineering.features.some((feature) => feature.kind === "fan-blade");
     if (def.spec?.physical?.modelType === "fan" && (!hasAirOpening || !hasRotor)) {
       axialFan(b, engineering);
-      b.g.add(buildEngineeredModel({ ...engineering, bodies: [], features: engineering.features.filter((feature) => feature.kind !== "fan-blade"), markings: [] }, { feature: noorFeature }));
+      b.g.add(
+        buildEngineeredModel(
+          {
+            ...engineering,
+            bodies: [],
+            features: engineering.features.filter((feature) => feature.kind !== "fan-blade"),
+            markings: [],
+          },
+          { feature: noorFeature },
+        ),
+      );
       b.g.userData["geometry"] = "approximate";
       return;
     }
@@ -3198,19 +3599,36 @@ function buildGenerated(b: B, source: PartDef) {
       engineering.bodies[0]?.shape === "box" &&
       !engineering.features.some((feature) => feature.kind === "motor-shaft")
     ) {
-      generatedMotor(b, { ...def, pins: [] }, generatedDimensions(def), def.color, def.spec.physical.material);
-      b.g.add(buildEngineeredModel({ ...engineering, bodies: [], markings: [] }, { feature: noorFeature }));
+      generatedMotor(
+        b,
+        { ...def, pins: [] },
+        generatedDimensions(def),
+        def.color,
+        def.spec.physical.material,
+      );
+      b.g.add(
+        buildEngineeredModel(
+          { ...engineering, bodies: [], markings: [] },
+          { feature: noorFeature },
+        ),
+      );
       b.g.userData["geometry"] = "approximate";
       b.g.userData["visualApproximation"] = "Motor housing and shaft are estimated.";
       return;
     }
-    b.g.add(buildEngineeredModel(engineering, { body: noorBody, feature: noorFeature, marking: (text, color, width, depth, position, surface) => {
-      if (surface !== "top") return null;
-      const local = new B();
-      marking(local, text, width, depth, position.x, position.y, position.z, color, 150);
-      local.g.userData["builder"] = "noor-marking";
-      return local.g;
-    } }));
+    b.g.add(
+      buildEngineeredModel(engineering, {
+        body: noorBody,
+        feature: noorFeature,
+        marking: (text, color, width, depth, position, surface) => {
+          if (surface !== "top") return null;
+          const local = new B();
+          marking(local, text, width, depth, position.x, position.y, position.z, color, 150);
+          local.g.userData["builder"] = "noor-marking";
+          return local.g;
+        },
+      }),
+    );
     b.g.userData["geometry"] = "engineered";
     return;
   }

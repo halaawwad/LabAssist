@@ -1,6 +1,6 @@
 import { compileAssemblyDescription } from './assembly-compiler';
 import { connectorContactPositions, headerContactPositions, packageContactPositions, rotationXYZ } from './assembly-transforms';
-import { checked } from '../suggest/aiEngine';
+import { checked } from '../suggest/checked';
 import { parsePackage } from '../component-assets/package-spec';
 import { dipPinPositionMm } from './pin-table';
 import { engineeringQuality, FEATURE_KINDS, PIN_KINDS, type EngineeringModel, type Feature, type SourceEntry, type Terminal } from './engineering-model';

@@ -9,8 +9,8 @@
  */
 import type { PinKind } from "./aipm-parts";
 import { PIN_KINDS, type EvidenceRef, type SourceEntry, type Terminal } from "./engineering-model";
-import type { PdfSection } from "./pdf-evidence";
-import { checked, type Checked } from "../suggest/aiEngine";
+import type { PdfSection } from "./pdf-section";
+import { checked, type Checked } from "../suggest/checked";
 import { parsePackage } from "../component-assets/package-spec";
 
 export const pinTableSchema = {

@@ -15,7 +15,16 @@ for (const [key, model, arabic, category, voltage] of [
   ["s_60_12", "s-60-12", "مزود طاقة S-60-12", 5, 12],
 ] as const) {
   const def = CATALOG_MAP[model]!;
-  byKey.set(key, { key, model, arabic, category: catalogCategories[category]!, voltage, name: def.name, def, description: arabic });
+  byKey.set(key, {
+    key,
+    model,
+    arabic,
+    category: catalogCategories[category]!,
+    voltage,
+    name: def.name,
+    def,
+    description: arabic,
+  });
 }
 export function localPartForKey(key: string): CatalogComponent | null {
   return byKey.get(key) ?? null;

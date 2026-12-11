@@ -193,22 +193,36 @@ function buildBody(kit: Kit, body: BodyPart, dipPackage = false) {
   });
   // A front-to-back bore must remove material, not paint a dark disk on the face.
   // The existing X/Z prism handles vertical holes; an X/Y extrusion handles Z holes.
-  const throughZ = body.shape !== "cylinder" && body.shape !== "extrusion"
-    ? body.cutouts.filter((cut) =>
-        (cut.kind === "hole" || cut.kind === "opening") && cut.shape === "cylinder" &&
-        cut.sizeMm.depth >= body.sizeMm.depth * 0.98 &&
-        Math.abs(cut.positionMm.x) + cut.sizeMm.width / 2 < body.sizeMm.width / 2 &&
-        Math.abs(cut.positionMm.y) + cut.sizeMm.height / 2 < body.sizeMm.height / 2,
-      )
-    : [];
+  const throughZ =
+    body.shape !== "cylinder" && body.shape !== "extrusion"
+      ? body.cutouts.filter(
+          (cut) =>
+            (cut.kind === "hole" || cut.kind === "opening") &&
+            cut.shape === "cylinder" &&
+            cut.sizeMm.depth >= body.sizeMm.depth * 0.98 &&
+            Math.abs(cut.positionMm.x) + cut.sizeMm.width / 2 < body.sizeMm.width / 2 &&
+            Math.abs(cut.positionMm.y) + cut.sizeMm.height / 2 < body.sizeMm.height / 2,
+        )
+      : [];
   if (throughZ.length) {
     const shape = roundedRect(w, h, body.shape === "rounded-box" ? S(body.cornerRadiusMm) : 0);
     for (const cut of throughZ) {
       const path = new THREE.Path();
-      path.absarc(S(cut.positionMm.x), S(cut.positionMm.y), S(Math.min(cut.sizeMm.width, cut.sizeMm.height)) / 2, 0, Math.PI * 2, true);
+      path.absarc(
+        S(cut.positionMm.x),
+        S(cut.positionMm.y),
+        S(Math.min(cut.sizeMm.width, cut.sizeMm.height)) / 2,
+        0,
+        Math.PI * 2,
+        true,
+      );
       shape.holes.push(path);
     }
-    const geometry = new THREE.ExtrudeGeometry(shape, { depth: d, bevelEnabled: false, curveSegments: 32 });
+    const geometry = new THREE.ExtrudeGeometry(shape, {
+      depth: d,
+      bevelEnabled: false,
+      curveSegments: 32,
+    });
     kit.mesh(geometry, material, holder, [0, 0, -d / 2], `body:${body.id}:through-z`);
     return;
   }
@@ -284,8 +298,19 @@ function buildBody(kit: Kit, body: BodyPart, dipPackage = false) {
         );
         ring.rotation.x = -Math.PI / 2;
         // Inner plated barrel connects the two faces of a through-hole.
-        const plating = new THREE.MeshStandardMaterial({ color: '#c2a76b', metalness: .85, roughness: .3, side: THREE.DoubleSide });
-        const barrel = kit.mesh(new THREE.CylinderGeometry(radius, radius, h, 24, 1, true), plating, holder, [S(hole.positionMm.x), 0, S(hole.positionMm.z)], 'pcb-hole-barrel');
+        const plating = new THREE.MeshStandardMaterial({
+          color: "#c2a76b",
+          metalness: 0.85,
+          roughness: 0.3,
+          side: THREE.DoubleSide,
+        });
+        const barrel = kit.mesh(
+          new THREE.CylinderGeometry(radius, radius, h, 24, 1, true),
+          plating,
+          holder,
+          [S(hole.positionMm.x), 0, S(hole.positionMm.z)],
+          "pcb-hole-barrel",
+        );
         barrel.castShadow = barrel.receiveShadow = true;
       }
   }
@@ -1046,7 +1071,12 @@ function buildTerminals(kit: Kit, terminals: Terminal[], features: Feature[], bo
   for (const terminal of terminals) {
     // Explicit lead geometry already reaches this physical contact. Keep its pin target,
     // but do not draw a second synthetic wire over the supplied lead.
-    if (terminal.featureId && (terminal.terminalType === "wire-lead" || terminal.featureId.startsWith("pin-geometry-")) && features.some((feature) => feature.id === terminal.featureId)) continue;
+    if (
+      terminal.featureId &&
+      (terminal.terminalType === "wire-lead" || terminal.featureId.startsWith("pin-geometry-")) &&
+      features.some((feature) => feature.id === terminal.featureId)
+    )
+      continue;
     if (terminal.geometryEvidence.status === "UNKNOWN") continue;
     const tip = sv(terminal.positionMm);
     const exit = new THREE.Vector3(...EXIT_VECTOR[terminal.exit]);
@@ -1166,15 +1196,42 @@ function buildTerminals(kit: Kit, terminals: Terminal[], features: Feature[], bo
         // A pad on an explicitly modelled through-hole is annular, not a solid
         // surface pad. Work in the PCB frame so rotated boards are supported.
         let plated = false;
-        for (const board of bodies.filter(body => body.role === "pcb")) {
-          const rotation = new THREE.Quaternion().setFromEuler(new THREE.Euler(board.rotationDeg.x * DEG, board.rotationDeg.y * DEG, board.rotationDeg.z * DEG, "XYZ"));
-          const local = tip.clone().sub(sv(board.positionMm)).applyQuaternion(rotation.clone().invert());
-          const hole = board.cutouts.find(c => c.kind === "hole" && c.shape === "cylinder" && c.sizeMm.height >= board.sizeMm.height * 0.98 && Math.hypot(local.x - S(c.positionMm.x), local.z - S(c.positionMm.z)) < S(0.05) && Math.abs(Math.abs(local.y) - S(board.sizeMm.height / 2)) < S(0.1));
+        for (const board of bodies.filter((body) => body.role === "pcb")) {
+          const rotation = new THREE.Quaternion().setFromEuler(
+            new THREE.Euler(
+              board.rotationDeg.x * DEG,
+              board.rotationDeg.y * DEG,
+              board.rotationDeg.z * DEG,
+              "XYZ",
+            ),
+          );
+          const local = tip
+            .clone()
+            .sub(sv(board.positionMm))
+            .applyQuaternion(rotation.clone().invert());
+          const hole = board.cutouts.find(
+            (c) =>
+              c.kind === "hole" &&
+              c.shape === "cylinder" &&
+              c.sizeMm.height >= board.sizeMm.height * 0.98 &&
+              Math.hypot(local.x - S(c.positionMm.x), local.z - S(c.positionMm.z)) < S(0.05) &&
+              Math.abs(Math.abs(local.y) - S(board.sizeMm.height / 2)) < S(0.1),
+          );
           if (!hole) continue;
           const inner = S(Math.min(hole.sizeMm.width, hole.sizeMm.depth)) / 2;
-          const ring = kit.mesh(new THREE.RingGeometry(inner, inner * 1.55, 32), kit.gold(), kit.group, tip, `terminal:${terminal.id}`);
+          const ring = kit.mesh(
+            new THREE.RingGeometry(inner, inner * 1.55, 32),
+            kit.gold(),
+            kit.group,
+            tip,
+            `terminal:${terminal.id}`,
+          );
           const side = local.y >= 0 ? 1 : -1;
-          ring.quaternion.copy(rotation).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-side * Math.PI / 2, 0, 0)));
+          ring.quaternion
+            .copy(rotation)
+            .multiply(
+              new THREE.Quaternion().setFromEuler(new THREE.Euler((-side * Math.PI) / 2, 0, 0)),
+            );
           ring.position.add(new THREE.Vector3(0, side * S(0.02), 0).applyQuaternion(rotation));
           plated = true;
           break;
@@ -1226,7 +1283,18 @@ function buildTerminals(kit: Kit, terminals: Terminal[], features: Feature[], bo
 /** Builds the component; returns the group with userData.geometry = "engineered". */
 export function buildEngineeredModel(
   engineering: Engineering,
-  builders?: { body?: (body: BodyPart) => THREE.Group | null; feature?: (feature: Feature, terminals: Terminal[]) => THREE.Group | null; marking?: (text: string, color: string, width: number, height: number, position: THREE.Vector3, surface: string) => THREE.Group | null },
+  builders?: {
+    body?: (body: BodyPart) => THREE.Group | null;
+    feature?: (feature: Feature, terminals: Terminal[]) => THREE.Group | null;
+    marking?: (
+      text: string,
+      color: string,
+      width: number,
+      height: number,
+      position: THREE.Vector3,
+      surface: string,
+    ) => THREE.Group | null;
+  },
 ): THREE.Group {
   const kit = new Kit();
   kit.group.name = "engineered-component";
@@ -1242,11 +1310,13 @@ export function buildEngineeredModel(
   );
   for (const body of engineering.bodies) {
     const built = builders?.body?.(body);
-    if (built) kit.group.add(built); else buildBody(kit, body, dipPackage);
+    if (built) kit.group.add(built);
+    else buildBody(kit, body, dipPackage);
   }
   for (const feature of engineering.features) {
     const built = builders?.feature?.(feature, engineering.terminals);
-    if (built) kit.group.add(built); else buildFeature(kit, feature, engineering.terminals, extents, dipPackage);
+    if (built) kit.group.add(built);
+    else buildFeature(kit, feature, engineering.terminals, extents, dipPackage);
   }
   for (const marking of engineering.markings) {
     const height = S(Math.max(marking.heightMm, 0.6));
@@ -1274,13 +1344,15 @@ export function buildEngineeredModel(
       .filter((item) => item.width > 0 && item.height > 0)
       .sort((a, b) => a.distance - b.distance);
     const surface = candidates[0];
-    const width = Math.min(height * Math.max(2, marking.text.length * 0.7), surface ? S(surface.width) * 0.9 : Infinity);
+    const width = Math.min(
+      height * Math.max(2, marking.text.length * 0.7),
+      surface ? S(surface.width) * 0.9 : Infinity,
+    );
     const depth = Math.min(height * 1.4, surface ? S(surface.height) * 0.9 : Infinity);
-    const position = sv(marking.positionMm).add(new THREE.Vector3(0, marking.surface === "top" ? 0.003 : 0, 0));
-    const built = builders?.marking?.(marking.text, marking.color, width, depth, position, marking.surface);
-    if (built) { kit.group.add(built); continue; }
-    printed(
-      kit,
+    const position = sv(marking.positionMm).add(
+      new THREE.Vector3(0, marking.surface === "top" ? 0.003 : 0, 0),
+    );
+    const built = builders?.marking?.(
       marking.text,
       marking.color,
       width,
@@ -1288,6 +1360,11 @@ export function buildEngineeredModel(
       position,
       marking.surface,
     );
+    if (built) {
+      kit.group.add(built);
+      continue;
+    }
+    printed(kit, marking.text, marking.color, width, depth, position, marking.surface);
   }
   // Functional legends are derived from documented terminal names. They are
   // annotations for the user, not a claim that the board's silkscreen is identical.

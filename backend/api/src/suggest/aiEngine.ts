@@ -46,22 +46,9 @@ export function thinkingConfigFor(model: string): ThinkingConfig | undefined {
   return undefined;
 }
 
-/**
- * Result of a validator that can repair: the usable value (or null), the rules that rejected it,
- * and the repairs applied. Both lists are logged (rule names only, never prompt text or key).
- */
-export interface Checked<T> {
-  readonly checked: true;
-  value: T | null;
-  rejected: string[];
-  repaired: string[];
-}
-export const checked = <T>(value: T | null, rejected: string[] = [], repaired: string[] = []): Checked<T> => ({
-  checked: true,
-  value,
-  rejected,
-  repaired,
-});
+import { checked, type Checked } from "./checked";
+import { GenerationInterrupted } from "../generated-catalog/generation-errors";
+export { checked, type Checked };
 const isChecked = (value: unknown): value is Checked<unknown> =>
   typeof value === "object" && value !== null && (value as { checked?: unknown }).checked === true;
 
@@ -148,6 +135,8 @@ export async function generateStructured<T>(
     if (request.validateResponse && !request.validateResponse(response)) throw new Error("Required source content could not be retrieved.");
     text = responseText(response);
   } catch (error) {
+    // An interrupted worker is not a provider failure: it must stop the generation unchanged.
+    if (error instanceof GenerationInterrupted) throw error;
     const reason = classifyError(error, timedOut);
     const status = error instanceof ApiError ? error.status : error instanceof AiSuggestionError ? error.status : undefined;
     const provider = providerErrorDetails(error, call.apiKey);

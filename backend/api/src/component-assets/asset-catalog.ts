@@ -14,48 +14,12 @@ import { join, resolve } from "path";
 import type { EngineeringModel, Terminal } from "../generated-catalog/engineering-model";
 import { readGlb } from "./glb";
 import { parsePackage, samePackage, type PackageSpec } from "./package-spec";
-import type { Exit } from "./terminal-mapping";
 import { providerById } from "./asset-sources";
 import { runtimeAssetDirectory } from "./kicad-import";
 
-export const ASSET_CONTRACT_VERSION = "labassist.component-asset/1";
+import { ASSET_CONTRACT_VERSION, type AssetManifestEntry, type EngineeringAsset } from "./asset-types";
+export { ASSET_CONTRACT_VERSION, type AssetManifestEntry, type EngineeringAsset };
 export const ASSET_DIRECTORY = resolve(__dirname, "../../assets/component-models");
-
-export interface AssetManifestEntry {
-  id: string;
-  /** Manufacturer-exact models only: the exact product the model is of (never inferred from a filename). */
-  identity?: { manufacturer: string; model: string; revision: string | null };
-  sha256: string;
-  bytes: number;
-  format: "glb";
-  fidelity: "package-level" | "manufacturer-exact";
-  package: string;
-  source: { provider: string; name: string; url: string; revision: string; path: string; originalFormat: string; originalSha256: string; originalBytes: number };
-  license: { spdx: string; exception: string | null; attribution: string; url: string; notice: string; file: string };
-  conversion: Record<string, unknown>;
-  measurements: Record<string, unknown> & { body: { lengthMm: number; widthMm: number; heightMm: number; seatedHeightMm: number | null } | null };
-  boundsMm: { min: [number, number, number]; max: [number, number, number] };
-  terminals: { number: number; node: string; positionMm: { x: number; y: number; z: number }; exit: Exit }[];
-  mapping: { status: "MAPPED"; methods: string[]; checks: Record<string, boolean>; pinOneMarker: string; issues: string[] };
-}
-
-/** Reference stored in `engineering.asset`; the client renders it and uses its terminals. */
-export interface EngineeringAsset {
-  contract: typeof ASSET_CONTRACT_VERSION;
-  id: string;
-  uri: string;
-  sha256: string;
-  bytes: number;
-  format: "glb";
-  fidelity: AssetManifestEntry["fidelity"];
-  package: string;
-  source: AssetManifestEntry["source"];
-  license: Omit<AssetManifestEntry["license"], "file">;
-  boundsMm: AssetManifestEntry["boundsMm"];
-  measurements: AssetManifestEntry["measurements"];
-  terminals: AssetManifestEntry["terminals"];
-  mapping: { status: "MAPPED"; methods: string[]; pinOneMarker: string };
-}
 
 const SHA = /^[0-9a-f]{64}$/;
 let cache: { key: string; entries: (AssetManifestEntry & { directory: string })[]; rejected: string[] } | null = null;

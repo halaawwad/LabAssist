@@ -1,3 +1,4 @@
+import { GenerationInterrupted, IdentityUnconfirmed } from "./generation-errors";
 import { extractDocumentedPinRows } from './pin-table';
 import { ASSEMBLY_COMPILER_VERSION, compileAssemblyDescription } from './assembly-compiler';
 ﻿import {
@@ -77,7 +78,8 @@ import { documentedSize, evidenceSimplifiedDescription, exactAssetDescription, s
 import { exactBuiltinPart, type BuiltinPart } from './builtin-catalog';
 import { compareIdentity, identityOf, registerIdentity, resolveIdentity } from './identity-registry';
 import { electricalReadinessErrors, structuralReadinessErrors, candidateValidationErrors, publicationIntegrityErrors } from './candidate-validation';
-import { annotateDocumentedDimensions, applyDimensionCorrections, documentedOperatingVoltage, resolveDimensions, applyPinMappingEvidence, mergeMappingReadings, readPinMapping, snapshotImageHashes, verifyPinMapping, type PinMappingEvidence } from './pin-mapping-evidence';
+import { annotateDocumentedDimensions, applyDimensionCorrections, documentedOperatingVoltage, resolveDimensions, applyPinMappingEvidence, mergeMappingReadings, snapshotImageHashes, verifyPinMapping, type PinMappingEvidence } from './pin-mapping-evidence';
+import { readPinMapping } from './pin-mapping-reader';
 import { recoveryClient } from './provider-recovery';
 import { OpenAiComponentProvider, openAiDiscovery, openAiStructuredClient } from './openai-provider';
 import { databaseOpenAiBudget } from './openai-budget';
@@ -147,7 +149,7 @@ type Publication = { definition: any; info: any; engineering: EngineeringModel |
 /** A planned degradation (missing evidence) rather than an error. */
 class DegradedGeneration extends Error {}
 /** Configuration, lease, identity and request errors are never hidden behind a fallback model. */
-const degradable = (error: unknown) => !(error instanceof BadRequestException) && !/lease lost|not configured|configuration|requires budget controls|explicit (?:enablement|approval)|Multiple catalog components|credential/i.test(error instanceof Error ? error.message : String(error));
+const degradable = (error: unknown) => !(error instanceof BadRequestException) && !(error instanceof GenerationInterrupted) && !(error instanceof IdentityUnconfirmed) && !/lease lost|not configured|configuration|requires budget controls|explicit (?:enablement|approval)|Multiple catalog components|credential/i.test(error instanceof Error ? error.message : String(error));
 const degradationReason = (error: unknown, stage = '') => {
   const message = error instanceof Error ? error.message : String(error);
   if (error instanceof DegradedGeneration) return message;
@@ -306,6 +308,8 @@ export class GeneratedCatalogService {
    * An existing catalog component is returned without any search or AI request.
    */
   async resolve(actor: Actor, input: string, evidenceSnapshotId?: string, onProgress?: (stage:string)=>Promise<void>, job?: {id:string; workerToken:string}) {
+    // A failing progress callback means the worker was interrupted: stop without publishing and keep the checkpoint.
+    const progress = async (stage: string) => { try { await onProgress?.(stage); } catch (error) { throw new GenerationInterrupted(error); } };
     if (actor.role !== Role.STUDENT) throw new ForbiddenException("A student session is required.");
     const name = cleanPartName(input).normalize("NFKC");
     if (name.length < 2 || name.length > 120 || /https?:\/\/|www\.|\.pdf\b/i.test(name))
@@ -328,7 +332,7 @@ export class GeneratedCatalogService {
       const serialized=JSON.stringify(value);
       for(const secret of [process.env.GEMINI_API_KEY,process.env.TAVILY_API_KEY,process.env.GROQ_API_KEY,process.env.OPENAI_API_KEY]) { const key=secret?.trim(); if(key && serialized.includes(key)) throw new Error('Generation checkpoint contains a credential'); }
       const count=await this.db.$executeRaw`UPDATE labassist_student.component_generation_jobs SET checkpoint=${serialized}::jsonb,updated_at=now() WHERE id=${job.id}::uuid AND worker_token=${job.workerToken}::uuid AND state='RUNNING'`;
-      if (!count) throw new ServiceUnavailableException('Generation job lease lost.');
+      if (!count) throw new GenerationInterrupted(new ServiceUnavailableException('Generation job lease lost.'));
       checkpoint=value;
     };
     const providerClient = (apiKey:string, operation:string) => openAiExtraction
@@ -340,17 +344,17 @@ export class GeneratedCatalogService {
         operationCounts.set(operation,count); return count;
       }
       const waiting=await this.db.$queryRaw<{delay:number}[]>`SELECT greatest(0,ceil(extract(epoch from (provider_not_before-now()))*1000))::integer AS delay FROM labassist_student.component_generation_jobs WHERE id=${job.id}::uuid AND worker_token=${job.workerToken}::uuid AND state='RUNNING'`;
-      if (!waiting.length) throw new ServiceUnavailableException('Generation job lease lost.');
+      if (!waiting.length) throw new GenerationInterrupted(new ServiceUnavailableException('Generation job lease lost.'));
       if (waiting[0]!.delay>0) await new Promise(resolve=>setTimeout(resolve,Math.min(waiting[0]!.delay,30000)));
       const rows = await this.db.$queryRaw<{count:number}[]>`UPDATE labassist_student.component_generation_jobs SET provider_requests=provider_requests+1, provider_operations=jsonb_set(provider_operations,ARRAY[${operation}],to_jsonb(coalesce((provider_operations->>${operation})::integer,0)+1)),provider_not_before=NULL,updated_at=now() WHERE id=${job.id}::uuid AND worker_token=${job.workerToken}::uuid AND state='RUNNING' AND (provider_not_before IS NULL OR provider_not_before<=now()) AND provider_requests<15 AND coalesce((provider_operations->>${operation})::integer,0)<3 RETURNING (provider_operations->>${operation})::integer AS count`;
-      if (!rows.length) throw new ServiceUnavailableException('Provider request budget exhausted or job lease lost.');
+      if (!rows.length) throw new GenerationInterrupted(new ServiceUnavailableException('Provider request budget exhausted or job lease lost.'));
       return rows[0]!.count;
     }, async (attempt,delay) => {
       if(job) {
         const count=await this.db.$executeRaw`UPDATE labassist_student.component_generation_jobs SET provider_not_before=now()+(${Math.ceil(delay)} * interval '1 millisecond'),updated_at=now() WHERE id=${job.id}::uuid AND worker_token=${job.workerToken}::uuid AND state='RUNNING'`;
-        if(!count) throw new ServiceUnavailableException('Generation job lease lost.');
+        if(!count) throw new GenerationInterrupted(new ServiceUnavailableException('Generation job lease lost.'));
       }
-      await onProgress?.(`provider-retry-${attempt}`);
+      await progress(`provider-retry-${attempt}`);
     });
     let stage = "lookup";
     let outcome = "FAILED";
@@ -381,7 +385,7 @@ export class GeneratedCatalogService {
           return { key: builtin.key, generated: false };
         }
         stage = "configuration";
-        await onProgress?.(stage);
+        await progress(stage);
         const aiProvider=process.env.COMPONENT_AI_PROVIDER?.trim().toLowerCase() || 'gemini';
         const budget = aiProvider==='openai' ? OPENAI_BUDGET : BUDGET;
         const discoveryProvider=process.env.COMPONENT_DISCOVERY_PROVIDER?.trim().toLowerCase() || 'tavily';
@@ -483,14 +487,14 @@ export class GeneratedCatalogService {
               ];
               diagnostics.bestEffort = { level: option.level, enabledTerminals: enabled, terminals: total, geometry, integrity };
               return { definition: built.definition, info: built.prepared, engineering: built.prepared.engineering, verification: 'PARTIALLY_VERIFIED', notes, extra: { degraded: { reason, level: option.level }, ...(interactive ? { interactiveValidation: interactive } : {}) } };
-            } catch (error) { diagnostics.fallbackErrors ??= []; diagnostics.fallbackErrors.push({ level: option.level, reason: safeDiagnostic(error instanceof Error ? error.message : String(error)) }); }
+            } catch (error) { if (error instanceof GenerationInterrupted) throw error.original; diagnostics.fallbackErrors ??= []; diagnostics.fallbackErrors.push({ level: option.level, reason: safeDiagnostic(error instanceof Error ? error.message : String(error)) }); }
           }
           // A featureless placeholder box is never published: the failure is reported, evidence and checkpoint are kept.
           throw new ServiceUnavailableException('The component could not be modelled from its evidence; no placeholder was published.');
         };
         try {
         stage = "discovery";
-        await onProgress?.(stage);
+        await progress(stage);
         if (!evidenceSnapshotId && checkpoint?.evidenceSnapshotId) evidenceSnapshotId=checkpoint.evidenceSnapshotId;
         if (!evidenceSnapshotId) {
           const reusable = findReusableEvidenceSnapshot(name);
@@ -545,7 +549,7 @@ export class GeneratedCatalogService {
           await this.db.$executeRaw`UPDATE labassist_student.component_generation_attempts SET stage=${'evidence-snapshot'}, diagnostics=${JSON.stringify({evidenceSnapshotId: diagnostics.evidenceSnapshotId})}::jsonb WHERE id=${attemptId}::uuid`;
           if (job) {
             const count=await this.db.$executeRaw`UPDATE labassist_student.component_generation_jobs SET evidence_snapshot_id=${diagnostics.evidenceSnapshotId},updated_at=now() WHERE id=${job.id}::uuid AND worker_token=${job.workerToken}::uuid AND state='RUNNING'`;
-            if (!count) throw new ServiceUnavailableException('Generation job lease lost.');
+            if (!count) throw new GenerationInterrupted(new ServiceUnavailableException('Generation job lease lost.'));
           }
           for (const purpose of ["pinout", "mechanical"] as const) {
             if (!evidence.pdfSections?.some(section => section.purpose === purpose && section.imageData))
@@ -558,7 +562,7 @@ export class GeneratedCatalogService {
             diagnostics.evidenceGaps=boardEvidenceReadiness(name,evidence);
             if (!hasExactIdentityEvidence(name,evidence)) throw new DegradedGeneration('No retrieved source names the exact product');
           }
-          await onProgress?.(stage);
+          await progress(stage);
           if (checkpoint && (checkpoint.compilerVersion !== ASSEMBLY_COMPILER_VERSION || checkpoint.extractionVersion !== 'labassist.compact-component/4' || checkpoint.evidenceSnapshotId !== diagnostics.evidenceSnapshotId || (checkpoint.info ? candidateHash(checkpoint.info.engineering?.sources ?? null) !== candidateHash(numberSources(evidence).sources) : typeof checkpoint.extractionText !== 'string'))) checkpoint=undefined; // JSONB reorders keys: compare canonically
           if (checkpoint?.evidenceSnapshotId === diagnostics.evidenceSnapshotId && checkpoint.info && checkpoint.initialRaw) {
             info=checkpoint.info; attempt=checkpoint.attempt; diagnostics.rawResponse=JSON.stringify(checkpoint.initialRaw);
@@ -657,7 +661,7 @@ export class GeneratedCatalogService {
             const remaining = started + budget.totalMs - Date.now();
             if (remaining < 5000) break;
             try { readings.push(await readPinMapping({name,reading,raw:initialRaw,sources:reviewSources,documentaryText,images,pages,client:providerClient(apiKey,`pin-mapping-${reading}`),model,apiKey,timeoutMs:Math.min(remaining,45000)})); }
-            catch (error) { diagnostics.pinMappingError = safeDiagnostic(error instanceof Error ? error.message : String(error)); }
+            catch (error) { if (error instanceof GenerationInterrupted) throw error; diagnostics.pinMappingError = safeDiagnostic(error instanceof Error ? error.message : String(error)); }
           }
           const merged = mergeMappingReadings(name, readings);
           // Readings that found nothing are not evidence and must not produce findings.
@@ -724,7 +728,7 @@ export class GeneratedCatalogService {
           onRejected: (correction, reason) => { diagnostics.rejectedCorrections ??= []; diagnostics.rejectedCorrections.push({correction:safeDiagnostic(correction),reason}); },
           render: async candidate => {
             stage = 'production-rendering';
-            await onProgress?.(stage);
+            await progress(stage);
             const prepared = withEngineering({...info,partSpec:candidate.partSpec},candidate.engineering);
             const definition = {...customPartDefinition({id:key,name:canonicalName,spec:prepared.partSpec}),spec:prepared.partSpec,engineering:prepared.engineering};
             definition.pins.forEach((pin:any,i:number)=>{if(!prepared.partSpec.pins[i]?.physicalNumber) delete pin.physicalNumber;});
@@ -739,7 +743,7 @@ export class GeneratedCatalogService {
           },
           verify: async (raw, views) => {
             stage = 'visual-verification';
-            await onProgress?.(stage);
+            await progress(stage);
             const remaining = started + budget.totalMs - Date.now();
             if (remaining < 1000) throw new Error('Generation duration budget exhausted');
             diagnostics.visualReviewTrace ??= [];
@@ -770,7 +774,7 @@ export class GeneratedCatalogService {
         const pinMappingSummary = mappingEvidence ? (() => { const verified = verifyPinMapping(review.raw, info.engineering, mappingEvidence, mappingContext); return {contract:mappingEvidence.version,product:mappingEvidence.product,revision:mappingEvidence.revision,associations:verified.associations.map(({name,part,contactIndex,target,hole,sources,readings,number})=>({name,part,contactIndex,target,...(hole!=null?{hole}:{}),sources,readings,number})),dimensions:resolveDimensions(review.raw,reviewSources,mappingEvidence,mappingContext).verified,observations:mappingEvidence.observations.map(({method,sourceIndex,reading,pageNumber,imageSha256}:any)=>({method,sourceIndex,reading,...(pageNumber?{pageNumber}:{}),...(imageSha256?{imageSha256}:{})}))}; })() : null;
         if(electricalErrors.length) throw new Error(`Electrical publication validation failed: ${electricalErrors.join('; ')}`);
         stage = 'interactive-validation';
-        await onProgress?.(stage);
+        await progress(stage);
         const candidateForLab = visuallyReviewedDefinition;
         if (!candidateForLab || candidateHash(candidateForLab.engineering) !== candidateHash(info.engineering)) throw new Error('Reviewed candidate does not match the final engineering definition');
         diagnostics.interactiveValidation = await validateLabCandidate(candidateForLab, Math.max(1000, Math.min(30000, started + budget.totalMs - Date.now())));
@@ -781,15 +785,17 @@ export class GeneratedCatalogService {
             ...(pinMappingSummary ? { pinMapping: pinMappingSummary } : {}), visualReports: review.reports, interactiveValidation: diagnostics.interactiveValidation } };
         } catch (error) {
           // Best effort: a usable model whenever technically possible, never a verified claim it has not earned.
+          // An interrupted worker publishes nothing; the checkpoint already saved lets the next job resume.
+          if (error instanceof GenerationInterrupted) throw error.original;
           if (!degradable(error)) throw error;
           diagnostics.degradation = { stage, reason: redact(error instanceof Error ? error.message : String(error), apiKey) };
           this.logger.warn({ event: "catalog-generation-degraded", attemptId, stage, reason: diagnostics.degradation.reason });
           stage = "best-effort";
-          await onProgress?.(stage);
+          await progress(stage);
           publication = await bestEffort(degradationReason(error, String(diagnostics.degradation.stage)));
         }
         stage = "catalog-persistence";
-        await onProgress?.(stage);
+        await progress(stage);
         info = publication.info;
         const engineering: EngineeringModel | undefined = publication.engineering;
         const spec = info.partSpec!;

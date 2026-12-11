@@ -1,16 +1,8 @@
 /** Bounded local PDF text extraction. Source text is untrusted, never instructions. */
 import type { EvidenceDocument } from "./technical-sources";
+import type { PdfSection } from "./pdf-section";
 
-export interface PdfSection {
-  url: string;
-  page: number;
-  purpose: "pinout" | "mechanical" | "ordering";
-  text: string;
-  /** Optional locally rendered page; still attributed to its source PDF. */
-  imageData?: string;
-  /** A drawing-only page that continues the selected page before it. */
-  continuationOf?: number;
-}
+export type { PdfSection };
 /** Sections produced by an older extractor are re-extracted locally from stored bytes. */
 export const PDF_SECTIONS_VERSION = 3;
 /** A page whose text is only a header/footer carries a figure (drawing, pinout diagram). */

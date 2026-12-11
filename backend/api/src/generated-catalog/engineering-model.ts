@@ -177,7 +177,7 @@ export interface EngineeringModel {
   electrical: ElectricalSpec;
   sources: SourceEntry[];
   /** Ready-made package model with its mapped terminals (Sprint 6 Part 2), when one matched. */
-  asset?: import("../component-assets/asset-catalog").EngineeringAsset;
+  asset?: import("../component-assets/asset-types").EngineeringAsset;
   quality: {
     geometry: "DOCUMENTED" | "PARTIAL" | "APPROXIMATE";
     electrical: "DOCUMENTED" | "PARTIAL" | "UNKNOWN";

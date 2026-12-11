@@ -23,6 +23,15 @@ if [ "$role" != workshop ]; then
   cp frontend/workshop/src/assets/{workshop-room-clean,workshop-table-rect,workshop-table-round}.png "$target/frontend/workshop/src/assets/"
 fi
 
+# The student lab and shared build plan reuse the backend's dependency-free catalog geometry
+# modules; its tests replay the backend fixtures and curated component models.
+if [ "$role" = student ]; then
+  mkdir -p "$target/backend/api/src" "$target/backend/api/test" "$target/backend/api/assets"
+  cp -a backend/api/src/{generated-catalog,suggest,component-assets} "$target/backend/api/src/"
+  cp -a backend/api/test/fixtures "$target/backend/api/test/"
+  cp -a backend/api/assets/component-models "$target/backend/api/assets/"
+fi
+
 # The shared login keeps the student illustration and department preview link.
 if [ "$role" != student ]; then
   mkdir -p "$target/frontend/student/src/assets" "$target/frontend/student/src/lib"

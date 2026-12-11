@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import type { PartDef } from "@/lib/lab/catalog";
 import { buildModel } from "@/lib/lab/models";
 import { normalizeGeneratedDefinition } from "../../../../shared/lab/generatedComponent";
 import { provisionalSpec } from "../../../../backend/api/src/generated-catalog/best-effort";
@@ -14,9 +15,12 @@ describe("best-effort provisional models in the production model factory", () =>
     ["Acme widget X100", []],
   ])("renders %s as a sized generic body with no terminals", (name, texts) => {
     const { spec } = provisionalSpec(name, texts);
-    const definition = normalizeGeneratedDefinition({ ...customPartDefinition({ id: "generated-best-effort", name, spec }), spec } as any);
+    const definition = normalizeGeneratedDefinition({
+      ...customPartDefinition({ id: "generated-best-effort", name, spec }),
+      spec,
+    } as unknown as PartDef);
     expect(definition.pins).toEqual([]);
-    const model = buildModel(definition as any);
+    const model = buildModel(definition);
     expect(model.userData["modelUnavailable"]).toBeFalsy();
     const size = new THREE.Box3().setFromObject(model).getSize(new THREE.Vector3());
     expect([size.x, size.y, size.z].every((v) => Number.isFinite(v) && v > 0)).toBe(true);

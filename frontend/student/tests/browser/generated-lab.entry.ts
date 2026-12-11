@@ -18,7 +18,7 @@ import { flushSync } from "react-dom";
 import { useProject } from "../../src/lib/lab/useProject";
 import { base64ToBytes, registerComponentAsset } from "../../../../shared/lab/componentAsset";
 import { hybridDefinition } from "../../src/test/fixtures/hybridComponents";
-import { localControllerFixture, localSensorFixture } from './template-fixtures';
+import { localControllerFixture, localSensorFixture } from "./template-fixtures";
 
 for (const def of [...fixtures.ALL_ENGINEERED, fixtures.LEGACY_PUMP])
   CATALOG_MAP[def.id] = normalizeGeneratedDefinition(def);
@@ -177,12 +177,15 @@ const api = {
     internals.updateCamera();
   },
   registerTemplateFixtures() {
-    for(const def of [localSensorFixture(),localControllerFixture()]) CATALOG_MAP[def.id]=normalizeGeneratedDefinition(def);
+    for (const def of [localSensorFixture(), localControllerFixture()])
+      CATALOG_MAP[def.id] = normalizeGeneratedDefinition(def);
   },
-  fixtureView(view:'top'|'side'|'perspective') {
-    const p=view==='top'?[0,8,.001]:view==='side'?[0,1.3,8]:[4,5,6];
-    internals.camera.position.set(p[0]!,p[1]!,p[2]!);
-    internals.camera.lookAt(0,0,0);internals.camera.updateProjectionMatrix();internals.dirty=true;
+  fixtureView(view: "top" | "side" | "perspective") {
+    const p = view === "top" ? [0, 8, 0.001] : view === "side" ? [0, 1.3, 8] : [4, 5, 6];
+    internals.camera.position.set(p[0]!, p[1]!, p[2]!);
+    internals.camera.lookAt(0, 0, 0);
+    internals.camera.updateProjectionMatrix();
+    internals.dirty = true;
   },
 };
 (window as unknown as { lab: typeof api }).lab = api;

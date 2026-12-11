@@ -4,6 +4,12 @@ import type { Evidence } from './technical-sources';
 import { CANDIDATE_VIEWS, type CandidateViews } from './candidate-renderer';
 import { TEMPLATE_GUIDANCE } from './build-plan';
 import type { VisualAssessment } from './visual-policy';
+import { GenerationInterrupted, IdentityUnconfirmed } from './generation-errors';
+
+/** Without a confirmed identity the evidence cannot support any publication, approximate or not. */
+const insufficient = (report: VisualReport) => report.identity === 'MATCH'
+  ? new Error('Visual verification found insufficient evidence')
+  : new IdentityUnconfirmed('Visual verification found insufficient evidence: the identity is not confirmed');
 
 type Severity = 'critical' | 'major' | 'minor';
 export type VisualIssue = { severity: Severity; description: string; evidence: string; category?: string };
@@ -153,6 +159,7 @@ export async function reviewLoop<T>(options: {
   // No PASS and no further correction: the exact reviewed candidate is accepted only when every remaining
   // difference is cosmetic; it is rebuilt if a later trial was rendered after it.
   const conclude = async (reviewed: Built<T> | ReviewedCandidate, report: VisualReport, fallback: string) => {
+    if (report.identity !== 'MATCH') throw new IdentityUnconfirmed('Visual review did not confirm the identity; an approximate model is published only for a confirmed identity');
     const assessment = options.assess?.(report, reviewed.raw);
     if (!assessment) throw new Error(fallback);
     if (!assessment.publishable) throw new Error(`Visual review found differences that affect engineering use: ${assessment.blocking.join('; ')}`);
@@ -201,9 +208,9 @@ export async function reviewLoop<T>(options: {
   const last = history[history.length - 1];
   if (!last) current = await build(options.initial);
   else if (last.report.verdict === 'PASS') { const passed = await build(last.raw); return {candidate: passed.candidate, raw: passed.raw, reports: history.map(entry => entry.report)}; }
-  else if (last.report.verdict !== 'NEEDS_CORRECTION') throw new Error('Visual verification found insufficient evidence');
+  else if (last.report.verdict !== 'NEEDS_CORRECTION') throw insufficient(last.report);
   else if (history.length > options.maxCorrections) return conclude(last, last.report, 'Visual correction budget exhausted');
-  else { try { current = await correct(last.raw, last.report); } catch (error) { if (!options.assess) throw error; return conclude(last, last.report, reason(error)); } }
+  else { try { current = await correct(last.raw, last.report); } catch (error) { if (error instanceof GenerationInterrupted || !options.assess) throw error; return conclude(last, last.report, reason(error)); } }
   for (let cycle = history.length; cycle <= options.maxCorrections; cycle++) {
     const hash = candidateHash(current.raw);
     if (seen.has(hash)) throw new Error('Visual corrections repeated or did not change the candidate');
@@ -212,11 +219,11 @@ export async function reviewLoop<T>(options: {
     if (!report) throw new Error('Invalid or contradictory visual verification report');
     history.push({raw: current.raw, report});
     let next: Built<T> | undefined, failure: unknown;
-    if (report.verdict === 'NEEDS_CORRECTION' && cycle < options.maxCorrections) { try { next = await correct(current.raw, report); } catch (error) { failure = error; } }
+    if (report.verdict === 'NEEDS_CORRECTION' && cycle < options.maxCorrections) { try { next = await correct(current.raw, report); } catch (error) { if (error instanceof GenerationInterrupted) throw error; failure = error; } }
     // The report is persisted before any failure, so a paid review is never requested twice.
     await options.onCycle?.(cycle, current.raw, current.views, report, next?.raw, [...history]);
     if (report.verdict === 'PASS') return {candidate: current.candidate, raw: current.raw, reports: history.map(entry => entry.report)};
-    if (report.verdict === 'INSUFFICIENT_EVIDENCE') throw new Error('Visual verification found insufficient evidence');
+    if (report.verdict === 'INSUFFICIENT_EVIDENCE') throw insufficient(report);
     if (cycle === options.maxCorrections) return conclude(current, report, 'Visual correction budget exhausted');
     if (failure) { if (!options.assess) throw failure; return conclude(current, report, reason(failure)); }
     if (options.assess && seen.has(candidateHash(next!.raw))) return conclude(current, report, 'Visual corrections repeated or did not change the candidate');

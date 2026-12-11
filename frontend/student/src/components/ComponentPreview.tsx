@@ -146,7 +146,8 @@ export function ComponentPreview({
         // Fit the bounding sphere to the narrower field of view, including portrait previews.
         const vertical = THREE.MathUtils.degToRad(camera.fov) / 2;
         const horizontal = Math.atan(Math.tan(vertical) * camera.aspect);
-        const fitted = radius / Math.sin(Math.min(vertical, horizontal)) * (showcase ? 1.08 : 1.18);
+        const fitted =
+          (radius / Math.sin(Math.min(vertical, horizontal))) * (showcase ? 1.08 : 1.18);
         if (!previousAspect || camera.aspect < previousAspect) {
           const offset = camera.position.clone().sub(controls!.target);
           offset.setLength(Math.max(offset.length(), fitted));

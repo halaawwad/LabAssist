@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { pinLocal, type PartDef } from "@/lib/lab/catalog";
 import { buildModel } from "@/lib/lab/models";
+import type { Engineering } from "../../../../shared/lab/generatedComponent";
 import {
   MM_PER_SCENE_UNIT,
   DIP_STANDARD,
@@ -28,7 +29,7 @@ const u = (mm: number) => mm / MM_PER_SCENE_UNIT;
 it("builds an open axial fan from an incomplete engineering record", () => {
   const fan = structuredClone(SG90);
   fan.spec!.physical!.modelType = "fan";
-  const engineering = fan.engineering as any;
+  const engineering = fan.engineering as Engineering;
   engineering.features = [];
   engineering.markings = [];
   engineering.dimensions.width.valueMm = 40;
@@ -46,13 +47,26 @@ it("builds an open axial fan from an incomplete engineering record", () => {
 
 it("cuts an evidenced front-to-back opening through a composed body", () => {
   const component = structuredClone(SG90);
-  const engineering = component.engineering as any;
-  const body = engineering.bodies[0];
+  const engineering = component.engineering as Engineering;
+  const body = engineering.bodies[0]!;
   body.shape = "box";
-  body.cutouts = [{ kind: "opening", shape: "cylinder", positionMm: { x: 0, y: 0, z: 0 }, sizeMm: { width: body.sizeMm.width * 0.4, height: body.sizeMm.height * 0.4, depth: body.sizeMm.depth } }];
+  body.cutouts = [
+    {
+      kind: "opening",
+      shape: "cylinder",
+      positionMm: { x: 0, y: 0, z: 0 },
+      sizeMm: {
+        width: body.sizeMm.width * 0.4,
+        height: body.sizeMm.height * 0.4,
+        depth: body.sizeMm.depth,
+      },
+    },
+  ];
   const mesh = buildModel(component).getObjectByName(`body:${body.id}:through-z`) as THREE.Mesh;
   expect(mesh).toBeDefined();
-  expect(((mesh.geometry as THREE.ExtrudeGeometry).parameters.shapes as THREE.Shape).holes).toHaveLength(1);
+  expect(
+    ((mesh.geometry as THREE.ExtrudeGeometry).parameters.shapes as THREE.Shape).holes,
+  ).toHaveLength(1);
 });
 
 it("uses Noor's PCB and chip builders with the extracted geometry", () => {
@@ -64,37 +78,104 @@ it("uses Noor's PCB and chip builders with the extracted geometry", () => {
 
 it("routes extracted reusable features, paths and repeated parts through Noor's builders", () => {
   const component = structuredClone(ARDUINO_NANO);
-  const engineering = component.engineering as any;
-  const template = engineering.features[0];
-  const base = { ...template, positionMm: { x: 0, y: 5, z: 0 }, rotationDeg: { x: 0, y: 0, z: 0 }, array: null, label: null };
+  const engineering = component.engineering as Engineering;
+  const template = engineering.features[0]!;
+  const base = {
+    ...template,
+    positionMm: { x: 0, y: 5, z: 0 },
+    rotationDeg: { x: 0, y: 0, z: 0 },
+    array: null,
+    label: null,
+  };
   engineering.features = [
-    { ...base, id: "header", kind: "female-header", shape: "box", sizeMm: { width: 10, height: 3, depth: 3 }, array: { rows: 1, columns: 3, pitchMm: 2.54 } },
-    { ...base, id: "smd", kind: "resistor", shape: "box", sizeMm: { width: 2, height: 0.8, depth: 1 } },
-    { ...base, id: "cap", kind: "capacitor", shape: "cylinder", sizeMm: { width: 4, height: 7, depth: 4 } },
-    { ...base, id: "curve", kind: "cable", shape: "cylinder", pathMm: [{ x: 0, y: 0, z: 0 }, { x: 2, y: 3, z: 0 }, { x: 4, y: 0, z: 0 }] },
-    { ...base, id: "repeat", kind: "resistor", shape: "box", sizeMm: { width: 2, height: 0.8, depth: 1 }, repeat: { count: 3, stepMm: { x: 3, y: 0, z: 0 } } },
-    { ...base, id: "ring", kind: "other", shape: "ring", sizeMm: { width: 8, height: 2, depth: 8 }, innerDiameterMm: 4 },
-    { ...base, id: "cone", kind: "other", shape: "cone", sizeMm: { width: 8, height: 4, depth: 8 }, topDiameterMm: 3 },
+    {
+      ...base,
+      id: "header",
+      kind: "female-header",
+      shape: "box",
+      sizeMm: { width: 10, height: 3, depth: 3 },
+      array: { rows: 1, columns: 3, pitchMm: 2.54 },
+    },
+    {
+      ...base,
+      id: "smd",
+      kind: "resistor",
+      shape: "box",
+      sizeMm: { width: 2, height: 0.8, depth: 1 },
+    },
+    {
+      ...base,
+      id: "cap",
+      kind: "capacitor",
+      shape: "cylinder",
+      sizeMm: { width: 4, height: 7, depth: 4 },
+    },
+    {
+      ...base,
+      id: "curve",
+      kind: "cable",
+      shape: "cylinder",
+      pathMm: [
+        { x: 0, y: 0, z: 0 },
+        { x: 2, y: 3, z: 0 },
+        { x: 4, y: 0, z: 0 },
+      ],
+    },
+    {
+      ...base,
+      id: "repeat",
+      kind: "resistor",
+      shape: "box",
+      sizeMm: { width: 2, height: 0.8, depth: 1 },
+      repeat: { count: 3, stepMm: { x: 3, y: 0, z: 0 } },
+    },
+    {
+      ...base,
+      id: "ring",
+      kind: "other",
+      shape: "ring",
+      sizeMm: { width: 8, height: 2, depth: 8 },
+      innerDiameterMm: 4,
+    },
+    {
+      ...base,
+      id: "cone",
+      kind: "other",
+      shape: "cone",
+      sizeMm: { width: 8, height: 4, depth: 8 },
+      topDiameterMm: 3,
+    },
   ];
   engineering.terminals = [];
   engineering.markings = [];
   const model = buildModel(component);
-  expect(model.getObjectByName("feature:female-header:header")?.userData["builder"]).toBe("noor-headers");
+  expect(model.getObjectByName("feature:female-header:header")?.userData["builder"]).toBe(
+    "noor-headers",
+  );
   expect(model.getObjectByName("feature:resistor:smd")?.userData["builder"]).toBe("noor-smd");
-  expect(model.getObjectByName("feature:capacitor:cap")?.userData["builder"]).toBe("noor-capacitor");
+  expect(model.getObjectByName("feature:capacitor:cap")?.userData["builder"]).toBe(
+    "noor-capacitor",
+  );
   const curve = model.getObjectByName("feature:cable:curve")!;
   expect(curve.userData["builder"]).toBe("noor-lead");
-  expect(((curve.children[0]!.children[0] as THREE.Mesh).geometry)).toBeInstanceOf(THREE.TubeGeometry);
+  expect((curve.children[0]!.children[0] as THREE.Mesh).geometry).toBeInstanceOf(
+    THREE.TubeGeometry,
+  );
   const repeated = model.getObjectByName("feature:resistor:repeat")!;
   expect(repeated.userData["builder"]).toBe("noor-repeat");
   expect(repeated.children[0]!.children).toHaveLength(3);
   const ring = model.getObjectByName("feature:other:ring")!;
   expect(ring.userData["builder"]).toBe("noor-ring");
-  const ringGeometry = (ring.children[0]!.children[0] as THREE.Mesh).geometry as THREE.ExtrudeGeometry;
+  const ringGeometry = (ring.children[0]!.children[0] as THREE.Mesh)
+    .geometry as THREE.ExtrudeGeometry;
   expect((ringGeometry.parameters.shapes as THREE.Shape).holes).toHaveLength(1);
   const cone = model.getObjectByName("feature:other:cone")!;
   expect(cone.userData["builder"]).toBe("noor-cone");
-  close(((cone.children[0]!.children[0] as THREE.Mesh).geometry as THREE.CylinderGeometry).parameters.radiusTop, u(1.5));
+  close(
+    ((cone.children[0]!.children[0] as THREE.Mesh).geometry as THREE.CylinderGeometry).parameters
+      .radiusTop,
+    u(1.5),
+  );
 });
 
 /** World-space boxes of every mesh, expanding instanced meshes into their instances. */

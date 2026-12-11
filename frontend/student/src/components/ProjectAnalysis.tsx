@@ -52,7 +52,7 @@ export function ProjectAnalysis({
   const [loading, setLoading] = useState(false),
     [saving, setSaving] = useState(false);
   const [resolvingName, setResolvingName] = useState("");
-  const [generationStage, setGenerationStage] = useState('queued');
+  const [generationStage, setGenerationStage] = useState("queued");
   const analysisFlight = useRef(false);
   const restoredProject = useRef<string | undefined>(undefined);
   const resolveFlight = useRef(false);
@@ -578,7 +578,19 @@ export function ProjectAnalysis({
                 >
                   {resolvingName === lookup ? (
                     <>
-                      <Loader2 className="animate-spin" size={15} /> {({'provider-retry-2':'Provider busy; retrying (2 of 3)','provider-retry-3':'Provider busy; retrying (3 of 3)',discovery:'Searching for references',extraction:'Analyzing physical details','production-rendering':'Building 3D model','visual-verification':'Verifying model','interactive-validation':'Checking lab interaction','catalog-persistence':'Saving approved model'} as Record<string,string>)[generationStage] ?? 'Generating component...'}
+                      <Loader2 className="animate-spin" size={15} />{" "}
+                      {(
+                        {
+                          "provider-retry-2": "Provider busy; retrying (2 of 3)",
+                          "provider-retry-3": "Provider busy; retrying (3 of 3)",
+                          discovery: "Searching for references",
+                          extraction: "Analyzing physical details",
+                          "production-rendering": "Building 3D model",
+                          "visual-verification": "Verifying model",
+                          "interactive-validation": "Checking lab interaction",
+                          "catalog-persistence": "Saving approved model",
+                        } as Record<string, string>
+                      )[generationStage] ?? "Generating component..."}
                     </>
                   ) : resolveError?.name === lookup ? (
                     "Retry"

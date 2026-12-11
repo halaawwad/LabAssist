@@ -75,8 +75,16 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
 import { toast } from "sonner";
+import type * as THREE from "three";
 
 type DialogKind = null | "new" | "rename" | "version" | "history";
+// Engine internals read by the development-only browser acceptance hook.
+type AcceptanceEngine = {
+  camera: THREE.Camera;
+  parts: Map<string, { group: THREE.Object3D; pins: THREE.Object3D[] }>;
+  wireMeshes: Map<string, THREE.Mesh<THREE.TubeGeometry>>;
+};
+type AcceptanceWindow = Window & { __labAcceptance?: unknown };
 
 export function HardwareLab({
   addComponent,
@@ -265,29 +273,42 @@ export function HardwareLab({
     engineRef.current = eng;
     // Read-only coordinates and state for the real browser acceptance test.
     // This hook is absent from ordinary development and production builds.
-    if (import.meta.env.DEV && import.meta.env['VITE_LAB_E2E'] === '1') {
-      (window as any).__labAcceptance = {
+    if (import.meta.env.DEV && import.meta.env["VITE_LAB_E2E"] === "1") {
+      (window as AcceptanceWindow).__labAcceptance = {
         data: () => structuredClone(pRef.current.active.data),
-        pin: (ref:PinRef) => eng.connectionScreenPoint(ref),
-        center: (id:string) => {
-          const state=eng as any, group=state.parts.get(id)?.group;
+        pin: (ref: PinRef) => eng.connectionScreenPoint(ref),
+        center: (id: string) => {
+          const state = eng as unknown as AcceptanceEngine,
+            group = state.parts.get(id)?.group;
           if (!group) return null;
-          const point=group.position.clone(); point.y+=0.1; point.project(state.camera);
-          return {x:(point.x+1)*hostRef.current!.clientWidth/2,y:(1-point.y)*hostRef.current!.clientHeight/2};
+          const point = group.position.clone();
+          point.y += 0.1;
+          point.project(state.camera);
+          return {
+            x: ((point.x + 1) * hostRef.current!.clientWidth) / 2,
+            y: ((1 - point.y) * hostRef.current!.clientHeight) / 2,
+          };
         },
         wireGaps: () => {
-          const state=eng as any;
-          return pRef.current.active.data.wires.map(w => {
-            const wire=state.wireMeshes.get(w.id);
-            return [w.from,w.to].map((end,index) => {
-              const pin=state.parts.get(end.partId)?.pins[end.pin];
-              return pin && wire ? pin.getWorldPosition(pin.position.clone()).distanceTo(wire.geometry.parameters.path.getPoint(index)) : null;
+          const state = eng as unknown as AcceptanceEngine;
+          return pRef.current.active.data.wires.map((w) => {
+            const wire = state.wireMeshes.get(w.id);
+            return [w.from, w.to].map((end, index) => {
+              const pin = state.parts.get(end.partId)?.pins[end.pin];
+              return pin && wire
+                ? pin
+                    .getWorldPosition(pin.position.clone())
+                    .distanceTo(wire.geometry.parameters.path.getPoint(index))
+                : null;
             });
           });
         },
       };
     }
-    return () => { delete (window as any).__labAcceptance; eng.dispose(); };
+    return () => {
+      delete (window as AcceptanceWindow).__labAcceptance;
+      eng.dispose();
+    };
   }, []);
 
   const flagged = useMemo(() => {
