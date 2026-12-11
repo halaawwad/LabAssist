@@ -1,3 +1,8 @@
+import { projectMark, type ProjectMark } from "../../../../shared/reports/project-mark";
+import { normalizeFinalDocument } from "../../../../shared/reports/report-content";
+import { apiMode, webClient } from "../../../../shared/auth/web-session";
+import { useLiveProject } from "../../../../shared/project-work/useLiveProject";
+import { useReportWorkspace } from "../../../../shared/reports/useReportWorkspace";
 import { useStoredState } from "./useStoredState";
 import { demoTeam, demoStudents } from "../../../../shared/web/domain";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
@@ -39,6 +44,13 @@ export type WeeklyReport = {
     attachments?: WeeklyReport["attachments"];
   }[];
   feedback?: { name: string; date: string; text: string; status: "Reviewed" | "Needs Changes" };
+  feedbackHistory?: {
+    id: string;
+    name: string;
+    date: string;
+    text: string;
+    status: "Reviewed" | "Needs Changes";
+  }[];
   sample?: boolean;
   attachments: { id: string; name: string; url: string; image: boolean }[];
 };
@@ -58,6 +70,7 @@ export type ReportSection = {
   blocks: ReportBlock[];
 };
 export type FinalMeta = {
+  projectMark?: ProjectMark | undefined;
   title: string;
   specialization: string;
   department: string;
@@ -172,6 +185,26 @@ export function sampleWeeklyReport(): WeeklyReport {
   };
 }
 function useReportsState() {
+  const client = apiMode(import.meta.env) ? webClient(import.meta.env) : null;
+  const liveProject = useLiveProject(client, client?.account?.id);
+  const linkedProject = liveProject.project;
+  const remote = useReportWorkspace<{ meta: FinalMeta; sections: ReportSection[] }>(
+    client,
+    client?.account?.id,
+    linkedProject?.id,
+    "FINAL",
+  );
+  const finalOwnerKey = client ? `${client.account?.id ?? ""}:${linkedProject?.id ?? ""}` : "";
+  const [finalOwner, setFinalOwner] = useState("");
+  const finalCanSubmit =
+    !client ||
+    (!!linkedProject &&
+      !linkedProject.readOnly &&
+      remote.loaded &&
+      finalOwner === finalOwnerKey &&
+      !!remote.window?.isOpen &&
+      (!remote.window.closesAt || Date.parse(remote.window.closesAt) >= Date.now()));
+  const finalEditable = finalCanSubmit && !remote.submissionPending;
   const [weekly, setWeekly] = useStoredState<Record<string, WeeklyReport>>(
     "labassist.student.weekly.v1",
     () => {
@@ -181,8 +214,8 @@ function useReportsState() {
   );
   const [meta, setMeta] = useState<FinalMeta>({
     title: demoTeam.title,
-    specialization: "",
-    department: "",
+    specialization: "Computer Engineering",
+    department: "Computer Engineering",
     supervisor: "",
     date: "",
     students: demoStudents.map((student) => ({ name: student.name, number: student.number })),
@@ -197,22 +230,131 @@ function useReportsState() {
     savedAt: string;
   } | null>("labassist.student.final-draft.v1", null);
   useEffect(() => {
-    if (finalDraft) {
+    if (!client && finalDraft) {
       setMeta(finalDraft.meta);
       setSections(finalDraft.sections);
       setFinalSavedAt(finalDraft.savedAt);
     }
-  }, [finalDraft]);
-  const saveFinal = () => persistFinal({ meta, sections, savedAt: new Date().toISOString() });
+  }, [finalDraft, client]);
+  useEffect(() => {
+    if (!client) return;
+    const fallback = {
+      meta: {
+        title: linkedProject?.name ?? "",
+        ...(!linkedProject?.readOnly && linkedProject?.abstract
+          ? { projectMark: projectMark(linkedProject.name, linkedProject.abstract) }
+          : {}),
+        specialization: "Computer Engineering",
+        department: "Computer Engineering",
+        date: linkedProject?.readOnly ? "" : new Date().toISOString().slice(0, 10),
+        supervisor: linkedProject?.supervisors.map((m) => m.name).join(" / ") ?? "",
+        students:
+          linkedProject?.students.map((m) => ({
+            name: m.name,
+            number: m.universityNumber ?? "",
+          })) ?? [],
+      },
+      sections: sectionTemplate.map((s) => ({ ...s, blocks: [] })),
+    };
+    const content = normalizeFinalDocument(remote.document?.content, fallback);
+    setFinalOwner(finalOwnerKey);
+    setMeta(
+      linkedProject && !linkedProject.readOnly
+        ? {
+            ...content.meta,
+            students: fallback.meta.students,
+            supervisor: fallback.meta.supervisor,
+          }
+        : content.meta,
+    );
+    setSections(content.sections);
+    setFinalSavedAt(remote.document?.savedAt ?? "");
+  }, [client, linkedProject?.id, remote.document, finalOwnerKey]);
+  const canonicalFinalMeta =
+    linkedProject && !linkedProject.readOnly
+      ? {
+          ...meta,
+          students: linkedProject.students.map((p) => ({
+            name: p.name,
+            number: p.universityNumber ?? "",
+          })),
+          supervisor: linkedProject.supervisors.map((p) => p.name).join(" / "),
+        }
+      : meta;
+  const saveFinal = async () => {
+    if (client) {
+      if (!finalEditable) return false;
+      return remote.save(
+        { ...remote.document?.content, meta: canonicalFinalMeta, sections },
+        { draftName: (meta.title || "Final report").slice(0, 120) },
+      );
+    }
+    persistFinal({ meta, sections, savedAt: new Date().toISOString() });
+    return true;
+  };
   return {
     weekly,
     setWeekly,
     saveFinal,
-    meta,
-    setMeta,
-    sections,
-    setSections,
+    resetFinal: async () => {
+      const fresh = {
+        meta: canonicalFinalMeta,
+        sections: sectionTemplate.map((s) => ({ ...s, blocks: [] })),
+      };
+      if (client) return remote.save(fresh, { startNew: true });
+      persistFinal({ ...fresh, savedAt: new Date().toISOString() });
+      setSections(fresh.sections);
+      return true;
+    },
+    meta:
+      client && finalOwner !== finalOwnerKey
+        ? {
+            title: "",
+            specialization: "Computer Engineering",
+            department: "Computer Engineering",
+            supervisor: "",
+            date: "",
+            students: [],
+          }
+        : canonicalFinalMeta,
+    setMeta: (action: import("react").SetStateAction<FinalMeta>) => {
+      if (finalEditable) setMeta(action);
+    },
+    sections:
+      client && finalOwner !== finalOwnerKey
+        ? sectionTemplate.map((s) => ({ ...s, blocks: [] }))
+        : sections,
+    setSections: (action: import("react").SetStateAction<ReportSection[]>) => {
+      if (finalEditable) setSections(action);
+    },
     finalSavedAt,
+    finalEditable,
+    finalCanSubmit,
+    finalSubmissionPending: remote.submissionPending,
+    submitFinal: async () => {
+      if (!client || !finalCanSubmit) return false;
+      if (
+        !remote.submissionPending &&
+        !(await remote.save({ ...remote.document?.content, meta: canonicalFinalMeta, sections }))
+      )
+        return false;
+      return remote.submit();
+    },
+    finalLoading: !!client && (!remote.loaded || liveProject.loading),
+    finalSaving: remote.saving,
+    finalError: remote.error,
+    finalConflict: remote.conflict,
+    resolveFinalConflict: remote.resolveConflict,
+    finalLive: !!client,
+    finalProjectId: linkedProject?.id,
+    finalArchived: !!linkedProject?.readOnly,
+    finalHistory: remote.history,
+    finalFeedback: remote.feedback.map((item) => ({
+      ...item,
+      name: linkedProject?.supervisors.find((s) => s.id === item.createdBy)?.name ?? "Supervisor",
+    })),
+    restoreFinal: remote.restore,
+    reloadFinal: remote.reload,
     setFinalSavedAt,
   };
 }

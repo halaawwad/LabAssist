@@ -1,3 +1,4 @@
+import { type ProjectMark } from "../../../shared/reports/project-mark";
 export type ReportBlock = {
   id: string;
   kind: "paragraph" | "heading" | "image" | "table";
@@ -14,6 +15,7 @@ export type ReportSection = {
   blocks: ReportBlock[];
 };
 export type FinalMeta = {
+  projectMark?: ProjectMark | undefined;
   title: string;
   specialization: string;
   department: string;

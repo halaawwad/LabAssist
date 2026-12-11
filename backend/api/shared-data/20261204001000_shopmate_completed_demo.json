@@ -1,0 +1,1629 @@
+{
+  "formatVersion": 1,
+  "exportedAt": "2026-12-03T20:34:49.468Z",
+  "tables": [
+    {
+      "name": "report_documents",
+      "pk": [
+        "id"
+      ],
+      "rows": [
+        {
+          "id": "b0d7796e-72ee-58a4-a0e0-973f291f5234",
+          "seed_key": "REPO_COHORT_REPORT_b0d7796e-72ee-58a4-a0e0-973f291f5234",
+          "project_id": "0e2ad4d5-f428-5b91-a644-53c4b52f2a03",
+          "kind": "FINAL",
+          "period_id": null,
+          "state": "SUBMITTED",
+          "draft_content": {
+            "meta": {
+              "title": "ShopMate",
+              "specialization": "Computer Engineering",
+              "department": "Computer Engineering",
+              "supervisor": "Dr. Ashraf Armoush",
+              "date": "2026-01-23",
+              "students": [
+                {
+                  "name": "Eman Wasfy Ishtawi",
+                  "number": "99000076"
+                },
+                {
+                  "name": "Toqa Omar AbdAlDayem",
+                  "number": "99000077"
+                }
+              ],
+              "source": {
+                "files": [
+                  {
+                    "id": "512224be-ee1e-4057-ac3f-55b66f4f6ab6",
+                    "url": "https://repository.najah.edu/server/api/core/bitstreams/512224be-ee1e-4057-ac3f-55b66f4f6ab6/content",
+                    "name": "ShopMate .pptx",
+                    "size": 8788353
+                  },
+                  {
+                    "id": "3e024246-8da3-4a2e-b8f8-d8ee494ed66b",
+                    "url": "https://repository.najah.edu/server/api/core/bitstreams/3e024246-8da3-4a2e-b8f8-d8ee494ed66b/content",
+                    "name": "ShopMate.docx",
+                    "size": 14906
+                  },
+                  {
+                    "id": "3903f7b7-9847-46b5-b57a-2891b9eda4f3",
+                    "url": "https://repository.najah.edu/server/api/core/bitstreams/3903f7b7-9847-46b5-b57a-2891b9eda4f3/content",
+                    "name": "ShopMate.pdf",
+                    "size": 959016
+                  },
+                  {
+                    "id": "705dddcc-b788-491b-a57e-1cd23a9b128a",
+                    "url": "https://repository.najah.edu/server/api/core/bitstreams/705dddcc-b788-491b-a57e-1cd23a9b128a/content",
+                    "name": "ShopMateEn.docx",
+                    "size": 13439
+                  }
+                ],
+                "abstract": {
+                  "kind": "adapted-source-summary",
+                  "originalUrl": "https://repository.najah.edu/items/dfef43ce-1b90-4773-9649-a810f55c5eae"
+                },
+                "sourceUrl": "https://repository.najah.edu/items/dfef43ce-1b90-4773-9649-a810f55c5eae",
+                "simulation": {
+                  "cohort": "previous",
+                  "notice": "LabAssist simulation only. Registration state, account numbers, emails, operational dates, tasks and weekly reports are synthetic; project authorship and supervision are sourced."
+                },
+                "publishedOn": "2026-01-27",
+                "repositoryItemId": "dfef43ce-1b90-4773-9649-a810f55c5eae",
+                "authorsAsPublished": [
+                  "Eman Wasfy Ishtawi",
+                  "Toqa Omar AbdAlDayem"
+                ],
+                "publisherAsPublished": [
+                  "Dr. Ashraf Armoush"
+                ],
+                "supervisorsAsPublished": [
+                  "Dr. Ashraf Armoush"
+                ]
+              }
+            },
+            "sections": [
+              {
+                "id": "abstract",
+                "title": "Abstract",
+                "blocks": [
+                  {
+                    "id": "f4df968d-2018-4331-8267-0325f2f8ea23",
+                    "kind": "paragraph",
+                    "text": "ShopMate is a smart shopping-cart prototype combining indoor guidance, product scanning and a running purchase total. A Raspberry Pi hosts the user application and robot navigation; embedded controllers and sensors support motion and safety. This workspace presents a paraphrased reading of the published project, alongside explicitly synthetic LabAssist activity records."
+                  }
+                ]
+              },
+              {
+                "id": "acknowledgment",
+                "title": "Acknowledgment",
+                "blocks": [
+                  {
+                    "id": "28881fef-af72-4504-b842-419a1e7981f8",
+                    "kind": "paragraph",
+                    "text": "This demonstration identifies Eman Wasfy Ishtawi and Toqa Omar AbdAlDayem as the source authors and Dr. Ashraf Armoush as their supervisor. Their original acknowledgments and dedication remain in the linked university report; this text does not impersonate either author."
+                  }
+                ]
+              },
+              {
+                "id": "introduction",
+                "title": "Introduction",
+                "blocks": [
+                  {
+                    "id": "4d29705d-fce0-48a1-9693-6adf299d5d31",
+                    "kind": "paragraph",
+                    "text": "The project addresses finding products in unfamiliar supermarket aisles and reducing navigation effort for shoppers. The prototype links a shopping list to a guided route and presents scanned product information. The published report, rather than this demo, is the authoritative account of the implementation."
+                  }
+                ]
+              },
+              {
+                "id": "background",
+                "title": "Theoretical Background and Previous Work",
+                "blocks": [
+                  {
+                    "id": "f1d2407a-a111-4571-b264-8f3e3efca30b",
+                    "kind": "paragraph",
+                    "text": "The background concerns indoor robot localisation, mapping, route planning and smart-cart interaction. The report discusses LiDAR and inertial sensing for navigation, and sensor-based product verification. The references in the source report provide the original technical context."
+                  }
+                ]
+              },
+              {
+                "id": "methodology",
+                "title": "Methodology",
+                "blocks": [
+                  {
+                    "id": "4985b8cb-0436-4fd5-be5c-b46cf1a00227",
+                    "kind": "paragraph",
+                    "text": "The architecture separates Raspberry Pi software and ROS 2 navigation from embedded motor and sensor control. A serial bridge carries movement commands and telemetry. Ultrasonic sensing supports obstacle detection; load-cell measurements support item verification; RFID supports authorisation. The original report describes manual and automatic modes and how mapping is prepared."
+                  }
+                ]
+              },
+              {
+                "id": "results",
+                "title": "Results",
+                "blocks": [
+                  {
+                    "id": "596671d8-1802-4d0e-8b4a-3699516da681",
+                    "kind": "paragraph",
+                    "text": "The authors describe prototype trials covering navigation, motor control, scanning, weight checks, RFID authorisation and safety monitoring. This summary does not invent accuracy rates, grades or laboratory measurements. Consult the results chapter of the linked 50-page report for the authors’ observations and supporting figures."
+                  }
+                ]
+              },
+              {
+                "id": "discussion",
+                "title": "Discussion",
+                "blocks": [
+                  {
+                    "id": "2e4acae5-5ebe-4fdd-88fe-5f9ebded7672",
+                    "kind": "paragraph",
+                    "text": "Prototype results need to be interpreted within the mapped test environment. Sensor calibration, real-world weight tolerance, localisation assumptions and motion-control constraints affect behaviour. Demonstration task completion and approval flags in LabAssist are software preview data, not an independent assessment of the source project."
+                  }
+                ]
+              },
+              {
+                "id": "conclusions",
+                "title": "Conclusions",
+                "blocks": [
+                  {
+                    "id": "0320ef29-b078-4bba-91e0-1e9e86ffa49a",
+                    "kind": "paragraph",
+                    "text": "The project demonstrates an integrated approach to assisted shopping through navigation, sensing and a local user interface. Further work can extend robustness and deployment beyond a controlled prototype. The original conclusions and future-work chapter remain accessible through the university source."
+                  }
+                ]
+              },
+              {
+                "id": "references",
+                "title": "References",
+                "blocks": [
+                  {
+                    "id": "043fb8e4-bc19-4380-a00e-6cdb6896185a",
+                    "kind": "paragraph",
+                    "text": "Original project: https://repository.najah.edu/items/dfef43ce-1b90-4773-9649-a810f55c5eae\nOriginal final PDF: https://repository.najah.edu/server/api/core/bitstreams/3903f7b7-9847-46b5-b57a-2891b9eda4f3/content\nOriginal PowerPoint: https://repository.najah.edu/server/api/core/bitstreams/512224be-ee1e-4057-ac3f-55b66f4f6ab6/content\nLabAssist completed-project demonstration. Operational records and prices below are synthetic, not the authors’ historical records."
+                  }
+                ]
+              }
+            ],
+            "simulation": {
+              "notice": "LabAssist completed-project demonstration. Operational records and prices below are synthetic, not the authors’ historical records."
+            }
+          },
+          "appearance": {
+            "provenance": "repository-linked-demo"
+          },
+          "template_id": null,
+          "template_version": null,
+          "imported_file_id": null,
+          "created_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c",
+          "updated_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c",
+          "revision": 1,
+          "deleted_at": null,
+          "created_at": "2026-01-27T10:00:00.000Z",
+          "updated_at": "2026-02-20T12:00:00.000Z"
+        },
+        {
+          "id": "4b4dde08-28e5-54e2-a2e1-c7034671f13a",
+          "seed_key": "REPO_COHORT_REPORT_4b4dde08-28e5-54e2-a2e1-c7034671f13a",
+          "project_id": "0e2ad4d5-f428-5b91-a644-53c4b52f2a03",
+          "kind": "PRESENTATION",
+          "period_id": null,
+          "state": "SUBMITTED",
+          "draft_content": {
+            "title": "ShopMate",
+            "theme": "sage",
+            "template": "circuit",
+            "status": "Submitted",
+            "savedAt": "2026-01-23T12:00:00.000Z",
+            "submittedAt": "2026-01-23T12:00:00.000Z",
+            "slides": [
+              {
+                "id": "ab3bd552-b005-49db-9cc8-26e71878c1a4",
+                "layout": "cover",
+                "title": "ShopMate",
+                "kicker": "ShopMate · completed project",
+                "body": "Eman Wasfy Ishtawi · Toqa Omar AbdAlDayem\nSupervisor: Dr. Ashraf Armoush",
+                "caption": "Source-backed summary; demo workflow data.",
+                "notes": "LabAssist completed-project demonstration. Operational records and prices below are synthetic, not the authors’ historical records.",
+                "objects": []
+              },
+              {
+                "id": "6bcf4e12-b032-4740-a04e-e47e48da6f4a",
+                "layout": "bullets",
+                "title": "Problem and goals",
+                "kicker": "ShopMate · completed project",
+                "body": "The project addresses finding products in unfamiliar supermarket aisles and reducing navigation effort for shoppers. The prototype links a shopping list to a guided route and presents scanned product information. The published report, rather than this demo, is the authoritative account of the implementation.",
+                "caption": "Source-backed summary; demo workflow data.",
+                "notes": "LabAssist completed-project demonstration. Operational records and prices below are synthetic, not the authors’ historical records.",
+                "objects": []
+              },
+              {
+                "id": "9643ba63-117a-4cf9-bf19-a09249308a4b",
+                "layout": "bullets",
+                "title": "System architecture",
+                "kicker": "ShopMate · completed project",
+                "body": "The architecture separates Raspberry Pi software and ROS 2 navigation from embedded motor and sensor control. A serial bridge carries movement commands and telemetry. Ultrasonic sensing supports obstacle detection; load-cell measurements support item verification; RFID supports authorisation. The original report describes manual and automatic modes and how mapping is prepared.",
+                "caption": "Source-backed summary; demo workflow data.",
+                "notes": "LabAssist completed-project demonstration. Operational records and prices below are synthetic, not the authors’ historical records.",
+                "objects": []
+              },
+              {
+                "id": "b4a3f833-c6f6-4f66-a3c2-a9996cd487ba",
+                "layout": "bullets",
+                "title": "Implementation and verification",
+                "kicker": "ShopMate · completed project",
+                "body": "Navigation, product scanning, weight verification and safety are described in the published report. No synthetic performance metrics are represented as source measurements.",
+                "caption": "Source-backed summary; demo workflow data.",
+                "notes": "LabAssist completed-project demonstration. Operational records and prices below are synthetic, not the authors’ historical records.",
+                "objects": []
+              },
+              {
+                "id": "4d56c494-6618-4a4c-81ca-76313ac930a6",
+                "layout": "bullets",
+                "title": "Results and limitations",
+                "kicker": "ShopMate · completed project",
+                "body": "The authors describe prototype trials covering navigation, motor control, scanning, weight checks, RFID authorisation and safety monitoring. This summary does not invent accuracy rates, grades or laboratory measurements. Consult the results chapter of the linked 50-page report for the authors’ observations and supporting figures.",
+                "caption": "Source-backed summary; demo workflow data.",
+                "notes": "LabAssist completed-project demonstration. Operational records and prices below are synthetic, not the authors’ historical records.",
+                "objects": []
+              },
+              {
+                "id": "f4cc87a7-8e28-473d-b661-babb768802e5",
+                "layout": "closing",
+                "title": "Conclusions and sources",
+                "kicker": "ShopMate · completed project",
+                "body": "The project demonstrates an integrated approach to assisted shopping through navigation, sensing and a local user interface. Further work can extend robustness and deployment beyond a controlled prototype. The original conclusions and future-work chapter remain accessible through the university source.\nhttps://repository.najah.edu/items/dfef43ce-1b90-4773-9649-a810f55c5eae",
+                "caption": "Source-backed summary; demo workflow data.",
+                "notes": "LabAssist completed-project demonstration. Operational records and prices below are synthetic, not the authors’ historical records.",
+                "objects": []
+              }
+            ],
+            "source": {
+              "files": [
+                {
+                  "id": "512224be-ee1e-4057-ac3f-55b66f4f6ab6",
+                  "url": "https://repository.najah.edu/server/api/core/bitstreams/512224be-ee1e-4057-ac3f-55b66f4f6ab6/content",
+                  "name": "ShopMate .pptx",
+                  "size": 8788353
+                },
+                {
+                  "id": "3e024246-8da3-4a2e-b8f8-d8ee494ed66b",
+                  "url": "https://repository.najah.edu/server/api/core/bitstreams/3e024246-8da3-4a2e-b8f8-d8ee494ed66b/content",
+                  "name": "ShopMate.docx",
+                  "size": 14906
+                },
+                {
+                  "id": "3903f7b7-9847-46b5-b57a-2891b9eda4f3",
+                  "url": "https://repository.najah.edu/server/api/core/bitstreams/3903f7b7-9847-46b5-b57a-2891b9eda4f3/content",
+                  "name": "ShopMate.pdf",
+                  "size": 959016
+                },
+                {
+                  "id": "705dddcc-b788-491b-a57e-1cd23a9b128a",
+                  "url": "https://repository.najah.edu/server/api/core/bitstreams/705dddcc-b788-491b-a57e-1cd23a9b128a/content",
+                  "name": "ShopMateEn.docx",
+                  "size": 13439
+                }
+              ],
+              "abstract": {
+                "kind": "adapted-source-summary",
+                "originalUrl": "https://repository.najah.edu/items/dfef43ce-1b90-4773-9649-a810f55c5eae"
+              },
+              "sourceUrl": "https://repository.najah.edu/items/dfef43ce-1b90-4773-9649-a810f55c5eae",
+              "simulation": {
+                "cohort": "previous",
+                "notice": "LabAssist simulation only. Registration state, account numbers, emails, operational dates, tasks and weekly reports are synthetic; project authorship and supervision are sourced."
+              },
+              "publishedOn": "2026-01-27",
+              "repositoryItemId": "dfef43ce-1b90-4773-9649-a810f55c5eae",
+              "authorsAsPublished": [
+                "Eman Wasfy Ishtawi",
+                "Toqa Omar AbdAlDayem"
+              ],
+              "publisherAsPublished": [
+                "Dr. Ashraf Armoush"
+              ],
+              "supervisorsAsPublished": [
+                "Dr. Ashraf Armoush"
+              ]
+            },
+            "simulation": {
+              "notice": "LabAssist completed-project demonstration. Operational records and prices below are synthetic, not the authors’ historical records."
+            }
+          },
+          "appearance": {
+            "provenance": "repository-linked-demo"
+          },
+          "template_id": null,
+          "template_version": null,
+          "imported_file_id": null,
+          "created_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c",
+          "updated_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c",
+          "revision": 1,
+          "deleted_at": null,
+          "created_at": "2026-01-27T10:00:00.000Z",
+          "updated_at": "2026-02-20T12:00:00.000Z"
+        },
+        {
+          "id": "588eefa4-56f7-5c1d-acbd-e4a752337821",
+          "seed_key": "REPO_COHORT_REPORT_588eefa4-56f7-5c1d-acbd-e4a752337821",
+          "project_id": "0e2ad4d5-f428-5b91-a644-53c4b52f2a03",
+          "kind": "WEEKLY",
+          "period_id": "c6ced1ee-f0d1-5591-a4cc-48fdce466efd",
+          "state": "SUBMITTED",
+          "draft_content": {
+            "plan": "Project completed. Preserve the report, presentation and source references for archived read-only access.",
+            "work": "Demo close-out: integrated the prototype and completed documentation for the published ShopMate scope.",
+            "tasks": "Demo completion of integration, verification notes and final documentation.",
+            "source": {
+              "files": [
+                {
+                  "id": "512224be-ee1e-4057-ac3f-55b66f4f6ab6",
+                  "url": "https://repository.najah.edu/server/api/core/bitstreams/512224be-ee1e-4057-ac3f-55b66f4f6ab6/content",
+                  "name": "ShopMate .pptx",
+                  "size": 8788353
+                },
+                {
+                  "id": "3e024246-8da3-4a2e-b8f8-d8ee494ed66b",
+                  "url": "https://repository.najah.edu/server/api/core/bitstreams/3e024246-8da3-4a2e-b8f8-d8ee494ed66b/content",
+                  "name": "ShopMate.docx",
+                  "size": 14906
+                },
+                {
+                  "id": "3903f7b7-9847-46b5-b57a-2891b9eda4f3",
+                  "url": "https://repository.najah.edu/server/api/core/bitstreams/3903f7b7-9847-46b5-b57a-2891b9eda4f3/content",
+                  "name": "ShopMate.pdf",
+                  "size": 959016
+                },
+                {
+                  "id": "705dddcc-b788-491b-a57e-1cd23a9b128a",
+                  "url": "https://repository.najah.edu/server/api/core/bitstreams/705dddcc-b788-491b-a57e-1cd23a9b128a/content",
+                  "name": "ShopMateEn.docx",
+                  "size": 13439
+                }
+              ],
+              "abstract": {
+                "kind": "adapted-source-summary",
+                "originalUrl": "https://repository.najah.edu/items/dfef43ce-1b90-4773-9649-a810f55c5eae"
+              },
+              "sourceUrl": "https://repository.najah.edu/items/dfef43ce-1b90-4773-9649-a810f55c5eae",
+              "simulation": {
+                "cohort": "previous",
+                "notice": "LabAssist simulation only. Registration state, account numbers, emails, operational dates, tasks and weekly reports are synthetic; project authorship and supervision are sourced."
+              },
+              "publishedOn": "2026-01-27",
+              "repositoryItemId": "dfef43ce-1b90-4773-9649-a810f55c5eae",
+              "authorsAsPublished": [
+                "Eman Wasfy Ishtawi",
+                "Toqa Omar AbdAlDayem"
+              ],
+              "publisherAsPublished": [
+                "Dr. Ashraf Armoush"
+              ],
+              "supervisorsAsPublished": [
+                "Dr. Ashraf Armoush"
+              ]
+            },
+            "problems": "No historical issue data was supplied; this sample does not invent incidents.",
+            "progress": 100,
+            "hasDelays": false,
+            "synthetic": true,
+            "delayAction": "",
+            "delayReason": "",
+            "progressNote": "LabAssist completed-project demonstration. Operational records and prices below are synthetic, not the authors’ historical records.",
+            "simulation": {
+              "notice": "LabAssist completed-project demonstration. Operational records and prices below are synthetic, not the authors’ historical records."
+            }
+          },
+          "appearance": {
+            "provenance": "repository-linked-demo"
+          },
+          "template_id": null,
+          "template_version": null,
+          "imported_file_id": null,
+          "created_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c",
+          "updated_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c",
+          "revision": 1,
+          "deleted_at": null,
+          "created_at": "2026-01-27T10:00:00.000Z",
+          "updated_at": "2026-02-20T12:00:00.000Z"
+        },
+        {
+          "id": "9d35cdd4-fb95-5b21-a16b-58e8e34c7560",
+          "seed_key": "REPO_COHORT_REPORT_9d35cdd4-fb95-5b21-a16b-58e8e34c7560",
+          "project_id": "0e2ad4d5-f428-5b91-a644-53c4b52f2a03",
+          "kind": "WEEKLY",
+          "period_id": "79cc18c9-cfdd-51f3-a7d8-6ad7f839bc77",
+          "state": "SUBMITTED",
+          "draft_content": {
+            "plan": "Project completed. Preserve the report, presentation and source references for archived read-only access.",
+            "work": "Demo close-out: integrated the prototype and completed documentation for the published ShopMate scope.",
+            "tasks": "Demo completion of integration, verification notes and final documentation.",
+            "source": {
+              "files": [
+                {
+                  "id": "512224be-ee1e-4057-ac3f-55b66f4f6ab6",
+                  "url": "https://repository.najah.edu/server/api/core/bitstreams/512224be-ee1e-4057-ac3f-55b66f4f6ab6/content",
+                  "name": "ShopMate .pptx",
+                  "size": 8788353
+                },
+                {
+                  "id": "3e024246-8da3-4a2e-b8f8-d8ee494ed66b",
+                  "url": "https://repository.najah.edu/server/api/core/bitstreams/3e024246-8da3-4a2e-b8f8-d8ee494ed66b/content",
+                  "name": "ShopMate.docx",
+                  "size": 14906
+                },
+                {
+                  "id": "3903f7b7-9847-46b5-b57a-2891b9eda4f3",
+                  "url": "https://repository.najah.edu/server/api/core/bitstreams/3903f7b7-9847-46b5-b57a-2891b9eda4f3/content",
+                  "name": "ShopMate.pdf",
+                  "size": 959016
+                },
+                {
+                  "id": "705dddcc-b788-491b-a57e-1cd23a9b128a",
+                  "url": "https://repository.najah.edu/server/api/core/bitstreams/705dddcc-b788-491b-a57e-1cd23a9b128a/content",
+                  "name": "ShopMateEn.docx",
+                  "size": 13439
+                }
+              ],
+              "abstract": {
+                "kind": "adapted-source-summary",
+                "originalUrl": "https://repository.najah.edu/items/dfef43ce-1b90-4773-9649-a810f55c5eae"
+              },
+              "sourceUrl": "https://repository.najah.edu/items/dfef43ce-1b90-4773-9649-a810f55c5eae",
+              "simulation": {
+                "cohort": "previous",
+                "notice": "LabAssist simulation only. Registration state, account numbers, emails, operational dates, tasks and weekly reports are synthetic; project authorship and supervision are sourced."
+              },
+              "publishedOn": "2026-01-27",
+              "repositoryItemId": "dfef43ce-1b90-4773-9649-a810f55c5eae",
+              "authorsAsPublished": [
+                "Eman Wasfy Ishtawi",
+                "Toqa Omar AbdAlDayem"
+              ],
+              "publisherAsPublished": [
+                "Dr. Ashraf Armoush"
+              ],
+              "supervisorsAsPublished": [
+                "Dr. Ashraf Armoush"
+              ]
+            },
+            "problems": "No historical issue data was supplied; this sample does not invent incidents.",
+            "progress": 100,
+            "hasDelays": false,
+            "synthetic": true,
+            "delayAction": "",
+            "delayReason": "",
+            "progressNote": "LabAssist completed-project demonstration. Operational records and prices below are synthetic, not the authors’ historical records.",
+            "simulation": {
+              "notice": "LabAssist completed-project demonstration. Operational records and prices below are synthetic, not the authors’ historical records."
+            }
+          },
+          "appearance": {
+            "provenance": "repository-linked-demo"
+          },
+          "template_id": null,
+          "template_version": null,
+          "imported_file_id": null,
+          "created_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c",
+          "updated_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c",
+          "revision": 1,
+          "deleted_at": null,
+          "created_at": "2026-01-27T10:00:00.000Z",
+          "updated_at": "2026-02-20T12:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "name": "report_versions",
+      "pk": [
+        "id"
+      ],
+      "rows": [
+        {
+          "id": "4f1be8e9-a225-435b-aeb4-fecd778ddc95",
+          "document_id": "b0d7796e-72ee-58a4-a0e0-973f291f5234",
+          "version_number": 2,
+          "document_revision": 1,
+          "content": {
+            "meta": {
+              "title": "ShopMate",
+              "specialization": "Computer Engineering",
+              "department": "Computer Engineering",
+              "supervisor": "Dr. Ashraf Armoush",
+              "date": "2026-01-23",
+              "students": [
+                {
+                  "name": "Eman Wasfy Ishtawi",
+                  "number": "99000076"
+                },
+                {
+                  "name": "Toqa Omar AbdAlDayem",
+                  "number": "99000077"
+                }
+              ],
+              "source": {
+                "files": [
+                  {
+                    "id": "512224be-ee1e-4057-ac3f-55b66f4f6ab6",
+                    "url": "https://repository.najah.edu/server/api/core/bitstreams/512224be-ee1e-4057-ac3f-55b66f4f6ab6/content",
+                    "name": "ShopMate .pptx",
+                    "size": 8788353
+                  },
+                  {
+                    "id": "3e024246-8da3-4a2e-b8f8-d8ee494ed66b",
+                    "url": "https://repository.najah.edu/server/api/core/bitstreams/3e024246-8da3-4a2e-b8f8-d8ee494ed66b/content",
+                    "name": "ShopMate.docx",
+                    "size": 14906
+                  },
+                  {
+                    "id": "3903f7b7-9847-46b5-b57a-2891b9eda4f3",
+                    "url": "https://repository.najah.edu/server/api/core/bitstreams/3903f7b7-9847-46b5-b57a-2891b9eda4f3/content",
+                    "name": "ShopMate.pdf",
+                    "size": 959016
+                  },
+                  {
+                    "id": "705dddcc-b788-491b-a57e-1cd23a9b128a",
+                    "url": "https://repository.najah.edu/server/api/core/bitstreams/705dddcc-b788-491b-a57e-1cd23a9b128a/content",
+                    "name": "ShopMateEn.docx",
+                    "size": 13439
+                  }
+                ],
+                "abstract": {
+                  "kind": "adapted-source-summary",
+                  "originalUrl": "https://repository.najah.edu/items/dfef43ce-1b90-4773-9649-a810f55c5eae"
+                },
+                "sourceUrl": "https://repository.najah.edu/items/dfef43ce-1b90-4773-9649-a810f55c5eae",
+                "simulation": {
+                  "cohort": "previous",
+                  "notice": "LabAssist simulation only. Registration state, account numbers, emails, operational dates, tasks and weekly reports are synthetic; project authorship and supervision are sourced."
+                },
+                "publishedOn": "2026-01-27",
+                "repositoryItemId": "dfef43ce-1b90-4773-9649-a810f55c5eae",
+                "authorsAsPublished": [
+                  "Eman Wasfy Ishtawi",
+                  "Toqa Omar AbdAlDayem"
+                ],
+                "publisherAsPublished": [
+                  "Dr. Ashraf Armoush"
+                ],
+                "supervisorsAsPublished": [
+                  "Dr. Ashraf Armoush"
+                ]
+              }
+            },
+            "sections": [
+              {
+                "id": "abstract",
+                "title": "Abstract",
+                "blocks": [
+                  {
+                    "id": "f4df968d-2018-4331-8267-0325f2f8ea23",
+                    "kind": "paragraph",
+                    "text": "ShopMate is a smart shopping-cart prototype combining indoor guidance, product scanning and a running purchase total. A Raspberry Pi hosts the user application and robot navigation; embedded controllers and sensors support motion and safety. This workspace presents a paraphrased reading of the published project, alongside explicitly synthetic LabAssist activity records."
+                  }
+                ]
+              },
+              {
+                "id": "acknowledgment",
+                "title": "Acknowledgment",
+                "blocks": [
+                  {
+                    "id": "28881fef-af72-4504-b842-419a1e7981f8",
+                    "kind": "paragraph",
+                    "text": "This demonstration identifies Eman Wasfy Ishtawi and Toqa Omar AbdAlDayem as the source authors and Dr. Ashraf Armoush as their supervisor. Their original acknowledgments and dedication remain in the linked university report; this text does not impersonate either author."
+                  }
+                ]
+              },
+              {
+                "id": "introduction",
+                "title": "Introduction",
+                "blocks": [
+                  {
+                    "id": "4d29705d-fce0-48a1-9693-6adf299d5d31",
+                    "kind": "paragraph",
+                    "text": "The project addresses finding products in unfamiliar supermarket aisles and reducing navigation effort for shoppers. The prototype links a shopping list to a guided route and presents scanned product information. The published report, rather than this demo, is the authoritative account of the implementation."
+                  }
+                ]
+              },
+              {
+                "id": "background",
+                "title": "Theoretical Background and Previous Work",
+                "blocks": [
+                  {
+                    "id": "f1d2407a-a111-4571-b264-8f3e3efca30b",
+                    "kind": "paragraph",
+                    "text": "The background concerns indoor robot localisation, mapping, route planning and smart-cart interaction. The report discusses LiDAR and inertial sensing for navigation, and sensor-based product verification. The references in the source report provide the original technical context."
+                  }
+                ]
+              },
+              {
+                "id": "methodology",
+                "title": "Methodology",
+                "blocks": [
+                  {
+                    "id": "4985b8cb-0436-4fd5-be5c-b46cf1a00227",
+                    "kind": "paragraph",
+                    "text": "The architecture separates Raspberry Pi software and ROS 2 navigation from embedded motor and sensor control. A serial bridge carries movement commands and telemetry. Ultrasonic sensing supports obstacle detection; load-cell measurements support item verification; RFID supports authorisation. The original report describes manual and automatic modes and how mapping is prepared."
+                  }
+                ]
+              },
+              {
+                "id": "results",
+                "title": "Results",
+                "blocks": [
+                  {
+                    "id": "596671d8-1802-4d0e-8b4a-3699516da681",
+                    "kind": "paragraph",
+                    "text": "The authors describe prototype trials covering navigation, motor control, scanning, weight checks, RFID authorisation and safety monitoring. This summary does not invent accuracy rates, grades or laboratory measurements. Consult the results chapter of the linked 50-page report for the authors’ observations and supporting figures."
+                  }
+                ]
+              },
+              {
+                "id": "discussion",
+                "title": "Discussion",
+                "blocks": [
+                  {
+                    "id": "2e4acae5-5ebe-4fdd-88fe-5f9ebded7672",
+                    "kind": "paragraph",
+                    "text": "Prototype results need to be interpreted within the mapped test environment. Sensor calibration, real-world weight tolerance, localisation assumptions and motion-control constraints affect behaviour. Demonstration task completion and approval flags in LabAssist are software preview data, not an independent assessment of the source project."
+                  }
+                ]
+              },
+              {
+                "id": "conclusions",
+                "title": "Conclusions",
+                "blocks": [
+                  {
+                    "id": "0320ef29-b078-4bba-91e0-1e9e86ffa49a",
+                    "kind": "paragraph",
+                    "text": "The project demonstrates an integrated approach to assisted shopping through navigation, sensing and a local user interface. Further work can extend robustness and deployment beyond a controlled prototype. The original conclusions and future-work chapter remain accessible through the university source."
+                  }
+                ]
+              },
+              {
+                "id": "references",
+                "title": "References",
+                "blocks": [
+                  {
+                    "id": "043fb8e4-bc19-4380-a00e-6cdb6896185a",
+                    "kind": "paragraph",
+                    "text": "Original project: https://repository.najah.edu/items/dfef43ce-1b90-4773-9649-a810f55c5eae\nOriginal final PDF: https://repository.najah.edu/server/api/core/bitstreams/3903f7b7-9847-46b5-b57a-2891b9eda4f3/content\nOriginal PowerPoint: https://repository.najah.edu/server/api/core/bitstreams/512224be-ee1e-4057-ac3f-55b66f4f6ab6/content\nLabAssist completed-project demonstration. Operational records and prices below are synthetic, not the authors’ historical records."
+                  }
+                ]
+              }
+            ],
+            "simulation": {
+              "notice": "LabAssist completed-project demonstration. Operational records and prices below are synthetic, not the authors’ historical records."
+            }
+          },
+          "appearance": {
+            "provenance": "repository-linked-demo"
+          },
+          "template_id": null,
+          "template_version": null,
+          "imported_file_id": null,
+          "created_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c",
+          "created_at": "2026-02-20T12:00:00.000Z"
+        },
+        {
+          "id": "037a9147-6a98-4b86-98cf-c50825d4ac73",
+          "document_id": "4b4dde08-28e5-54e2-a2e1-c7034671f13a",
+          "version_number": 2,
+          "document_revision": 1,
+          "content": {
+            "title": "ShopMate",
+            "theme": "sage",
+            "template": "circuit",
+            "status": "Submitted",
+            "savedAt": "2026-01-23T12:00:00.000Z",
+            "submittedAt": "2026-01-23T12:00:00.000Z",
+            "slides": [
+              {
+                "id": "ab3bd552-b005-49db-9cc8-26e71878c1a4",
+                "layout": "cover",
+                "title": "ShopMate",
+                "kicker": "ShopMate · completed project",
+                "body": "Eman Wasfy Ishtawi · Toqa Omar AbdAlDayem\nSupervisor: Dr. Ashraf Armoush",
+                "caption": "Source-backed summary; demo workflow data.",
+                "notes": "LabAssist completed-project demonstration. Operational records and prices below are synthetic, not the authors’ historical records.",
+                "objects": []
+              },
+              {
+                "id": "6bcf4e12-b032-4740-a04e-e47e48da6f4a",
+                "layout": "bullets",
+                "title": "Problem and goals",
+                "kicker": "ShopMate · completed project",
+                "body": "The project addresses finding products in unfamiliar supermarket aisles and reducing navigation effort for shoppers. The prototype links a shopping list to a guided route and presents scanned product information. The published report, rather than this demo, is the authoritative account of the implementation.",
+                "caption": "Source-backed summary; demo workflow data.",
+                "notes": "LabAssist completed-project demonstration. Operational records and prices below are synthetic, not the authors’ historical records.",
+                "objects": []
+              },
+              {
+                "id": "9643ba63-117a-4cf9-bf19-a09249308a4b",
+                "layout": "bullets",
+                "title": "System architecture",
+                "kicker": "ShopMate · completed project",
+                "body": "The architecture separates Raspberry Pi software and ROS 2 navigation from embedded motor and sensor control. A serial bridge carries movement commands and telemetry. Ultrasonic sensing supports obstacle detection; load-cell measurements support item verification; RFID supports authorisation. The original report describes manual and automatic modes and how mapping is prepared.",
+                "caption": "Source-backed summary; demo workflow data.",
+                "notes": "LabAssist completed-project demonstration. Operational records and prices below are synthetic, not the authors’ historical records.",
+                "objects": []
+              },
+              {
+                "id": "b4a3f833-c6f6-4f66-a3c2-a9996cd487ba",
+                "layout": "bullets",
+                "title": "Implementation and verification",
+                "kicker": "ShopMate · completed project",
+                "body": "Navigation, product scanning, weight verification and safety are described in the published report. No synthetic performance metrics are represented as source measurements.",
+                "caption": "Source-backed summary; demo workflow data.",
+                "notes": "LabAssist completed-project demonstration. Operational records and prices below are synthetic, not the authors’ historical records.",
+                "objects": []
+              },
+              {
+                "id": "4d56c494-6618-4a4c-81ca-76313ac930a6",
+                "layout": "bullets",
+                "title": "Results and limitations",
+                "kicker": "ShopMate · completed project",
+                "body": "The authors describe prototype trials covering navigation, motor control, scanning, weight checks, RFID authorisation and safety monitoring. This summary does not invent accuracy rates, grades or laboratory measurements. Consult the results chapter of the linked 50-page report for the authors’ observations and supporting figures.",
+                "caption": "Source-backed summary; demo workflow data.",
+                "notes": "LabAssist completed-project demonstration. Operational records and prices below are synthetic, not the authors’ historical records.",
+                "objects": []
+              },
+              {
+                "id": "f4cc87a7-8e28-473d-b661-babb768802e5",
+                "layout": "closing",
+                "title": "Conclusions and sources",
+                "kicker": "ShopMate · completed project",
+                "body": "The project demonstrates an integrated approach to assisted shopping through navigation, sensing and a local user interface. Further work can extend robustness and deployment beyond a controlled prototype. The original conclusions and future-work chapter remain accessible through the university source.\nhttps://repository.najah.edu/items/dfef43ce-1b90-4773-9649-a810f55c5eae",
+                "caption": "Source-backed summary; demo workflow data.",
+                "notes": "LabAssist completed-project demonstration. Operational records and prices below are synthetic, not the authors’ historical records.",
+                "objects": []
+              }
+            ],
+            "source": {
+              "files": [
+                {
+                  "id": "512224be-ee1e-4057-ac3f-55b66f4f6ab6",
+                  "url": "https://repository.najah.edu/server/api/core/bitstreams/512224be-ee1e-4057-ac3f-55b66f4f6ab6/content",
+                  "name": "ShopMate .pptx",
+                  "size": 8788353
+                },
+                {
+                  "id": "3e024246-8da3-4a2e-b8f8-d8ee494ed66b",
+                  "url": "https://repository.najah.edu/server/api/core/bitstreams/3e024246-8da3-4a2e-b8f8-d8ee494ed66b/content",
+                  "name": "ShopMate.docx",
+                  "size": 14906
+                },
+                {
+                  "id": "3903f7b7-9847-46b5-b57a-2891b9eda4f3",
+                  "url": "https://repository.najah.edu/server/api/core/bitstreams/3903f7b7-9847-46b5-b57a-2891b9eda4f3/content",
+                  "name": "ShopMate.pdf",
+                  "size": 959016
+                },
+                {
+                  "id": "705dddcc-b788-491b-a57e-1cd23a9b128a",
+                  "url": "https://repository.najah.edu/server/api/core/bitstreams/705dddcc-b788-491b-a57e-1cd23a9b128a/content",
+                  "name": "ShopMateEn.docx",
+                  "size": 13439
+                }
+              ],
+              "abstract": {
+                "kind": "adapted-source-summary",
+                "originalUrl": "https://repository.najah.edu/items/dfef43ce-1b90-4773-9649-a810f55c5eae"
+              },
+              "sourceUrl": "https://repository.najah.edu/items/dfef43ce-1b90-4773-9649-a810f55c5eae",
+              "simulation": {
+                "cohort": "previous",
+                "notice": "LabAssist simulation only. Registration state, account numbers, emails, operational dates, tasks and weekly reports are synthetic; project authorship and supervision are sourced."
+              },
+              "publishedOn": "2026-01-27",
+              "repositoryItemId": "dfef43ce-1b90-4773-9649-a810f55c5eae",
+              "authorsAsPublished": [
+                "Eman Wasfy Ishtawi",
+                "Toqa Omar AbdAlDayem"
+              ],
+              "publisherAsPublished": [
+                "Dr. Ashraf Armoush"
+              ],
+              "supervisorsAsPublished": [
+                "Dr. Ashraf Armoush"
+              ]
+            },
+            "simulation": {
+              "notice": "LabAssist completed-project demonstration. Operational records and prices below are synthetic, not the authors’ historical records."
+            }
+          },
+          "appearance": {
+            "provenance": "repository-linked-demo"
+          },
+          "template_id": null,
+          "template_version": null,
+          "imported_file_id": null,
+          "created_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c",
+          "created_at": "2026-02-20T12:00:00.000Z"
+        },
+        {
+          "id": "75115a7d-c169-473a-8803-c90c81aaf089",
+          "document_id": "588eefa4-56f7-5c1d-acbd-e4a752337821",
+          "version_number": 2,
+          "document_revision": 1,
+          "content": {
+            "plan": "Project completed. Preserve the report, presentation and source references for archived read-only access.",
+            "work": "Demo close-out: integrated the prototype and completed documentation for the published ShopMate scope.",
+            "tasks": "Demo completion of integration, verification notes and final documentation.",
+            "source": {
+              "files": [
+                {
+                  "id": "512224be-ee1e-4057-ac3f-55b66f4f6ab6",
+                  "url": "https://repository.najah.edu/server/api/core/bitstreams/512224be-ee1e-4057-ac3f-55b66f4f6ab6/content",
+                  "name": "ShopMate .pptx",
+                  "size": 8788353
+                },
+                {
+                  "id": "3e024246-8da3-4a2e-b8f8-d8ee494ed66b",
+                  "url": "https://repository.najah.edu/server/api/core/bitstreams/3e024246-8da3-4a2e-b8f8-d8ee494ed66b/content",
+                  "name": "ShopMate.docx",
+                  "size": 14906
+                },
+                {
+                  "id": "3903f7b7-9847-46b5-b57a-2891b9eda4f3",
+                  "url": "https://repository.najah.edu/server/api/core/bitstreams/3903f7b7-9847-46b5-b57a-2891b9eda4f3/content",
+                  "name": "ShopMate.pdf",
+                  "size": 959016
+                },
+                {
+                  "id": "705dddcc-b788-491b-a57e-1cd23a9b128a",
+                  "url": "https://repository.najah.edu/server/api/core/bitstreams/705dddcc-b788-491b-a57e-1cd23a9b128a/content",
+                  "name": "ShopMateEn.docx",
+                  "size": 13439
+                }
+              ],
+              "abstract": {
+                "kind": "adapted-source-summary",
+                "originalUrl": "https://repository.najah.edu/items/dfef43ce-1b90-4773-9649-a810f55c5eae"
+              },
+              "sourceUrl": "https://repository.najah.edu/items/dfef43ce-1b90-4773-9649-a810f55c5eae",
+              "simulation": {
+                "cohort": "previous",
+                "notice": "LabAssist simulation only. Registration state, account numbers, emails, operational dates, tasks and weekly reports are synthetic; project authorship and supervision are sourced."
+              },
+              "publishedOn": "2026-01-27",
+              "repositoryItemId": "dfef43ce-1b90-4773-9649-a810f55c5eae",
+              "authorsAsPublished": [
+                "Eman Wasfy Ishtawi",
+                "Toqa Omar AbdAlDayem"
+              ],
+              "publisherAsPublished": [
+                "Dr. Ashraf Armoush"
+              ],
+              "supervisorsAsPublished": [
+                "Dr. Ashraf Armoush"
+              ]
+            },
+            "problems": "No historical issue data was supplied; this sample does not invent incidents.",
+            "progress": 100,
+            "hasDelays": false,
+            "synthetic": true,
+            "delayAction": "",
+            "delayReason": "",
+            "progressNote": "LabAssist completed-project demonstration. Operational records and prices below are synthetic, not the authors’ historical records.",
+            "simulation": {
+              "notice": "LabAssist completed-project demonstration. Operational records and prices below are synthetic, not the authors’ historical records."
+            }
+          },
+          "appearance": {
+            "provenance": "repository-linked-demo"
+          },
+          "template_id": null,
+          "template_version": null,
+          "imported_file_id": null,
+          "created_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c",
+          "created_at": "2026-02-20T12:00:00.000Z"
+        },
+        {
+          "id": "ce3bd740-6a31-44f8-b6cd-8c3b13a16369",
+          "document_id": "9d35cdd4-fb95-5b21-a16b-58e8e34c7560",
+          "version_number": 2,
+          "document_revision": 1,
+          "content": {
+            "plan": "Project completed. Preserve the report, presentation and source references for archived read-only access.",
+            "work": "Demo close-out: integrated the prototype and completed documentation for the published ShopMate scope.",
+            "tasks": "Demo completion of integration, verification notes and final documentation.",
+            "source": {
+              "files": [
+                {
+                  "id": "512224be-ee1e-4057-ac3f-55b66f4f6ab6",
+                  "url": "https://repository.najah.edu/server/api/core/bitstreams/512224be-ee1e-4057-ac3f-55b66f4f6ab6/content",
+                  "name": "ShopMate .pptx",
+                  "size": 8788353
+                },
+                {
+                  "id": "3e024246-8da3-4a2e-b8f8-d8ee494ed66b",
+                  "url": "https://repository.najah.edu/server/api/core/bitstreams/3e024246-8da3-4a2e-b8f8-d8ee494ed66b/content",
+                  "name": "ShopMate.docx",
+                  "size": 14906
+                },
+                {
+                  "id": "3903f7b7-9847-46b5-b57a-2891b9eda4f3",
+                  "url": "https://repository.najah.edu/server/api/core/bitstreams/3903f7b7-9847-46b5-b57a-2891b9eda4f3/content",
+                  "name": "ShopMate.pdf",
+                  "size": 959016
+                },
+                {
+                  "id": "705dddcc-b788-491b-a57e-1cd23a9b128a",
+                  "url": "https://repository.najah.edu/server/api/core/bitstreams/705dddcc-b788-491b-a57e-1cd23a9b128a/content",
+                  "name": "ShopMateEn.docx",
+                  "size": 13439
+                }
+              ],
+              "abstract": {
+                "kind": "adapted-source-summary",
+                "originalUrl": "https://repository.najah.edu/items/dfef43ce-1b90-4773-9649-a810f55c5eae"
+              },
+              "sourceUrl": "https://repository.najah.edu/items/dfef43ce-1b90-4773-9649-a810f55c5eae",
+              "simulation": {
+                "cohort": "previous",
+                "notice": "LabAssist simulation only. Registration state, account numbers, emails, operational dates, tasks and weekly reports are synthetic; project authorship and supervision are sourced."
+              },
+              "publishedOn": "2026-01-27",
+              "repositoryItemId": "dfef43ce-1b90-4773-9649-a810f55c5eae",
+              "authorsAsPublished": [
+                "Eman Wasfy Ishtawi",
+                "Toqa Omar AbdAlDayem"
+              ],
+              "publisherAsPublished": [
+                "Dr. Ashraf Armoush"
+              ],
+              "supervisorsAsPublished": [
+                "Dr. Ashraf Armoush"
+              ]
+            },
+            "problems": "No historical issue data was supplied; this sample does not invent incidents.",
+            "progress": 100,
+            "hasDelays": false,
+            "synthetic": true,
+            "delayAction": "",
+            "delayReason": "",
+            "progressNote": "LabAssist completed-project demonstration. Operational records and prices below are synthetic, not the authors’ historical records.",
+            "simulation": {
+              "notice": "LabAssist completed-project demonstration. Operational records and prices below are synthetic, not the authors’ historical records."
+            }
+          },
+          "appearance": {
+            "provenance": "repository-linked-demo"
+          },
+          "template_id": null,
+          "template_version": null,
+          "imported_file_id": null,
+          "created_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c",
+          "created_at": "2026-02-20T12:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "name": "report_submissions",
+      "pk": [
+        "id"
+      ],
+      "rows": [
+        {
+          "id": "68343817-4ed2-54dc-aa11-d58b590cf2d6",
+          "seed_key": "REPO_COHORT_SUBMISSION_68343817-4ed2-54dc-aa11-d58b590cf2d6",
+          "document_id": "b0d7796e-72ee-58a4-a0e0-973f291f5234",
+          "version_id": "2092980d-deb5-5341-ae20-adb6bc1989f7",
+          "request_key": "d42b1a8b-e64b-5dcf-ab67-b8a50aff2106",
+          "request_payload": {
+            "fixture": true,
+            "source": "https://repository.najah.edu/items/dfef43ce-1b90-4773-9649-a810f55c5eae"
+          },
+          "submitted_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c",
+          "submitted_at": "2026-01-27T12:00:00+02:00",
+          "is_late": false,
+          "student_note": "Imported demonstration record; not an original university submission or approval.",
+          "state": "SUPERSEDED",
+          "changed_by": "6e044423-bf5c-5630-a1ae-fd9c9d608bf0",
+          "changed_at": "2026-02-20T12:00:00.000Z",
+          "change_reason": "RESUBMISSION"
+        },
+        {
+          "id": "bd298aec-d07d-53fe-a36c-b9342b90e82f",
+          "seed_key": "REPO_COHORT_SUBMISSION_bd298aec-d07d-53fe-a36c-b9342b90e82f",
+          "document_id": "4b4dde08-28e5-54e2-a2e1-c7034671f13a",
+          "version_id": "237b2332-c091-5170-a590-0515f4426fff",
+          "request_key": "22f184b0-ce7c-54ab-a4c9-aa134abffe47",
+          "request_payload": {
+            "fixture": true,
+            "source": "https://repository.najah.edu/items/dfef43ce-1b90-4773-9649-a810f55c5eae"
+          },
+          "submitted_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c",
+          "submitted_at": "2026-01-27T12:00:00+02:00",
+          "is_late": false,
+          "student_note": "Imported demonstration record; not an original university submission or approval.",
+          "state": "SUPERSEDED",
+          "changed_by": "6e044423-bf5c-5630-a1ae-fd9c9d608bf0",
+          "changed_at": "2026-02-20T12:00:00.000Z",
+          "change_reason": "RESUBMISSION"
+        },
+        {
+          "id": "afe8c5a7-6c57-5ad7-a127-d2ed8b2286b0",
+          "seed_key": "REPO_COHORT_SUBMISSION_afe8c5a7-6c57-5ad7-a127-d2ed8b2286b0",
+          "document_id": "588eefa4-56f7-5c1d-acbd-e4a752337821",
+          "version_id": "cd9b48f6-4523-586d-a300-fcfe5cbd9ac1",
+          "request_key": "1939093e-71bd-5115-af30-4f94c53490fa",
+          "request_payload": {
+            "fixture": true,
+            "source": "https://repository.najah.edu/items/dfef43ce-1b90-4773-9649-a810f55c5eae"
+          },
+          "submitted_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c",
+          "submitted_at": "2026-01-27T12:00:00+02:00",
+          "is_late": false,
+          "student_note": "Imported demonstration record; not an original university submission or approval.",
+          "state": "SUPERSEDED",
+          "changed_by": "6e044423-bf5c-5630-a1ae-fd9c9d608bf0",
+          "changed_at": "2026-02-20T12:00:00.000Z",
+          "change_reason": "RESUBMISSION"
+        },
+        {
+          "id": "bca296aa-8b91-52ac-aedc-dda6d42c76d9",
+          "seed_key": "REPO_COHORT_SUBMISSION_bca296aa-8b91-52ac-aedc-dda6d42c76d9",
+          "document_id": "9d35cdd4-fb95-5b21-a16b-58e8e34c7560",
+          "version_id": "dcdc6d19-8039-5df6-a2be-2d6479c89fd4",
+          "request_key": "1ba0e499-cc04-5923-a60c-b976a14b6919",
+          "request_payload": {
+            "fixture": true,
+            "source": "https://repository.najah.edu/items/dfef43ce-1b90-4773-9649-a810f55c5eae"
+          },
+          "submitted_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c",
+          "submitted_at": "2026-01-27T12:00:00+02:00",
+          "is_late": false,
+          "student_note": "Imported demonstration record; not an original university submission or approval.",
+          "state": "SUPERSEDED",
+          "changed_by": "6e044423-bf5c-5630-a1ae-fd9c9d608bf0",
+          "changed_at": "2026-02-20T12:00:00.000Z",
+          "change_reason": "RESUBMISSION"
+        },
+        {
+          "id": "39d15a8d-6f1e-463e-a17c-dff6eca4c60f",
+          "seed_key": "SHOPMATE_COMPLETED_DEMO_FINAL_b0d7796e-72ee-58a4-a0e0-973f291f5234",
+          "document_id": "b0d7796e-72ee-58a4-a0e0-973f291f5234",
+          "version_id": "4f1be8e9-a225-435b-aeb4-fecd778ddc95",
+          "request_key": "aae836f4-00a0-4eb4-b050-5d2ab000d6c1",
+          "request_payload": {
+            "demo": true
+          },
+          "submitted_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c",
+          "submitted_at": "2026-02-20T12:00:00.000Z",
+          "is_late": false,
+          "student_note": "LabAssist completed-project demonstration. Operational records and prices below are synthetic, not the authors’ historical records.",
+          "state": "SUBMITTED",
+          "first_viewed_by": "6e044423-bf5c-5630-a1ae-fd9c9d608bf0",
+          "first_viewed_at": "2026-02-21T10:00:00.000Z",
+          "changed_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c"
+        },
+        {
+          "id": "b18d90b2-e0a6-4734-bd1c-1eab5311fd0e",
+          "seed_key": "SHOPMATE_COMPLETED_DEMO_PRESENTATION_4b4dde08-28e5-54e2-a2e1-c7034671f13a",
+          "document_id": "4b4dde08-28e5-54e2-a2e1-c7034671f13a",
+          "version_id": "037a9147-6a98-4b86-98cf-c50825d4ac73",
+          "request_key": "488cf0f7-d961-4bfb-b4e6-0df26049325f",
+          "request_payload": {
+            "demo": true
+          },
+          "submitted_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c",
+          "submitted_at": "2026-02-20T12:00:00.000Z",
+          "is_late": false,
+          "student_note": "LabAssist completed-project demonstration. Operational records and prices below are synthetic, not the authors’ historical records.",
+          "state": "SUBMITTED",
+          "first_viewed_by": "6e044423-bf5c-5630-a1ae-fd9c9d608bf0",
+          "first_viewed_at": "2026-02-21T10:00:00.000Z",
+          "changed_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c"
+        },
+        {
+          "id": "b8c99c66-bdc4-40c5-9f2d-1de7554a0428",
+          "seed_key": "SHOPMATE_COMPLETED_DEMO_WEEKLY_588eefa4-56f7-5c1d-acbd-e4a752337821",
+          "document_id": "588eefa4-56f7-5c1d-acbd-e4a752337821",
+          "version_id": "75115a7d-c169-473a-8803-c90c81aaf089",
+          "request_key": "c6eb8353-563a-4b83-8f8c-ee9a6374b42f",
+          "request_payload": {
+            "demo": true
+          },
+          "submitted_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c",
+          "submitted_at": "2026-02-20T12:00:00.000Z",
+          "is_late": false,
+          "student_note": "LabAssist completed-project demonstration. Operational records and prices below are synthetic, not the authors’ historical records.",
+          "state": "SUBMITTED",
+          "first_viewed_by": "6e044423-bf5c-5630-a1ae-fd9c9d608bf0",
+          "first_viewed_at": "2026-02-21T10:00:00.000Z",
+          "changed_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c"
+        },
+        {
+          "id": "7ec161e6-f783-4545-ba77-65c0443c2598",
+          "seed_key": "SHOPMATE_COMPLETED_DEMO_WEEKLY_9d35cdd4-fb95-5b21-a16b-58e8e34c7560",
+          "document_id": "9d35cdd4-fb95-5b21-a16b-58e8e34c7560",
+          "version_id": "ce3bd740-6a31-44f8-b6cd-8c3b13a16369",
+          "request_key": "4b2d7bcb-bcce-4f44-b222-e15a823a2eb0",
+          "request_payload": {
+            "demo": true
+          },
+          "submitted_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c",
+          "submitted_at": "2026-02-20T12:00:00.000Z",
+          "is_late": false,
+          "student_note": "LabAssist completed-project demonstration. Operational records and prices below are synthetic, not the authors’ historical records.",
+          "state": "SUBMITTED",
+          "first_viewed_by": "6e044423-bf5c-5630-a1ae-fd9c9d608bf0",
+          "first_viewed_at": "2026-02-21T10:00:00.000Z",
+          "changed_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c"
+        }
+      ]
+    },
+    {
+      "name": "report_feedback",
+      "pk": [
+        "id"
+      ],
+      "rows": [
+        {
+          "id": "8a28e746-c85c-449a-9dde-fbd79bc35cf8",
+          "submission_id": "39d15a8d-6f1e-463e-a17c-dff6eca4c60f",
+          "request_key": "57ab94cb-1e5a-4ba9-ab24-9ccba4ac069f",
+          "request_payload": {
+            "demo": true,
+            "decision": "APPROVED"
+          },
+          "kind": "REVIEW",
+          "decision": "APPROVED",
+          "body": "Demo approval for archived project preview. Documentation and source links are available; this is not the original university assessment.",
+          "created_by": "6e044423-bf5c-5630-a1ae-fd9c9d608bf0",
+          "updated_by": "6e044423-bf5c-5630-a1ae-fd9c9d608bf0",
+          "revision": 0,
+          "created_at": "2026-02-21T10:00:00.000Z",
+          "updated_at": "2026-02-21T10:00:00.000Z"
+        },
+        {
+          "id": "1461c504-837d-40ae-8245-e99927f33405",
+          "submission_id": "b18d90b2-e0a6-4734-bd1c-1eab5311fd0e",
+          "request_key": "060d9b86-feab-4bd1-9a26-1c1a68ad90e7",
+          "request_payload": {
+            "demo": true,
+            "decision": "APPROVED"
+          },
+          "kind": "REVIEW",
+          "decision": "APPROVED",
+          "body": "Demo approval for archived project preview. Documentation and source links are available; this is not the original university assessment.",
+          "created_by": "6e044423-bf5c-5630-a1ae-fd9c9d608bf0",
+          "updated_by": "6e044423-bf5c-5630-a1ae-fd9c9d608bf0",
+          "revision": 0,
+          "created_at": "2026-02-21T10:00:00.000Z",
+          "updated_at": "2026-02-21T10:00:00.000Z"
+        },
+        {
+          "id": "88f7f5b1-4b22-4ebd-b9b3-4025509b9fb5",
+          "submission_id": "b8c99c66-bdc4-40c5-9f2d-1de7554a0428",
+          "request_key": "ed12c1d6-793c-493b-a237-c3b0de3d87eb",
+          "request_payload": {
+            "demo": true,
+            "decision": "APPROVED"
+          },
+          "kind": "REVIEW",
+          "decision": "APPROVED",
+          "body": "Demo approval for archived project preview. Documentation and source links are available; this is not the original university assessment.",
+          "created_by": "6e044423-bf5c-5630-a1ae-fd9c9d608bf0",
+          "updated_by": "6e044423-bf5c-5630-a1ae-fd9c9d608bf0",
+          "revision": 0,
+          "created_at": "2026-02-21T10:00:00.000Z",
+          "updated_at": "2026-02-21T10:00:00.000Z"
+        },
+        {
+          "id": "95c6ad32-05f4-4cc7-9f9a-a0491f0ebb5b",
+          "submission_id": "7ec161e6-f783-4545-ba77-65c0443c2598",
+          "request_key": "fbd82ee3-5bb3-470b-af79-b3b99ffc8fd7",
+          "request_payload": {
+            "demo": true,
+            "decision": "APPROVED"
+          },
+          "kind": "REVIEW",
+          "decision": "APPROVED",
+          "body": "Demo approval for archived project preview. Documentation and source links are available; this is not the original university assessment.",
+          "created_by": "6e044423-bf5c-5630-a1ae-fd9c9d608bf0",
+          "updated_by": "6e044423-bf5c-5630-a1ae-fd9c9d608bf0",
+          "revision": 0,
+          "created_at": "2026-02-21T10:00:00.000Z",
+          "updated_at": "2026-02-21T10:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "name": "project_budgets",
+      "pk": [
+        "project_id"
+      ],
+      "rows": [
+        {
+          "project_id": "0e2ad4d5-f428-5b91-a644-53c4b52f2a03",
+          "currency": "ILS",
+          "amount": "1900.00",
+          "created_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c",
+          "updated_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c",
+          "revision": 0,
+          "created_at": "2026-02-20T12:00:00.000Z",
+          "updated_at": "2026-02-20T12:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "name": "project_bom_items",
+      "pk": [
+        "id"
+      ],
+      "rows": [
+        {
+          "id": "7a747da8-6658-4423-b7fe-95f3384edf54",
+          "seed_key": "SHOPMATE_COMPLETED_BOM_7a747da8-6658-4423-b7fe-95f3384edf54",
+          "project_id": "0e2ad4d5-f428-5b91-a644-53c4b52f2a03",
+          "name": "Raspberry Pi",
+          "quantity_required": 1,
+          "estimated_unit_price": "300",
+          "is_needed": true,
+          "not_needed_reason": "",
+          "notes": "LabAssist completed-project demonstration. Operational records and prices below are synthetic, not the authors’ historical records. Component categories follow the published project; quantities and prices are demo assumptions.",
+          "created_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c",
+          "updated_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c",
+          "revision": 0,
+          "created_at": "2026-02-20T12:00:00.000Z",
+          "updated_at": "2026-02-20T12:00:00.000Z",
+          "catalog_key": null
+        },
+        {
+          "id": "564481f1-2b03-40d9-a05b-66c39bf8dd12",
+          "seed_key": "SHOPMATE_COMPLETED_BOM_564481f1-2b03-40d9-a05b-66c39bf8dd12",
+          "project_id": "0e2ad4d5-f428-5b91-a644-53c4b52f2a03",
+          "name": "Arduino Mega",
+          "quantity_required": 1,
+          "estimated_unit_price": "80",
+          "is_needed": true,
+          "not_needed_reason": "",
+          "notes": "LabAssist completed-project demonstration. Operational records and prices below are synthetic, not the authors’ historical records. Component categories follow the published project; quantities and prices are demo assumptions.",
+          "created_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c",
+          "updated_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c",
+          "revision": 0,
+          "created_at": "2026-02-20T12:00:00.000Z",
+          "updated_at": "2026-02-20T12:00:00.000Z",
+          "catalog_key": "arduino_mega"
+        },
+        {
+          "id": "4a3c3a20-e589-4b2e-b1e7-c402b088a4bc",
+          "seed_key": "SHOPMATE_COMPLETED_BOM_4a3c3a20-e589-4b2e-b1e7-c402b088a4bc",
+          "project_id": "0e2ad4d5-f428-5b91-a644-53c4b52f2a03",
+          "name": "LiDAR sensor",
+          "quantity_required": 1,
+          "estimated_unit_price": "550",
+          "is_needed": true,
+          "not_needed_reason": "",
+          "notes": "LabAssist completed-project demonstration. Operational records and prices below are synthetic, not the authors’ historical records. Component categories follow the published project; quantities and prices are demo assumptions.",
+          "created_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c",
+          "updated_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c",
+          "revision": 0,
+          "created_at": "2026-02-20T12:00:00.000Z",
+          "updated_at": "2026-02-20T12:00:00.000Z",
+          "catalog_key": null
+        },
+        {
+          "id": "0b112800-1a7d-4a03-b879-0cfe10383300",
+          "seed_key": "SHOPMATE_COMPLETED_BOM_0b112800-1a7d-4a03-b879-0cfe10383300",
+          "project_id": "0e2ad4d5-f428-5b91-a644-53c4b52f2a03",
+          "name": "Ultrasonic sensor",
+          "quantity_required": 2,
+          "estimated_unit_price": "12",
+          "is_needed": true,
+          "not_needed_reason": "",
+          "notes": "LabAssist completed-project demonstration. Operational records and prices below are synthetic, not the authors’ historical records. Component categories follow the published project; quantities and prices are demo assumptions.",
+          "created_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c",
+          "updated_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c",
+          "revision": 0,
+          "created_at": "2026-02-20T12:00:00.000Z",
+          "updated_at": "2026-02-20T12:00:00.000Z",
+          "catalog_key": null
+        },
+        {
+          "id": "cdb6269d-18e8-41d0-926f-ff95f3e529cd",
+          "seed_key": "SHOPMATE_COMPLETED_BOM_cdb6269d-18e8-41d0-926f-ff95f3e529cd",
+          "project_id": "0e2ad4d5-f428-5b91-a644-53c4b52f2a03",
+          "name": "IMU sensor",
+          "quantity_required": 1,
+          "estimated_unit_price": "25",
+          "is_needed": true,
+          "not_needed_reason": "",
+          "notes": "LabAssist completed-project demonstration. Operational records and prices below are synthetic, not the authors’ historical records. Component categories follow the published project; quantities and prices are demo assumptions.",
+          "created_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c",
+          "updated_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c",
+          "revision": 0,
+          "created_at": "2026-02-20T12:00:00.000Z",
+          "updated_at": "2026-02-20T12:00:00.000Z",
+          "catalog_key": null
+        },
+        {
+          "id": "585955b6-d758-4569-bf42-27fa721b6547",
+          "seed_key": "SHOPMATE_COMPLETED_BOM_585955b6-d758-4569-bf42-27fa721b6547",
+          "project_id": "0e2ad4d5-f428-5b91-a644-53c4b52f2a03",
+          "name": "Load cell and HX711 module",
+          "quantity_required": 1,
+          "estimated_unit_price": "55",
+          "is_needed": true,
+          "not_needed_reason": "",
+          "notes": "LabAssist completed-project demonstration. Operational records and prices below are synthetic, not the authors’ historical records. Component categories follow the published project; quantities and prices are demo assumptions.",
+          "created_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c",
+          "updated_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c",
+          "revision": 0,
+          "created_at": "2026-02-20T12:00:00.000Z",
+          "updated_at": "2026-02-20T12:00:00.000Z",
+          "catalog_key": null
+        },
+        {
+          "id": "a9351dab-0a90-43f0-95e7-1ff6db744f3d",
+          "seed_key": "SHOPMATE_COMPLETED_BOM_a9351dab-0a90-43f0-95e7-1ff6db744f3d",
+          "project_id": "0e2ad4d5-f428-5b91-a644-53c4b52f2a03",
+          "name": "RFID reader",
+          "quantity_required": 1,
+          "estimated_unit_price": "25",
+          "is_needed": true,
+          "not_needed_reason": "",
+          "notes": "LabAssist completed-project demonstration. Operational records and prices below are synthetic, not the authors’ historical records. Component categories follow the published project; quantities and prices are demo assumptions.",
+          "created_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c",
+          "updated_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c",
+          "revision": 0,
+          "created_at": "2026-02-20T12:00:00.000Z",
+          "updated_at": "2026-02-20T12:00:00.000Z",
+          "catalog_key": null
+        },
+        {
+          "id": "33be9cc4-d227-4df2-9e10-9c01cb9cf0d6",
+          "seed_key": "SHOPMATE_COMPLETED_BOM_33be9cc4-d227-4df2-9e10-9c01cb9cf0d6",
+          "project_id": "0e2ad4d5-f428-5b91-a644-53c4b52f2a03",
+          "name": "Motor assembly",
+          "quantity_required": 2,
+          "estimated_unit_price": "120",
+          "is_needed": true,
+          "not_needed_reason": "",
+          "notes": "LabAssist completed-project demonstration. Operational records and prices below are synthetic, not the authors’ historical records. Component categories follow the published project; quantities and prices are demo assumptions.",
+          "created_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c",
+          "updated_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c",
+          "revision": 0,
+          "created_at": "2026-02-20T12:00:00.000Z",
+          "updated_at": "2026-02-20T12:00:00.000Z",
+          "catalog_key": "dc_motor"
+        }
+      ]
+    },
+    {
+      "name": "project_expenses",
+      "pk": [
+        "id"
+      ],
+      "rows": [
+        {
+          "id": "9d5aba42-1fce-4116-82cb-bd5de40cc081",
+          "project_id": "0e2ad4d5-f428-5b91-a644-53c4b52f2a03",
+          "request_key": "1ed1d9f4-8675-4a21-9f8f-61c84823fea3",
+          "request_payload": {
+            "demo": true,
+            "notice": "LabAssist completed-project demonstration. Operational records and prices below are synthetic, not the authors’ historical records."
+          },
+          "purchased_on": "2026-01-15",
+          "seller_name": "Demo purchase — not a real store invoice",
+          "status": "POSTED",
+          "created_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c",
+          "updated_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c",
+          "void_reason": "",
+          "revision": 0,
+          "created_at": "2026-02-20T12:00:00.000Z",
+          "updated_at": "2026-02-20T12:00:00.000Z"
+        },
+        {
+          "id": "801b23f1-7a81-4764-b85d-cf8868168bae",
+          "project_id": "0e2ad4d5-f428-5b91-a644-53c4b52f2a03",
+          "request_key": "933c5ea9-0426-4fa3-8fbd-3688ccfd40a3",
+          "request_payload": {
+            "demo": true,
+            "notice": "LabAssist completed-project demonstration. Operational records and prices below are synthetic, not the authors’ historical records."
+          },
+          "purchased_on": "2026-01-15",
+          "seller_name": "Demo purchase — not a real store invoice",
+          "status": "POSTED",
+          "created_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c",
+          "updated_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c",
+          "void_reason": "",
+          "revision": 0,
+          "created_at": "2026-02-20T12:00:00.000Z",
+          "updated_at": "2026-02-20T12:00:00.000Z"
+        },
+        {
+          "id": "3a619e36-a1d7-4be0-9113-c4b3c6692c7e",
+          "project_id": "0e2ad4d5-f428-5b91-a644-53c4b52f2a03",
+          "request_key": "0b65214f-ac60-46ff-aadd-3416102a0f9b",
+          "request_payload": {
+            "demo": true,
+            "notice": "LabAssist completed-project demonstration. Operational records and prices below are synthetic, not the authors’ historical records."
+          },
+          "purchased_on": "2026-01-15",
+          "seller_name": "Demo purchase — not a real store invoice",
+          "status": "POSTED",
+          "created_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c",
+          "updated_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c",
+          "void_reason": "",
+          "revision": 0,
+          "created_at": "2026-02-20T12:00:00.000Z",
+          "updated_at": "2026-02-20T12:00:00.000Z"
+        },
+        {
+          "id": "f52cffa7-e705-40a8-bbc2-c592fd50c83a",
+          "project_id": "0e2ad4d5-f428-5b91-a644-53c4b52f2a03",
+          "request_key": "2a23f6bb-7252-4ba1-9aba-40fd47801dae",
+          "request_payload": {
+            "demo": true,
+            "notice": "LabAssist completed-project demonstration. Operational records and prices below are synthetic, not the authors’ historical records."
+          },
+          "purchased_on": "2026-01-15",
+          "seller_name": "Demo purchase — not a real store invoice",
+          "status": "POSTED",
+          "created_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c",
+          "updated_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c",
+          "void_reason": "",
+          "revision": 0,
+          "created_at": "2026-02-20T12:00:00.000Z",
+          "updated_at": "2026-02-20T12:00:00.000Z"
+        },
+        {
+          "id": "8b29101e-a590-4582-85b9-0d5e8f2a6e0f",
+          "project_id": "0e2ad4d5-f428-5b91-a644-53c4b52f2a03",
+          "request_key": "bb06ca1b-63d7-43b6-9b54-3e585f674ee6",
+          "request_payload": {
+            "demo": true,
+            "notice": "LabAssist completed-project demonstration. Operational records and prices below are synthetic, not the authors’ historical records."
+          },
+          "purchased_on": "2026-01-15",
+          "seller_name": "Demo purchase — not a real store invoice",
+          "status": "POSTED",
+          "created_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c",
+          "updated_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c",
+          "void_reason": "",
+          "revision": 0,
+          "created_at": "2026-02-20T12:00:00.000Z",
+          "updated_at": "2026-02-20T12:00:00.000Z"
+        },
+        {
+          "id": "fbf30b09-8d73-49bd-9214-174759c5fce8",
+          "project_id": "0e2ad4d5-f428-5b91-a644-53c4b52f2a03",
+          "request_key": "62d6611d-6d3b-4edc-b645-1da6db6e8f02",
+          "request_payload": {
+            "demo": true,
+            "notice": "LabAssist completed-project demonstration. Operational records and prices below are synthetic, not the authors’ historical records."
+          },
+          "purchased_on": "2026-01-15",
+          "seller_name": "Demo purchase — not a real store invoice",
+          "status": "POSTED",
+          "created_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c",
+          "updated_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c",
+          "void_reason": "",
+          "revision": 0,
+          "created_at": "2026-02-20T12:00:00.000Z",
+          "updated_at": "2026-02-20T12:00:00.000Z"
+        },
+        {
+          "id": "51bd7fb3-fd37-4728-bd6a-f48cd659bb58",
+          "project_id": "0e2ad4d5-f428-5b91-a644-53c4b52f2a03",
+          "request_key": "80998c63-4650-48f6-b0a5-7a25dccfd153",
+          "request_payload": {
+            "demo": true,
+            "notice": "LabAssist completed-project demonstration. Operational records and prices below are synthetic, not the authors’ historical records."
+          },
+          "purchased_on": "2026-01-15",
+          "seller_name": "Demo purchase — not a real store invoice",
+          "status": "POSTED",
+          "created_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c",
+          "updated_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c",
+          "void_reason": "",
+          "revision": 0,
+          "created_at": "2026-02-20T12:00:00.000Z",
+          "updated_at": "2026-02-20T12:00:00.000Z"
+        },
+        {
+          "id": "6783220f-8f46-47fb-8d76-cc47be878771",
+          "project_id": "0e2ad4d5-f428-5b91-a644-53c4b52f2a03",
+          "request_key": "f0b6d44a-3d6b-451a-afca-da310ea1d0c2",
+          "request_payload": {
+            "demo": true,
+            "notice": "LabAssist completed-project demonstration. Operational records and prices below are synthetic, not the authors’ historical records."
+          },
+          "purchased_on": "2026-01-15",
+          "seller_name": "Demo purchase — not a real store invoice",
+          "status": "POSTED",
+          "created_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c",
+          "updated_by": "bf4447b8-1dd6-5f7b-ae48-a0bc1ae3fc3c",
+          "void_reason": "",
+          "revision": 0,
+          "created_at": "2026-02-20T12:00:00.000Z",
+          "updated_at": "2026-02-20T12:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "name": "project_expense_lines",
+      "pk": [
+        "id"
+      ],
+      "rows": [
+        {
+          "id": "8549e6bf-5ce9-4123-8cf7-4473a5138dda",
+          "expense_id": "9d5aba42-1fce-4116-82cb-bd5de40cc081",
+          "project_id": "0e2ad4d5-f428-5b91-a644-53c4b52f2a03",
+          "bom_item_id": "7a747da8-6658-4423-b7fe-95f3384edf54",
+          "label": "Raspberry Pi",
+          "quantity": 1,
+          "unit_price": "300"
+        },
+        {
+          "id": "32016da4-512f-4c35-a08f-050cd533bcc8",
+          "expense_id": "801b23f1-7a81-4764-b85d-cf8868168bae",
+          "project_id": "0e2ad4d5-f428-5b91-a644-53c4b52f2a03",
+          "bom_item_id": "564481f1-2b03-40d9-a05b-66c39bf8dd12",
+          "label": "Arduino Mega",
+          "quantity": 1,
+          "unit_price": "80"
+        },
+        {
+          "id": "b9c16490-5cea-40b7-8fb6-1f9b87935e57",
+          "expense_id": "3a619e36-a1d7-4be0-9113-c4b3c6692c7e",
+          "project_id": "0e2ad4d5-f428-5b91-a644-53c4b52f2a03",
+          "bom_item_id": "4a3c3a20-e589-4b2e-b1e7-c402b088a4bc",
+          "label": "LiDAR sensor",
+          "quantity": 1,
+          "unit_price": "550"
+        },
+        {
+          "id": "1065c284-1b66-443a-ae4b-cbd1f137be2e",
+          "expense_id": "f52cffa7-e705-40a8-bbc2-c592fd50c83a",
+          "project_id": "0e2ad4d5-f428-5b91-a644-53c4b52f2a03",
+          "bom_item_id": "0b112800-1a7d-4a03-b879-0cfe10383300",
+          "label": "Ultrasonic sensor",
+          "quantity": 2,
+          "unit_price": "12"
+        },
+        {
+          "id": "425e4414-acce-4414-8665-294b46e00510",
+          "expense_id": "8b29101e-a590-4582-85b9-0d5e8f2a6e0f",
+          "project_id": "0e2ad4d5-f428-5b91-a644-53c4b52f2a03",
+          "bom_item_id": "cdb6269d-18e8-41d0-926f-ff95f3e529cd",
+          "label": "IMU sensor",
+          "quantity": 1,
+          "unit_price": "25"
+        },
+        {
+          "id": "4f6475db-bc04-4cee-ad94-6ec7cdba72cb",
+          "expense_id": "fbf30b09-8d73-49bd-9214-174759c5fce8",
+          "project_id": "0e2ad4d5-f428-5b91-a644-53c4b52f2a03",
+          "bom_item_id": "585955b6-d758-4569-bf42-27fa721b6547",
+          "label": "Load cell and HX711 module",
+          "quantity": 1,
+          "unit_price": "55"
+        },
+        {
+          "id": "7cccffba-0225-4e8e-8d90-8b3343877f65",
+          "expense_id": "51bd7fb3-fd37-4728-bd6a-f48cd659bb58",
+          "project_id": "0e2ad4d5-f428-5b91-a644-53c4b52f2a03",
+          "bom_item_id": "a9351dab-0a90-43f0-95e7-1ff6db744f3d",
+          "label": "RFID reader",
+          "quantity": 1,
+          "unit_price": "25"
+        },
+        {
+          "id": "f4a77dee-80a7-459e-824a-b40f5913dfdd",
+          "expense_id": "6783220f-8f46-47fb-8d76-cc47be878771",
+          "project_id": "0e2ad4d5-f428-5b91-a644-53c4b52f2a03",
+          "bom_item_id": "33be9cc4-d227-4df2-9e10-9c01cb9cf0d6",
+          "label": "Motor assembly",
+          "quantity": 2,
+          "unit_price": "120"
+        }
+      ]
+    }
+  ],
+  "digest": "2d364f9446d234e9fbd9e3237e336c9dd28a18ece28564f9f965d76d3f409a4e"
+}

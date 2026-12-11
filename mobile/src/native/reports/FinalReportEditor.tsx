@@ -1,3 +1,9 @@
+import { ReportConflictNative } from "./ReportConflictNative";
+import { SavedProjectDrafts } from "./SavedProjectDrafts";
+import { ReportImportNative } from "./ReportImportNative";
+import { authClient } from "@/features/auth/client";
+import { SourceReportPanelNative } from "./SourceReportPanelNative";
+import { ReportHistory } from "./ReportHistory";
 import { MobileInput as TextInput } from "@/components/MobileInput";
 import { TouchTarget as Pressable } from "@/components/TouchTarget";
 import { Disclosure } from "@/components/Disclosure";
@@ -24,7 +30,7 @@ import {
 import * as ImagePicker from "expo-image-picker";
 import { AppText, Button } from "@/components";
 import { Chips, Field, Panel, kit, useCopy } from "@/components/MobileKit";
-import { useWorkspace } from "@/state/WorkspaceProvider";
+import { useReportEditorWorkspace } from "./liveProjectReports";
 import { useStatusLabel } from "@/features/shared/reportLabels";
 import {
   checkFinal,
@@ -95,17 +101,19 @@ export function FinalReportEditor({
   supervisor?: boolean;
   onClose: () => void;
 }) {
-  const { state, act } = useWorkspace();
+  const workspace = useReportEditorWorkspace(report.id);
+  const { state, act } = workspace;
+  const conflict = "draftConflict" in workspace ? workspace.draftConflict(report.id) : null;
   const t = useCopy();
   const statusLabel = useStatusLabel();
   const project = state.projects.find((p) => p.id === report.projectId)!;
-  const [document, setDocument] = useState<FinalDocument>(
+  const [bufferDocument, setDocument] = useState<FinalDocument>(
     () =>
       report.document ?? {
         meta: {
           title: project.title,
-          specialization: "",
-          department: "",
+          specialization: "Computer Engineering",
+          department: "Computer Engineering",
           supervisor: project.supervisorIds
             .map((id) => state.users.find((u) => u.id === id)?.name)
             .filter(Boolean)
@@ -133,6 +141,24 @@ export function FinalReportEditor({
         }),
       },
   );
+  const document: FinalDocument =
+    project.readOnly || supervisor
+      ? bufferDocument
+      : {
+          ...bufferDocument,
+          meta: {
+            ...bufferDocument.meta,
+            students: project.studentIds.map((id) => {
+              const user = state.users.find((u) => u.id === id);
+              return { name: user?.name ?? "", number: user?.universityNumber ?? "" };
+            }),
+            supervisor: project.supervisorIds
+              .map((id) => state.users.find((u) => u.id === id)?.name)
+              .filter(Boolean)
+              .join(" / "),
+          },
+        };
+  const [abstractPages, setAbstractPages] = useState<number | null>(null);
   const [selected, setSelected] = useState("cover"),
     [drawer, setDrawer] = useState<"outline" | "checks" | null>(null),
     [notice, setNotice] = useState(""),
@@ -144,6 +170,11 @@ export function FinalReportEditor({
     [exportMode, setExportMode] = useState<"preview" | "download" | "submit">("preview"),
     [positions, setPositions] = useState<Record<string, number>>({}),
     [generatedSignature, setGeneratedSignature] = useState("");
+  useEffect(() => {
+    // Synchronize an externally restored project snapshot into the editable buffer; preserve unsaved typing.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (report.document && !dirty) setDocument(report.document);
+  }, [report.document, dirty]);
   const [feedback, setFeedback] = useState(""),
     [feedbackSection, setFeedbackSection] = useState("");
   useEffect(() => {
@@ -159,7 +190,7 @@ export function FinalReportEditor({
     }, 90000);
     return () => clearTimeout(timeout);
   }, [busy, request, t]);
-  const editable = !supervisor && report.status === "draft" && project.finalOpen;
+  const editable = !supervisor && !project.readOnly && project.finalOpen;
   const { meta, sections } = document;
   const section = sections.find((s) => s.id === selected);
   const all = sections.flatMap((s) => s.blocks),
@@ -229,7 +260,7 @@ export function FinalReportEditor({
       sections: sections.map((s) => (s.id === selected ? { ...s, blocks } : s)),
     });
   };
-  async function save() {
+  async function save(bookmark = true) {
     if (!editable) return false;
     const savedAt = new Date().toISOString();
     const fields: Record<string, string> = { ...report.fields };
@@ -243,6 +274,7 @@ export function FinalReportEditor({
     }
     const success = await act({
       type: "report.save",
+      autosave: !bookmark,
       id: report.id,
       fields,
       document: { ...document, savedAt },
@@ -297,8 +329,29 @@ export function FinalReportEditor({
     }
   }
   async function generate(mode: "preview" | "download" | "submit") {
+    if (
+      ((project as any).readOnly || (report.document as any)?.importedSourceId) &&
+      mode !== "submit"
+    ) {
+      if (busy) return;
+      setBusy(true);
+      try {
+        const f = await authClient.authorizedRequest<{ base64: string; name: string }>(
+          "/projects/" + report.projectId + "/report-sources/FINAL",
+        );
+        const uri = await storePDF("data:application/pdf;base64," + f.base64, f.name);
+        setPdfURI(uri);
+        if (mode === "download") await sharePDF(uri);
+        else setPreview(true);
+      } catch {
+        setNotice("Could not open the original report. Retry.");
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
     if (busy) return;
-    if (editable && !(await save())) return;
+    if (editable && !(await save(false))) return;
     setBusy(true);
     setExportMode(mode);
     setNotice(
@@ -320,6 +373,7 @@ export function FinalReportEditor({
       const uri = await storePDF(reply.data, meta.title);
       setPdfURI(uri);
       setPositions(reply.positions);
+      setAbstractPages(reply.abstractPages);
       setGeneratedSignature(signature);
       setNotice(
         reply.abstractPages > 1
@@ -393,12 +447,28 @@ export function FinalReportEditor({
   );
   return (
     <View style={kit.stack}>
+      <ReportImportNative
+        projectId={report.projectId}
+        kind="FINAL"
+        archived={(project as any).readOnly}
+        onSaved={onClose}
+      />
       <PdfEngine request={request} onResult={result} />
       <Button
         title={t("All reports", "كل التقارير")}
         variant="ghost"
         onPress={async () => {
-          if (!dirty || !editable || (await save())) onClose();
+          if (!dirty || !editable || (await save(false))) onClose();
+        }}
+      />
+      <ReportHistory
+        reportId={report.id}
+        editable={editable}
+        onRestored={() => {
+          setDirty(false);
+          setNotice(
+            t("Earlier version restored as a new draft.", "تم استرجاع النسخة كمسودة جديدة."),
+          );
         }}
       />
       <Panel tint="#edf2e5">
@@ -416,7 +486,11 @@ export function FinalReportEditor({
         </AppText>
         <View style={kit.wrap}>
           {editable && (
-            <Button title={t("Save Draft", "حفظ المسودة")} variant="soft" onPress={save} />
+            <Button
+              title={t("Save Draft", "حفظ المسودة")}
+              variant="soft"
+              onPress={() => void save()}
+            />
           )}
           <Button
             title={t("Preview PDF", "معاينة PDF")}
@@ -439,6 +513,55 @@ export function FinalReportEditor({
               : t("Team report workspace", "مساحة تقرير الفريق")}
         </AppText>
       </Panel>
+      {conflict && "resolveDraftConflict" in workspace && (
+        <ReportConflictNative
+          key={conflict.latest.revision}
+          conflict={conflict}
+          onResolve={async (choices) => {
+            const ok = await workspace.resolveDraftConflict(report.id, choices);
+            if (ok) setDirty(false);
+            return ok;
+          }}
+        />
+      )}
+      <SourceReportPanelNative
+        projectId={report.projectId}
+        verifiedFacts={
+          project.readOnly
+            ? []
+            : [
+                ...["cover", "disclaimer"]
+                  .filter((id) => checks.find((c) => c.id === id)?.state === "missing")
+                  .map((id) => ({
+                    criterionId: id,
+                    status: "missing" as const,
+                    suggestion:
+                      id === "cover"
+                        ? "Complete the project title, department, supervisor, date and student names/numbers in Cover details. / أكملي بيانات الغلاف وأرقام الطلاب."
+                        : "Set the engineering department in Cover details to generate the university disclaimer. / حدّدي القسم لتوليد إخلاء مسؤولية الجامعة.",
+                  })),
+                ...(generatedSignature !== signature || abstractPages === null
+                  ? [
+                      {
+                        criterionId: "abstract",
+                        status: "needs_manual_check" as const,
+                        suggestion:
+                          "Use Preview PDF to verify that the current Abstract fits one page. / راجعي معاينة PDF للتحقق من أن الملخص الحالي لا يتجاوز صفحة.",
+                      },
+                    ]
+                  : abstractPages > 1
+                    ? [
+                        {
+                          criterionId: "abstract",
+                          status: "partial" as const,
+                          suggestion: `The exported Abstract spans ${abstractPages} pages. Shorten it to one page. / اختصري الملخص المصدّر لصفحة واحدة.`,
+                        },
+                      ]
+                    : []),
+              ]
+        }
+        archived={(project as typeof project & { readOnly?: boolean }).readOnly === true}
+      />
       {!!notice && (
         <AppText accessibilityRole="alert" style={s.notice}>
           {notice}
@@ -485,67 +608,28 @@ export function FinalReportEditor({
               (v) => setMeta({ ...meta, department: v }),
               100,
             )}
-            {field(
-              t("Supervisor name", "اسم المشرف"),
-              meta.supervisor,
-              (v) => setMeta({ ...meta, supervisor: v }),
-              100,
-            )}
+            <AppText weight="semibold">{t("Supervisor name", "اسم المشرف")}</AppText>
+            <AppText>{meta.supervisor}</AppText>
             {field(
               t("Report date (YYYY-MM-DD)", "تاريخ التقرير (YYYY-MM-DD)"),
               meta.date,
               (v) => setMeta({ ...meta, date: v }),
               10,
             )}
-            <Disclosure title={t("Student details", "بيانات الطالب")}>
-              {" "}
+            <Disclosure title={t("Student details", "بيانات الطلاب")}>
+              <AppText tone="muted">
+                {t(
+                  "Students and supervisors are managed by the Department Head.",
+                  "إضافة الطلاب والمشرفين وحذفهم وتعيينهم من صلاحيات رئيس القسم.",
+                )}
+              </AppText>
               {meta.students.map((student, index) => (
-                <View key={index} style={s.student}>
-                  {field(
-                    t(`Student ${index + 1} name`, `اسم الطالب ${index + 1}`),
-                    student.name,
-                    (v) =>
-                      setMeta({
-                        ...meta,
-                        students: meta.students.map((p, i) =>
-                          i === index ? { ...p, name: v } : p,
-                        ),
-                      }),
-                    100,
-                  )}
-                  {field(
-                    t(`Student ${index + 1} number`, `رقم الطالب ${index + 1}`),
-                    student.number,
-                    (v) =>
-                      setMeta({
-                        ...meta,
-                        students: meta.students.map((p, i) =>
-                          i === index ? { ...p, number: v } : p,
-                        ),
-                      }),
-                    8,
-                  )}
-                  {editable && meta.students.length > 2 && (
-                    <Button
-                      title={t(`Remove student ${index + 1}`, `إزالة الطالب ${index + 1}`)}
-                      variant="ghost"
-                      onPress={() =>
-                        setMeta({ ...meta, students: meta.students.filter((_, i) => i !== index) })
-                      }
-                    />
-                  )}
+                <View key={student.number || index} style={s.student}>
+                  <AppText weight="semibold">{student.name}</AppText>
+                  <AppText>{student.number}</AppText>
                 </View>
               ))}
             </Disclosure>
-            {editable && meta.students.length < 3 && (
-              <Button
-                title={t("Add third student", "إضافة طالب ثالث")}
-                variant="soft"
-                onPress={() =>
-                  setMeta({ ...meta, students: [...meta.students, { name: "", number: "" }] })
-                }
-              />
-            )}
             <AppText style={s.serif}>
               Presented in partial fulfilment of the requirements for Bachelor degree in{" "}
               {meta.specialization || "[Name of Specialization]"}.
@@ -830,7 +914,7 @@ export function FinalReportEditor({
                                     variant="ghost"
                                     onPress={() => update(b.id, { rows: b.rows!.slice(0, -1) })}
                                   />
-                                )}{" "}
+                                )}
                                 {(b.rows?.[0]?.length ?? 0) > 2 && (
                                   <Button
                                     title={t("− Column", "− عمود")}
@@ -889,7 +973,33 @@ export function FinalReportEditor({
       )}
       {editable && (
         <View style={kit.wrap}>
-          <Button title={t("Save Draft", "حفظ المسودة")} onPress={save} />
+          <Button title={t("Save Draft", "حفظ المسودة")} onPress={() => void save()} />
+          {!supervisor && (
+            <SavedProjectDrafts
+              reportId={report.id}
+              kind="FINAL"
+              editable={editable}
+              save={save}
+              reset={async () => {
+                const fresh = {
+                  meta: document.meta,
+                  sections: sectionTemplate.map((s) => ({ ...s, blocks: [] })),
+                };
+                const ok = await act({
+                  type: "report.save",
+                  id: report.id,
+                  fields: {},
+                  document: fresh,
+                  startNew: true,
+                });
+                if (ok) {
+                  setDocument(fresh);
+                  setDirty(false);
+                }
+                return ok;
+              }}
+            />
+          )}
           <Button
             title={t("Review before submitting", "مراجعة قبل التسليم")}
             variant="soft"
@@ -907,7 +1017,7 @@ export function FinalReportEditor({
           <AppText>{f.body}</AppText>
         </Panel>
       ))}
-      {supervisor && (
+      {supervisor && !project.readOnly && (
         <Panel title={t("Supervisor feedback", "ملاحظات المشرف")}>
           <Field
             label={t("Section / page (optional)", "القسم / الصفحة (اختياري)")}
@@ -1019,8 +1129,8 @@ export function FinalReportEditor({
                 <AppText>{t("Required sections started", "الأقسام المطلوبة التي بدأت")}</AppText>
                 <AppText style={s.guidance}>
                   {t(
-                    "Local structure checks only. AI content review is not connected; finding a keyword is not evidence of compliance or ABET approval.",
-                    "هذه فحوص محلية للبنية فقط. مراجعة المحتوى بالذكاء الاصطناعي غير متصلة؛ وجود كلمة مفتاحية ليس دليلًا على الالتزام أو اعتماد ABET.",
+                    "Local structure checks are separate from the AI advisory review. Finding a keyword is not evidence of compliance or ABET approval.",
+                    "هذه فحوص حقول نسخة المحرر، ولا تحكم على PDF الأصلي المرفوع. وجود كلمة مفتاحية ليس دليلًا على استيفاء المتطلب.",
                   )}
                 </AppText>
                 {checks.map((check) => (

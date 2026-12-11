@@ -1,3 +1,4 @@
+import { ProjectReportThrottleGuard } from "./common/guards/project-report-throttle.guard";
 import { StaffMessagesModule } from "./communication/staff-messages.controller";
 import { CommunicationDirectoryModule } from "./communication/communication-directory.module";
 import { AdvancedMessagesModule } from "./communication/advanced-messages.module";
@@ -6,7 +7,7 @@ import { ReportsModule } from "./reports/reports.module";
 import { ProjectFinanceModule } from "./project-finance/project-finance.module";
 import { Module } from "@nestjs/common";
 import { APP_GUARD } from "@nestjs/core";
-import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
+import { ThrottlerModule } from "@nestjs/throttler";
 import { DatabaseModule } from "./database/database.module";
 import { AuthModule } from "./auth/auth.module";
 import { AccountsModule } from "./accounts/accounts.module";
@@ -47,6 +48,6 @@ import { GeneratedCatalogModule } from "./generated-catalog/generated-catalog.mo
     ThrottlerModule.forRoot([{ ttl: 60000, limit: process.env.NODE_ENV === "test" ? 1000 : 60 }]),
   ],
   controllers: [HealthController],
-  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
+  providers: [{ provide: APP_GUARD, useClass: ProjectReportThrottleGuard }],
 })
 export class AppModule {}

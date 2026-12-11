@@ -1,3 +1,4 @@
+import {StyledSelect} from "../../StyledSelect";
 import { useEffect, useId, useRef, type FormEvent, type ReactNode } from 'react'
 import { X, type LucideIcon } from 'lucide-react'
 import { progressProjects } from '../../../data/supervisor/progressMockData'
@@ -41,7 +42,7 @@ export function ActionDialog({
     const fields = event.currentTarget.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
       'input[required], textarea[required]',
     )
-    for (const field of fields) {
+    for (const field of Array.from(fields)) {
       if (['text', 'search', 'textarea'].includes(field.type) && !field.value.trim()) {
         field.setCustomValidity(interactionLabels[language].required)
         field.reportValidity()
@@ -127,7 +128,7 @@ export function ProjectSelect({ value, defaultValue, onChange }: ProjectSelectPr
   return (
     <label className="dialog-field">
       <span>{t('tasks.dialogs.project')}</span>
-      <select
+      <StyledSelect
         name="project"
         required
         value={value}
@@ -142,7 +143,7 @@ export function ProjectSelect({ value, defaultValue, onChange }: ProjectSelectPr
             {project.code} · {project.name}
           </option>
         ))}
-      </select>
+      </StyledSelect>
     </label>
   )
 }

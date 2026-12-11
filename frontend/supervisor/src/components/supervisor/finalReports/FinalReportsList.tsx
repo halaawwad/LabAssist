@@ -1,3 +1,4 @@
+import {StyledSelect} from "../../StyledSelect";
 import { useEffect, useRef, useState } from 'react'
 import { ChevronDown, Download, FileText, MonitorPlay, MoreHorizontal, Search } from 'lucide-react'
 import type {
@@ -75,7 +76,7 @@ export function FinalReportsList({
           />
         </label>
         <label className="fr-select">
-          <select
+          <StyledSelect
             value={status}
             aria-label={l.statusFilter}
             onChange={(event) => onStatusChange(event.target.value as FinalReportStatus | 'all')}
@@ -86,7 +87,7 @@ export function FinalReportsList({
                 {l.status[item]}
               </option>
             ))}
-          </select>
+          </StyledSelect>
           <ChevronDown size={15} aria-hidden="true" />
         </label>
       </div>

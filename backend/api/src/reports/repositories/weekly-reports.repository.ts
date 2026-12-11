@@ -22,7 +22,7 @@ export class WeeklyReportsRepository {
     >`SELECT labassist_student.report_student_can_write(${actor.id}::uuid,p.id) AS writable, (p.status NOT IN ('COMPLETED','ARCHIVED') AND term.starts_on<=(now() AT TIME ZONE 'Asia/Hebron')::date AND (term.ends_on IS NULL OR term.ends_on>=(now() AT TIME ZONE 'Asia/Hebron')::date)) AS reviewable FROM labassist_student.projects p JOIN labassist_student.academic_terms term ON term.id=p.term_id WHERE p.id=${project}::uuid AND ((${actor.role}='STUDENT' AND labassist_student.team_member(${actor.id}::uuid,p.id)) OR (${actor.role}='SUPERVISOR' AND labassist_student.project_supervisor(${actor.id}::uuid,p.id)))`;
     return row;
   }
-  periods(project: string) {
+  periods(project: string, visibleOnly = false) {
     return this.db.$queryRaw<
       {
         id: string;
@@ -32,7 +32,7 @@ export class WeeklyReportsRepository {
         dueAt: string;
         lateUntil: string;
       }[]
-    >`SELECT r.id,r.week_number AS "weekNumber",r.week_start::text AS "weekStart",r.opens_at AS "opensAt",r.due_at AS "dueAt",r.late_until AS "lateUntil" FROM labassist_student.reporting_periods r JOIN labassist_student.projects p ON p.term_id=r.term_id WHERE p.id=${project}::uuid ORDER BY r.week_number`;
+    >`SELECT r.id,GREATEST(1,((r.week_start-date_trunc('week',COALESCE(p.weekly_reports_start_on,(p.created_at AT TIME ZONE 'Asia/Hebron')::date))::date)/7)+1)::int AS "weekNumber",r.week_start::text AS "weekStart",r.opens_at AS "opensAt",r.due_at AS "dueAt",r.late_until AS "lateUntil" FROM labassist_student.reporting_periods r JOIN labassist_student.projects p ON p.term_id=r.term_id WHERE p.id=${project}::uuid AND (NOT ${visibleOnly} OR (r.opens_at<=now() AND r.week_start<=(now() AT TIME ZONE 'Asia/Hebron')::date AND r.week_start>=date_trunc('week',COALESCE(p.weekly_reports_start_on,(p.created_at AT TIME ZONE 'Asia/Hebron')::date))::date) OR EXISTS(SELECT 1 FROM labassist_student.report_documents d WHERE d.project_id=p.id AND d.period_id=r.id AND d.deleted_at IS NULL)) ORDER BY r.week_start,r.id`;
   }
   async documents(actor: Actor, project: string, document: string | null = null) {
     const rows = await this.db.$queryRaw<
@@ -192,7 +192,7 @@ export class WeeklyReportsRepository {
       >`SELECT id,version_id AS "versionId",state,first_viewed_at AS "firstViewedAt",submitted_at AS "submittedAt",is_late AS "isLate" FROM labassist_student.report_submissions WHERE id=${submission}::uuid`;
       const feedback = await tx.$queryRaw<
         { id: string; body: string; decision: string; revision: number }[]
-      >`SELECT id,body,decision,revision,created_by AS "createdBy",created_at AS "createdAt" FROM labassist_student.report_feedback WHERE submission_id=${submission}::uuid ORDER BY created_at,id`;
+      >`SELECT f.id,f.body,f.decision,f.revision,f.created_by AS "createdBy",a.full_name AS "createdByName",f.created_at AS "createdAt" FROM labassist_student.report_feedback f LEFT JOIN labassist_student.accounts a ON a.id=f.created_by WHERE f.submission_id=${submission}::uuid ORDER BY f.created_at,f.id`;
       return { ...info, content: row.content, feedback };
     });
   }
@@ -206,8 +206,8 @@ export class WeeklyReportsRepository {
     });
   }
   async review(actor: Actor, submission: string, key: string, body: string, decision: string) {
-    return this.db.$transaction(async tx => {
-      const allowed = await tx.$queryRaw<{id:string}[]>`
+    return this.db.$transaction(async (tx) => {
+      const allowed = await tx.$queryRaw<{ id: string }[]>`
         SELECT p.id FROM labassist_student.report_submissions s
         JOIN labassist_student.report_documents d ON d.id=s.document_id
         JOIN labassist_student.projects p ON p.id=d.project_id
@@ -218,8 +218,11 @@ export class WeeklyReportsRepository {
           AND (term.ends_on IS NULL OR term.ends_on>=(now() AT TIME ZONE 'Asia/Hebron')::date)
         FOR SHARE OF p,term,ps
       `;
-      if (!allowed.length) throw new ConflictException('Project reports are read-only or supervision changed.');
-      const [row] = await tx.$queryRaw<{id:string}[]>`SELECT labassist_student.add_report_feedback(${actor.id}::uuid,${submission}::uuid,${key}::uuid,'REVIEW',${body},${decision}) AS id`;
+      if (!allowed.length)
+        throw new ConflictException("Project reports are read-only or supervision changed.");
+      const [row] = await tx.$queryRaw<
+        { id: string }[]
+      >`SELECT labassist_student.add_report_feedback(${actor.id}::uuid,${submission}::uuid,${key}::uuid,'REVIEW',${body},${decision}) AS id`;
       return row;
     });
   }

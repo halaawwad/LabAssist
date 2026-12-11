@@ -1,3 +1,7 @@
+import { webClient } from "../../../../shared/auth/web-session";
+import { normalizePresentation } from "../../../../shared/reports/report-content";
+import { linkedPresentation, presentationStore } from "./linkedPresentation";
+import { starterDeck, newSlide } from "./presentations";
 import { composeSlide, type Box } from "./presentationTemplates";
 import { deckPalette, type Deck, type Slide } from "./presentations";
 
@@ -147,7 +151,15 @@ function database(): Promise<IDBDatabase> {
     r.onerror = () => reject(r.error);
   });
 }
-export async function storePresentation(deck: Deck) {
+export async function storePresentation(
+  deck: Deck,
+  options?: { draftName?: string; startNew?: boolean },
+) {
+  if (linkedPresentation()) {
+    const { store } = await presentationStore();
+    await store.save(deck, options);
+    return;
+  }
   const db = await database();
   try {
     await new Promise<void>((resolve, reject) => {
@@ -162,6 +174,44 @@ export async function storePresentation(deck: Deck) {
   }
 }
 export async function loadPresentation(): Promise<Deck | undefined> {
+  if (linkedPresentation()) {
+    const { store, project } = await presentationStore();
+    await store.load();
+    const savedContent = store.document?.content;
+    const savedImported =
+      !!savedContent?.imported?.package &&
+      savedContent.slides?.some((slide) => slide.objects?.length);
+    if (
+      !savedImported &&
+      (savedContent?.importedSourceId ||
+        (project.readOnly && project.originalDocuments?.some((d) => d.kind === "PRESENTATION")))
+    ) {
+      const client = webClient(import.meta.env),
+        owner = client.account?.id;
+      const file = await client.authorizedRequest<{ base64: string; name: string }>(
+        "/projects/" + project.id + "/report-sources/PRESENTATION",
+      );
+      const { importPowerPoint } = await import("./presentationImport");
+      const original = await importPowerPoint(
+        Uint8Array.from(atob(file.base64), (c) => c.charCodeAt(0)),
+        file.name,
+      );
+      if (client.account?.id !== owner) throw Error("The signed-in account changed.");
+      return {
+        ...original,
+        status:
+          project.readOnly || store.document?.state === "SUBMITTED"
+            ? ("Submitted" as const)
+            : ("Draft" as const),
+      };
+    }
+    const deck = normalizePresentation(
+      store.document?.content,
+      starterDeck(project.name),
+      newSlide,
+    );
+    return { ...deck, status: store.document?.state === "SUBMITTED" ? "Submitted" : "Draft" };
+  }
   const db = await database();
   try {
     return await new Promise((resolve, reject) => {

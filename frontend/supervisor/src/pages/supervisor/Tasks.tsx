@@ -1,3 +1,4 @@
+import {StyledSelect} from "../../components/StyledSelect";
 import { useEffect, useState } from 'react'
 import { CircleCheck } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
@@ -144,13 +145,13 @@ export function Tasks() {
           <ProjectSelect defaultValue={editing.projectCode} />
           <label className="dialog-field">
             <span>{l.priority}</span>
-            <select name="priority" defaultValue={editing.priority}>
+            <StyledSelect name="priority" defaultValue={editing.priority}>
               {(['Urgent', 'High', 'Medium', 'Low'] as const).map((priority) => (
                 <option key={priority} value={priority}>
                   {t(priorityLabelKeys[priority])}
                 </option>
               ))}
-            </select>
+            </StyledSelect>
           </label>
           <label className="dialog-field">
             <span>{l.date}</span>

@@ -46,16 +46,18 @@ export class SessionClient {
   private async request(path: string, body?: unknown, access?: string | null, method?: string) {
     if (!this.base) throw new ApiError(0);
     const abort = new AbortController();
+    const uploadRequest = /^\/projects\/[^/]+\/report-imports\//.test(path);
+    const multipart = typeof FormData !== "undefined" && body instanceof FormData;
     const aiRequest = /^\/projects\/[^/]+\/purchase-assistant\/(?:preview|transcribe)$/.test(path);
-    const timeout = setTimeout(() => abort.abort(), aiRequest ? 45000 : 15000);
+    const timeout = setTimeout(() => abort.abort(), uploadRequest || (path.split("?")[0]??path).endsWith("/report-sources/review") ? 60000 : aiRequest ? 45000 : 15000);
     try {
       const res = await this.transport(this.base + path, {
         method: method ?? (body === undefined ? "GET" : "POST"),
         headers: {
-          "Content-Type": "application/json",
+          ...(multipart ? {} : { "Content-Type": "application/json" }),
           ...(access ? { Authorization: `Bearer ${access}` } : {}),
         },
-        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+        ...(body === undefined ? {} : { body: multipart ? body as FormData : JSON.stringify(body) }),
         signal: abort.signal,
       });
       if (!res.ok) {

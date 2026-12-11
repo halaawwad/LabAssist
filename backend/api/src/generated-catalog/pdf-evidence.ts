@@ -29,12 +29,13 @@ export async function extractPdfSections(documents: EvidenceDocument[], deadline
   const selected: (PdfSection & { score: number })[] = [];
   for (const source of documents.slice(0, 3)) {
     if (Date.now() >= deadline) break;
-    let doc: any;
+    // pdfjs 6 releases a document through its loading task (PDFDocumentProxy.destroy was removed).
+    let doc: any, task: any;
     try {
       const bytes = Buffer.from(source.data, "base64");
       if (bytes.length > 8_000_000 || bytes.subarray(0,5).toString() !== "%PDF-") continue;
       const pdfjs = await loadPdfJs();
-      doc = await pdfjs.getDocument({data: new Uint8Array(bytes), isEvalSupported:false, disableFontFace:true, useSystemFonts:true, verbosity:0}).promise;
+      task = pdfjs.getDocument({data: new Uint8Array(bytes), isEvalSupported:false, disableFontFace:true, useSystemFonts:true, verbosity:0}); doc = await task.promise;
       let previous: (PdfSection & { score: number }) | undefined;
       for (let pageNo = 1; pageNo <= Math.min(doc.numPages, 80) && Date.now() < deadline; pageNo++) {
         const page = await doc.getPage(pageNo);
@@ -48,7 +49,7 @@ export async function extractPdfSections(documents: EvidenceDocument[], deadline
         page.cleanup();
       }
     } catch { /* Invalid, encrypted or unreadable documents stay available as PDFs. */ }
-    finally { if (doc) await doc.destroy(); }
+    finally { if (task) await task.destroy(); }
   }
   selected.sort((a,b)=>b.score-a.score);
   // Keep complementary categories even if several long package appendices score highly.
@@ -65,11 +66,12 @@ export async function extractPdfSections(documents: EvidenceDocument[], deadline
     if (Date.now() >= deadline) break;
     const source = documents.find(item => item.url === section.url);
     if (!source) continue;
-    let doc: any;
+    // pdfjs 6 releases a document through its loading task (PDFDocumentProxy.destroy was removed).
+    let doc: any, task: any;
     try {
       const pdfjs = await loadPdfJs();
       const { createCanvas } = require("@napi-rs/canvas") as typeof import("@napi-rs/canvas");
-      doc = await pdfjs.getDocument({data:new Uint8Array(Buffer.from(source.data,"base64")),isEvalSupported:false,disableFontFace:true,useSystemFonts:true,verbosity:0}).promise;
+      task = pdfjs.getDocument({data:new Uint8Array(Buffer.from(source.data,"base64")),isEvalSupported:false,disableFontFace:true,useSystemFonts:true,verbosity:0}); doc = await task.promise;
       const page = await doc.getPage(section.page);
       const viewport = page.getViewport({scale:1.4});
       if (viewport.width * viewport.height > 5_000_000) continue;
@@ -79,7 +81,7 @@ export async function extractPdfSections(documents: EvidenceDocument[], deadline
       if (png.length <= 1_500_000) section.imageData = png.toString("base64");
       page.cleanup();
     } catch { /* Caller logs missing rendered diagrams; text and original PDF remain. */ }
-    finally { if (doc) await doc.destroy(); }
+    finally { if (task) await task.destroy(); }
   }
   return sections;
 }
