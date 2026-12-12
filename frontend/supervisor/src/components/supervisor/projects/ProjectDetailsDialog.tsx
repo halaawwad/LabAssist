@@ -1,6 +1,8 @@
 import { projectReadOnly } from "../../../../../../shared/project-work/semesters";
 import { CalendarDays, CheckCircle2, Folder, ListTodo, Users } from "lucide-react";
 import type { ProjectWorkspace } from "../../../../../../shared/contracts/project-work";
+import type { SupervisorLearningPlan } from "../../../../../../shared/contracts/learning-hub";
+import { currentAndOverdue } from "../../../../../../shared/learning-hub/client";
 import { useI18n } from "../../../i18n/i18nContext";
 import { ActionDialog } from "../tasks/ActionDialog";
 
@@ -9,12 +11,15 @@ export function ProjectDetailsDialog({
   progress,
   milestone,
   dueOn,
+  learningPlan,
   onClose,
 }: {
   project: ProjectWorkspace;
   progress: number;
   milestone: string;
   dueOn: string;
+  /** Read-only approved Learning Hub plan of this project, when one exists. */
+  learningPlan?: SupervisorLearningPlan;
   onClose: () => void;
 }) {
   const { language } = useI18n();
@@ -96,6 +101,17 @@ export function ProjectDetailsDialog({
             {project.issues.filter((issue) => issue.status !== "RESOLVED").length}{" "}
             {copy("open issues", "مشكلات مفتوحة")}
           </span>
+          {learningPlan && (
+            <span>
+              <CalendarDays size={16} />
+              {copy("Learning Hub", "مركز التعلم")} · {copy("Week", "الأسبوع")}{" "}
+              {learningPlan.progress.currentWeek}/{learningPlan.progress.weekCount} ·{" "}
+              {learningPlan.progress.completed}/{learningPlan.progress.total}{" "}
+              {copy("plan tasks", "مهام الخطة")} ({learningPlan.progress.percent}%) ·{" "}
+              {learningPlan.progress.overdue} {copy("overdue", "متأخرة")} ·{" "}
+              {learningPlan.progress.daysRemaining} {copy("days left", "يومًا متبقية")}
+            </span>
+          )}
         </div>
       </section>
       <section className="mpd-card mpd-abstract">
@@ -176,6 +192,47 @@ export function ProjectDetailsDialog({
           </ul>
         ) : (
           <p className="mpd-empty">{copy("No tasks added yet.", "لم تتم إضافة مهام بعد.")}</p>
+        )}
+        {learningPlan && (
+          <>
+            <span className="mpd-eyebrow">
+              {copy("LEARNING HUB WEEKLY PLAN", "الخطة الأسبوعية · مركز التعلم")} ·{" "}
+              {copy("Week", "الأسبوع")} {learningPlan.progress.currentWeek} ·{" "}
+              {copy("Read only · self-reported", "للقراءة فقط · يسجّله الفريق")}
+            </span>
+            {currentAndOverdue(learningPlan.tasks, learningPlan.progress.currentWeek).length ? (
+              <ul className="mpd-tasks">
+                {currentAndOverdue(learningPlan.tasks, learningPlan.progress.currentWeek).map(
+                  (task) => (
+                    <li key={task.id}>
+                      <span
+                        className={"mpd-task-dot " + (task.status === "DONE" ? "is-done" : "")}
+                        aria-hidden="true"
+                      />
+                      <div>
+                        <strong dir="auto">
+                          {task.key} · {task.title}
+                        </strong>
+                        <small>
+                          {copy("Week", "الأسبوع")} {task.week}
+                          {task.overdue && (
+                            <span className="mpd-overdue">{copy("Overdue", "متأخرة")}</span>
+                          )}
+                        </small>
+                      </div>
+                      <span className={"mpd-task-status status-" + task.status.toLowerCase()}>
+                        {taskStatus[task.status]}
+                      </span>
+                    </li>
+                  ),
+                )}
+              </ul>
+            ) : (
+              <p className="mpd-empty">
+                {copy("No plan tasks this week.", "لا توجد مهام في الخطة هذا الأسبوع.")}
+              </p>
+            )}
+          </>
         )}
       </section>
     </ActionDialog>

@@ -10,6 +10,7 @@ import { Plus } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import { webClient } from "../../../../../shared/auth/web-session";
 import { useSupervisedProjects } from "../../../../../shared/project-work/useSupervisedProjects";
+import { useSupervisedLearningPlans } from "../../../../../shared/learning-hub/useSupervisedLearningPlans";
 import { useI18n } from "../../i18n/i18nContext";
 import { SupervisorTopBar } from "../../components/supervisor/SupervisorTopBar";
 import { FeaturedProject } from "../../components/supervisor/projects/FeaturedProject";
@@ -27,6 +28,7 @@ export function AssignedProjects() {
     failed,
     reload,
   } = useSupervisedProjects(client, client.account?.id);
+  const { plans: learningPlans } = useSupervisedLearningPlans(client);
   const { language, t } = useI18n();
   const copy = (en: string, ar: string) => (language === "ar" ? ar : en);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -174,6 +176,7 @@ export function AssignedProjects() {
           progress={featured.progress}
           milestone={featured.nextMilestone}
           dueOn={featured.milestoneDate}
+          learningPlan={learningPlans[workspace.id]}
           onClose={() => setDetails(false)}
         />
       )}

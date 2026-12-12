@@ -12,6 +12,7 @@ import { authClient } from "@/features/auth/client";
 import { useNativeSession } from "@/state/NativeSession";
 import { View } from "react-native";
 import { useSupervisedProjects } from "../../../shared/project-work/useSupervisedProjects";
+import { useSupervisedLearningPlans } from "../../../shared/learning-hub/useSupervisedLearningPlans";
 import { WebSupervisorPanels } from "@/features/supervisor/screens/WebSupervisorPanels";
 import type { SupervisedProject } from "@/domain/webSupervisor/projectsMockData";
 export function SupervisedProjects() {
@@ -23,6 +24,7 @@ export function SupervisedProjects() {
     failed,
     reload,
   } = useSupervisedProjects(authClient, account?.id);
+  const { plans } = useSupervisedLearningPlans(authClient, !!account?.id);
   const [selection, setSelection] = useState({ owner: account?.id, term: "current" });
   const selectedTerm = selection.owner === account?.id ? selection.term : "current";
   const projects = semesterProjects(allProjects, selectedTerm);
@@ -108,7 +110,16 @@ export function SupervisedProjects() {
           )}
         </AppText>
       )}
-      <WebSupervisorPanels key={selectedTerm} page="projects" liveProjects={cards} />
+      <WebSupervisorPanels
+        key={selectedTerm}
+        page="projects"
+        liveProjects={cards}
+        livePlans={Object.fromEntries(
+          projects.flatMap((project, i) =>
+            plans[project.id] ? [[cards[i].code, plans[project.id]]] : [],
+          ),
+        )}
+      />
     </View>
   );
 }

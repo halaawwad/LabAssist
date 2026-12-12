@@ -23,6 +23,12 @@ import { useLocalPreview } from "@/lib/useLocalPreview";
 import { supervisedProjects as demoProjects, upcomingReviews as demoReviews } from "@/domain/webSupervisor/projectsMockData";
 import { supervisedStudents } from "@/domain/webSupervisor/studentsMockData";
 import { progressProjects, projectMilestones } from "@/domain/webSupervisor/progressMockData";
+import type { SupervisorLearningPlan } from "../../../../../shared/contracts/learning-hub";
+import {
+  currentAndOverdue,
+  progressSummary,
+  statusLabels,
+} from "../../../../../shared/learning-hub/client";
 import {
   supervisorTasks,
   tasksMockToday,
@@ -91,15 +97,21 @@ function Badge({ text }: { text: string }) {
 export function WebSupervisorPanels({
   page,
   liveProjects,
+  liveProgress,
+  livePlans,
 }: {
   liveProjects?: typeof demoProjects;
+  /** Authorized progress entries (API mode) replacing the demo progress data. */
+  liveProgress?: typeof progressProjects;
+  /** Approved Learning Hub plans keyed by project card code (read only). */
+  livePlans?: Record<string, SupervisorLearningPlan>;
   page: "projects" | "students" | "progress" | "tasks";
 }) {
   const supervisedProjects = liveProjects ?? demoProjects;
   const upcomingReviews = liveProjects ? [] : demoReviews;
   const { state, actorId } = useWorkspace();
   const tx = useCopy();
-  const { ltr, formatLongDate } = useLanguage();
+  const { ltr, formatLongDate, language } = useLanguage();
   const term = (value: string) => tx(value, terms[value] ?? value);
   const day = (value: string) =>
     /^\d{4}-\d{2}-\d{2}$/.test(value) ? formatLongDate(value) : value;
@@ -122,7 +134,8 @@ export function WebSupervisorPanels({
   const [editing, setEditing] = useState<Partial<SupervisorTask> | null>(null),
     [sort, setSort] = useState("Due date");
   const p = supervisedProjects[chosen % supervisedProjects.length],
-    progress = progressProjects[chosen % progressProjects.length],
+    progressList = liveProgress ?? progressProjects,
+    progress = progressList[chosen % progressList.length],
     overall = progress.weeklyProgress.at(-1) ?? 0,
     change = overall - (progress.weeklyProgress.at(-2) ?? 0);
   const filteredStudents = supervisedStudents.filter(
@@ -148,7 +161,7 @@ export function WebSupervisorPanels({
     );
   // These legacy preview collections are explicitly assigned to SUP01.
   const actor = state.users.find((user) => user.id === actorId);
-  if (!liveProjects && (
+  if (!liveProjects && !liveProgress && (
     actor?.role !== "supervisor" ||
     (actor.canonicalId ?? (actor.id === "d1" ? demoSupervisor.id : actor.id)) !== demoSupervisor.id
   ))
@@ -361,7 +374,7 @@ export function WebSupervisorPanels({
           <Chips
             value={String(chosen)}
             onChange={(v) => setChosen(Number(v))}
-            options={progressProjects.map((p, i) => ({ id: String(i), label: p.code }))}
+            options={progressList.map((p, i) => ({ id: String(i), label: p.code }))}
           />
           <Panel>
             <Image source={progress.photo as unknown as number} style={s.heroImage} />
@@ -372,6 +385,7 @@ export function WebSupervisorPanels({
               {day(progress.finalDeadline)}
             </AppText>
             <Ring value={overall} />
+            {!!progress.learningSummary && <AppText>{progress.learningSummary}</AppText>}
             <AppText tone="primary">
               {ltr(`${change >= 0 ? "+" : ""}${displayPercentChange(change)}%`)} {tx("this week", "هذا الأسبوع")}
             </AppText>
@@ -718,6 +732,32 @@ export function WebSupervisorPanels({
             <AppText>
               {tx("Open issues:", "المشكلات المفتوحة:")} {p.openIssues}
             </AppText>
+            {livePlans?.[p.code] && (
+              <View
+                style={kit.stack}
+                accessibilityLabel={tx("Learning Hub weekly plan", "الخطة الأسبوعية · مركز التعلم")}
+              >
+                <AppText weight="bold">
+                  {tx(
+                    "Learning Hub weekly plan · Read only",
+                    "الخطة الأسبوعية · مركز التعلم · للقراءة فقط",
+                  )}
+                </AppText>
+                <AppText>{progressSummary(livePlans[p.code].progress, language === "ar")}</AppText>
+                {currentAndOverdue(
+                  livePlans[p.code].tasks,
+                  livePlans[p.code].progress.currentWeek,
+                ).map((task) => (
+                  <View key={task.id} style={kit.wrap}>
+                    <AppText>
+                      {task.key} · {task.title} · {tx("Week", "الأسبوع")} {task.week}
+                    </AppText>
+                    <Badge text={statusLabels[task.status][language === "ar" ? 1 : 0]} />
+                    {task.overdue && <Badge text={tx("Overdue", "متأخرة")} />}
+                  </View>
+                ))}
+              </View>
+            )}
             <Button
               title={tx("Review final reports", "مراجعة التقارير النهائية")}
               onPress={() => {

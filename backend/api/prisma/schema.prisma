@@ -28,6 +28,7 @@ model academic_terms {
   workshop_days                               workshop_days[]
   workshop_records                            workshop_records[]
   workshop_supervisor_attendance_notice_state workshop_supervisor_attendance_notice_state[]
+  semester_settings semester_settings?
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
@@ -172,6 +173,25 @@ model accounts {
   workshop_table_history                                                      workshop_table_history[]
   projectAiAnalyses                                                           project_ai_analyses[]
   projectAiAnalysisDrafts                                                     project_ai_analysis_drafts[]
+  learning_ai_usage learning_ai_usage[]
+  learning_plan_messages learning_plan_messages[]
+  learning_plan_tasks learning_plan_tasks[]
+  learning_plans_learning_plans_approved_byToaccounts learning_plans[] @relation("learning_plans_approved_byToaccounts")
+  learning_plans_learning_plans_created_byToaccounts learning_plans[] @relation("learning_plans_created_byToaccounts")
+  learning_plans_learning_plans_reschedule_proposed_byToaccounts learning_plans[] @relation("learning_plans_reschedule_proposed_byToaccounts")
+  learning_plans_learning_plans_updated_byToaccounts learning_plans[] @relation("learning_plans_updated_byToaccounts")
+  learning_workspace_invitations_learning_workspace_invitations_invitee_idToaccounts learning_workspace_invitations[] @relation("learning_workspace_invitations_invitee_idToaccounts")
+  learning_workspace_invitations_learning_workspace_invitations_inviter_idToaccounts learning_workspace_invitations[] @relation("learning_workspace_invitations_inviter_idToaccounts")
+  learning_workspace_members learning_workspace_members[]
+  learning_workspaces_learning_workspaces_adopted_byToaccounts learning_workspaces[] @relation("learning_workspaces_adopted_byToaccounts")
+  learning_workspaces_learning_workspaces_archived_byToaccounts learning_workspaces[] @relation("learning_workspaces_archived_byToaccounts")
+  learning_workspaces_learning_workspaces_created_byToaccounts learning_workspaces[] @relation("learning_workspaces_created_byToaccounts")
+  learning_workspaces_learning_workspaces_updated_byToaccounts learning_workspaces[] @relation("learning_workspaces_updated_byToaccounts")
+  semester_settings semester_settings[]
+  learning_topic_lessons learning_topic_lessons[]
+  learning_mentor_conversations learning_mentor_conversations[]
+  learning_mentor_messages learning_mentor_messages[]
+  learning_notes learning_notes[]
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
@@ -770,6 +790,7 @@ model files {
   student_profiles          student_profiles[]
   supervisor_profiles       supervisor_profiles[]
   workshop_manager_profiles workshop_manager_profiles[]
+  learning_mentor_attachments learning_mentor_attachments[]
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
@@ -1022,6 +1043,8 @@ model notification_events {
   report_submissions report_submissions?  @relation(fields: [submission_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   workshop_records   workshop_records?    @relation(fields: [workshop_record_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   notification_inbox notification_inbox[]
+  learning_workspace_id String? @db.Uuid
+  learning_workspaces learning_workspaces? @relation(fields: [learning_workspace_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
@@ -1332,6 +1355,7 @@ model projects {
   workshop_records                                       workshop_records[]
   workshop_table_assignments                             workshop_table_assignments?
   workshop_table_history                                 workshop_table_history[]
+  learning_workspaces learning_workspaces[]
 
   @@unique([id, term_id])
   @@unique([term_id, project_number], map: "project_number_per_term")
@@ -1928,6 +1952,7 @@ model project_ai_analyses {
   updated_at           DateTime @default(now()) @db.Timestamptz(6)
   projects             projects @relation(fields: [project_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   accounts             accounts @relation(fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  learning_workspaces learning_workspaces[]
   @@index([project_id, created_at(sort: Desc)], map: "project_ai_analyses_project_created_idx")
 }
 
@@ -2357,4 +2382,278 @@ model meeting_series {
   @@unique([organizer_id, request_key])
 }
 
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model semester_settings {
+  term_id        String         @id @db.Uuid
+  semester_type  String
+  starts_on      DateTime       @db.Date
+  ends_on        DateTime       @db.Date
+  updated_by     String         @db.Uuid
+  created_at     DateTime       @default(now()) @db.Timestamptz(6)
+  updated_at     DateTime       @default(now()) @db.Timestamptz(6)
+  academic_terms academic_terms @relation(fields: [term_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  accounts       accounts       @relation(fields: [updated_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
 
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model learning_workspace_invitations {
+  id                                                           String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workspace_id                                                 String              @db.Uuid
+  invitee_id                                                   String              @db.Uuid
+  inviter_id                                                   String              @db.Uuid
+  status                                                       String              @default("PENDING")
+  created_at                                                   DateTime            @default(now()) @db.Timestamptz(6)
+  responded_at                                                 DateTime?           @db.Timestamptz(6)
+  accounts_learning_workspace_invitations_invitee_idToaccounts accounts            @relation("learning_workspace_invitations_invitee_idToaccounts", fields: [invitee_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  accounts_learning_workspace_invitations_inviter_idToaccounts accounts            @relation("learning_workspace_invitations_inviter_idToaccounts", fields: [inviter_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  learning_workspaces                                          learning_workspaces @relation(fields: [workspace_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model learning_workspace_members {
+  workspace_id        String              @db.Uuid
+  account_id          String              @db.Uuid
+  joined_at           DateTime            @default(now()) @db.Timestamptz(6)
+  left_at             DateTime?           @db.Timestamptz(6)
+  accounts            accounts            @relation(fields: [account_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  learning_workspaces learning_workspaces @relation(fields: [workspace_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([workspace_id, account_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model learning_workspaces {
+  id                                                 String                           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  project_id                                         String                           @db.Uuid
+  title                                              String
+  focus                                              String                           @default("HARDWARE")
+  status                                             String                           @default("ACTIVE")
+  core_idea                                          String                           @default("")
+  implementation_notes                               String                           @default("")
+  source_analysis_id                                 String?                          @db.Uuid
+  adopted_snapshot                                   Json?
+  adopted_at                                         DateTime?                        @db.Timestamptz(6)
+  adopted_by                                         String?                          @db.Uuid
+  created_by                                         String                           @db.Uuid
+  updated_by                                         String                           @db.Uuid
+  archived_by                                        String?                          @db.Uuid
+  archived_at                                        DateTime?                        @db.Timestamptz(6)
+  created_at                                         DateTime                         @default(now()) @db.Timestamptz(6)
+  updated_at                                         DateTime                         @default(now()) @db.Timestamptz(6)
+  learning_ai_usage                                  learning_ai_usage[]
+  learning_plans                                     learning_plans[]
+  learning_workspace_invitations                     learning_workspace_invitations[]
+  learning_workspace_members                         learning_workspace_members[]
+  learning_topic_lessons                             learning_topic_lessons[]
+  accounts_learning_workspaces_adopted_byToaccounts  accounts?                        @relation("learning_workspaces_adopted_byToaccounts", fields: [adopted_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  accounts_learning_workspaces_archived_byToaccounts accounts?                        @relation("learning_workspaces_archived_byToaccounts", fields: [archived_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  accounts_learning_workspaces_created_byToaccounts  accounts                         @relation("learning_workspaces_created_byToaccounts", fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  projects                                           projects                         @relation(fields: [project_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  project_ai_analyses                                project_ai_analyses?             @relation(fields: [source_analysis_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  accounts_learning_workspaces_updated_byToaccounts  accounts                         @relation("learning_workspaces_updated_byToaccounts", fields: [updated_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  notification_events                                notification_events[]
+  learning_mentor_conversations learning_mentor_conversations[]
+  learning_notes learning_notes[]
+
+  @@index([project_id, status], map: "learning_workspaces_project_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model learning_ai_usage {
+  id                  String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workspace_id        String              @db.Uuid
+  account_id          String              @db.Uuid
+  purpose             String
+  provider            String
+  model               String
+  status              String              @default("RESERVED")
+  reserved_usd        Decimal             @db.Decimal(12, 6)
+  cost_usd            Decimal?            @db.Decimal(12, 6)
+  input_tokens        Int?
+  output_tokens       Int?
+  error_code          String?
+  created_at          DateTime            @default(now()) @db.Timestamptz(6)
+  settled_at          DateTime?           @db.Timestamptz(6)
+  accounts            accounts            @relation(fields: [account_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  learning_workspaces learning_workspaces @relation(fields: [workspace_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([created_at], map: "learning_ai_usage_created_idx")
+  @@index([workspace_id, created_at], map: "learning_ai_usage_workspace_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model learning_plans {
+  id                                                       String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workspace_id                                             String                   @db.Uuid
+  status                                                   String                   @default("DRAFT")
+  summary                                                  String                   @default("")
+  starts_on                                                DateTime                 @db.Date
+  ends_on                                                  DateTime                 @db.Date
+  sources                                                  Json                     @default("[]")
+  reschedule_proposal                                      Json?
+  reschedule_proposed_by                                   String?                  @db.Uuid
+  reschedule_proposed_at                                   DateTime?                @db.Timestamptz(6)
+  replace_token_hash                                       String?
+  replace_token_expires_at                                 DateTime?                @db.Timestamptz(6)
+  revision                                                 Int                      @default(0)
+  created_by                                               String                   @db.Uuid
+  updated_by                                               String                   @db.Uuid
+  approved_by                                              String?                  @db.Uuid
+  approved_at                                              DateTime?                @db.Timestamptz(6)
+  created_at                                               DateTime                 @default(now()) @db.Timestamptz(6)
+  updated_at                                               DateTime                 @default(now()) @db.Timestamptz(6)
+  learning_plan_messages                                   learning_plan_messages[]
+  learning_plan_weeks                                      learning_plan_weeks[]
+  accounts_learning_plans_approved_byToaccounts            accounts?                @relation("learning_plans_approved_byToaccounts", fields: [approved_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  accounts_learning_plans_created_byToaccounts             accounts                 @relation("learning_plans_created_byToaccounts", fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  accounts_learning_plans_reschedule_proposed_byToaccounts accounts?                @relation("learning_plans_reschedule_proposed_byToaccounts", fields: [reschedule_proposed_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  accounts_learning_plans_updated_byToaccounts             accounts                 @relation("learning_plans_updated_byToaccounts", fields: [updated_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  learning_workspaces                                      learning_workspaces      @relation(fields: [workspace_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model learning_plan_weeks {
+  plan_id             String                @db.Uuid
+  week_number         Int
+  starts_on           DateTime              @db.Date
+  ends_on             DateTime              @db.Date
+  goal                String                @default("")
+  milestone           String                @default("")
+  learning_plan_tasks learning_plan_tasks[]
+  learning_plans      learning_plans        @relation(fields: [plan_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([plan_id, week_number])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model learning_plan_tasks {
+  id                  String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  plan_id             String              @db.Uuid
+  week_number         Int
+  task_key            String
+  title               String
+  description         String              @default("")
+  category            String
+  depends_on          String[]            @default([])
+  estimated_hours     Decimal?            @db.Decimal(5, 1)
+  learning_focus      String              @default("")
+  source_refs         String[]            @default([])
+  status              String              @default("TODO")
+  completed_at        DateTime?           @db.Timestamptz(6)
+  completed_by        String?             @db.Uuid
+  updated_at          DateTime            @default(now()) @db.Timestamptz(6)
+  accounts            accounts?           @relation(fields: [completed_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  learning_plan_weeks learning_plan_weeks @relation(fields: [plan_id, week_number], references: [plan_id, week_number], onDelete: Cascade, onUpdate: NoAction)
+  learning_mentor_conversations learning_mentor_conversations[]
+
+  @@unique([plan_id, task_key], map: "learning_plan_task_unique")
+  @@index([plan_id, week_number], map: "learning_plan_tasks_plan_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model learning_plan_messages {
+  id             String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  plan_id        String         @db.Uuid
+  author_id      String?        @db.Uuid
+  role           String
+  body           String
+  created_at     DateTime       @default(now()) @db.Timestamptz(6)
+  accounts       accounts?      @relation(fields: [author_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  learning_plans learning_plans @relation(fields: [plan_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([plan_id, created_at], map: "learning_plan_messages_plan_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model learning_topic_lessons {
+  id                  String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workspace_id        String              @db.Uuid
+  topic_key           String
+  title               String
+  status              String              @default("GENERATING")
+  content             Json?
+  sources             Json                @default("[]")
+  error_code          String?
+  lease_token         String?             @db.Uuid
+  lease_expires_at    DateTime?           @db.Timestamptz(6)
+  requested_by        String              @db.Uuid
+  generated_at        DateTime?           @db.Timestamptz(6)
+  created_at          DateTime            @default(now()) @db.Timestamptz(6)
+  updated_at          DateTime            @default(now()) @db.Timestamptz(6)
+  accounts            accounts            @relation(fields: [requested_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  learning_workspaces learning_workspaces @relation(fields: [workspace_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([workspace_id, topic_key], map: "learning_topic_lesson_unique")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model learning_mentor_conversations {
+  id                       String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workspace_id             String                     @db.Uuid
+  owner_id                 String                     @db.Uuid
+  task_id                  String?                    @db.Uuid
+  task_label               String                     @default("")
+  title                    String
+  visibility               String                     @default("PRIVATE")
+  shared_at                DateTime?                  @db.Timestamptz(6)
+  created_at               DateTime                   @default(now()) @db.Timestamptz(6)
+  updated_at               DateTime                   @default(now()) @db.Timestamptz(6)
+  accounts                 accounts                   @relation(fields: [owner_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  learning_plan_tasks      learning_plan_tasks?       @relation(fields: [task_id], references: [id], onUpdate: NoAction)
+  learning_workspaces      learning_workspaces        @relation(fields: [workspace_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  learning_mentor_messages learning_mentor_messages[]
+
+  @@index([workspace_id, updated_at(sort: Desc)], map: "learning_mentor_conversations_ws_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model learning_mentor_messages {
+  id                            String                        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  conversation_id               String                        @db.Uuid
+  role                          String
+  author_id                     String?                       @db.Uuid
+  reply_to                      String?                       @unique(map: "learning_mentor_one_reply") @db.Uuid
+  mode                          String                        @default("CHAT")
+  body                          String
+  code                          String                        @default("")
+  serial_log                    String                        @default("")
+  analysis                      Json?
+  sources                       Json                          @default("[]")
+  client_key                    String?
+  created_at                    DateTime                      @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  learning_mentor_attachments   learning_mentor_attachments[]
+  accounts                      accounts?                     @relation(fields: [author_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  learning_mentor_conversations learning_mentor_conversations @relation(fields: [conversation_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  reply                         learning_mentor_messages?     @relation("learning_mentor_messagesTolearning_mentor_messages", fields: [reply_to], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  replied_by                    learning_mentor_messages?     @relation("learning_mentor_messagesTolearning_mentor_messages")
+  learning_notes                learning_notes[]
+
+  @@unique([conversation_id, client_key], map: "learning_mentor_client_unique")
+  @@index([conversation_id, created_at], map: "learning_mentor_messages_conv_idx")
+}
+
+model learning_mentor_attachments {
+  message_id               String                   @db.Uuid
+  file_id                  String                   @db.Uuid
+  files                    files                    @relation(fields: [file_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  learning_mentor_messages learning_mentor_messages @relation(fields: [message_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([message_id, file_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model learning_notes {
+  id                       String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workspace_id             String                   @db.Uuid
+  owner_id                 String                   @db.Uuid
+  source_message_id        String                   @db.Uuid
+  excerpt                  String
+  sources                  Json                     @default("[]")
+  visibility               String                   @default("PRIVATE")
+  shared_at                DateTime?                @db.Timestamptz(6)
+  created_at               DateTime                 @default(now()) @db.Timestamptz(6)
+  accounts                 accounts                 @relation(fields: [owner_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  learning_mentor_messages learning_mentor_messages @relation(fields: [source_message_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  learning_workspaces      learning_workspaces      @relation(fields: [workspace_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([workspace_id, created_at(sort: Desc)], map: "learning_notes_ws_idx")
+}

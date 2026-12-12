@@ -7,6 +7,7 @@ import { useWorkspace } from "@/state/WorkspaceProvider";
 import { colors } from "@/theme";
 import hardware from "../../../assets/data/hardware.json";
 import { LabView } from "./HardwarePanels";
+import { LearningWorkspacesPanel } from "./LearningWorkspacesPanel";
 
 export { InventoryPanel as OffersPanel } from "./InventoryPanel";
 const lessons = [
@@ -64,9 +65,12 @@ export function LearningPanel() {
           { id: "lessons", label: t("Basics", "الأساسيات") },
           { id: "saved", label: t("Saved", "المحفوظة") },
           { id: "ai", label: t("AI assistant", "مساعد AI") },
+          { id: "workspaces", label: t("Workspaces", "مساحات العمل") },
         ]}
       />
-      {tab === "ai" ? (
+      {tab === "workspaces" ? (
+        <LearningWorkspacesPanel />
+      ) : tab === "ai" ? (
         <Panel>
           <AppText variant="heading">{t("Learning assistant", "مساعد التعلم")}</AppText>
           <AppText>

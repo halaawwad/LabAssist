@@ -16,6 +16,7 @@ import { Route as CatalogPreviewRouteImport } from './routes/catalog-preview'
 import { Route as InventoryRouteImport } from './routes/inventory'
 import { Route as LabRouteImport } from './routes/lab'
 import { Route as LabPreviewRouteImport } from './routes/lab-preview'
+import { Route as LearningHubRouteImport } from './routes/learning-hub'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MeetingsRouteImport } from './routes/meetings'
 import { Route as MessagesRouteImport } from './routes/messages'
@@ -59,6 +60,11 @@ const LabRoute = LabRouteImport.update({
 const LabPreviewRoute = LabPreviewRouteImport.update({
   id: '/lab-preview',
   path: '/lab-preview',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LearningHubRoute = LearningHubRouteImport.update({
+  id: '/learning-hub',
+  path: '/learning-hub',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -115,6 +121,7 @@ export interface FileRoutesByFullPath {
   '/inventory': typeof InventoryRoute
   '/lab': typeof LabRoute
   '/lab-preview': typeof LabPreviewRoute
+  '/learning-hub': typeof LearningHubRoute
   '/login': typeof LoginRoute
   '/meetings': typeof MeetingsRoute
   '/messages': typeof MessagesRoute
@@ -133,6 +140,7 @@ export interface FileRoutesByTo {
   '/inventory': typeof InventoryRoute
   '/lab': typeof LabRoute
   '/lab-preview': typeof LabPreviewRoute
+  '/learning-hub': typeof LearningHubRoute
   '/login': typeof LoginRoute
   '/meetings': typeof MeetingsRoute
   '/messages': typeof MessagesRoute
@@ -152,6 +160,7 @@ export interface FileRoutesById {
   '/inventory': typeof InventoryRoute
   '/lab': typeof LabRoute
   '/lab-preview': typeof LabPreviewRoute
+  '/learning-hub': typeof LearningHubRoute
   '/login': typeof LoginRoute
   '/meetings': typeof MeetingsRoute
   '/messages': typeof MessagesRoute
@@ -172,6 +181,7 @@ export interface FileRouteTypes {
     | '/inventory'
     | '/lab'
     | '/lab-preview'
+    | '/learning-hub'
     | '/login'
     | '/meetings'
     | '/messages'
@@ -190,6 +200,7 @@ export interface FileRouteTypes {
     | '/inventory'
     | '/lab'
     | '/lab-preview'
+    | '/learning-hub'
     | '/login'
     | '/meetings'
     | '/messages'
@@ -208,6 +219,7 @@ export interface FileRouteTypes {
     | '/inventory'
     | '/lab'
     | '/lab-preview'
+    | '/learning-hub'
     | '/login'
     | '/meetings'
     | '/messages'
@@ -227,6 +239,7 @@ export interface RootRouteChildren {
   InventoryRoute: typeof InventoryRoute
   LabRoute: typeof LabRoute
   LabPreviewRoute: typeof LabPreviewRoute
+  LearningHubRoute: typeof LearningHubRoute
   LoginRoute: typeof LoginRoute
   MeetingsRoute: typeof MeetingsRoute
   MessagesRoute: typeof MessagesRoute
@@ -287,6 +300,13 @@ declare module '@tanstack/react-router' {
       path: '/lab-preview'
       fullPath: '/lab-preview'
       preLoaderRoute: typeof LabPreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/learning-hub': {
+      id: '/learning-hub'
+      path: '/learning-hub'
+      fullPath: '/learning-hub'
+      preLoaderRoute: typeof LearningHubRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -363,6 +383,7 @@ const rootRouteChildren: RootRouteChildren = {
   InventoryRoute: InventoryRoute,
   LabRoute: LabRoute,
   LabPreviewRoute: LabPreviewRoute,
+  LearningHubRoute: LearningHubRoute,
   LoginRoute: LoginRoute,
   MeetingsRoute: MeetingsRoute,
   MessagesRoute: MessagesRoute,

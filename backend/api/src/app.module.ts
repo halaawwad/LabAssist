@@ -22,6 +22,7 @@ import { WorkshopEquipmentModule } from "./workshop-equipment/workshop-equipment
 import { MessagesModule } from "./messages/messages.module";
 import { MeetingsModule } from "./meetings/meetings.module";
 import { GeneratedCatalogModule } from "./generated-catalog/generated-catalog.module";
+import { LearningHubModule } from "./learning-hub/learning-hub.module";
 @Module({
   imports: [
     DatabaseModule,
@@ -44,6 +45,7 @@ import { GeneratedCatalogModule } from "./generated-catalog/generated-catalog.mo
     WorkshopEquipmentModule,
     MessagesModule,
     MeetingsModule,
+    LearningHubModule,
     ThrottlerModule.forRoot([{ ttl: 60000, limit: process.env.NODE_ENV === "test" ? 1000 : 60 }]),
   ],
   controllers: [HealthController],

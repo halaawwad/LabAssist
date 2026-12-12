@@ -35,13 +35,16 @@ export function ProgressHeroCard({ project }: ProgressHeroCardProps) {
         </p>
         <h2 id="progress-hero-title">{project.name}</h2>
         <ul className="progress-hero-chips" aria-label={t('progress.hero.summaryAria')}>
-          <li>{t('progress.hero.due', { date: formatDate(project.finalDeadline) })}</li>
+          {project.finalDeadline ? (
+            <li>{t('progress.hero.due', { date: formatDate(project.finalDeadline) })}</li>
+          ) : null}
           <li>{tp('progress.hero.students', studentCount)}</li>
           {issueCount > 0 ? (
             <li className="is-issue">{tp('progress.hero.issues', issueCount)}</li>
           ) : (
             <li>{t('progress.hero.noIssues')}</li>
           )}
+          {project.learningSummary ? <li>{project.learningSummary}</li> : null}
         </ul>
       </div>
     </section>

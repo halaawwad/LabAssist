@@ -3,6 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import {
   ArrowUpRight,
   Bell,
+  BookOpen,
   CalendarDays,
   CheckCheck,
   FileText,
@@ -24,6 +25,7 @@ const icons = {
   Reports: FileText,
   Meetings: CalendarDays,
   Workshop: Package,
+  "Learning Hub": BookOpen,
 };
 export function NotificationBell({ sidebar = false }: { sidebar?: boolean }) {
   const { items, read, setOpen } = useNotifications();
@@ -61,6 +63,11 @@ export function NotificationsPanel() {
     else if (item.target === "reports") navigate({ to: "/reports", search: { type: "weekly" } });
     else if (item.target === "meetings") navigate({ to: "/meetings" });
     else if (item.target === "attendance") navigate({ to: "/" });
+    else if (item.target === "learningHub")
+      navigate({
+        to: "/learning-hub",
+        search: item.workspaceId ? { workspace: item.workspaceId } : {},
+      });
     else navigate({ to: "/inventory", search: { tab: "requests" } });
   };
   return (

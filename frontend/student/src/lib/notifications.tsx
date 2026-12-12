@@ -12,7 +12,7 @@ import { useStudentSettings } from "@/lib/studentSettings";
 import { workshopStock } from "@/lib/workshopInventory";
 export type WorkspaceNotification = {
   id: string;
-  category: "Messages" | "Reports" | "Meetings" | "Workshop";
+  category: "Messages" | "Reports" | "Meetings" | "Workshop" | "Learning Hub";
   title: string;
   description: string;
   caption: string;
@@ -23,7 +23,9 @@ export type WorkspaceNotification = {
     | "requests"
     | "attendance"
     | "workshopMap"
-    | "announcement";
+    | "announcement"
+    | "learningHub";
+  workspaceId?: string;
   chat?: string;
   sample?: boolean;
   priority?: boolean;
@@ -109,6 +111,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
               item.category === "table" ||
               item.category === "announcement" ||
               item.category === "equipment" ||
+              item.kind === "LEARNING_HUB" ||
               isMeetingNotification(item.kind),
           );
           setTableNotices(notices);
@@ -119,13 +122,14 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
                   !id.startsWith("table-") &&
                   !id.startsWith("announcement-") &&
                   !id.startsWith("equipment-") &&
-                  !id.startsWith("meetingevent-"),
+                  !id.startsWith("meetingevent-") &&
+                  !id.startsWith("learning-"),
               ),
               ...notices
                 .filter((item) => item.readAt)
                 .map(
                   (item) =>
-                    `${isMeetingNotification(item.kind) ? "meetingevent" : item.category}-${item.id}`,
+                    `${isMeetingNotification(item.kind) ? "meetingevent" : item.kind === "LEARNING_HUB" ? "learning" : item.category}-${item.id}`,
                 ),
             ]),
           ]);
@@ -149,7 +153,22 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
       target: "meetings",
       createdAt: notice.createdAt,
     });
-  for (const notice of tableNotices.filter((item) => !isMeetingNotification(item.kind)))
+  for (const notice of tableNotices.filter((item) => item.kind === "LEARNING_HUB"))
+    items.push({
+      id: `learning-${notice.id}`,
+      category: "Learning Hub",
+      title: "Learning Hub · مركز التعلم",
+      description: notice.body || "Learning Hub update",
+      caption: notice.createdAt.slice(0, 10),
+      target: "learningHub",
+      ...(typeof notice.data?.["workspaceId"] === "string"
+        ? { workspaceId: notice.data["workspaceId"] }
+        : {}),
+      createdAt: notice.createdAt,
+    });
+  for (const notice of tableNotices.filter(
+    (item) => !isMeetingNotification(item.kind) && item.kind !== "LEARNING_HUB",
+  ))
     items.push({
       id: `${notice.category}-${notice.id}`,
       category: "Workshop",
@@ -297,7 +316,8 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
             (id.startsWith("table-") ||
               id.startsWith("announcement-") ||
               id.startsWith("equipment-") ||
-              id.startsWith("meetingevent-")) &&
+              id.startsWith("meetingevent-") ||
+              id.startsWith("learning-")) &&
             apiMode(import.meta.env)
           )
             void webClient(import.meta.env)

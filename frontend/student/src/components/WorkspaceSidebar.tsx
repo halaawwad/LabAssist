@@ -92,6 +92,7 @@ export function WorkspaceSidebar({
               else if (label === "Meetings") navigate({ to: "/meetings" });
               else if (label === "Reports") navigate({ to: "/reports" });
               else if (label === "Team") navigate({ to: "/team" });
+              else if (label === "Learning Hub") navigate({ to: "/learning-hub" });
               else if (label === "Messages") navigate({ to: "/messages" });
               else if (label === "My Profile") navigate({ to: "/profile" });
               else onSelect(label);

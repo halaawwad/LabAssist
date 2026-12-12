@@ -2,6 +2,7 @@ import { LiveNativeMessages } from "./LiveNativeMessages";
 import { LiveMeetingsPanel } from "./LiveMeetingsPanel";
 import { EquipmentPanel } from "@/features/workshop/EquipmentPanel";
 import { SupervisedProjects } from "./SupervisedProjects";
+import { SupervisedProgress } from "./SupervisedProgress";
 import { LiveStudentsAttendance } from "@/features/supervisor/screens/LiveStudentsAttendance";
 import { NotificationCenter } from "@/features/shared/NotificationCenter";
 import { demoMode } from "@/features/auth/client";
@@ -141,6 +142,10 @@ export function NativeScreen({ role, page }: { role: Role; page: string }) {
         ) : page === "projects" && !demoMode ? (
           <ScrollView contentContainerStyle={s.content}>
             <SupervisedProjects />
+          </ScrollView>
+        ) : page === "progress" && !demoMode ? (
+          <ScrollView contentContainerStyle={s.content}>
+            <SupervisedProgress />
           </ScrollView>
         ) : page === "students" && !demoMode ? (
           <ScrollView contentContainerStyle={s.content}><LiveStudentsAttendance /></ScrollView>

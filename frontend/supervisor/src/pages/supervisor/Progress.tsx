@@ -8,16 +8,37 @@ import { ProgressOverviewPanel } from '../../components/supervisor/progress/Prog
 import { ProgressProjectList } from '../../components/supervisor/progress/ProgressProjectList'
 import { ProjectStudentsPanel } from '../../components/supervisor/progress/ProjectStudentsPanel'
 import { SupervisorNotePanel } from '../../components/supervisor/progress/SupervisorNotePanel'
-import { progressProjects } from '../../data/supervisor/progressMockData'
+import { progressProjects as demoProjects, type ProjectProgress } from '../../data/supervisor/progressMockData'
 import { useI18n } from '../../i18n/i18nContext'
+import { apiMode, webClient } from '../../../../../shared/auth/web-session'
+import { currentProjectTerm } from '../../../../../shared/project-work/semesters'
+import { useSupervisedProjects } from '../../../../../shared/project-work/useSupervisedProjects'
+import { liveProgressEntry } from '../../../../../shared/learning-hub/supervision'
+import { useSupervisedLearningPlans } from '../../../../../shared/learning-hub/useSupervisedLearningPlans'
+
+/** API mode: authorized supervised projects and approved Learning Hub plans replace the demo entries. */
+function useProgressProjects(): { projects: ProjectProgress[]; loading: boolean; failed: boolean } {
+  const live = apiMode(import.meta.env)
+  const client = webClient(import.meta.env)
+  const { language } = useI18n()
+  const supervised = useSupervisedProjects(client, live ? client.account?.id : undefined)
+  const { plans } = useSupervisedLearningPlans(client, live)
+  if (!live) return { projects: demoProjects, loading: false, failed: false }
+  return {
+    projects: supervised.projects
+      .filter((project) => currentProjectTerm(project))
+      .map((project) => liveProgressEntry(project, plans[project.id], language === 'ar')),
+    loading: supervised.loading,
+    failed: !!supervised.failed,
+  }
+}
 
 export function Progress() {
-  const { t } = useI18n()
+  const { t, language } = useI18n()
+  const { projects: progressProjects, loading, failed } = useProgressProjects()
   // `?project=CODE` (used by notifications) preselects a project.
   const [searchParams, setSearchParams] = useSearchParams()
-  const [selectedCode, setSelectedCode] = useState(
-    () => searchParams.get('project') ?? progressProjects[0].code,
-  )
+  const [selectedCode, setSelectedCode] = useState(() => searchParams.get('project') ?? '')
   const requestedProject = searchParams.get('project')
   const project =
     progressProjects.find((item) => item.code === (requestedProject ?? selectedCode)) ??
@@ -34,6 +55,23 @@ export function Progress() {
         { replace: true },
       )
   }
+
+  if (!project)
+    return (
+      <div className="progress-page">
+        <header className="progress-page-header">
+          <h1>{t('progress.title')}</h1>
+          <SupervisorTopBar />
+        </header>
+        <p role={failed ? 'alert' : 'status'}>
+          {loading
+            ? language === 'ar' ? 'جارٍ تحميل المشاريع…' : 'Loading projects…'
+            : failed
+              ? language === 'ar' ? 'تعذّر تحميل المشاريع.' : 'Could not load projects.'
+              : language === 'ar' ? 'لا توجد مشاريع حالية مُشرف عليها.' : 'No current supervised projects.'}
+        </p>
+      </div>
+    )
 
   return (
     <div className="progress-page">
