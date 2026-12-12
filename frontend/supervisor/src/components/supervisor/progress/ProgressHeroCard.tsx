@@ -46,6 +46,7 @@ export function ProgressHeroCard({ project }: ProgressHeroCardProps) {
           ) : (
             <li>{t("progress.hero.noIssues")}</li>
           )}
+          {project.learningSummary ? <li>{project.learningSummary}</li> : null}
         </ul>
       </div>
     </section>

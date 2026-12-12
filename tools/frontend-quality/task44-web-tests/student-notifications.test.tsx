@@ -180,3 +180,21 @@ it('shows only eligible preview conversations and marks preview notices read loc
   expect(snapshot!.read).toHaveLength(3); expect(state.request).not.toHaveBeenCalled()
   await act(async () => root.unmount()); host.remove(); state.chats = []; state.api = true
 })
+
+it('routes Learning Hub notices and retains only valid workspace identifiers', async () => {
+  Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true }); state.api = true; state.request.mockReset()
+  state.request.mockImplementation(async (path: string) => path === '/notifications' ? [
+    { id: 'with-workspace', kind: 'LEARNING_HUB', category: null, body: 'Lesson ready', data: { workspaceId: 'workspace-1' }, createdAt: '2026-01-02', readAt: null },
+    { id: 'without-workspace', kind: 'LEARNING_HUB', category: null, body: null, data: { workspaceId: 123 }, createdAt: '2026-01-01', readAt: '2026-01-03' },
+  ] : [])
+  let snapshot: ReturnType<typeof useNotifications>
+  function Probe() { snapshot = useNotifications(); return <span /> }
+  const host = document.createElement('div'); document.body.appendChild(host); const root = createRoot(host)
+  await act(async () => root.render(<NotificationsProvider><Probe /></NotificationsProvider>))
+  await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)) })
+  expect(snapshot!.items.find(item => item.id === 'learning-with-workspace')).toMatchObject({ target: 'learningHub', workspaceId: 'workspace-1', description: 'Lesson ready' })
+  expect(snapshot!.items.find(item => item.id === 'learning-without-workspace')).toMatchObject({ target: 'learningHub', description: 'Learning Hub update' })
+  expect(snapshot!.items.find(item => item.id === 'learning-without-workspace')).not.toHaveProperty('workspaceId')
+  expect(snapshot!.read).toContain('learning-without-workspace')
+  await act(async () => root.unmount()); host.remove()
+})

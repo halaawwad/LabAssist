@@ -47,6 +47,8 @@ export type ProjectProgress = {
   evidence: ProgressEvidence[]
   issues: ProjectIssue[]
   note: string
+  /** Live mode: approved Learning Hub plan summary (week, done/overdue tasks, time left). */
+  learningSummary?: string
 }
 
 /** Milestone ids, in order; labels live under `progress.milestones.names.`. */

@@ -13,42 +13,35 @@ import { ProjectStudentsPanel } from "../../components/supervisor/progress/Proje
 import { SupervisorNotePanel } from "../../components/supervisor/progress/SupervisorNotePanel";
 import { progressProjects } from "../../data/supervisor/progressMockData";
 import { useI18n } from "../../i18n/i18nContext";
+import { webClient } from "../../../../../shared/auth/web-session";
+import { liveProgressEntry } from "../../../../../shared/learning-hub/supervision";
+import { useSupervisedLearningPlans } from "../../../../../shared/learning-hub/useSupervisedLearningPlans";
 
 export function Progress() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const scope = useSemesterProjects();
   const weekly = useWeeklyReviewApi(scope.real);
+  // API mode: approved Learning Hub plans add the weekly plan progress, stage and summary chip.
+  const { plans } = useSupervisedLearningPlans(webClient(import.meta.env), scope.real);
   const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Hebron" }).format(new Date());
   const projects: ProjectProgress[] = scope.real
-    ? scope.projects.map((p) => ({
-        code: p.projectNumber || p.id,
-        name: p.name,
-        status: p.tasks.some((t) => t.status !== "DONE" && t.dueOn && t.dueOn < today)
-          ? "Delayed"
-          : p.issues.some((i) => i.status !== "RESOLVED")
-            ? "Attention"
-            : "On Track",
-        finalDeadline: "",
-        students: p.students.map((s) => ({
-          name: s.name,
-          initials: s.name
-            .split(/\s+/)
-            .map((n) => n[0])
-            .slice(0, 2)
-            .join(""),
-          universityId: s.universityNumber || "—",
-        })),
-        weeklyProgress: weekly.weeklyTeamReports
-          .filter((r) => r.team.id === p.id)
-          .sort((a, b) => a.submittedOn.localeCompare(b.submittedOn))
-          .map((r) => r.progress),
-        milestoneStage: p.status === "COMPLETED" || p.status === "ARCHIVED" ? 5 : -1,
-        evidence: [],
-        issues: p.issues
-          .filter((i) => i.status !== "RESOLVED")
-          .map((i) => ({ title: i.title, detail: i.description })),
-        note: "",
-      }))
+    ? scope.projects.map((p) => {
+        const plan = plans[p.id];
+        const entry = liveProgressEntry(p, plan, language === "ar");
+        const taskOverdue = p.tasks.some((t) => t.status !== "DONE" && t.dueOn && t.dueOn < today);
+        return {
+          ...entry,
+          status: entry.status === "Delayed" || taskOverdue ? "Delayed" : entry.status,
+          weeklyProgress: plan
+            ? entry.weeklyProgress
+            : weekly.weeklyTeamReports
+                .filter((r) => r.team.id === p.id)
+                .sort((a, b) => a.submittedOn.localeCompare(b.submittedOn))
+                .map((r) => r.progress),
+          milestoneStage:
+            p.status === "COMPLETED" || p.status === "ARCHIVED" ? 5 : plan ? entry.milestoneStage : -1,
+        };
+      })
     : progressProjects;
   // `?project=CODE` (used by notifications) preselects a project.
   const [searchParams, setSearchParams] = useSearchParams();
@@ -72,9 +65,16 @@ export function Progress() {
   if (!project)
     return (
       <div className="progress-page">
-        <SupervisorTopBar />
-        <p role="status">
-          {scope.loading ? "Loading projects…" : "No assigned projects in this semester."}
+        <header className="progress-page-header">
+          <h1>{t("progress.title")}</h1>
+          <SupervisorTopBar />
+        </header>
+        <p role={scope.failed ? "alert" : "status"}>
+          {scope.loading
+            ? language === "ar" ? "جارٍ تحميل المشاريع…" : "Loading projects…"
+            : scope.failed
+              ? language === "ar" ? "تعذّر تحميل المشاريع." : "Could not load projects."
+              : language === "ar" ? "لا توجد مشاريع مُسندة في هذا الفصل." : "No assigned projects in this semester."}
         </p>
       </div>
     );

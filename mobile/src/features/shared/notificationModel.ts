@@ -7,6 +7,7 @@ export function notificationMapTarget(category: string | null, role: string | un
 /** Destination for a tapped notification: the workshop map for table updates, Meetings for meeting events. */
 export function notificationTarget(row: Pick<InboxNotification, "kind" | "category">, role: string | undefined) {
   if (row.kind.startsWith("MEETING") && (role === "STUDENT" || role === "SUPERVISOR")) return `/native/${role.toLowerCase()}/meetings`;
+  if (row.kind === "LEARNING_HUB" && role === "STUDENT") return "/native/student/learning";
   return notificationMapTarget(row.category, role);
 }
 

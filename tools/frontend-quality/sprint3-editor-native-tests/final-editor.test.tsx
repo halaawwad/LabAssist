@@ -16,6 +16,15 @@ const f = vi.hoisted(() => ({
   conflict: null as any,
   history: null as any,
   resolve: vi.fn(),
+  finding: null as any,
+  scrollToView: vi.fn(),
+  scrollToOffset: vi.fn(),
+}));
+vi.mock("@/components/ScreenContainer", () => ({
+  useScreenScroll: () => ({ scrollToView: f.scrollToView, getScrollOffset: () => 235, scrollToOffset: f.scrollToOffset }),
+}));
+vi.mock("../../../mobile/src/native/reports/DocumentReviewNative", () => ({
+  DocumentReviewNative: ({ locate, onNavigate }: any) => f.finding ? <div><output data-testid="review-location">{locate(f.finding, false) ?? "unavailable"}</output><button onClick={() => onNavigate(f.finding, false)}>Navigate finding</button></div> : null,
 }));
 vi.mock("@/components", () => ({
   Button: ({ title, onPress, disabled }: any) => (
@@ -160,6 +169,9 @@ const choose = (name: string) => {
 };
 const show = () => render(<FinalReportEditor report={f.report} onClose={vi.fn()} />);
 beforeEach(() => {
+  f.finding = null;
+  f.scrollToView.mockReset();
+  f.scrollToOffset.mockReset();
   f.history = null;
   f.conflict = null;
   f.resolve.mockReset().mockResolvedValue(true);
@@ -208,6 +220,28 @@ beforeEach(() => {
       sections: sectionTemplate.map((s) => ({ ...s, blocks: [] })),
     },
   };
+});
+it("navigates to a reviewed paragraph and returns to the saved review scroll position", async () => {
+  f.finding = { sectionId: "introduction", quote: "Measured 5V" };
+  f.report.document.sections.find((section: any) => section.id === "introduction").blocks = [{ id: "p1", kind: "paragraph", text: "Measured 5V here" }];
+  show();
+  expect(screen.queryByRole("button", { name: "Back to AI Review" })).toBeNull();
+  expect(screen.getByTestId("review-location").textContent).toContain("Paragraph 1");
+  click("Navigate finding");
+  await waitFor(() => expect(f.scrollToView).toHaveBeenCalled());
+  expect(screen.getByLabelText("Paragraph 1")).toBeTruthy();
+  click("Back to AI Review");
+  expect(f.scrollToOffset).toHaveBeenCalledWith(235);
+});
+it("offers a section fallback for changed text and no location for a removed section", () => {
+  f.finding = { sectionId: "abstract", quote: "no longer present" };
+  const view = show();
+  expect(screen.getByTestId("review-location").textContent).toBe("Section: Abstract");
+  click("Navigate finding");
+  f.finding = { sectionId: "removed", quote: "" };
+  view.rerender(<FinalReportEditor report={f.report} onClose={vi.fn()} />);
+  expect(screen.getByTestId("review-location").textContent).toBe("unavailable");
+  click("Navigate finding");
 });
 afterEach(() => {
   cleanup();

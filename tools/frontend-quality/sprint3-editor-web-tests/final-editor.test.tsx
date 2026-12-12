@@ -8,6 +8,10 @@ const f = vi.hoisted(() => ({
   submit: vi.fn(),
   pdf: vi.fn(),
   request: vi.fn(),
+  reviewFinding: {} as any,
+}));
+vi.mock("../../../frontend/student/src/components/DocumentReviewPanel", () => ({
+  DocumentReviewPanel: ({ locate, onNavigate }: any) => <div><output data-testid="review-location">{locate(f.reviewFinding, false) ?? "unavailable"}</output><button onClick={() => onNavigate(f.reviewFinding, false)}>Navigate finding</button></div>,
 }));
 vi.mock("@/lib/reports", async (importOriginal) => {
   const actual = await importOriginal<any>();
@@ -62,6 +66,7 @@ const section = (id: string, blocks: any[] = [], optional = false) => ({
 const click = (name: string | RegExp) =>
   fireEvent.click(screen.getAllByRole("button", { name })[0]);
 beforeEach(() => {
+  f.reviewFinding = { sectionId: "introduction", quote: "Measured 5V" };
   f.save.mockReset().mockResolvedValue(true);
   f.submit.mockReset().mockResolvedValue(true);
   f.pdf.mockReset().mockResolvedValue({
@@ -104,6 +109,35 @@ beforeEach(() => {
     restoreFinal: vi.fn(),
     resetFinal: vi.fn(),
   };
+});
+it("navigates from a saved finding to the exact paragraph and temporarily selects its quote", async () => {
+  f.data.finalLive = true;
+  f.data.finalProjectId = "p";
+  f.data.sections[3].blocks = [{ id: "p1", kind: "paragraph", text: "Measured 5V here." }];
+  const scroll = vi.fn();
+  Object.defineProperty(HTMLElement.prototype, "scrollIntoView", { configurable: true, value: scroll });
+  render(<FinalReportEditor />);
+  expect(screen.getByTestId("review-location").textContent).toBe("Section: introduction · Paragraph 1");
+  click("Navigate finding");
+  await waitFor(() => expect(scroll).toHaveBeenCalled());
+  const paragraph = screen.getByLabelText("Paragraph 1") as HTMLTextAreaElement;
+  expect(paragraph.value.slice(paragraph.selectionStart, paragraph.selectionEnd)).toBe("Measured 5V");
+  expect(paragraph.closest("[data-review-highlight]")).toBeTruthy();
+});
+it("falls back to a section for a changed quote and refuses a removed section", async () => {
+  f.data.finalLive = true;
+  f.data.finalProjectId = "p";
+  f.reviewFinding = { sectionId: "abstract", quote: "no longer present" };
+  Object.defineProperty(HTMLElement.prototype, "scrollIntoView", { configurable: true, value: vi.fn() });
+  const view = render(<FinalReportEditor />);
+  expect(screen.getByTestId("review-location").textContent).toBe("Section: abstract");
+  click("Navigate finding");
+  await waitFor(() => expect(document.querySelector("[data-review-highlight]")).toBeTruthy());
+  f.reviewFinding = { sectionId: "removed", quote: "" };
+  view.rerender(<FinalReportEditor />);
+  expect(screen.getByTestId("review-location").textContent).toBe("unavailable");
+  click("Navigate finding");
+  expect(screen.getByText("Start this section with your own writing.")).toBeTruthy();
 });
 afterEach(() => {
   cleanup();

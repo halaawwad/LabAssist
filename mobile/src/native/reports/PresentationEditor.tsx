@@ -1,3 +1,7 @@
+import { DocumentReviewNative } from "./DocumentReviewNative";
+import { resolveSlideFinding } from "../../../../shared/learning-hub/review-location";
+import { useScreenScroll } from "@/components/ScreenContainer";
+import { reviewScenes } from "../../../../shared/learning-hub/review";
 import { SlideReorderStrip } from "./SlideReorderStrip";
 import { moveSlideTo } from "../../../../shared/reports/slide-order";
 import { SavedProjectDrafts } from "./SavedProjectDrafts";
@@ -12,7 +16,7 @@ import { ReportHistory } from "./ReportHistory";
 import { TouchTarget as Pressable } from "@/components/TouchTarget";
 import { Disclosure } from "@/components/Disclosure";
 import { MobileModal as Modal } from "@/components/MobileModal";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ComponentRef } from "react";
 import { Image, Platform, Text, View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import * as ImagePicker from "expo-image-picker";
@@ -48,6 +52,7 @@ export function SlidePage({
   onSelect,
   onMove,
   selected,
+  reviewHighlightId,
 }: {
   deck: Deck;
   index: number;
@@ -55,6 +60,7 @@ export function SlidePage({
   onSelect?: (id: string) => void;
   onMove?: (id: string, patch: ObjectPatch) => void;
   selected?: string;
+  reviewHighlightId?: string | undefined;
 }) {
   const scene = slideScene(deck, deck.slides[index], index),
     scale = width / 960;
@@ -108,6 +114,7 @@ export function SlidePage({
             height: o.h * scale,
             transform: [{ rotate: `${o.rotation ?? 0}deg` }],
             ...(selected === o.id ? { borderWidth: 1, borderColor: "#5390cb" } : {}),
+            ...(reviewHighlightId === o.id ? { borderWidth: 3, borderColor: "#7ca67d" } : {}),
           }}
         >
           {o.kind === "image" ? (
@@ -164,6 +171,11 @@ export function PresentationEditor({
   onClose: () => void;
 }) {
   const t = useCopy();
+  const { scrollToView, getScrollOffset, scrollToOffset } = useScreenScroll();
+  const reviewOffset = useRef<number | null>(null);
+  const reviewAnchor = useRef<ComponentRef<typeof View>>(null);
+  const slideAnchor = useRef<ComponentRef<typeof View>>(null);
+  const [reviewSlideTarget, setReviewSlideTarget] = useState<{ index: number; objectId?: string | undefined } | null>(null);
   const statusLabel = useStatusLabel();
   const { state, act } = useReportEditorWorkspace(report.id);
   const project = state.projects.find((p) => p.id === report.projectId)!;
@@ -292,6 +304,12 @@ export function PresentationEditor({
   const size = useWindowDimensions(),
     width = Math.max(200, size.width - 36);
   const slide = deck.slides[Math.min(index, deck.slides.length - 1)];
+  useEffect(() => {
+    if (!reviewSlideTarget || index !== reviewSlideTarget.index) return;
+    const timer = setTimeout(() => scrollToView(slideAnchor.current), 250);
+    const clear = setTimeout(() => setReviewSlideTarget(null), 4250);
+    return () => { clearTimeout(timer); clearTimeout(clear); };
+  }, [reviewSlideTarget, index, scrollToView]);
   const scene = slideScene(deck, slide, index),
     node = scene.objects.find((o) => o.id === object);
   const editable = !supervisor && !project.readOnly && project.presentationOpen;
@@ -587,12 +605,16 @@ export function PresentationEditor({
         </AppText>
       )}
       {busy && <AppText>{t("Processing presentation…", "جارٍ معالجة العرض…")}</AppText>}
-      <SlidePage
-        deck={deck}
-        index={index}
-        width={width}
-        {...(editable ? { onSelect: setObject, onMove: patch, selected: object } : {})}
-      />
+      <View ref={slideAnchor} collapsable={false}>
+        <Button title="Back to AI Review" variant="ghost" onPress={() => reviewOffset.current === null ? scrollToView(reviewAnchor.current) : scrollToOffset(reviewOffset.current)} />
+        <SlidePage
+          deck={deck}
+          index={index}
+          width={width}
+          reviewHighlightId={reviewSlideTarget?.index === index ? reviewSlideTarget.objectId : undefined}
+          {...(editable ? { onSelect: setObject, onMove: patch, selected: object } : {})}
+        />
+      </View>
       <View style={kit.wrap}>
         <Button
           title={t("Previous", "السابق")}
@@ -1043,6 +1065,17 @@ export function PresentationEditor({
             </View>
           ))}
         </Panel>
+      )}
+      {!supervisor && (
+        <View ref={reviewAnchor} collapsable={false}>
+          <DocumentReviewNative
+            projectId={report.projectId}
+            kind="PRESENTATION"
+            scenes={() => reviewScenes(deck.slides.map((s, i) => slideScene(deck, s, i)))}
+            locate={(finding, stale) => { const i = (finding.slideNumber ?? 0) - 1; const slide = deck.slides[i]; const changed = !report.deck || JSON.stringify(deck.slides) !== JSON.stringify(report.deck.slides); const location = resolveSlideFinding(finding, deck.slides, stale || changed, slide ? slideScene(deck, slide, i).objects : []); return location ? `Slide ${location.index + 1}${location.title ? ` · ${location.title}` : ""}` : null; }}
+            onNavigate={(finding, stale) => { const i = (finding.slideNumber ?? 0) - 1; const slide = deck.slides[i]; const changed = !report.deck || JSON.stringify(deck.slides) !== JSON.stringify(report.deck.slides); const location = resolveSlideFinding(finding, deck.slides, stale || changed, slide ? slideScene(deck, slide, i).objects : []); if (location) { reviewOffset.current = getScrollOffset(); setIndex(location.index); setReviewSlideTarget(location); } }}
+          />
+        </View>
       )}
       {editable && (
         <Button

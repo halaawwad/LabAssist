@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { useFocusEffect } from "expo-router";
 import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
-import { Bell, CalendarCheck, FileText, Megaphone, MessageSquare } from "lucide-react-native";
+import { Bell, BookOpen, CalendarCheck, FileText, Megaphone, MessageSquare } from "lucide-react-native";
 import { AppText, Button } from "@/components";
 import { TouchTarget } from "@/components/TouchTarget";
 import { useCopy } from "@/components/MobileKit";
@@ -54,8 +54,8 @@ export function NotificationCenter({ showUnresolved = false }: { showUnresolved?
       <AppText weight="bold" style={styles.heading}>{group.title}</AppText>
       {group.rows.map(row => {
         const attendance = row.category === "attendance";
-        const Icon = attendance ? CalendarCheck : row.kind === "MESSAGE" ? MessageSquare : row.kind.startsWith("MEETING") ? CalendarCheck : row.kind.startsWith("REPORT") ? FileText : row.kind === "WORKSHOP_UPDATE" ? Megaphone : Bell;
-        const title = row.category === "announcement" && row.title ? row.title : attendance ? t("Workshop attendance", "حضور الورشة") : row.kind === "MESSAGE" ? t("New message", "رسالة جديدة") : isMeetingNotification(row.kind) ? meetingNotificationTitle(row.kind, language === "ar" ? "ar" : "en", row.data) : row.kind.startsWith("MEETING") ? t("Meeting update", "تحديث اجتماع") : row.kind.startsWith("REPORT") ? t("Report update", "تحديث تقرير") : t("Workshop update", "تحديث الورشة");
+        const Icon = attendance ? CalendarCheck : row.kind === "MESSAGE" ? MessageSquare : row.kind.startsWith("MEETING") ? CalendarCheck : row.kind.startsWith("REPORT") ? FileText : row.kind === "WORKSHOP_UPDATE" ? Megaphone : row.kind === "LEARNING_HUB" ? BookOpen : Bell;
+        const title = row.category === "announcement" && row.title ? row.title : attendance ? t("Workshop attendance", "حضور الورشة") : row.kind === "MESSAGE" ? t("New message", "رسالة جديدة") : isMeetingNotification(row.kind) ? meetingNotificationTitle(row.kind, language === "ar" ? "ar" : "en", row.data) : row.kind.startsWith("MEETING") ? t("Meeting update", "تحديث اجتماع") : row.kind.startsWith("REPORT") ? t("Report update", "تحديث تقرير") : row.kind === "LEARNING_HUB" ? t("Learning Hub", "مركز التعلم") : t("Workshop update", "تحديث الورشة");
         const body = attendance && row.body ? attendanceNoticeText(row.body, language === "ar") : row.body ?? t("You have an update.", "لديك تحديث جديد.");
         return <TouchTarget key={row.id} disabled={busy} onPress={() => { if (!row.readAt) void mark(row.id); const target = notificationTarget(row, account?.role); if (target) router.push(target as import("expo-router").Href); }} accessibilityLabel={`${title}. ${body}`} style={[styles.row, !row.readAt && styles.unread, isRTL && styles.reverse]}>
           <View style={styles.icon}><Icon size={21} color={colors.primary} /></View><View style={styles.text}><AppText weight={row.readAt ? "semibold" : "bold"}>{title}</AppText>{row.category === "announcement" && row.priority && <AppText variant="caption" style={{ color: row.priority === "URGENT" ? "#b42318" : row.priority === "IMPORTANT" ? "#b54708" : "#386640" }}>{row.priority === "URGENT" ? t("Urgent", "عاجل") : row.priority === "IMPORTANT" ? t("Important", "مهم") : t("Normal", "عادي")}</AppText>}<AppText>{body}</AppText><AppText tone="muted" variant="caption">{formatRelative(row.createdAt)}</AppText></View>{!row.readAt && <View accessibilityLabel={t("Unread", "غير مقروء")} style={styles.dot} />}

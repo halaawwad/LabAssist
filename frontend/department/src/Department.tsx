@@ -32,6 +32,7 @@ import {
 import { LabAssistBrand } from "../../../shared/web/LabAssistBrand";
 import { DepartmentMessages } from "./components/DepartmentMessages";
 import { AttendanceNotifications } from "./components/AttendanceNotifications";
+import { SemesterSettings } from "./components/SemesterSettings";
 import { loginUrl } from "./loginUrl";
 import { endDemoSession } from "../../../shared/web/demoSession";
 import {
@@ -265,6 +266,7 @@ export default function Department() {
           Communication
         </button>
         {real && <button className={tab === "notifications" ? "selected" : ""} onClick={() => setTab("notifications")}>Notifications · الإشعارات</button>}
+        {real && <button className={tab === "semesters" ? "selected" : ""} onClick={() => setTab("semesters")}>Semesters · الفصول</button>}
         <a
           href={loginUrl()}
           onClick={(e) => {
@@ -578,6 +580,8 @@ export default function Department() {
           </>
         ) : tab === "notifications" && real ? (
           <AttendanceNotifications />
+        ) : tab === "semesters" && real ? (
+          <SemesterSettings />
         ) : real ? <LiveDepartmentMessages /> : (
           <DepartmentMessages
             currentAccountId={real ? webClient(import.meta.env).account?.id : undefined}

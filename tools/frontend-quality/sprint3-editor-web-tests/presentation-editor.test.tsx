@@ -16,6 +16,11 @@ const f = vi.hoisted(() => ({
   importer: vi.fn(),
   archived: false,
   feedback: [] as any[],
+  reviewFinding: {} as any,
+  reviewStale: false,
+}));
+vi.mock("../../../frontend/student/src/components/DocumentReviewPanel", () => ({
+  DocumentReviewPanel: ({ locate, onNavigate }: any) => <div><output data-testid="review-location">{locate(f.reviewFinding, f.reviewStale) ?? "unavailable"}</output><button onClick={() => onNavigate(f.reviewFinding, f.reviewStale)}>Navigate finding</button></div>,
 }));
 vi.mock("@/lib/projectWorkspace", () => ({ project: { name: "CropBot" } }));
 vi.mock("@/lib/presentationScene", async (importOriginal) => ({
@@ -48,6 +53,8 @@ vi.mock("../../../shared/reports/ReportImportPanel", () => ({ ReportImportPanel:
 beforeEach(() => {
   localStorage.clear();
   f.linked = false;
+  f.reviewStale = false;
+  f.reviewFinding = { slideNumber: 2, sectionTitle: "Topic 2", quote: "Original design 1" };
   f.archived = false;
   f.feedback = [];
   f.importer.mockReset().mockImplementation(async () => ({
@@ -116,6 +123,23 @@ const ready = async () => {
 };
 const click = (name: string | RegExp) =>
   fireEvent.click(screen.getAllByRole("button", { name, exact: typeof name === "string" })[0]);
+it("opens a saved review finding on its slide and highlights the matching object", async () => {
+  f.linked = true;
+  Object.defineProperty(HTMLElement.prototype, "scrollIntoView", { configurable: true, value: vi.fn() });
+  await ready();
+  await waitFor(() => expect(screen.getByTestId("review-location").textContent).toBe("Slide 2 · Topic 2"));
+  click("Navigate finding");
+  expect((screen.getByLabelText("Slide heading") as HTMLInputElement).value).toBe("Topic 2");
+  await waitFor(() => expect(document.querySelector(".review-object-highlight")).toBeTruthy());
+});
+it("does not navigate to stale slides", async () => {
+  f.linked = true;
+  f.reviewStale = true;
+  await ready();
+  await waitFor(() => expect(screen.getByTestId("review-location").textContent).toBe("unavailable"));
+  click("Navigate finding");
+  expect((screen.getByLabelText("Slide heading") as HTMLInputElement).value).toBe("Topic 1");
+});
 it("drags the tenth slide into fourth with intact design/content and saves the new order only on Save draft", async () => {
   await ready();
   click("Select slide 10: Topic 10");
