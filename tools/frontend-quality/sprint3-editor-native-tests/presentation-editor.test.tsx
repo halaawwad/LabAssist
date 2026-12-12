@@ -21,6 +21,16 @@ const f = vi.hoisted(() => ({
   fileBase64: vi.fn(),
   available: vi.fn(),
   nativeShare: vi.fn(),
+  finding: null as any,
+  stale: false,
+  scrollToView: vi.fn(),
+  scrollToOffset: vi.fn(),
+}));
+vi.mock("@/components/ScreenContainer", () => ({
+  useScreenScroll: () => ({ scrollToView: f.scrollToView, getScrollOffset: () => 310, scrollToOffset: f.scrollToOffset }),
+}));
+vi.mock("../../../mobile/src/native/reports/DocumentReviewNative", () => ({
+  DocumentReviewNative: ({ locate, onNavigate }: any) => f.finding ? <div><output data-testid="review-location">{locate(f.finding, f.stale) ?? "unavailable"}</output><button onClick={() => onNavigate(f.finding, f.stale)}>Navigate finding</button></div> : null,
 }));
 vi.mock("@/components", () => ({
   Button: ({ title, onPress, disabled }: any) => (
@@ -193,6 +203,10 @@ const click = (name: string | RegExp) =>
 const show = (supervisor = false) =>
   render(<PresentationEditor report={f.report} supervisor={supervisor} onClose={vi.fn()} />);
 beforeEach(() => {
+  f.finding = null;
+  f.stale = false;
+  f.scrollToView.mockReset();
+  f.scrollToOffset.mockReset();
   (Platform as any).OS = "web";
   f.available.mockReset().mockResolvedValue(true);
   f.nativeShare.mockReset().mockResolvedValue(undefined);
@@ -263,6 +277,24 @@ beforeEach(() => {
     },
   };
   vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+});
+it("navigates to a reviewed slide and restores the review scroll position", async () => {
+  f.finding = { slideNumber: 2, sectionTitle: "Slide 2", quote: "Measured result 1" };
+  show();
+  expect(screen.getByTestId("review-location").textContent).toBe("Slide 2 · Slide 2");
+  click("Navigate finding");
+  await waitFor(() => expect(f.scrollToView).toHaveBeenCalled());
+  expect(screen.getByText("Measured result 1")).toBeTruthy();
+  click("Back to AI Review");
+  expect(f.scrollToOffset).toHaveBeenCalledWith(310);
+});
+it("does not navigate to a stale slide", () => {
+  f.finding = { slideNumber: 2, sectionTitle: "Slide 2", quote: "Measured result 1" };
+  f.stale = true;
+  show();
+  expect(screen.getByTestId("review-location").textContent).toBe("unavailable");
+  click("Navigate finding");
+  expect(screen.getByText("Measured result 0")).toBeTruthy();
 });
 afterEach(() => {
   cleanup();

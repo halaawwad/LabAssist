@@ -163,6 +163,7 @@ export function FinalReportEditor({
         };
   const { scrollToView, getScrollOffset, scrollToOffset } = useScreenScroll();
   const reviewOffset = useRef<number | null>(null);
+  const [canReturnToReview, setCanReturnToReview] = useState(false);
   const reviewAnchor = useRef<ComponentRef<typeof View>>(null);
   const sectionAnchor = useRef<ComponentRef<typeof View>>(null);
   const blockAnchors = useRef<Record<string, ComponentRef<typeof View> | null>>({});
@@ -210,13 +211,13 @@ export function FinalReportEditor({
       setReviewTarget(null);
     }, 250);
     return () => clearTimeout(timer);
-  }, [reviewTarget, selected]);
+  }, [reviewTarget, selected, scrollToView]);
   useEffect(() => {
     if (!highlight) return;
     if (highlight.blockId && editable) paragraphInputs.current[highlight.blockId]?.focus();
     const timer = setTimeout(() => setHighlight(null), 4000);
     return () => clearTimeout(timer);
-  }, [highlight]);
+  }, [highlight, editable]);
   const { meta, sections } = document;
   const section = sections.find((s) => s.id === selected);
   const all = sections.flatMap((s) => s.blocks),
@@ -542,7 +543,7 @@ export function FinalReportEditor({
       <View ref={reviewAnchor} collapsable={false}>
         <DocumentReviewNative projectId={report.projectId} kind="FINAL" dirty={dirty}
           locate={(finding) => { const location = resolveReportFinding(finding, sections); return location ? `Section: ${location.sectionTitle}${location.paragraph ? ` · Paragraph ${location.paragraph}` : ""}` : null; }}
-          onNavigate={(finding) => { const location = resolveReportFinding(finding, sections); if (location) { reviewOffset.current = getScrollOffset(); setSelected(location.sectionId); setDrawer(null); setReviewTarget(location); } }} />
+          onNavigate={(finding) => { const location = resolveReportFinding(finding, sections); if (location) { reviewOffset.current = getScrollOffset(); setCanReturnToReview(true); setSelected(location.sectionId); setDrawer(null); setReviewTarget(location); } }} />
       </View>
       {conflict && "resolveDraftConflict" in workspace && (
         <ReportConflictNative
@@ -621,7 +622,7 @@ export function FinalReportEditor({
         {tools}
       </Panel>
       <View ref={sectionAnchor} collapsable={false}>
-        {reviewOffset.current !== null && <Button title="Back to AI Review" variant="ghost" onPress={() => scrollToOffset(reviewOffset.current!)} />}
+        {canReturnToReview && <Button title="Back to AI Review" variant="ghost" onPress={() => { if (reviewOffset.current !== null) scrollToOffset(reviewOffset.current); }} />}
       </View>
       {selected === "cover" ? (
         <>

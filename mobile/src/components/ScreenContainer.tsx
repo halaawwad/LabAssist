@@ -1,4 +1,4 @@
-import { createContext, useContext, useRef, type ComponentRef, type ReactElement, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useMemo, useRef, type ComponentRef, type ReactElement, type ReactNode } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
@@ -40,14 +40,19 @@ export function ScreenContainer({
 }: ScreenContainerProps) {
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const offset = useRef(0);
-  const scrollToView = (target: ComponentRef<typeof View> | null) => {
+  const scrollToView = useCallback((target: ComponentRef<typeof View> | null) => {
     if (!target || !scrollRef.current) return;
     target.measureInWindow((_x, y) => {
       scrollRef.current?.measureInWindow((_sx, sy) => {
         scrollRef.current?.scrollTo({ y: Math.max(0, offset.current + y - sy - 16), animated: true });
       });
     });
-  };
+  }, []);
+  const scrollControls = useMemo<ScreenScroll>(() => ({
+    scrollToView,
+    getScrollOffset: () => offset.current,
+    scrollToOffset: (y) => scrollRef.current?.scrollTo({ y, animated: true }),
+  }), [scrollToView]);
   const { dir } = useLanguage();
   const path = usePathname();
   const backdrop = path.includes("/team")
@@ -110,7 +115,7 @@ export function ScreenContainer({
             showsVerticalScrollIndicator={false}
             refreshControl={refreshControl}
           >
-            <ScreenScrollContext.Provider value={{ scrollToView, getScrollOffset: () => offset.current, scrollToOffset: (y) => scrollRef.current?.scrollTo({ y, animated: true }) }}>{children}</ScreenScrollContext.Provider>
+            <ScreenScrollContext.Provider value={scrollControls}>{children}</ScreenScrollContext.Provider>
           </ScrollView>
         ) : (
           <View style={[styles.fill, styles.content, contentStyle]}>{children}</View>

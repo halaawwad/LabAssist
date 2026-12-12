@@ -162,12 +162,12 @@ describe("Sprint 8 Batch 5: reviewer-only AI report and presentation review", ()
       const bom = /\[(bom:[^\]]+)\]/.exec(req.input)![1];
       const plan = /\[(plan:[^\]]+)\]/.exec(req.input)![1];
       return {
-        summary: "The report needs evidence for its accuracy and safety claims.",
-        alignment: { status: "ALIGNED", explanation: "The report describes the ESP32 relay irrigation controller in your BOM and plan.", sourceRefs: [bom, plan, "invented:9"] },
+        summary: "يحتاج التقرير إلى أدلة تدعم ادعاءات الدقة والسلامة.",
+        alignment: { status: "ALIGNED", explanation: "يصف التقرير وحدة التحكم بالري (ESP32) المذكورة في قائمة المكونات والخطة.", sourceRefs: [bom, plan, "invented:9"] },
         findings: [
-          { unitId: "results", category: "TECHNICAL", severity: "HIGH", quote: "the system is perfectly safe in all conditions", issue: "An absolute safety claim is not supported by any test in the report.", whyItMatters: "Unsupported safety claims mislead readers.", howToAddress: "Check which tests you actually ran and state the conditions they covered.", sourceRefs: [bom] },
-          { unitId: "results", category: "WEAK_EXPLANATION", severity: "MEDIUM", quote: "reacted with high accuracy", issue: "Accuracy is described without a measured value.", whyItMatters: "Readers cannot judge performance.", howToAddress: "Link the claim to the measurement table, or explain how accuracy was assessed.", sourceRefs: [] },
-          { unitId: "abstract", category: "LANGUAGE", severity: "LOW", quote: "this text is not in the report at all", issue: "Awkward phrasing.", whyItMatters: "Clarity.", howToAddress: "Read the sentence aloud and simplify it yourself.", sourceRefs: [] },
+          { unitId: "results", category: "TECHNICAL", severity: "HIGH", quote: "the system is perfectly safe in all conditions", issue: "ادعاء السلامة المطلقة لا يدعمه اختبار في التقرير.", whyItMatters: "قد تؤدي ادعاءات السلامة غير المدعومة إلى تضليل القارئ.", howToAddress: "تحقق من الاختبارات المنفذة واذكر الظروف التي شملتها.", sourceRefs: [bom] },
+          { unitId: "results", category: "WEAK_EXPLANATION", severity: "MEDIUM", quote: "reacted with high accuracy", issue: "وصفت الدقة دون ذكر قيمة مقاسة.", whyItMatters: "لا يستطيع القارئ تقييم الأداء دون قياس.", howToAddress: "اربط الادعاء بجدول القياسات أو اشرح طريقة تقييم الدقة.", sourceRefs: [] },
+          { unitId: "abstract", category: "LANGUAGE", severity: "LOW", quote: "this text is not in the report at all", issue: "الصياغة غير واضحة.", whyItMatters: "الوضوح يساعد على فهم الفكرة.", howToAddress: "اقرأ الجملة وبسطها بنفسك.", sourceRefs: [] },
           { unitId: "abstract", category: "CLARITY", severity: "LOW", quote: "", issue: "Unclear sentence.", whyItMatters: "Clarity.", howToAddress: 'Rewrite it as: "The controller switches the pump automatically."', sourceRefs: [] },
           { unitId: "results", category: "TECHNICAL", severity: "LOW", quote: "", issue: "Weak results.", whyItMatters: "This would cost you marks deducted under ABET outcome 6.", howToAddress: "Add more tests.", sourceRefs: [] },
           { unitId: "abstract", category: "CLARITY", severity: "LOW", quote: "", issue: "Vague.", whyItMatters: "Clarity.", howToAddress: "State it like “The system waters the plants automatically every morning”.", sourceRefs: [] },
@@ -220,9 +220,9 @@ describe("Sprint 8 Batch 5: reviewer-only AI report and presentation review", ()
     const saved = await save("FINAL", report(" no-workspace"), "e");
     const workspaces = (await db.$queryRaw<any[]>`SELECT count(*)::int AS n FROM labassist_student.learning_workspaces`)[0].n;
     behavior = (req) => ({
-      summary: "Check the safety claim.",
-      alignment: { status: "ALIGNED", explanation: "Matches the analyzed ESP32 irrigation project.", sourceRefs: [/\[(analysis:[^\]]+)\]/.exec(req.input)![1]] },
-      findings: [{ unitId: "results", category: "TECHNICAL", severity: "HIGH", quote: "perfectly safe in all conditions", issue: "Unsupported safety claim.", whyItMatters: "Misleads readers.", howToAddress: "State which tests support it.", sourceRefs: [/\[(bom:[^\]]+)\]/.exec(req.input)![1]] }],
+      summary: "تحقق من ادعاء السلامة.",
+      alignment: { status: "ALIGNED", explanation: "يتوافق مع مشروع الري المحلل باستخدام (ESP32).", sourceRefs: [/\[(analysis:[^\]]+)\]/.exec(req.input)![1]] },
+      findings: [{ unitId: "results", category: "TECHNICAL", severity: "HIGH", quote: "perfectly safe in all conditions", issue: "ادعاء السلامة غير مدعوم.", whyItMatters: "قد يضلل ذلك القراء.", howToAddress: "اذكر الاختبارات التي تدعم الادعاء.", sourceRefs: [/\[(bom:[^\]]+)\]/.exec(req.input)![1]] }],
     });
     const review = (await http("post", rw("FINAL", "/ai-review"), "e", { expectedRevision: saved.revision }).expect(201)).body;
     const req = calls.at(-1)!;
@@ -249,9 +249,9 @@ describe("Sprint 8 Batch 5: reviewer-only AI report and presentation review", ()
   it("downgrades unsupported alignment and technical findings to uncertain", async () => {
     const saved = await save("FINAL", report(" v2"));
     behavior = () => ({
-      summary: "Some claims need verification.",
-      alignment: { status: "MISMATCH", explanation: "Looks different.", sourceRefs: [] },
-      findings: [{ unitId: "abstract", category: "TECHNICAL", severity: "MEDIUM", quote: "ESP32 relay board", issue: "Relay rating is not stated.", whyItMatters: "Pump current may exceed it.", howToAddress: "Check the relay datasheet rating against the pump current.", sourceRefs: [] }],
+      summary: "تحتاج بعض الادعاءات إلى التحقق.",
+      alignment: { status: "MISMATCH", explanation: "يبدو مختلفاً عن المشروع.", sourceRefs: [] },
+      findings: [{ unitId: "abstract", category: "TECHNICAL", severity: "MEDIUM", quote: "ESP32 relay board", issue: "لم يذكر تصنيف المرحل (relay).", whyItMatters: "قد يتجاوز تيار المضخة تصنيف المرحل.", howToAddress: "قارن تصنيف المرحل في ورقة البيانات بتيار المضخة.", sourceRefs: [] }],
     });
     const review = (await http("post", rw("FINAL", "/ai-review"), "a", { expectedRevision: saved.revision }).expect(201)).body;
     expect(review.alignment.status).toBe("UNCERTAIN");
@@ -262,10 +262,10 @@ describe("Sprint 8 Batch 5: reviewer-only AI report and presentation review", ()
     const saved = await save("PRESENTATION", deck());
     const before = await docRow("PRESENTATION");
     behavior = () => ({
-      summary: "The results slide lacks evidence.",
-      alignment: { status: "UNCERTAIN", explanation: "Not enough detail.", sourceRefs: [] },
+      summary: "تفتقر شريحة النتائج إلى الأدلة.",
+      alignment: { status: "UNCERTAIN", explanation: "لا تتوفر تفاصيل كافية للتحقق.", sourceRefs: [] },
       findings: [
-        { unitId: "slide-2", category: "MISSING_INFORMATION", severity: "MEDIUM", quote: "Pump switches reliably", issue: "No test evidence supports reliability.", whyItMatters: "The audience cannot verify the claim.", howToAddress: "Decide which of your test results to cite for this point.", sourceRefs: [] },
+        { unitId: "slide-2", category: "MISSING_INFORMATION", severity: "MEDIUM", quote: "Pump switches reliably", issue: "لا توجد أدلة اختبار تدعم الموثوقية.", whyItMatters: "لا يستطيع الجمهور التحقق من الادعاء.", howToAddress: "حدد نتائج الاختبارات التي تدعم هذه النقطة.", sourceRefs: [] },
         { unitId: "slide-2", category: "VISUAL_DESIGN", severity: "LOW", quote: "", issue: "Bad colors.", whyItMatters: "x", howToAddress: "x", sourceRefs: [] },
         { unitId: "slide-1", category: "CLARITY", severity: "LOW", quote: "", issue: "The font size is too small to read.", whyItMatters: "x", howToAddress: "Increase it.", sourceRefs: [] },
         { unitId: "slide-3", category: "CLARITY", severity: "LOW", quote: "", issue: "No such slide.", whyItMatters: "x", howToAddress: "x", sourceRefs: [] },
@@ -293,6 +293,29 @@ describe("Sprint 8 Batch 5: reviewer-only AI report and presentation review", ()
     expect(plain.findings.some((f: any) => f.basis === "LAYOUT")).toBe(false);
     const [usage] = await db.$queryRaw<any[]>`SELECT purpose FROM labassist_student.learning_ai_usage ORDER BY created_at DESC LIMIT 1`;
     expect(usage.purpose).toBe("PRESENTATION_REVIEW");
+  });
+
+  it("rejects English feedback in every required field without saving a review", async () => {
+    const { revision } = (await http("get", rw("FINAL"), "a").expect(200)).body;
+    const before = await docRow("FINAL");
+    const count = async () => (await db.$queryRaw<any[]>`SELECT count(*)::int AS n FROM labassist_student.learning_document_reviews`)[0].n;
+    const stored = await count();
+    for (const field of ["summary", "explanation", "issue", "whyItMatters", "howToAddress"] as const) {
+      behavior = () => {
+        const result = {
+          summary: "هذه الملاحظات تحتاج إلى مراجعة.",
+          alignment: { status: "UNCERTAIN", explanation: "لا تتوفر أدلة كافية للتحقق.", sourceRefs: [] },
+          findings: [{ unitId: "results", category: "WEAK_EXPLANATION", severity: "MEDIUM", quote: "reacted with high accuracy", issue: "لم تذكر قيمة الدقة المقاسة.", whyItMatters: "يحتاج القارئ إلى دليل لتقييم الأداء.", howToAddress: "اشرح كيف قست الدقة في الاختبار.", sourceRefs: [] }],
+        };
+        if (field === "summary") result.summary = "This feedback is entirely in English.";
+        else if (field === "explanation") result.alignment.explanation = "This explanation is entirely in English.";
+        else result.findings[0][field] = "This feedback is entirely in English.";
+        return result;
+      };
+      await http("post", rw("FINAL", "/ai-review"), "a", { expectedRevision: revision, language: "en" }).expect(503);
+    }
+    expect(await count()).toBe(stored);
+    expect(await docRow("FINAL")).toEqual(before);
   });
 
   it("fails gracefully on provider errors, invalid output, disabled AI and exhausted budget", async () => {

@@ -309,7 +309,7 @@ export function PresentationEditor({
     const timer = setTimeout(() => scrollToView(slideAnchor.current), 250);
     const clear = setTimeout(() => setReviewSlideTarget(null), 4250);
     return () => { clearTimeout(timer); clearTimeout(clear); };
-  }, [reviewSlideTarget, index]);
+  }, [reviewSlideTarget, index, scrollToView]);
   const scene = slideScene(deck, slide, index),
     node = scene.objects.find((o) => o.id === object);
   const editable = !supervisor && !project.readOnly && project.presentationOpen;

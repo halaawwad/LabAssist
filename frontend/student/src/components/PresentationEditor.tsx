@@ -317,14 +317,22 @@ export function PresentationEditor() {
     setSelectedObject(null);
     setLayoutPicker(false);
   }
-  const [reviewSlideTarget, setReviewSlideTarget] = useState<{ index: number; objectId?: string | undefined } | null>(null);
+  const [reviewSlideTarget, setReviewSlideTarget] = useState<{
+    index: number;
+    objectId?: string | undefined;
+  } | null>(null);
   useEffect(() => {
     if (!reviewSlideTarget || selected !== reviewSlideTarget.index) return;
     const timer = window.setTimeout(() => {
-      document.querySelector<HTMLElement>(".deck-main-canvas")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      document
+        .querySelector<HTMLElement>(".deck-main-canvas")
+        ?.scrollIntoView({ behavior: "smooth", block: "center" });
     }, 250);
     const clear = window.setTimeout(() => setReviewSlideTarget(null), 4250);
-    return () => { window.clearTimeout(timer); window.clearTimeout(clear); };
+    return () => {
+      window.clearTimeout(timer);
+      window.clearTimeout(clear);
+    };
   }, [reviewSlideTarget, selected]);
   const ownsFullscreen = useRef(false);
   const undo = useRef<Deck[]>([]),
@@ -812,8 +820,37 @@ export function PresentationEditor() {
               projectId={importProject.id}
               kind="PRESENTATION"
               scenes={() => reviewScenes(deck.slides.map((s, i) => slideScene(deck, s, i)))}
-              locate={(finding, stale) => { const index = (finding.slideNumber ?? 0) - 1; const slide = deck.slides[index]; const location = resolveSlideFinding(finding, deck.slides, stale || reviewSavedSlides.current === null || reviewSavedSlides.current !== JSON.stringify(deck.slides), slide ? slideScene(deck, slide, index).objects : []); return location ? `Slide ${location.index + 1}${location.title ? ` · ${location.title}` : ""}` : null; }}
-              onNavigate={(finding, stale) => { const index = (finding.slideNumber ?? 0) - 1; const slide = deck.slides[index]; const location = resolveSlideFinding(finding, deck.slides, stale || reviewSavedSlides.current === null || reviewSavedSlides.current !== JSON.stringify(deck.slides), slide ? slideScene(deck, slide, index).objects : []); if (location) { setSelected(location.index); setReviewSlideTarget(location); } }}
+              locate={(finding, stale) => {
+                const index = (finding.slideNumber ?? 0) - 1;
+                const slide = deck.slides[index];
+                const location = resolveSlideFinding(
+                  finding,
+                  deck.slides,
+                  stale ||
+                    reviewSavedSlides.current === null ||
+                    reviewSavedSlides.current !== JSON.stringify(deck.slides),
+                  slide ? slideScene(deck, slide, index).objects : [],
+                );
+                return location
+                  ? `Slide ${location.index + 1}${location.title ? ` · ${location.title}` : ""}`
+                  : null;
+              }}
+              onNavigate={(finding, stale) => {
+                const index = (finding.slideNumber ?? 0) - 1;
+                const slide = deck.slides[index];
+                const location = resolveSlideFinding(
+                  finding,
+                  deck.slides,
+                  stale ||
+                    reviewSavedSlides.current === null ||
+                    reviewSavedSlides.current !== JSON.stringify(deck.slides),
+                  slide ? slideScene(deck, slide, index).objects : [],
+                );
+                if (location) {
+                  setSelected(location.index);
+                  setReviewSlideTarget(location);
+                }
+              }}
               trigger={(open, label) => (
                 <button onClick={open} data-testid="ai-review-open">
                   <Sparkles size={14} />
@@ -1125,7 +1162,9 @@ export function PresentationEditor() {
               index={selected}
               editable={!locked}
               selectedId={selectedObject}
-              reviewHighlightId={reviewSlideTarget?.index === selected ? reviewSlideTarget.objectId : undefined}
+              reviewHighlightId={
+                reviewSlideTarget?.index === selected ? reviewSlideTarget.objectId : undefined
+              }
               onSelect={setSelectedObject}
               onChange={changeObject}
             />
