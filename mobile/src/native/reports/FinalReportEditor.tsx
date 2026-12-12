@@ -9,6 +9,7 @@ import { TouchTarget as Pressable } from "@/components/TouchTarget";
 import { Disclosure } from "@/components/Disclosure";
 import { MobileModal as Modal } from "@/components/MobileModal";
 import { ReportCoverPreview } from "./ReportCoverPreview";
+import { DocumentReviewNative } from "./DocumentReviewNative";
 import { useEffect, useState, type ReactNode } from "react";
 import { Image, ImageBackground, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -513,6 +514,7 @@ export function FinalReportEditor({
               : t("Team report workspace", "مساحة تقرير الفريق")}
         </AppText>
       </Panel>
+      <DocumentReviewNative projectId={report.projectId} kind="FINAL" dirty={dirty} />
       {conflict && "resolveDraftConflict" in workspace && (
         <ReportConflictNative
           key={conflict.latest.revision}

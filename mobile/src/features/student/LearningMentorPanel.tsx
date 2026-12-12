@@ -5,6 +5,10 @@ import { AppText, Button } from "@/components";
 import { Chips, Field, Panel, kit, useCopy } from "@/components/MobileKit";
 import { apiUrl, authClient } from "@/features/auth/client";
 import { useLanguage } from "@/i18n";
+import { SourceList } from "./TaskLearningPanel";
+import { LessonDiagramNative } from "./LessonDiagramNative";
+import { MarkdownNative, MentorChecklistNative } from "./MarkdownNative";
+import { lessonBlockLabels } from "../../../../shared/learning-hub/lesson-view";
 import { useNativeSession } from "@/state/NativeSession";
 import {
   confidenceLabels,
@@ -63,12 +67,17 @@ function MentorPhoto({ path, name }: { path: string; name: string }) {
 }
 
 /** AI mentor on mobile (parity with web): conversations, troubleshooting, sharing and saving notes. */
+const mentorTitle = (topic: string, ar: boolean) => `${ar ? "درس" : "Lesson"}: ${topic}`.slice(0, 120);
+
 export function LearningMentorPanel({
   workspaceId,
   archived,
+  initial,
 }: {
   workspaceId: string;
   archived: boolean;
+  /** Opened from a lesson: prefills a new conversation about that topic and task (sent only on request). */
+  initial?: { taskId?: string; title: string } | null;
 }) {
   const t = useCopy();
   const ar = useLanguage().language === "ar";
@@ -77,8 +86,8 @@ export function LearningMentorPanel({
   const [query, setQuery] = useState("");
   const [tasks, setTasks] = useState<LearningPlanTask[]>([]);
   const [current, setCurrent] = useState<MentorConversation | null>(null);
-  const [newTitle, setNewTitle] = useState("");
-  const [newTask, setNewTask] = useState("");
+  const [newTitle, setNewTitle] = useState(initial ? mentorTitle(initial.title, ar) : "");
+  const [newTask, setNewTask] = useState(initial?.taskId ?? "");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
@@ -421,7 +430,11 @@ function MessageRow({
         {mentor ? t("AI Mentor", "المرشد الذكي") : message.author?.fullName} ·{" "}
         {message.createdAt.slice(0, 16).replace("T", " ")}
       </AppText>
-      <AppText selectable>{message.body}</AppText>
+      {mentor ? <MarkdownNative text={message.body} /> : <AppText selectable>{message.body}</AppText>}
+      {mentor && message.analysis?.diagrams?.map((d, i) => <LessonDiagramNative key={i} diagram={d} ar={ar} />)}
+      {mentor && !!message.analysis?.checklist?.length && (
+        <MentorChecklistNative items={message.analysis.checklist} title={lessonBlockLabels.checklist[ar ? 1 : 0]} />
+      )}
       {!!message.code && (
         <AppText selectable style={{ fontFamily: "monospace", writingDirection: "ltr" }}>
           {message.code.slice(0, 2000)}
@@ -454,10 +467,10 @@ function MessageRow({
       {message.analysis?.needsClarification &&
         message.analysis.questions.map((q) => <AppText key={q}>• {q}</AppText>)}
       {mentor && message.sources.length > 0 && (
-        <AppText tone="muted">
-          {t("Sources", "المصادر")}:{" "}
-          {message.sources.map((s) => `[${s.id}] ${s.title}`).join(" · ")}
-        </AppText>
+        <View>
+          <AppText tone="muted">{t("Sources", "المصادر")}:</AppText>
+          <SourceList sources={message.sources} ar={ar} />
+        </View>
       )}
       {mentor && message.mode === "TROUBLESHOOT" && (
         <AppText tone="muted">{safetyNotice[ar ? 1 : 0]}</AppText>
@@ -520,12 +533,12 @@ export function LearningNotesPanel({ workspaceId }: { workspaceId: string }) {
       )}
       {notes?.map((note) => (
         <View key={note.id} style={kit.badge} accessibilityLabel={t("Note", "ملاحظة")}>
-          <AppText selectable>{note.excerpt}</AppText>
+          <MarkdownNative text={note.excerpt} />
           {note.sources.length > 0 && (
-            <AppText tone="muted">
-              {t("Sources", "المصادر")}:{" "}
-              {note.sources.map((s) => `[${s.id}] ${s.title}`).join(" · ")}
-            </AppText>
+            <View>
+              <AppText tone="muted">{t("Sources", "المصادر")}:</AppText>
+              <SourceList sources={note.sources} ar={ar} />
+            </View>
           )}
           <AppText tone="muted">
             {note.visibility === "SHARED" ? t("Shared", "مشتركة") : t("Private", "خاصة")} ·{" "}

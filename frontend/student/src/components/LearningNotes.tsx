@@ -3,6 +3,8 @@ import { Search, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { webClient } from "../../../../shared/auth/web-session";
+import { SourceLinks } from "./LearningSources";
+import { MarkdownText } from "./MarkdownText";
 import { learningError, mentorApi } from "../../../../shared/learning-hub/client";
 import type { LearningNote } from "../../../../shared/contracts/learning-hub";
 
@@ -77,13 +79,10 @@ export function LearningNotes({
           className="glass-inset space-y-1 rounded-2xl p-3.5"
           aria-label={t("Note", "ملاحظة")}
         >
-          <p className="whitespace-pre-wrap text-sm" dir="auto">
-            {note.excerpt}
-          </p>
+          <MarkdownText text={note.excerpt} />
           {note.sources.length > 0 && (
             <p className="text-xs text-muted-foreground">
-              {t("Sources", "المصادر")}:{" "}
-              {note.sources.map((s) => `[${s.id}] ${s.title}`).join(" · ")}
+              {t("Sources", "المصادر")}: <SourceLinks sources={note.sources} ar={ar} />
             </p>
           )}
           <p className="text-xs text-muted-foreground">

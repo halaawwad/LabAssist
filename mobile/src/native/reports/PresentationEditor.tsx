@@ -1,3 +1,5 @@
+import { DocumentReviewNative } from "./DocumentReviewNative";
+import { reviewScenes } from "../../../../shared/learning-hub/review";
 import { SlideReorderStrip } from "./SlideReorderStrip";
 import { moveSlideTo } from "../../../../shared/reports/slide-order";
 import { SavedProjectDrafts } from "./SavedProjectDrafts";
@@ -1043,6 +1045,13 @@ export function PresentationEditor({
             </View>
           ))}
         </Panel>
+      )}
+      {!supervisor && (
+        <DocumentReviewNative
+          projectId={report.projectId}
+          kind="PRESENTATION"
+          scenes={() => reviewScenes(deck.slides.map((s, i) => slideScene(deck, s, i)))}
+        />
       )}
       {editable && (
         <Button

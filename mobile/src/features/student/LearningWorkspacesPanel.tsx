@@ -4,9 +4,12 @@ import { AppText, Button } from "@/components";
 import { Chips, Field, Panel, kit, useCopy } from "@/components/MobileKit";
 import { authClient, demoMode } from "@/features/auth/client";
 import { LearningPlanPanel } from "./LearningPlanPanel";
+import { LessonScreen } from "./TaskLearningPanel";
+import type { LessonRouteContext } from "../../../../shared/learning-hub/lesson-view";
 import { LearningMentorPanel, LearningNotesPanel } from "./LearningMentorPanel";
 import { useLanguage } from "@/i18n";
 import { colors } from "@/theme";
+import { router, type Href } from "@/native/router";
 import {
   focusLabels,
   learningError,
@@ -306,6 +309,10 @@ function WorkspaceDetail({
   const ar = useAr();
   const [detail, setDetail] = useState<LearningWorkspaceDetail | null>(null);
   const [section, setSection] = useState<LearningSection>("overview");
+  // Lesson screen over the plan; `planFocus` restores the week and task on Back.
+  const [lesson, setLesson] = useState<LessonRouteContext | null>(null);
+  const [planFocus, setPlanFocus] = useState<{ week?: number; taskId?: string }>({});
+  const [mentorContext, setMentorContext] = useState<{ taskId?: string; title: string } | null>(null);
   const [notes, setNotes] = useState("");
   const [coreIdea, setCoreIdea] = useState("");
   const [error, setError] = useState("");
@@ -372,7 +379,10 @@ function WorkspaceDetail({
       <Chips
         accessibilityLabel={t("Workspace sections", "أقسام المساحة")}
         value={section}
-        onChange={(value) => setSection(value as LearningSection)}
+        onChange={(value) => {
+          setLesson(null);
+          setSection(value as LearningSection);
+        }}
         options={detail.sections.map((s) => ({
           id: s.id,
           label: `${sectionLabels[s.id][ar ? 1 : 0]}${s.available ? "" : ` · ${t("Soon", "قريبًا")}`}`,
@@ -388,9 +398,31 @@ function WorkspaceDetail({
           <AppText tone="muted">{upcomingSection[ar ? 1 : 0]}</AppText>
         </Panel>
       ) : section === "weekly-plan" ? (
-        <LearningPlanPanel workspaceId={id} archived={archived} />
+        <>
+          {lesson && (
+            <LessonScreen
+              key={lesson.topicKey}
+              workspaceId={id}
+              context={lesson}
+              archived={archived}
+              onBack={() => {
+                setPlanFocus({ ...(lesson.week ? { week: lesson.week } : {}), ...(lesson.taskId ? { taskId: lesson.taskId } : {}) });
+                setLesson(null);
+              }}
+              onAskMentor={(input) => {
+                setMentorContext(input);
+                setLesson(null);
+                setSection("ai-mentor");
+              }}
+            />
+          )}
+          {/* Kept mounted under the lesson screen so expanded weeks and loaded data survive Back. */}
+          <View style={{ display: lesson ? "none" : "flex" }}>
+            <LearningPlanPanel workspaceId={id} archived={archived} focus={planFocus} onOpenLesson={setLesson} />
+          </View>
+        </>
       ) : section === "ai-mentor" ? (
-        <LearningMentorPanel workspaceId={id} archived={archived} />
+        <LearningMentorPanel workspaceId={id} archived={archived} initial={mentorContext} />
       ) : section === "notes" ? (
         <LearningNotesPanel workspaceId={id} />
       ) : section === "overview" ? (
@@ -458,6 +490,25 @@ function WorkspaceDetail({
               }
             />
           )}
+          <AppText variant="heading">{t("Report & presentation", "التقرير والعرض التقديمي")}</AppText>
+          <AppText variant="caption" tone="muted">
+            {t(
+              "Open your team's existing editors. Each has an AI Review that points out problems; you make the corrections yourself.",
+              "افتح محرري الفريق الحاليين. في كل منهما مراجعة ذكية تشير إلى المشكلات، وأنت من يجري التصحيحات.",
+            )}
+          </AppText>
+          <View style={kit.wrap}>
+            <Button
+              title={t("Final report", "التقرير النهائي")}
+              variant="soft"
+              onPress={() => router.push("/student/reports?kind=final" as Href)}
+            />
+            <Button
+              title={t("Presentation", "العرض التقديمي")}
+              variant="soft"
+              onPress={() => router.push("/student/reports?kind=presentation" as Href)}
+            />
+          </View>
         </Panel>
       ) : (
         <Panel title={t("Team", "الفريق")}>

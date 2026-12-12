@@ -1,5 +1,6 @@
 import type { MentorAnalysis, MentorFinding, MentorFindingCategory, MentorMode } from "../../../../shared/contracts/learning-hub";
-import { guardFacts } from "./plan-rules";
+import { cleanText, groundText, validateDiagrams, type GroundingContext } from "./lesson-diagrams";
+import { DIAGRAM_ITEM_SCHEMA } from "./lesson-rules";
 
 export const FINDING_CATEGORIES: MentorFindingCategory[] = ["WIRING", "POLARITY", "VOLTAGE", "CURRENT", "COMPONENT", "FIRMWARE", "OTHER"];
 const CONFIDENCE = ["LOW", "MEDIUM", "HIGH"] as const;
@@ -7,7 +8,7 @@ const str = { type: "string" };
 export const MENTOR_SCHEMA = {
   type: "object",
   additionalProperties: false,
-  required: ["reply", "outOfScope", "needsClarification", "questions", "findings", "sourceRefs"],
+  required: ["reply", "outOfScope", "needsClarification", "questions", "findings", "sourceRefs", "diagrams", "checklist"],
   properties: {
     reply: str,
     outOfScope: { type: "boolean" },
@@ -30,6 +31,8 @@ export const MENTOR_SCHEMA = {
       },
     },
     sourceRefs: { type: "array", items: str },
+    diagrams: { type: "array", items: DIAGRAM_ITEM_SCHEMA },
+    checklist: { type: "array", items: str },
   },
 };
 
@@ -39,21 +42,32 @@ Rules:
 - Ground technical statements in SOURCES and cite their ids in sourceRefs. Never invent electrical values, pin numbers or specifications; if a value is not in a source, say to check the datasheet.
 - Never guarantee that a circuit is electrically safe. Recommend disconnecting power before changing wiring.
 - Teach and explain; do not just hand over full solutions without explanation.
-- Write the reply in the language of the member's message.`;
+Language:
+- Write explanations in clear, simple Modern Standard Arabic for a beginner. Keep in English: component and module names, technical terms, acronyms (GPIO, PWM, I2C), pin labels (VCC, GND, SDA), units, library/function names and all code including comments. The first time a technical term appears, give the Arabic explanation followed by the English term in parentheses, e.g. مقاومة السحب (pull-up resistor). Explain ideas; do not translate word for word.
+Format of reply (safe Markdown only, never HTML):
+- For a simple conversational question answer in 1-3 short sentences, without headings, diagrams or checklist.
+- For an educational or technical answer use short sections with "### " headings, short paragraphs, "- " or "1. " lists, **bold** for key terms, a practical example, Markdown tables (| a | b |) for comparisons or pin/wiring tables, and fenced code blocks with a language (\`\`\`cpp).
+Visuals (diagrams, 0-2): structured data only, the same format as lesson diagrams. Add one only when it really helps: a component and its pins, wiring, system architecture (block diagram), a signal (waveform) or a concept. Node and pin labels stay in English, titles and captions in Arabic. Use exact board pin numbers only when a cited guide or wiring source shows them; otherwise label pins by role (VCC, GND, DATA, SIGNAL_PIN).
+checklist: short practical steps the member can tick while working, only when there is something to do; otherwise [].`;
 export const TROUBLESHOOT_SYSTEM = `${MENTOR_SYSTEM}
 TROUBLESHOOTING MODE: analyze the member's description, wiring photos, code and serial log.
 - Report each potential problem as a finding (wiring, polarity, voltage, current, component or firmware) with the evidence you observed, the correction, and an honest confidence. Do not claim issues the evidence does not show.
 - If the evidence is insufficient to diagnose, set needsClarification=true and ask specific questions (what is connected where, which board, exact error output, a clearer photo).`;
 
-const clean = (value: unknown, max: number) => (typeof value === "string" ? value.replace(/[\u0000-\u0008\u000b-\u001f]/g, "").trim().slice(0, max) : "");
+const clean = cleanText;
 
 export type MentorAnswer = { reply: string; analysis: MentorAnalysis; sourceRefs: string[] };
 
 /** Accepts a model answer; unknown citations are dropped, unsourced values masked, unsupported confidence lowered. */
-export function validateMentor(raw: unknown, context: { sourceIds: Set<string>; sourceText: string; mode: MentorMode }): MentorAnswer | null {
+export function validateMentor(
+  raw: unknown,
+  context: { sourceIds: Set<string>; sourceText: string; mode: MentorMode } & Partial<Pick<GroundingContext, "verifiedText" | "urls">>,
+): MentorAnswer | null {
   if (!raw || typeof raw !== "object") return null;
   const input = raw as Record<string, unknown>;
-  const fact = (value: string) => guardFacts(value, context.sourceText).cleaned;
+  const ground: GroundingContext = { verifiedText: new Map(), urls: new Set(), ...context };
+  // Unsourced values are masked and links that are not retrieved sources removed; Markdown layout is kept.
+  const fact = (value: string) => groundText(value, ground);
   const refs = (value: unknown) => [...new Set((Array.isArray(value) ? value : []).filter((r): r is string => typeof r === "string" && context.sourceIds.has(r)))].slice(0, 12);
   const reply = fact(clean(input.reply, 8000));
   if (!reply) return null;
@@ -74,6 +88,9 @@ export function validateMentor(raw: unknown, context: { sourceIds: Set<string>; 
     })
     .filter((f) => f.issue);
   const questions = (Array.isArray(input.questions) ? input.questions : []).map((q) => clean(q, 300)).filter(Boolean).slice(0, 6);
+  // Visuals reuse the lesson diagram validation (verified vs illustrative wiring); no fallback picture is invented.
+  const diagrams = input.outOfScope === true ? [] : validateDiagrams(input.diagrams, ground).slice(0, 2);
+  const checklist = (Array.isArray(input.checklist) ? input.checklist : []).map((c) => fact(clean(c, 200).replace(/\s+/g, " "))).filter(Boolean).slice(0, 10);
   return {
     reply,
     sourceRefs: refs(input.sourceRefs),
@@ -82,6 +99,8 @@ export function validateMentor(raw: unknown, context: { sourceIds: Set<string>; 
       needsClarification: input.needsClarification === true || (context.mode === "TROUBLESHOOT" && !findings.length && questions.length > 0),
       questions,
       findings: context.mode === "TROUBLESHOOT" ? findings : [],
+      ...(diagrams.length ? { diagrams } : {}),
+      ...(checklist.length ? { checklist } : {}),
     },
   };
 }

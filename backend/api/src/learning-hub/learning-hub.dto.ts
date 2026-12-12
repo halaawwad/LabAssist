@@ -125,3 +125,13 @@ export class CreateNoteDto {
 export class NoteSearchDto {
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(200) q?: string;
 }
+/**
+ * Reviewer-only AI review request. There is deliberately no free-text instruction field: unknown properties
+ * (e.g. "instructions", "rewrite") are rejected by the global whitelist pipe, so the request cannot ask for generation.
+ */
+export class DocumentReviewDto {
+  @ApiProperty({ description: "Revision of the saved draft shown in the editor" }) @IsInt() @Min(0) expectedRevision!: number;
+  @ApiPropertyOptional({ description: "Slide layout as drawn by the editor (presentations only); checked against the saved deck" })
+  @IsOptional() @IsArray() @ArrayMaxSize(120) scenes?: unknown[];
+  @ApiPropertyOptional({ enum: ["en", "ar"] }) @IsOptional() @IsIn(["en", "ar"]) language?: "en" | "ar";
+}

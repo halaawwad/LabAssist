@@ -153,6 +153,35 @@ describe("Sprint 8 Batch 4: AI mentor, troubleshooting and notes", () => {
     expect(calls[calls.length - 1].input).toContain("TASK (week 1, HARDWARE, TODO): Wire the relay");
   });
 
+  it("stores structured answers (Markdown, diagrams, checklist) with history and keeps older messages as they were", async () => {
+    const conv = await newConversation("a", {});
+    const reply = "### الفكرة\nمقاومة السحب (pull-up resistor) تثبّت الإشارة.\n\n```cpp\nvoid setup() {\n  pinMode(BUTTON_PIN, INPUT_PULLUP);\n}\n```\nSee https://invented.example/x";
+    const node = (id: string, label: string, pins: [string, string][]) => ({ id, label, sublabel: "", role: "module", pins: pins.map(([p, l]) => ({ id: p, label: l, function: "" })) });
+    behavior = () =>
+      answer({
+        reply,
+        findings: [],
+        diagrams: [
+          { kind: "wiring", title: "توصيل الزر", caption: "", signals: [], legend: [], sourceRefs: ["catalog:lh_esp32"], nodes: [node("mcu", "ESP32", [["io", "D7"]]), node("b", "Button", [["s", "SIG"]])], edges: [{ from: "b.s", to: "mcu.io", label: "", color: "yellow", style: "solid", arrow: true }] },
+          { kind: "block", title: "broken", caption: "", signals: [], legend: [], sourceRefs: [], nodes: [], edges: [] },
+        ],
+        checklist: ["افصل الطاقة قبل التوصيل", ""],
+      });
+    await http("post", m(`/mentor/conversations/${conv.id}/messages`), "a", { clientKey: key(), body: "كيف أوصل زر ضغط؟", mode: "CHAT" }).expect(201);
+    behavior = () => answer();
+    expect(calls[calls.length - 1].system).toContain("English term in parentheses");
+    const stored = (await http("get", m(`/mentor/conversations/${conv.id}`), "a").expect(200)).body.messages[1];
+    expect(stored.body).toContain("### الفكرة");
+    expect(stored.body).toContain("\n  pinMode(BUTTON_PIN, INPUT_PULLUP);");
+    expect(stored.body).not.toContain("invented.example");
+    expect(stored.analysis.diagrams).toHaveLength(1);
+    expect(stored.analysis.diagrams[0]).toMatchObject({ kind: "wiring", evidence: "illustrative", nodes: [{ pins: [{ label: "GPIO_x" }] }, {}] });
+    expect(stored.analysis.checklist).toEqual(["افصل الطاقة قبل التوصيل"]);
+    // Messages saved before this change have no visual fields and are returned unchanged.
+    const [older] = await db.$queryRaw<any[]>`SELECT analysis FROM labassist_student.learning_mentor_messages WHERE role='ASSISTANT' AND conversation_id<>${conv.id}::uuid ORDER BY created_at LIMIT 1`;
+    expect(older.analysis.diagrams).toBeUndefined();
+  });
+
   it("sends only a recent window of the conversation, not the full history", async () => {
     const conv = await newConversation("a", { title: "Long thread" });
     for (let i = 1; i <= 6; i++) await ask(conv.id, "a", `Question number ${i} OLDTURN${i}`).expect(201);

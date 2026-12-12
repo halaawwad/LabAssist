@@ -6,6 +6,7 @@ import { webClient } from "../../../../shared/auth/web-session";
 import { COVER, coverYear } from "../../../../shared/reports/cover-layout";
 import { projectMarkUrl } from "../../../../shared/reports/project-mark";
 import { ReportHistoryDialog } from "./ReportHistoryDialog";
+import { DocumentReviewPanel } from "./DocumentReviewPanel";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowDown,
@@ -304,6 +305,9 @@ export function FinalReportEditor() {
             <Button variant="secondary" size="sm" onClick={() => setAiReviewOpen(true)}>
               AI report review
             </Button>
+          )}
+          {finalLive && finalProjectId && (
+            <DocumentReviewPanel projectId={finalProjectId} kind="FINAL" />
           )}
           {finalProjectId && (
             <SavedProjectDrafts

@@ -4,6 +4,7 @@ import { LivePersonalAttendance } from "@/features/workshop/LiveAttendance";
 import { StudentSettings } from "@/features/student/StudentSettings";
 import { StudentMeetingsPanel } from "@/features/student/StudentMeetingsPanel";
 import { View } from "react-native";
+import { useLocalSearchParams } from "@/native/router";
 import { CatalogPanel, CircuitLabPanel } from "@/features/student/HardwarePanels";
 import { LearningPanel, OffersPanel } from "@/features/student/DiscoveryPanels";
 import { MessagesPanel } from "@/features/shared/CommunicationPanels";
@@ -39,6 +40,11 @@ export const studentDestinations: Record<string, string> = {
   Settings: "settings",
   Notifications: "notifications",
 };
+/** Opens the existing reports screen, optionally on the final report or presentation (Learning Hub links). */
+function ReportsDestination() {
+  const { kind } = useLocalSearchParams<{ kind?: string }>();
+  return <ReportsPanel initialKind={kind === "final" || kind === "presentation" ? kind : undefined} />;
+}
 export function StudentDestination({ page }: { page: string }) {
   const { state, actorId } = useWorkspace();
   const t = useCopy();
@@ -56,7 +62,7 @@ export function StudentDestination({ page }: { page: string }) {
     case "parts":
       return <ReferenceProject initial="Components" />;
     case "reports":
-      return <ReportsPanel />;
+      return <ReportsDestination />;
     case "messages":
       return <MessagesPanel />;
     case "meetings":

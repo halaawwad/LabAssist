@@ -11,6 +11,10 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { webClient } from "../../../../shared/auth/web-session";
+import { SourceLinks } from "./LearningSources";
+import { LessonDiagramView } from "./LessonDiagram";
+import { MarkdownText, MentorChecklist } from "./MarkdownText";
+import { lessonBlockLabels } from "../../../../shared/learning-hub/lesson-view";
 import {
   confidenceLabels,
   findingLabels,
@@ -75,14 +79,20 @@ const readImage = (file: File) =>
   });
 
 /** AI mentor: private or shared conversations, general or per task, with troubleshooting in the same history. */
+const mentorTitle = (topic: string, ar: boolean) =>
+  `${ar ? "درس" : "Lesson"}: ${topic}`.slice(0, 120);
+
 export function LearningMentor({
   workspaceId,
   archived,
   ar,
+  initial,
 }: {
   workspaceId: string;
   archived: boolean;
   ar: boolean;
+  /** Opened from a lesson: prefills a new conversation about that topic and task (sent only on request). */
+  initial?: { taskId?: string; title: string } | null;
 }) {
   const t = (en: string, arText: string) => (ar ? arText : en);
   const api = useMemo(() => mentorApi(request, workspaceId), [workspaceId]);
@@ -90,8 +100,8 @@ export function LearningMentor({
   const [query, setQuery] = useState("");
   const [tasks, setTasks] = useState<LearningPlanTask[]>([]);
   const [current, setCurrent] = useState<MentorConversation | null>(null);
-  const [newTitle, setNewTitle] = useState("");
-  const [newTask, setNewTask] = useState("");
+  const [newTitle, setNewTitle] = useState(initial ? mentorTitle(initial.title, ar) : "");
+  const [newTask, setNewTask] = useState(initial?.taskId ?? "");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [mode, setMode] = useState<MentorMode>("CHAT");
@@ -485,9 +495,23 @@ function MessageView({
         {message.createdAt.slice(0, 16).replace("T", " ")}
         {message.mode === "TROUBLESHOOT" ? ` · ${mentorModeLabels.TROUBLESHOOT[ar ? 1 : 0]}` : ""}
       </p>
-      <p className="whitespace-pre-wrap text-sm" dir="auto">
-        {message.body}
-      </p>
+      {mentor ? (
+        <MarkdownText text={message.body} />
+      ) : (
+        <p className="whitespace-pre-wrap text-sm" dir="auto">
+          {message.body}
+        </p>
+      )}
+      {mentor &&
+        message.analysis?.diagrams?.map((d, i) => (
+          <LessonDiagramView key={i} diagram={d} ar={ar} />
+        ))}
+      {mentor && !!message.analysis?.checklist?.length && (
+        <MentorChecklist
+          items={message.analysis.checklist}
+          title={lessonBlockLabels.checklist[ar ? 1 : 0]}
+        />
+      )}
       {message.code && (
         <pre
           className="max-h-40 overflow-auto rounded-md border bg-background p-2 text-xs"
@@ -540,8 +564,7 @@ function MessageView({
       )}
       {mentor && message.sources.length > 0 && (
         <p className="text-xs text-muted-foreground">
-          {t("Sources", "المصادر")}:{" "}
-          {message.sources.map((s) => `[${s.id}] ${s.title}`).join(" · ")}
+          {t("Sources", "المصادر")}: <SourceLinks sources={message.sources} ar={ar} />
         </p>
       )}
       {mentor && message.mode === "TROUBLESHOOT" && (

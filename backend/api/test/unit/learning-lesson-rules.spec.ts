@@ -6,7 +6,7 @@ describe("Sprint 8 Batch 3 rules", () => {
     const task = { title: "Wire the ESP32 module", description: "", category: "HARDWARE" as const, learningFocus: "GPIO basics; GPIO  basics، relay driving", sourceRefs: ["catalog:relay"] };
     const parts = [{ key: "esp32", name: "ESP32 module" }, { key: "relay", name: "Relay" }, { key: "servo", name: "Servo" }];
     const topics = taskTopics(task, parts);
-    expect(topics.map((t) => t.title)).toEqual(["GPIO basics", "relay driving", "ESP32 module: how it works", "Wiring the ESP32 module", "Relay: how it works", "Wiring the Relay"]);
+    expect(topics.map((t) => t.title)).toEqual(["GPIO basics", "Relay driving", "ESP32 module: how it works", "Wiring the ESP32 module", "Relay: how it works", "Wiring the Relay"]);
     expect(taskTopics(task, parts)).toEqual(topics);
     expect(topicKey("concept", "GPIO  Basics")).toBe(topicKey("concept", "gpio basics"));
     expect(topics.every((t) => /^[a-z]+-[0-9a-f]{16}$/.test(t.key))).toBe(true);
@@ -15,7 +15,9 @@ describe("Sprint 8 Batch 3 rules", () => {
 
   it("validates lessons, drops unknown citations and masks unsourced values", () => {
     const ok = validateLesson({ overview: "Use 5 V", sections: [{ kind: "X", heading: "H", body: "Drive at 3.3V", code: "", sourceRefs: ["a", "zz"] }], keyPoints: [] }, { sourceIds: new Set(["a"]), sourceText: "supply 3.3 V" });
-    expect(ok).toEqual({ overview: "Use [value: check the datasheet]", sections: [{ kind: "CONCEPT", heading: "H", body: "Drive at 3.3V", code: "", sourceRefs: ["a"] }], keyPoints: [] });
+    expect(ok).toMatchObject({ overview: "Use [value: check the datasheet]", sections: [{ kind: "CONCEPT", heading: "H", body: "Drive at 3.3V", code: "", sourceRefs: ["a"] }], keyPoints: [] });
+    // A lesson without model diagrams still stores one labelled conceptual illustration.
+    expect(ok!.diagrams).toEqual([expect.objectContaining({ kind: "concept", evidence: "illustrative" })]);
     expect(validateLesson({ overview: "x", sections: [], keyPoints: [] }, { sourceIds: new Set(), sourceText: "" })).toBeNull();
     expect(validateLesson(null, { sourceIds: new Set(), sourceText: "" })).toBeNull();
   });

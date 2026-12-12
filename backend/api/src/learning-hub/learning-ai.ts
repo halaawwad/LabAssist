@@ -182,7 +182,7 @@ export function createLearningAiProvider(config = learningAiConfig(), env: NodeJ
   return null;
 }
 
-export type LearningAiPurpose = "PLAN_GENERATE" | "PLAN_DISCUSS" | "PLAN_RESCHEDULE" | "LESSON_GENERATE" | "MENTOR_CHAT" | "MENTOR_TROUBLESHOOT";
+export type LearningAiPurpose = "PLAN_GENERATE" | "PLAN_DISCUSS" | "PLAN_RESCHEDULE" | "LESSON_GENERATE" | "MENTOR_CHAT" | "MENTOR_TROUBLESHOOT" | "REPORT_REVIEW" | "PRESENTATION_REVIEW";
 const AI_MESSAGES: Record<string, string> = {
   disabled: "AI planning is not configured.",
   "paid-requests-disabled": "AI planning is turned off until paid requests are approved.",
@@ -221,7 +221,8 @@ export class LearningAiGateway {
     return (usage.inputTokens * config.inputUsdPerMTok + usage.outputTokens * config.outputUsdPerMTok) / 1_000_000;
   }
 
-  async run<T>(context: { workspaceId: string; accountId: string; purpose: LearningAiPurpose }, request: Omit<LearningAiRequest<T>, "maxOutputTokens" | "timeoutMs">): Promise<T> {
+  /** `projectId` scopes the daily limit to the official project (used when no Learning Hub workspace is required). */
+  async run<T>(context: { workspaceId: string | null; projectId?: string; accountId: string; purpose: LearningAiPurpose }, request: Omit<LearningAiRequest<T>, "maxOutputTokens" | "timeoutMs">): Promise<T> {
     const config = learningAiConfig();
     const blocker = learningAiBlocker(config, this.provider);
     if (blocker || !this.provider) throw aiError(HttpStatus.SERVICE_UNAVAILABLE, blocker ?? "disabled");
@@ -231,11 +232,12 @@ export class LearningAiGateway {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('learning-ai-budget'))`;
       const [state] = await tx.$queryRaw<{ spent: Prisma.Decimal | null; today: number }[]>`
         SELECT (SELECT SUM(CASE WHEN status='RESERVED' THEN reserved_usd ELSE cost_usd END) FROM labassist_student.learning_ai_usage WHERE created_at>=date_trunc('month',now())) AS spent,
-               (SELECT count(*)::int FROM labassist_student.learning_ai_usage WHERE workspace_id=${context.workspaceId}::uuid AND created_at>now()-interval '1 day') AS today`;
+               (SELECT count(*)::int FROM labassist_student.learning_ai_usage WHERE created_at>now()-interval '1 day'
+                 AND CASE WHEN ${context.projectId ?? null}::uuid IS NOT NULL THEN project_id=${context.projectId ?? null}::uuid ELSE workspace_id=${context.workspaceId}::uuid END) AS today`;
       if (config.dailyLimitEnabled && state.today >= config.workspaceDailyLimit) throw aiError(HttpStatus.TOO_MANY_REQUESTS, "daily-limit");
       if (Number(state.spent ?? 0) + reserve > config.monthlyBudgetUsd) throw aiError(HttpStatus.TOO_MANY_REQUESTS, "budget-exhausted");
-      const [row] = await tx.$queryRaw<{ id: string }[]>`INSERT INTO labassist_student.learning_ai_usage(workspace_id,account_id,purpose,provider,model,reserved_usd)
-        VALUES(${context.workspaceId}::uuid,${context.accountId}::uuid,${context.purpose},${provider.name},${provider.model},${reserve}) RETURNING id`;
+      const [row] = await tx.$queryRaw<{ id: string }[]>`INSERT INTO labassist_student.learning_ai_usage(workspace_id,project_id,account_id,purpose,provider,model,reserved_usd)
+        VALUES(${context.workspaceId}::uuid,${context.projectId ?? null}::uuid,${context.accountId}::uuid,${context.purpose},${provider.name},${provider.model},${reserve}) RETURNING id`;
       return row.id;
     });
     const settle = (status: "SUCCEEDED" | "FAILED", cost: number, usage: LearningAiUsage | null, code: string | null) =>

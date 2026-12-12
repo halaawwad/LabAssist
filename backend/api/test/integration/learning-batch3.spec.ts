@@ -145,7 +145,7 @@ describe("Sprint 8 Batch 3: on-demand learning, progress, reminders, supervision
     const t1 = await task("T1");
     const topics = (await http("get", `${base()}/plan/tasks/${t1.id}/topics`, "a").expect(200)).body;
     const titles = topics.topics.map((t: any) => t.title);
-    expect(titles).toEqual(expect.arrayContaining(["GPIO basics", "relay driving", "ESP32 module: how it works", "Wiring the ESP32 module", "Safe circuit assembly and wiring practice"]));
+    expect(titles).toEqual(expect.arrayContaining(["GPIO basics", "Relay driving", "ESP32 module: how it works", "Wiring the ESP32 module", "Safe circuit assembly and wiring practice"]));
     expect(topics.topics.every((t: any) => t.lesson === "NONE")).toBe(true);
     const again = (await http("get", `${base()}/plan/tasks/${t1.id}/topics`, "b").expect(200)).body;
     expect(again.topics.map((t: any) => t.key)).toEqual(topics.topics.map((t: any) => t.key));

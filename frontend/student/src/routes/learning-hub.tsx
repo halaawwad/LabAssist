@@ -1,9 +1,11 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Archive, ArchiveRestore, Check, LogOut, Menu, Plus, UserPlus, X } from "lucide-react";
 import { WorkspaceSidebar } from "@/components/WorkspaceSidebar";
 import { LearningPlan } from "@/components/LearningPlan";
 import { LearningMentor } from "@/components/LearningMentor";
+import { LessonScreen } from "@/components/TaskLearning";
+import type { LessonRouteContext } from "../../../../shared/learning-hub/lesson-view";
 import { LearningNotes } from "@/components/LearningNotes";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -34,11 +36,20 @@ import type {
 
 export const Route = createFileRoute("/learning-hub")({
   head: () => ({ meta: [{ title: "Learning Hub | LabAssist" }] }),
-  validateSearch: (search: Record<string, unknown>): { workspace?: string } =>
-    typeof search["workspace"] === "string" ? { workspace: search["workspace"] } : {},
+  // `lesson` opens the dedicated lesson screen; `task` and `week` restore the plan context on Back.
+  validateSearch: (search: Record<string, unknown>): LearningHubSearch => {
+    const week = Number(search["week"]);
+    return {
+      ...(typeof search["workspace"] === "string" ? { workspace: search["workspace"] } : {}),
+      ...(typeof search["lesson"] === "string" ? { lesson: search["lesson"] } : {}),
+      ...(typeof search["task"] === "string" ? { task: search["task"] } : {}),
+      ...(Number.isInteger(week) && week > 0 ? { week } : {}),
+    };
+  },
   component: LearningHubPage,
 });
 
+type LearningHubSearch = { workspace?: string; lesson?: string; task?: string; week?: number };
 const api = () =>
   learningHubApi((path, method, body) =>
     webClient(import.meta.env).authorizedRequest(path, method, body),
@@ -68,7 +79,8 @@ function SemesterLine({ semester, ar }: { semester: LearningSemester; ar: boolea
 
 function LearningHubPage() {
   const navigate = useNavigate();
-  const { workspace: selected } = Route.useSearch();
+  const search = Route.useSearch();
+  const selected = search.workspace;
   const ar = isArabic();
   const t = (en: string, arText: string) => (ar ? arText : en);
   const [menu, setMenu] = useState(false);
@@ -169,7 +181,36 @@ function LearningHubPage() {
               <p>{t("Loading…", "جارٍ التحميل…")}</p>
             </section>
           ) : selected ? (
-            <WorkspaceView id={selected} ar={ar} onBack={() => open()} onChanged={load} />
+            <WorkspaceView
+              id={selected}
+              ar={ar}
+              onBack={() => open()}
+              onChanged={load}
+              lesson={
+                search.lesson
+                  ? {
+                      topicKey: search.lesson,
+                      ...(search.task ? { taskId: search.task } : {}),
+                      ...(search.week ? { week: search.week } : {}),
+                    }
+                  : null
+              }
+              planFocus={{
+                ...(search.week ? { week: search.week } : {}),
+                ...(search.task ? { taskId: search.task } : {}),
+              }}
+              onLesson={(context) =>
+                navigate({
+                  to: "/learning-hub",
+                  search: {
+                    workspace: selected,
+                    ...(context?.topicKey ? { lesson: context.topicKey } : {}),
+                    ...(context?.taskId ? { task: context.taskId } : {}),
+                    ...(context?.week ? { week: context.week } : {}),
+                  },
+                })
+              }
+            />
           ) : (
             <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
               <section
@@ -439,15 +480,34 @@ function WorkspaceView({
   ar,
   onBack,
   onChanged,
+  lesson,
+  planFocus,
+  onLesson,
 }: {
   id: string;
   ar: boolean;
   onBack: () => void;
   onChanged: () => Promise<void>;
+  lesson: LessonRouteContext | null;
+  planFocus: { week?: number; taskId?: string };
+  /** Opens a lesson screen, or (with only task/week) returns to the plan at that week and task. */
+  onLesson: (context: Partial<LessonRouteContext> | null) => void;
 }) {
   const t = (en: string, arText: string) => (ar ? arText : en);
   const [detail, setDetail] = useState<LearningWorkspaceDetail | null>(null);
-  const [section, setSection] = useState<LearningSection>("overview");
+  const [section, setSection] = useState<LearningSection>(
+    lesson || planFocus.week ? "weekly-plan" : "overview",
+  );
+  const [mentorContext, setMentorContext] = useState<{ taskId?: string; title: string } | null>(
+    null,
+  );
+  const lessonKey = lesson?.topicKey;
+  useEffect(() => {
+    if (lessonKey) {
+      setSection("weekly-plan");
+      window.scrollTo?.({ top: 0 });
+    }
+  }, [lessonKey]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [notes, setNotes] = useState("");
@@ -543,7 +603,10 @@ function WorkspaceView({
                   : "text-muted-foreground"
               }
               aria-pressed={section === s.id}
-              onClick={() => setSection(s.id)}
+              onClick={() => {
+                if (lesson) onLesson(null);
+                setSection(s.id);
+              }}
             >
               {sectionLabels[s.id][ar ? 1 : 0]}
               {!s.available && <span className="text-xs opacity-70"> · {t("Soon", "قريبًا")}</span>}
@@ -563,9 +626,40 @@ function WorkspaceView({
           <p className="text-sm text-muted-foreground">{upcomingSection[ar ? 1 : 0]}</p>
         </section>
       ) : section === "weekly-plan" ? (
-        <LearningPlan workspaceId={id} archived={archived} ar={ar} />
+        <>
+          {lesson && (
+            <LessonScreen
+              key={lesson.topicKey}
+              workspaceId={id}
+              context={lesson}
+              archived={archived}
+              ar={ar}
+              onBack={() =>
+                onLesson({
+                  ...(lesson.taskId ? { taskId: lesson.taskId } : {}),
+                  ...(lesson.week ? { week: lesson.week } : {}),
+                })
+              }
+              onAskMentor={(input) => {
+                setMentorContext(input);
+                onLesson(null);
+                setSection("ai-mentor");
+              }}
+            />
+          )}
+          {/* The plan stays mounted under the lesson screen so expanded weeks and data survive Back. */}
+          <div hidden={!!lesson}>
+            <LearningPlan
+              workspaceId={id}
+              archived={archived}
+              ar={ar}
+              focus={lesson ? {} : planFocus}
+              onOpenLesson={(context) => onLesson(context)}
+            />
+          </div>
+        </>
       ) : section === "ai-mentor" ? (
-        <LearningMentor workspaceId={id} archived={archived} ar={ar} />
+        <LearningMentor workspaceId={id} archived={archived} ar={ar} initial={mentorContext} />
       ) : section === "notes" ? (
         <LearningNotes
           workspaceId={id}
@@ -650,6 +744,25 @@ function WorkspaceView({
               {t("Save changes", "حفظ التغييرات")}
             </Button>
           )}
+          <h2>{t("Report & presentation", "التقرير والعرض التقديمي")}</h2>
+          <p className="text-xs text-muted-foreground">
+            {t(
+              "Open your team's existing editors. Each has an AI Review that points out problems; you make the corrections yourself.",
+              "افتح محرري الفريق الحاليين. في كل منهما مراجعة ذكية تشير إلى المشكلات، وأنت من يجري التصحيحات.",
+            )}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Button asChild variant="secondary" size="sm">
+              <Link to="/reports" search={{ type: "final" }}>
+                {t("Final report", "التقرير النهائي")}
+              </Link>
+            </Button>
+            <Button asChild variant="secondary" size="sm">
+              <Link to="/reports" search={{ type: "presentation" }}>
+                {t("Presentation", "العرض التقديمي")}
+              </Link>
+            </Button>
+          </div>
         </section>
       ) : (
         <section className="insight-paper space-y-3">

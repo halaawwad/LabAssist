@@ -23,3 +23,25 @@ describe("Sprint 8 Batch 4 mentor rules", () => {
     expect(clipCode("b".repeat(7000)).length).toBeLessThan(6100);
   });
 });
+
+describe("structured mentor answers", () => {
+  const { validateMentor: v } = require("../../src/learning-hub/mentor-rules");
+  const base = { reply: "", outOfScope: false, needsClarification: false, questions: [], findings: [], sourceRefs: [], diagrams: [], checklist: [] };
+  const ctx = { sourceIds: new Set(["guide:x"]), sourceText: "", mode: "CHAT", verifiedText: new Map([["guide:x", "pins GPIO4"]]), urls: new Set(["https://ok.example/a"]) };
+  const diagram = (pin: string, refs: string[]) => ({ kind: "pinout", title: "t", caption: "", signals: [], legend: [], sourceRefs: refs, edges: [], nodes: [{ id: "m", label: "ESP32", sublabel: "", role: "controller", pins: [{ id: "p", label: pin, function: "" }] }] });
+
+  it("keeps Markdown layout and code indentation, strips invented links and reuses diagram validation", () => {
+    const out = v({ ...base, reply: "### A\n- one\n\n```cpp\nif (x) {\n    go();\n}\n```\nhttps://bad.example/y https://ok.example/a", diagrams: [diagram("GPIO4", ["guide:x"]), diagram("D7", []), diagram("D8", []), { kind: "nope" }], checklist: ["Step one", "  "] }, ctx);
+    expect(out.reply).toContain("\n    go();");
+    expect(out.reply).not.toContain("bad.example");
+    expect(out.reply).toContain("https://ok.example/a");
+    expect(out.analysis.diagrams.map((d: any) => d.evidence)).toEqual(["verified", "illustrative"]);
+    expect(out.analysis.checklist).toEqual(["Step one"]);
+  });
+
+  it("adds no visuals for simple or out-of-scope answers and keeps the older shape", () => {
+    expect(v({ ...base, reply: "Hi" }, ctx).analysis).toEqual({ outOfScope: false, needsClarification: false, questions: [], findings: [] });
+    expect(v({ ...base, reply: "Off topic", outOfScope: true, diagrams: [diagram("GPIO4", ["guide:x"])] }, ctx).analysis.diagrams).toBeUndefined();
+    expect(v({ ...base, reply: "Old caller" }, { sourceIds: new Set(), sourceText: "", mode: "CHAT" })!.reply).toBe("Old caller");
+  });
+});

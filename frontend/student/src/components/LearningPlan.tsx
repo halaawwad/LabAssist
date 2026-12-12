@@ -1,5 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { AlertTriangle, CalendarClock, Check, Plus, Send, Sparkles, Trash2 } from "lucide-react";
+import {
+  AlertTriangle,
+  CalendarClock,
+  Check,
+  ChevronDown,
+  Plus,
+  Send,
+  Sparkles,
+  Trash2,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -21,6 +30,14 @@ import {
   statusLabels,
   warningText,
 } from "../../../../shared/learning-hub/client";
+import {
+  resolveSources,
+  safeUrl,
+  sourceName,
+  weekStateLabels,
+  weekSummaries,
+  type LessonRouteContext,
+} from "../../../../shared/learning-hub/lesson-view";
 import type {
   LearningPlanState,
   LearningPlanTask,
@@ -47,10 +64,15 @@ export function LearningPlan({
   workspaceId,
   archived,
   ar,
+  focus,
+  onOpenLesson,
 }: {
   workspaceId: string;
   archived: boolean;
   ar: boolean;
+  /** Week and task to restore when returning from a lesson. */
+  focus?: { week?: number; taskId?: string };
+  onOpenLesson: (context: LessonRouteContext) => void;
 }) {
   const t = (en: string, arText: string) => (ar ? arText : en);
   const api = useMemo(
@@ -72,6 +94,16 @@ export function LearningPlan({
   const [replaceStep, setReplaceStep] = useState<0 | 1 | 2>(0);
   const [replaceToken, setReplaceToken] = useState("");
   const [understood, setUnderstood] = useState(false);
+  // Weeks are collapsed by default; the week a lesson was opened from is expanded again on return.
+  const [openWeeks, setOpenWeeks] = useState<number[]>(focus?.week ? [focus.week] : []);
+  useEffect(() => {
+    if (focus?.week)
+      setOpenWeeks((all) => (all.includes(focus.week!) ? all : [...all, focus.week!]));
+  }, [focus?.week]);
+  useEffect(() => {
+    if (!state || !focus?.taskId) return;
+    document.getElementById(`task-${focus.taskId}`)?.scrollIntoView?.({ block: "center" });
+  }, [state, focus?.taskId, focus?.week]);
 
   const apply = useCallback((next: LearningPlanState) => {
     setState(next);
@@ -507,77 +539,134 @@ export function LearningPlan({
             </section>
           )}
 
-          {shown.status === "APPROVED" && <LessonLibrary workspaceId={workspaceId} ar={ar} />}
+          {shown.status === "APPROVED" && (
+            <LessonLibrary workspaceId={workspaceId} ar={ar} onOpen={onOpenLesson} />
+          )}
 
-          {shown.weeks.map((week) => (
-            <section
-              key={week.week}
-              className="insight-paper space-y-2"
-              aria-label={`${t("Week", "الأسبوع")} ${week.week}`}
-            >
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h2>
-                  {t("Week", "الأسبوع")} {week.week}
-                  {week.week === shown.currentWeek && (
-                    <span className="ms-2 rounded-full bg-[#526443] px-2 text-xs text-white">
-                      {t("Now", "الآن")}
+          {weekSummaries(shown).map((week) => {
+            const open = openWeeks.includes(week.week);
+            return (
+              <details
+                key={week.week}
+                open={open}
+                onToggle={(e) => {
+                  const next = (e.currentTarget as HTMLDetailsElement).open;
+                  if (next !== open)
+                    setOpenWeeks((all) =>
+                      next ? [...all, week.week] : all.filter((w) => w !== week.week),
+                    );
+                }}
+                className="insight-paper space-y-2"
+                aria-label={`${t("Week", "الأسبوع")} ${week.week}`}
+              >
+                <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2">
+                  <span className="min-w-0 flex-1 space-y-0.5">
+                    <span className="flex flex-wrap items-center gap-2">
+                      <strong>
+                        {t("Week", "الأسبوع")} {week.week}
+                      </strong>
+                      <span className="text-xs text-muted-foreground">
+                        {week.startsOn} – {week.endsOn}
+                      </span>
+                      {week.current && (
+                        <span className="rounded-full bg-[#526443] px-2 text-xs text-white">
+                          {t("Now", "الآن")}
+                        </span>
+                      )}
+                      {week.overdue > 0 && (
+                        <span className="rounded-full bg-destructive px-2 text-xs text-white">
+                          {week.overdue} {t("overdue", "متأخرة")}
+                        </span>
+                      )}
+                      {!week.current && !week.overdue && (
+                        <span className="text-xs text-muted-foreground">
+                          {weekStateLabels[week.state][ar ? 1 : 0]}
+                        </span>
+                      )}
                     </span>
-                  )}
-                </h2>
-                <span className="text-xs text-muted-foreground">
-                  {week.startsOn} – {week.endsOn}
-                </span>
-              </div>
-              {week.goal && <p className="text-sm">{week.goal}</p>}
-              {week.milestone && (
-                <p className="text-sm font-semibold">
-                  {t("Milestone", "محطة")}: {week.milestone}
-                </p>
-              )}
-              {shown.tasks
-                .filter((task) => task.week === week.week)
-                .map((task) => (
-                  <TaskCard
-                    key={task.id}
-                    task={task}
-                    plan={shown}
-                    ar={ar}
-                    busy={busy}
-                    archived={archived}
-                    workspaceId={workspaceId}
-                    onStatus={(status) =>
-                      void run(() => api.setStatus(task.id, status, task.status))
-                    }
-                    onEdit={() =>
-                      setForm({
-                        id: task.id,
-                        week: task.week,
-                        title: task.title,
-                        description: task.description,
-                        category: task.category,
-                        dependsOn: task.dependsOn.join(", "),
-                        estimatedHours: task.estimatedHours?.toString() ?? "",
-                        learningFocus: task.learningFocus,
-                      })
-                    }
-                    onRemove={() => void run(() => api.removeTask(shown.revision, task.id))}
-                  />
-                ))}
-            </section>
-          ))}
+                    {week.goal && (
+                      <span className="block truncate text-sm" dir="auto">
+                        {week.goal}
+                      </span>
+                    )}
+                  </span>
+                  <span className="flex items-center gap-2 text-xs text-muted-foreground">
+                    <span
+                      className="h-1.5 w-20 overflow-hidden rounded-full bg-muted"
+                      role="progressbar"
+                      aria-valuenow={week.percent}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-label={t("Week progress", "تقدم الأسبوع")}
+                    >
+                      <span
+                        className="block h-full bg-[#526443]"
+                        style={{ width: `${week.percent}%` }}
+                      />
+                    </span>
+                    {week.done}/{week.total}
+                    <ChevronDown size={14} className={open ? "rotate-180" : ""} />
+                  </span>
+                </summary>
+                {open && (
+                  <>
+                    {week.milestone && (
+                      <p className="text-sm font-semibold">
+                        {t("Milestone", "محطة")}: {week.milestone}
+                      </p>
+                    )}
+                    {shown.tasks
+                      .filter((task) => task.week === week.week)
+                      .map((task) => (
+                        <TaskCard
+                          key={task.id}
+                          task={task}
+                          plan={shown}
+                          ar={ar}
+                          busy={busy}
+                          archived={archived}
+                          workspaceId={workspaceId}
+                          onOpenLesson={onOpenLesson}
+                          onStatus={(status) =>
+                            void run(() => api.setStatus(task.id, status, task.status))
+                          }
+                          onEdit={() =>
+                            setForm({
+                              id: task.id,
+                              week: task.week,
+                              title: task.title,
+                              description: task.description,
+                              category: task.category,
+                              dependsOn: task.dependsOn.join(", "),
+                              estimatedHours: task.estimatedHours?.toString() ?? "",
+                              learningFocus: task.learningFocus,
+                            })
+                          }
+                          onRemove={() => void run(() => api.removeTask(shown.revision, task.id))}
+                        />
+                      ))}
+                  </>
+                )}
+              </details>
+            );
+          })}
 
           {shown.sources.length > 0 && (
             <section className="insight-paper space-y-1" aria-label={t("Sources", "المصادر")}>
               <h2>{t("Sources used", "المصادر المستخدمة")}</h2>
               {shown.sources.map((s) => (
                 <p key={s.id} className="text-xs text-muted-foreground">
-                  [{s.id}]{" "}
-                  {s.url ? (
-                    <a className="underline" href={s.url} target="_blank" rel="noreferrer">
-                      {s.title}
+                  {safeUrl(s.url) ? (
+                    <a
+                      className="underline"
+                      href={safeUrl(s.url)!}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {sourceName(s, ar)}
                     </a>
                   ) : (
-                    s.title
+                    sourceName(s, ar)
                   )}
                 </p>
               ))}
@@ -786,8 +875,10 @@ function TaskCard({
   onStatus,
   onEdit,
   onRemove,
+  onOpenLesson,
 }: {
   task: LearningPlanTask;
+  onOpenLesson: (context: LessonRouteContext) => void;
   workspaceId: string;
   plan: LearningPlanView;
   ar: boolean;
@@ -832,7 +923,10 @@ function TaskCard({
       )}
       {task.sourceRefs.length > 0 && (
         <p className="text-xs text-muted-foreground">
-          {task.sourceRefs.map((r) => `[${r}]`).join(" ")}
+          {t("Sources", "المصادر")}:{" "}
+          {resolveSources(task.sourceRefs, plan.sources)
+            .map((s) => sourceName(s, ar))
+            .join(" · ")}
         </p>
       )}
       {warnings.map((w) => (
@@ -876,10 +970,12 @@ function TaskCard({
         <TaskLearning
           workspaceId={workspaceId}
           taskId={task.id}
+          week={task.week}
           canStart={task.status === "TODO"}
           archived={archived}
           ar={ar}
           onStart={() => onStatus("IN_PROGRESS")}
+          onOpen={onOpenLesson}
         />
       ) : (
         !archived && (

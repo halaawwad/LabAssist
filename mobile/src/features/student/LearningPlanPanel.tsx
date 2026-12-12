@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AppState, Linking, View } from "react-native";
-import { AppText, Button } from "@/components";
+import { AppText, Button, ProgressBar } from "@/components";
+import { TouchTarget as Pressable } from "@/components/TouchTarget";
 import { Chips, Field, Panel, kit, useCopy } from "@/components/MobileKit";
 import { authClient } from "@/features/auth/client";
 import { useLanguage } from "@/i18n";
@@ -15,9 +16,18 @@ import {
   statusLabels,
   warningText,
 } from "../../../../shared/learning-hub/client";
+import {
+  resolveSources,
+  safeUrl,
+  sourceName,
+  weekStateLabels,
+  weekSummaries,
+  type LessonRouteContext,
+} from "../../../../shared/learning-hub/lesson-view";
 import type {
   LearningPlanState,
   LearningPlanTask,
+  LearningSource,
   PlanTaskCategory,
   PlanTaskStatus,
 } from "../../../../shared/contracts/learning-hub";
@@ -34,9 +44,14 @@ type TaskForm = {
 export function LearningPlanPanel({
   workspaceId,
   archived,
+  focus,
+  onOpenLesson,
 }: {
   workspaceId: string;
   archived: boolean;
+  /** Week to expand again when returning from a lesson. */
+  focus?: { week?: number; taskId?: string };
+  onOpenLesson: (context: LessonRouteContext) => void;
 }) {
   const t = useCopy();
   const ar = useLanguage().language === "ar";
@@ -55,6 +70,8 @@ export function LearningPlanPanel({
   const [message, setMessage] = useState("");
   const [form, setForm] = useState<TaskForm | null>(null);
   const [replace, setReplace] = useState<{ step: 1 | 2; token?: string } | null>(null);
+  // Weeks are collapsed by default; the panel stays mounted under a lesson, so the opened week stays expanded.
+  const [openWeeks, setOpenWeeks] = useState<number[]>(focus?.week ? [focus.week] : []);
 
   useEffect(() => {
     let active = true;
@@ -439,65 +456,106 @@ export function LearningPlanPanel({
         </Panel>
       )}
 
-      {shown?.status === "APPROVED" && <LessonLibrary workspaceId={workspaceId} />}
+      {shown?.status === "APPROVED" && <LessonLibrary workspaceId={workspaceId} onOpen={onOpenLesson} />}
 
-      {shown?.weeks.map((week) => (
-        <Panel
-          key={week.week}
-          title={`${t("Week", "الأسبوع")} ${week.week}${week.week === shown.currentWeek ? ` · ${t("Now", "الآن")}` : ""}`}
-        >
-          <AppText tone="muted">
-            {week.startsOn} – {week.endsOn}
-          </AppText>
-          {!!week.goal && <AppText>{week.goal}</AppText>}
-          {!!week.milestone && (
-            <AppText weight="semibold">
-              {t("Milestone", "محطة")}: {week.milestone}
-            </AppText>
-          )}
-          {shown.tasks
-            .filter((task) => task.week === week.week)
-            .map((task) => (
-              <TaskRow
-                key={task.id}
-                task={task}
-                approved={shown.status === "APPROVED"}
-                disabled={busy || archived}
-                workspaceId={workspaceId}
-                archived={archived}
-                onStatus={(status) => void run(() => api.setStatus(task.id, status, task.status))}
-                onEdit={() =>
-                  setForm({
-                    id: task.id,
-                    week: String(task.week),
-                    title: task.title,
-                    description: task.description,
-                    category: task.category,
-                  })
+      {shown &&
+        weekSummaries(shown).map((week) => {
+          const open = openWeeks.includes(week.week);
+          return (
+            <Panel key={week.week}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`${t("Week", "الأسبوع")} ${week.week}`}
+                accessibilityState={{ expanded: open }}
+                onPress={() =>
+                  setOpenWeeks((all) => (open ? all.filter((w) => w !== week.week) : [...all, week.week]))
                 }
-                onRemove={() => void run(() => api.removeTask(shown.revision, task.id))}
-              />
-            ))}
-        </Panel>
-      ))}
+                style={{ gap: 6 }}
+              >
+                <View style={kit.row}>
+                  <AppText weight="semibold">
+                    {t("Week", "الأسبوع")} {week.week}
+                  </AppText>
+                  {week.current && <AppText tone="primary">{t("Now", "الآن")}</AppText>}
+                  {week.overdue > 0 && (
+                    <AppText tone="danger">
+                      {week.overdue} {t("overdue", "متأخرة")}
+                    </AppText>
+                  )}
+                  {!week.current && !week.overdue && (
+                    <AppText tone="muted">{weekStateLabels[week.state][ar ? 1 : 0]}</AppText>
+                  )}
+                  <AppText tone="muted" style={{ marginStart: "auto" }}>
+                    {open ? "▲" : "▼"}
+                  </AppText>
+                </View>
+                <AppText tone="muted">
+                  {week.startsOn} – {week.endsOn}
+                </AppText>
+                {!!week.goal && <AppText numberOfLines={open ? undefined : 2}>{week.goal}</AppText>}
+                <View style={kit.row}>
+                  <ProgressBar value={week.percent} style={{ flex: 1 }} />
+                  <AppText tone="muted">
+                    {week.done}/{week.total}
+                  </AppText>
+                </View>
+              </Pressable>
+              {open && (
+                <>
+                  {!!week.milestone && (
+                    <AppText weight="semibold">
+                      {t("Milestone", "محطة")}: {week.milestone}
+                    </AppText>
+                  )}
+                  {shown.tasks
+                    .filter((task) => task.week === week.week)
+                    .map((task) => (
+                      <TaskRow
+                        key={task.id}
+                        task={task}
+                        sources={shown.sources}
+                        approved={shown.status === "APPROVED"}
+                        disabled={busy || archived}
+                        workspaceId={workspaceId}
+                        archived={archived}
+                        onOpenLesson={onOpenLesson}
+                        onStatus={(status) => void run(() => api.setStatus(task.id, status, task.status))}
+                        onEdit={() =>
+                          setForm({
+                            id: task.id,
+                            week: String(task.week),
+                            title: task.title,
+                            description: task.description,
+                            category: task.category,
+                          })
+                        }
+                        onRemove={() => void run(() => api.removeTask(shown.revision, task.id))}
+                      />
+                    ))}
+                </>
+              )}
+            </Panel>
+          );
+        })}
 
       {shown && shown.sources.length > 0 && (
         <Panel title={t("Sources used", "المصادر المستخدمة")}>
-          {shown.sources.map((s) =>
-            s.url ? (
+          {shown.sources.map((s) => {
+            const url = safeUrl(s.url);
+            return url ? (
               <Button
                 key={s.id}
-                title={`[${s.id}] ${s.title}`}
+                title={sourceName(s, ar)}
                 size="sm"
                 variant="tertiary"
-                onPress={() => void Linking.openURL(s.url!)}
+                onPress={() => void Linking.openURL(url)}
               />
             ) : (
               <AppText key={s.id} tone="muted">
-                [{s.id}] {s.title}
+                {sourceName(s, ar)}
               </AppText>
-            ),
-          )}
+            );
+          })}
         </Panel>
       )}
     </View>
@@ -506,6 +564,7 @@ export function LearningPlanPanel({
 
 function TaskRow({
   task,
+  sources,
   workspaceId,
   archived,
   approved,
@@ -513,8 +572,11 @@ function TaskRow({
   onStatus,
   onEdit,
   onRemove,
+  onOpenLesson,
 }: {
   task: LearningPlanTask;
+  sources: LearningSource[];
+  onOpenLesson: (context: LessonRouteContext) => void;
   workspaceId: string;
   archived: boolean;
   approved: boolean;
@@ -539,6 +601,14 @@ function TaskRow({
       {!!task.learningFocus && (
         <AppText tone="muted">
           {t("Learn", "تعلّم")}: {task.learningFocus}
+        </AppText>
+      )}
+      {task.sourceRefs.length > 0 && (
+        <AppText tone="muted">
+          {t("Sources", "المصادر")}:{" "}
+          {resolveSources(task.sourceRefs, sources)
+            .map((s) => sourceName(s, ar))
+            .join(" · ")}
         </AppText>
       )}
       {approved ? (
@@ -572,9 +642,11 @@ function TaskRow({
         <TaskLearning
           workspaceId={workspaceId}
           taskId={task.id}
+          week={task.week}
           canStart={task.status === "TODO"}
           archived={archived}
           onStart={() => onStatus("IN_PROGRESS")}
+          onOpen={onOpenLesson}
         />
       ) : (
         !disabled && (

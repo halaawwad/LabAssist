@@ -261,10 +261,17 @@ export class LearningMentorService {
           schemaName: "mentor_reply",
           schema: MENTOR_SCHEMA,
           images,
-          validate: (raw) => validateMentor(raw, { sourceIds: new Set(retrieved.chunks.map((c) => c.id)), sourceText, mode: message.mode }),
+          validate: (raw) =>
+            validateMentor(raw, {
+              sourceIds: new Set(retrieved.chunks.map((c) => c.id)),
+              sourceText,
+              mode: message.mode,
+              verifiedText: new Map(retrieved.chunks.filter((c) => c.type === "guide" || c.type === "wiring").map((c) => [c.id, `${c.title} ${c.text}`])),
+              urls: new Set(retrieved.chunks.flatMap((c) => (c.url ? [c.url] : []))),
+            }),
         },
       );
-      const cited = new Set([...answer.sourceRefs, ...answer.analysis.findings.flatMap((f) => f.sourceRefs)]);
+      const cited = new Set([...answer.sourceRefs, ...answer.analysis.findings.flatMap((f) => f.sourceRefs), ...(answer.analysis.diagrams ?? []).flatMap((d) => d.sourceRefs)]);
       sources = sourceList(retrieved.chunks.filter((c) => cited.has(c.id)));
     }
     await this.db.$transaction(async (tx) => {

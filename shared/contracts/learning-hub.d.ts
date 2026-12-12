@@ -225,6 +225,8 @@ export type LearningTopic = {
   /** Arabic title when the topic is template-based; focus topics keep the plan's own wording. */
   titleAr: string | null;
   lesson: LearningLessonStatus;
+  /** Catalog part the topic is about (component, wiring and programming topics), for 3D Lab access. */
+  partKey?: string | null;
 };
 export type LearningTaskTopics = {
   taskId: string;
@@ -232,10 +234,62 @@ export type LearningTaskTopics = {
   ai: { available: boolean; reason: string | null };
 };
 export type LearningLessonSectionKind = "CONCEPT" | "COMPONENT" | "WIRING" | "PROGRAMMING" | "SAFETY";
+/**
+ * Structured illustration stored with a lesson and rendered as SVG on web and mobile (no image APIs, no 3D assets).
+ * `evidence` is decided by the server: "verified" only when every physical pin it shows appears in a cited
+ * catalog guide or wiring source; anything else is "illustrative" and uses role labels instead of physical pins.
+ */
+export type LessonDiagramKind = "component" | "pinout" | "wiring" | "block" | "waveform" | "concept";
+export type LessonDiagramColor = "red" | "black" | "yellow" | "green" | "blue" | "orange" | "white" | "purple" | "gray";
+export type LessonDiagramNode = {
+  id: string;
+  label: string;
+  sublabel?: string;
+  role: "controller" | "sensor" | "actuator" | "power" | "module" | "passive" | "concept";
+  pins: { id: string; label: string; function?: string }[];
+};
+export type LessonDiagramEdge = {
+  from: string;
+  to: string;
+  label?: string;
+  color: LessonDiagramColor;
+  style: "solid" | "dashed";
+  arrow: boolean;
+};
+export type LessonDiagram = {
+  kind: LessonDiagramKind;
+  title: string;
+  caption: string;
+  evidence: "verified" | "illustrative";
+  nodes: LessonDiagramNode[];
+  /** Endpoints are a node id or `nodeId.pinId`. */
+  edges: LessonDiagramEdge[];
+  /** Waveforms only: digital levels (0/1) per time step. */
+  signals: { label: string; levels: number[] }[];
+  legend: { color: LessonDiagramColor; label: string }[];
+  sourceRefs: string[];
+};
+export type LessonWiringRow = { from: string; to: string; wire: LessonDiagramColor | null; note: string };
+export type LessonCheck = { question: string; options: string[]; answer: number; explanation: string };
 export type LearningLessonContent = {
   overview: string;
   sections: { kind: LearningLessonSectionKind; heading: string; body: string; code: string; sourceRefs: string[] }[];
   keyPoints: string[];
+  /* Fields below were added after the first Sprint 8 lessons; stored lessons without them stay valid. */
+  topicKind?: LearningTopicKind;
+  /** Catalog parts the lesson is about, resolved by the server from the catalog (never by the model). */
+  parts?: { key: string; name: string }[];
+  pins?: { pin: string; function: string; sourceRefs: string[] }[];
+  wiring?: { evidence: "verified" | "illustrative"; rows: LessonWiringRow[]; sourceRefs: string[] } | null;
+  steps?: string[];
+  testCode?: { language: string; code: string; expectedOutput: string } | null;
+  mistakes?: string[];
+  safety?: string[];
+  checklist?: string[];
+  checks?: LessonCheck[];
+  /** Ids of retrieved sources recommended for further study (readable names come from `sources`). */
+  resources?: string[];
+  diagrams?: LessonDiagram[];
 };
 export type LearningLesson = {
   id: string;
@@ -295,6 +349,9 @@ export type MentorAnalysis = {
   questions: string[];
   findings: MentorFinding[];
   outOfScope: boolean;
+  /** Added later; older messages have neither. Validated like lesson diagrams. */
+  diagrams?: LessonDiagram[];
+  checklist?: string[];
 };
 export type MentorMessage = {
   id: string;
@@ -346,3 +403,86 @@ export type LearningNote = {
   createdAt: string;
   sharedAt: string | null;
 };
+
+/* Sprint 8 Batch 5: reviewer-only AI feedback for the existing report and presentation editors. */
+export type DocumentReviewKind = "FINAL" | "PRESENTATION";
+export type DocumentReviewCategory =
+  | "TECHNICAL"
+  | "SCIENTIFIC"
+  | "CONTRADICTION"
+  | "MISSING_INFORMATION"
+  | "WEAK_EXPLANATION"
+  | "LANGUAGE"
+  | "ORGANIZATION"
+  | "PROJECT_ALIGNMENT"
+  | "CLARITY"
+  | "VISUAL_DESIGN";
+export type DocumentReviewSeverity = "HIGH" | "MEDIUM" | "LOW";
+/** VERIFIED: the quoted text exists at the cited location and, for technical claims, project sources were cited. */
+export type DocumentReviewCertainty = "VERIFIED" | "UNCERTAIN";
+/** AI: model observation validated by the server. LAYOUT: measured by the server from the editor's slide layout. */
+export type DocumentReviewBasis = "AI" | "LAYOUT";
+export type DocumentReviewFinding = {
+  id: string;
+  category: DocumentReviewCategory;
+  severity: DocumentReviewSeverity;
+  certainty: DocumentReviewCertainty;
+  basis: DocumentReviewBasis;
+  /** Report section id and title (FINAL) or 1-based slide number (PRESENTATION). */
+  sectionId: string | null;
+  sectionTitle: string | null;
+  slideNumber: number | null;
+  quote: string;
+  issue: string;
+  whyItMatters: string;
+  howToAddress: string;
+  sources: LearningSource[];
+};
+export type DocumentReviewAlignment = {
+  status: "ALIGNED" | "PARTIAL" | "MISMATCH" | "UNCERTAIN";
+  explanation: string;
+  sources: LearningSource[];
+};
+export type DocumentReview = {
+  id: string;
+  kind: DocumentReviewKind;
+  documentRevision: number;
+  /** True when the document was saved again after this review. */
+  stale: boolean;
+  createdAt: string;
+  requestedBy: LearningPerson;
+  /** Learning Hub workspace whose plan and notes were included, or null when the review used project context only. */
+  workspace: { id: string; title: string } | null;
+  summary: string;
+  alignment: DocumentReviewAlignment;
+  findings: DocumentReviewFinding[];
+  /** Visual review is based on slide layout data only; rendered pixels and picture contents are never inspected. */
+  visual: { inspected: "LAYOUT" | "NONE"; renderedPixels: false; note: string } | null;
+  coverage: { reviewed: number; total: number; truncated: boolean };
+  /** Model findings removed by the server because they rewrote content, graded, or lacked a valid location. */
+  policy: { removedFindings: number };
+};
+export type DocumentReviewState = {
+  kind: DocumentReviewKind;
+  workspace: { id: string; title: string } | null;
+  ai: { available: boolean; reason: string | null };
+  documentRevision: number | null;
+  review: DocumentReview | null;
+};
+/** Slide layout as drawn by the editor (slideScene); text is checked against the saved deck by the server. */
+export type ReviewSceneObject = {
+  kind: "text" | "image" | "shape";
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  text?: string;
+  size?: number;
+  color?: string;
+  fill?: string;
+  font?: string;
+  bold?: boolean;
+  hidden?: boolean;
+};
+export type ReviewSlideScene = { width: number; height: number; background: string; objects: ReviewSceneObject[] };
+export type DocumentReviewInput = { expectedRevision: number; scenes?: ReviewSlideScene[]; language?: "en" | "ar" };

@@ -25,6 +25,19 @@ export class ApiError extends Error {
       this.requestId = requestId;
   }
 }
+/**
+ * Sprint 8 AI generation routes (plan generate/discuss/reschedule, lessons, mentor and troubleshooting, document
+ * reviews). Provider calls can take about a minute, so these POSTs get 120 s; reads on the same paths keep the default.
+ */
+export const LEARNING_AI_TIMEOUT_MS = 120000;
+export function learningAiRoute(path: string, method: string) {
+  if (method !== "POST") return false;
+  const p = path.split("?")[0] ?? path;
+  return (
+    /^\/learning-hub\/workspaces\/[^/]+\/(?:plan\/(?:draft\/generate|draft\/messages|reschedule)|plan\/tasks\/[^/]+\/topics\/[^/]+\/lesson|mentor\/conversations\/[^/]+\/messages(?:\/[^/]+\/answer)?)$/.test(p) ||
+    /^\/projects\/[^/]+\/report-workspaces\/(?:FINAL|PRESENTATION)\/ai-review$/.test(p)
+  );
+}
 export class SessionClient {
   account: Account | null = null;
   private access: string | null = null;
@@ -49,7 +62,8 @@ export class SessionClient {
     const uploadRequest = /^\/projects\/[^/]+\/report-imports\//.test(path);
     const multipart = typeof FormData !== "undefined" && body instanceof FormData;
     const aiRequest = /^\/projects\/[^/]+\/purchase-assistant\/(?:preview|transcribe)$/.test(path);
-    const timeout = setTimeout(() => abort.abort(), uploadRequest || (path.split("?")[0]??path).endsWith("/report-sources/review") ? 60000 : aiRequest ? 45000 : 15000);
+    const learningAi = learningAiRoute(path, method ?? (body === undefined ? "GET" : "POST"));
+    const timeout = setTimeout(() => abort.abort(), learningAi ? LEARNING_AI_TIMEOUT_MS : uploadRequest || (path.split("?")[0]??path).endsWith("/report-sources/review") ? 60000 : aiRequest ? 45000 : 15000);
     try {
       const res = await this.transport(this.base + path, {
         method: method ?? (body === undefined ? "GET" : "POST"),
@@ -87,7 +101,19 @@ export class SessionClient {
   publicRequest(path: string, body: unknown) {
     return this.request(path, body);
   }
-  async authorizedRequest<T>(path: string, method = "GET", body?: unknown): Promise<T> {
+  /** One pending Sprint 8 AI generation per route, so a double submission never starts a second paid call. */
+  private pendingAi = new Map<string, { body: string; result: Promise<unknown> }>();
+  authorizedRequest<T>(path: string, method = "GET", body?: unknown): Promise<T> {
+    if (!learningAiRoute(path, method)) return this.authorized<T>(path, method, body);
+    const key = path.split("?")[0] ?? path;
+    const encoded = typeof FormData !== "undefined" && body instanceof FormData ? "" : JSON.stringify(body ?? null);
+    const pending = this.pendingAi.get(key);
+    if (pending) return pending.body === encoded ? (pending.result as Promise<T>) : Promise.reject(new ApiError(409));
+    const result = this.authorized<T>(path, method, body).finally(() => this.pendingAi.delete(key));
+    this.pendingAi.set(key, { body: encoded, result });
+    return result;
+  }
+  private async authorized<T>(path: string, method = "GET", body?: unknown): Promise<T> {
     const epoch = this.epoch;
     if (!this.access && !(await this.restore())) throw new ApiError(401);
     const attempted = this.access;

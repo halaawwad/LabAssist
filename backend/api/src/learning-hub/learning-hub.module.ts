@@ -3,6 +3,8 @@ import { LEARNING_AI_PROVIDER, LearningAiGateway, createLearningAiProvider } fro
 import { LearningPlanService } from "./learning-plan.service";
 import { LearningLessonService } from "./learning-lessons.service";
 import { LearningMentorService } from "./learning-mentor.service";
+import { LearningReviewService } from "./learning-review.service";
+import { Throttle } from "@nestjs/throttler";
 import { LearningReminderService, LearningReminderWorker, LearningSupervisionService } from "./learning-progress.service";
 import { LearningRetrievalService, WIRING_KNOWLEDGE } from "./learning-retrieval";
 import { ApiBearerAuth, ApiOperation, ApiTags } from "@nestjs/swagger";
@@ -23,6 +25,7 @@ import {
   SupervisionQueryDto,
   CreateConversationDto,
   CreateNoteDto,
+  DocumentReviewDto,
   MentorListDto,
   MentorMessageDto,
   NoteSearchDto,
@@ -216,9 +219,25 @@ export class LearningMentorController {
   @Post("notes/:noteId/share") shareNote(@Req() req: Req, @Param("id", ParseUUIDPipe) id: string, @Param("noteId", ParseUUIDPipe) noteId: string) { return this.mentor.shareNote(req.actor, id, noteId); }
 }
 
+/**
+ * Reviewer-only AI feedback for the existing report and presentation editors. Nothing here writes the document;
+ * the routes sit beside the report workspace routes so the editors reach them with the ids they already have.
+ */
+@ApiTags("Learning Hub")
+@ApiBearerAuth()
+@UseGuards(SessionGuard)
+@Controller("projects/:projectId/report-workspaces/:kind/ai-review")
+export class LearningReviewController {
+  constructor(private readonly reviews: LearningReviewService) {}
+  @Get() @ApiOperation({ summary: "Latest AI review of the saved document, AI availability and the Learning Hub workspace used" })
+  state(@Req() req: Req, @Param("projectId", ParseUUIDPipe) projectId: string, @Param("kind") kind: string) { return this.reviews.state(req.actor, projectId, kind); }
+  @Post() @Throttle({ default: { limit: process.env.NODE_ENV === "test" ? 1000 : 6, ttl: 60000 } }) @ApiOperation({ summary: "Review the saved draft on demand (feedback only; the document is never changed)" })
+  review(@Req() req: Req, @Param("projectId", ParseUUIDPipe) projectId: string, @Param("kind") kind: string, @Body() input: DocumentReviewDto) { return this.reviews.review(req.actor, projectId, kind, input); }
+}
+
 @Module({
   imports: [AuthModule],
-  controllers: [SemesterSettingsController, LearningHubController, LearningPlanController, LearningLessonController, LearningSupervisionController, LearningMentorController],
+  controllers: [SemesterSettingsController, LearningHubController, LearningPlanController, LearningLessonController, LearningSupervisionController, LearningMentorController, LearningReviewController],
   providers: [
     LearningHubService,
     SemesterSettingsService,
@@ -226,6 +245,7 @@ export class LearningMentorController {
     LearningPlanService,
     LearningLessonService,
     LearningMentorService,
+    LearningReviewService,
     LearningSupervisionService,
     LearningReminderService,
     LearningReminderWorker,

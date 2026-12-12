@@ -10,6 +10,8 @@ import {
 import { ReportImportPanel } from "../../../../shared/reports/ReportImportPanel";
 import { webClient } from "../../../../shared/auth/web-session";
 import { ReportHistoryDialog } from "./ReportHistoryDialog";
+import { DocumentReviewPanel } from "./DocumentReviewPanel";
+import { reviewScenes } from "../../../../shared/learning-hub/review";
 import {
   linkedPresentation,
   presentationWritable,
@@ -46,6 +48,7 @@ import {
   LoaderCircle,
   Minimize2,
   MonitorPlay,
+  Sparkles,
   Plus,
   Save,
   Send,
@@ -790,6 +793,19 @@ export function PresentationEditor() {
             <MonitorPlay size={15} />
             Present
           </button>
+          {importProject?.id && (
+            <DocumentReviewPanel
+              projectId={importProject.id}
+              kind="PRESENTATION"
+              scenes={() => reviewScenes(deck.slides.map((s, i) => slideScene(deck, s, i)))}
+              trigger={(open, label) => (
+                <button onClick={open} data-testid="ai-review-open">
+                  <Sparkles size={14} />
+                  {label}
+                </button>
+              )}
+            />
+          )}
           <button disabled={!!busy} onClick={() => exportFile("pptx")}>
             {busy === "pptx" ? (
               <LoaderCircle size={14} className="deck-spin" />
