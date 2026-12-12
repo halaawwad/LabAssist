@@ -1,0 +1,50 @@
+﻿@font-face {
+  font-family: "Review Noto Arabic";
+  src: url("/fonts/NotoSansArabic-Regular.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+.document-review-sheet {
+  width: min(100vw, 600px);
+  max-width: 600px;
+  overflow-x: hidden;
+  color: #273a30;
+}
+.document-review-sheet .review-group { display: grid; gap: 8px; min-width: 0; }
+.document-review-sheet .review-group-heading {
+  display: flex; justify-content: space-between; gap: 12px; align-items: center;
+  border-radius: 8px; border: 1px solid; padding: 9px 12px;
+  font-size: 12px; font-weight: 700; letter-spacing: .025em;
+}
+.document-review-sheet .review-high { --review-accent: #bd5d60; --review-border: #e8c7c7; --review-wash: #fbf2f1; }
+.document-review-sheet .review-medium { --review-accent: #b98135; --review-border: #ead7b3; --review-wash: #fbf7ec; }
+.document-review-sheet .review-low { --review-accent: #68839b; --review-border: #cfdae3; --review-wash: #f2f6f8; }
+.document-review-sheet .review-group-heading, .document-review-sheet .review-count { border-color: var(--review-border); background: var(--review-wash); color: #35453b; }
+.document-review-sheet .review-count { border: 1px solid var(--review-border); border-radius: 999px; padding: 4px 9px; font-size: 12px; font-weight: 600; }
+.document-review-sheet .review-finding { min-width: 0; border: 1px solid var(--review-border); border-left: 3px solid var(--review-accent); border-radius: 10px; background: #fff; color: #273a30; }
+.document-review-sheet .review-finding-trigger { display: block; cursor: pointer; list-style: none; padding: 13px 14px; border-radius: 8px; }
+.document-review-sheet .review-finding-trigger::-webkit-details-marker { display: none; }
+.document-review-sheet .review-finding-trigger:focus-visible { outline: 3px solid #72947c; outline-offset: 2px; }
+.document-review-sheet .review-finding-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.document-review-sheet .review-tags { display: flex; flex-wrap: wrap; gap: 5px; min-width: 0; }
+.document-review-sheet .review-chevron { flex: none; color: #667b68; transition: transform .15s ease; }
+.document-review-sheet details[open] .review-chevron { transform: rotate(180deg); }
+.document-review-sheet .review-location { display: block; margin-top: 8px; color: #667b68; font-size: 12px; font-weight: 600; overflow-wrap: anywhere; unicode-bidi: isolate; }
+.document-review-sheet .review-feedback { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.75; font-size: 14px; unicode-bidi: plaintext; text-align: start; }
+.document-review-sheet .review-feedback[dir="rtl"] { font-family: "Review Noto Arabic", "Noto Sans Arabic", sans-serif; line-height: 1.9; font-size: 15px; }
+.document-review-sheet .review-feedback-compact { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: 6px; font-weight: 500; }
+.document-review-sheet .review-finding-details { display: grid; gap: 16px; border-top: 1px solid #e6ebe5; padding: 14px; }
+.document-review-sheet .review-finding-details h4, .document-review-sheet .review-text-section h3 { margin: 0 0 5px; color: #526b57; font-size: 12px; font-weight: 700; }
+.document-review-sheet .review-text-section { padding: 12px 14px; border-radius: 10px; background: #f7f9f5; min-width: 0; }
+.document-review-sheet .review-quote { margin: 0; padding-left: 10px; border-left: 2px solid #b9c9b6; white-space: pre-wrap; overflow-wrap: anywhere; unicode-bidi: plaintext; text-align: start; }
+.document-review-sheet .review-sources { display: grid; gap: 4px; margin: 0; padding-left: 18px; color: #53685a; font-size: 13px; }
+.document-review-sheet .review-sources li { unicode-bidi: isolate; overflow-wrap: anywhere; text-align: start; }
+
+.document-review-sheet .review-feedback-paragraphs { display: grid; gap: 10px; min-width: 0; }
+
+[data-review-highlight="true"] { outline: 3px solid #8aaa82; outline-offset: 5px; border-radius: 6px; transition: outline-color .2s; }
+
+.deck-scene-object.review-object-highlight { outline: 3px solid #7ca67d; outline-offset: 4px; }
+
+.review-return-button { position: fixed; right: 24px; bottom: 24px; z-index: 40; box-shadow: 0 4px 16px #243b332b; }

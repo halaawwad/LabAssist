@@ -12,6 +12,7 @@ import {
   clipUnits,
   deckUnits,
   layoutFindings,
+  isArabicReview,
   renderUnits,
   reportUnits,
   reviewSystem,
@@ -102,7 +103,7 @@ export class LearningReviewService {
     // Only the saved draft is reviewed, so feedback always refers to text the team can see.
     if (!doc || doc.revision !== input.expectedRevision) throw conflict("unsaved", "Save the document, then request the review again.");
     this.ai.assertAvailable();
-    const language: ReviewLanguage = input.language === "ar" ? "ar" : "en";
+    const language: ReviewLanguage = "ar";
     const all = kind === "FINAL" ? reportUnits(doc.content) : deckUnits(doc.content);
     const { sent, truncated } = clipUnits(all);
     if (!sent.length) throw new BadRequestException({ statusCode: 400, code: "empty-document", message: "The saved document has no content to review." });
@@ -139,7 +140,10 @@ export class LearningReviewService {
         ].filter(Boolean).join("\n\n"),
         schemaName: kind === "FINAL" ? "report_review" : "presentation_review",
         schema: REVIEW_SCHEMA,
-        validate: (raw) => validateReview(raw, { kind, units: sent, sources, projectText, language }),
+        validate: (raw) => {
+          const review = validateReview(raw, { kind, units: sent, sources, projectText, language });
+          return review && isArabicReview(review) ? review : null;
+        },
       },
     );
 

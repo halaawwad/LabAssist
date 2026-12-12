@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode } from "react";
+import { createContext, useContext, useRef, type ComponentRef, type ReactElement, type ReactNode } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
@@ -15,6 +15,10 @@ import { usePathname } from "@/native/router";
 
 import { directionStyle, useLanguage } from "@/i18n";
 import { colors, spacing } from "@/theme";
+
+type ScreenScroll = { scrollToView: (target: ComponentRef<typeof View> | null) => void; getScrollOffset: () => number; scrollToOffset: (offset: number) => void };
+const ScreenScrollContext = createContext<ScreenScroll>({ scrollToView: () => {}, getScrollOffset: () => 0, scrollToOffset: () => {} });
+export const useScreenScroll = () => useContext(ScreenScrollContext);
 
 export type ScreenContainerProps = {
   children: ReactNode;
@@ -34,6 +38,16 @@ export function ScreenContainer({
   edges = ["top", "bottom"],
   contentStyle,
 }: ScreenContainerProps) {
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const offset = useRef(0);
+  const scrollToView = (target: ComponentRef<typeof View> | null) => {
+    if (!target || !scrollRef.current) return;
+    target.measureInWindow((_x, y) => {
+      scrollRef.current?.measureInWindow((_sx, sy) => {
+        scrollRef.current?.scrollTo({ y: Math.max(0, offset.current + y - sy - 16), animated: true });
+      });
+    });
+  };
   const { dir } = useLanguage();
   const path = usePathname();
   const backdrop = path.includes("/team")
@@ -86,6 +100,9 @@ export function ScreenContainer({
       >
         {scroll ? (
           <ScrollView
+            ref={scrollRef}
+            onScroll={(event) => { offset.current = event.nativeEvent.contentOffset.y; }}
+            scrollEventThrottle={16}
             contentContainerStyle={[styles.content, contentStyle]}
             keyboardShouldPersistTaps="handled"
             keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
@@ -93,7 +110,7 @@ export function ScreenContainer({
             showsVerticalScrollIndicator={false}
             refreshControl={refreshControl}
           >
-            {children}
+            <ScreenScrollContext.Provider value={{ scrollToView, getScrollOffset: () => offset.current, scrollToOffset: (y) => scrollRef.current?.scrollTo({ y, animated: true }) }}>{children}</ScreenScrollContext.Provider>
           </ScrollView>
         ) : (
           <View style={[styles.fill, styles.content, contentStyle]}>{children}</View>

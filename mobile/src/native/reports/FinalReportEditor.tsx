@@ -10,7 +10,9 @@ import { Disclosure } from "@/components/Disclosure";
 import { MobileModal as Modal } from "@/components/MobileModal";
 import { ReportCoverPreview } from "./ReportCoverPreview";
 import { DocumentReviewNative } from "./DocumentReviewNative";
-import { useEffect, useState, type ReactNode } from "react";
+import { resolveReportFinding, type ReportFindingLocation } from "../../../../shared/learning-hub/review-location";
+import { useScreenScroll } from "@/components/ScreenContainer";
+import { useEffect, useRef, useState, type ReactNode, type ComponentRef } from "react";
 import { Image, ImageBackground, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
@@ -159,6 +161,14 @@ export function FinalReportEditor({
               .join(" / "),
           },
         };
+  const { scrollToView, getScrollOffset, scrollToOffset } = useScreenScroll();
+  const reviewOffset = useRef<number | null>(null);
+  const reviewAnchor = useRef<ComponentRef<typeof View>>(null);
+  const sectionAnchor = useRef<ComponentRef<typeof View>>(null);
+  const blockAnchors = useRef<Record<string, ComponentRef<typeof View> | null>>({});
+  const paragraphInputs = useRef<Record<string, ComponentRef<typeof TextInput> | null>>({});
+  const [reviewTarget, setReviewTarget] = useState<ReportFindingLocation | null>(null);
+  const [highlight, setHighlight] = useState<ReportFindingLocation | null>(null);
   const [abstractPages, setAbstractPages] = useState<number | null>(null);
   const [selected, setSelected] = useState("cover"),
     [drawer, setDrawer] = useState<"outline" | "checks" | null>(null),
@@ -192,6 +202,21 @@ export function FinalReportEditor({
     return () => clearTimeout(timeout);
   }, [busy, request, t]);
   const editable = !supervisor && !project.readOnly && project.finalOpen;
+  useEffect(() => {
+    if (!reviewTarget || selected !== reviewTarget.sectionId) return;
+    const timer = setTimeout(() => {
+      scrollToView((reviewTarget.blockId && blockAnchors.current[reviewTarget.blockId]) || sectionAnchor.current);
+      setHighlight(reviewTarget);
+      setReviewTarget(null);
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [reviewTarget, selected]);
+  useEffect(() => {
+    if (!highlight) return;
+    if (highlight.blockId && editable) paragraphInputs.current[highlight.blockId]?.focus();
+    const timer = setTimeout(() => setHighlight(null), 4000);
+    return () => clearTimeout(timer);
+  }, [highlight]);
   const { meta, sections } = document;
   const section = sections.find((s) => s.id === selected);
   const all = sections.flatMap((s) => s.blocks),
@@ -514,7 +539,11 @@ export function FinalReportEditor({
               : t("Team report workspace", "مساحة تقرير الفريق")}
         </AppText>
       </Panel>
-      <DocumentReviewNative projectId={report.projectId} kind="FINAL" dirty={dirty} />
+      <View ref={reviewAnchor} collapsable={false}>
+        <DocumentReviewNative projectId={report.projectId} kind="FINAL" dirty={dirty}
+          locate={(finding) => { const location = resolveReportFinding(finding, sections); return location ? `Section: ${location.sectionTitle}${location.paragraph ? ` · Paragraph ${location.paragraph}` : ""}` : null; }}
+          onNavigate={(finding) => { const location = resolveReportFinding(finding, sections); if (location) { reviewOffset.current = getScrollOffset(); setSelected(location.sectionId); setDrawer(null); setReviewTarget(location); } }} />
+      </View>
       {conflict && "resolveDraftConflict" in workspace && (
         <ReportConflictNative
           key={conflict.latest.revision}
@@ -591,6 +620,9 @@ export function FinalReportEditor({
         </AppText>
         {tools}
       </Panel>
+      <View ref={sectionAnchor} collapsable={false}>
+        {reviewOffset.current !== null && <Button title="Back to AI Review" variant="ghost" onPress={() => scrollToOffset(reviewOffset.current!)} />}
+      </View>
       {selected === "cover" ? (
         <>
           <ReportCoverPreview meta={meta} />
@@ -740,7 +772,7 @@ export function FinalReportEditor({
                 ) : (
                   <>
                     {section.blocks.map((b, index) => (
-                      <View key={b.id} style={s.block}>
+                      <View key={b.id} ref={(node) => { blockAnchors.current[b.id] = node; }} collapsable={false} style={[s.block, highlight?.blockId === b.id && { borderWidth: 2, borderColor: "#8aaa82", borderRadius: 6 }]}>
                         {editable && (
                           <View style={s.blockTools}>
                             <AppText style={[s.folio, kit.grow]}>
@@ -781,6 +813,7 @@ export function FinalReportEditor({
                         )}
                         {b.kind === "paragraph" ? (
                           <TextInput
+                            ref={(node) => { paragraphInputs.current[b.id] = node; }}
                             accessibilityLabel={t(`Paragraph ${index + 1}`, `الفقرة ${index + 1}`)}
                             placeholder={t(
                               "Write your report in your own words…",
@@ -790,6 +823,7 @@ export function FinalReportEditor({
                             textAlignVertical="top"
                             editable={editable}
                             value={b.text}
+                            selection={highlight?.blockId === b.id && highlight.offset !== undefined && highlight.quote && b.text.slice(highlight.offset, highlight.offset + highlight.quote.length) === highlight.quote ? { start: highlight.offset, end: highlight.offset + highlight.quote.length } : undefined}
                             maxLength={20000}
                             onChangeText={(v) => update(b.id, { text: v })}
                             style={s.paragraphInput}

@@ -14,6 +14,7 @@ export function PresentationCanvas({
   mini = false,
   editable = false,
   selectedId,
+  reviewHighlightId,
   onSelect,
   onChange,
 }: {
@@ -23,6 +24,7 @@ export function PresentationCanvas({
   mini?: boolean;
   editable?: boolean;
   selectedId?: string | null | undefined;
+  reviewHighlightId?: string | null | undefined;
   onSelect?: (id: string | null) => void;
   onChange?: (id: string, patch: ObjectPatch) => void;
 }) {
@@ -179,7 +181,7 @@ export function PresentationCanvas({
                 : undefined
             }
             aria-pressed={editable && !o.locked ? selected : undefined}
-            className={`deck-scene-object object-${o.kind} ${o.locked ? "is-locked" : ""} ${selected ? "is-selected" : ""}`}
+            className={`deck-scene-object object-${o.kind} ${o.locked ? "is-locked" : ""} ${selected ? "is-selected" : ""} ${reviewHighlightId === o.id ? "review-object-highlight" : ""}`}
             style={style}
             onPointerDown={(e) => start(e, o)}
             onFocus={() => {

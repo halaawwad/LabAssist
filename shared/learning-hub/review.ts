@@ -55,19 +55,26 @@ export const REVIEW_TEXT = {
   verified: ["Verified", "موثّق"],
   uncertain: ["Needs checking", "يحتاج تحقق"],
   layout: ["Measured from slide layout", "مقاس من تخطيط الشريحة"],
-  why: ["Why it matters", "لماذا يهم"],
-  how: ["What to do", "ما المطلوب منك"],
+  why: ["Why it matters", "ليش هالملاحظة مهمة؟"],
+  how: ["What to do", "شو المطلوب منك؟"],
   sources: ["Project sources", "مصادر المشروع"],
-  alignment: ["Project alignment", "التوافق مع المشروع"],
+  alignment: ["Project alignment", "توافق المشروع (Project alignment)"],
   section: ["Section", "القسم"],
   slide: ["Slide", "الشريحة"],
   deck: ["Whole deck", "العرض كاملًا"],
   coverage: ["Reviewed {r} of {t} parts; some content was too long to include.", "تمت مراجعة {r} من {t} أجزاء؛ بعض المحتوى أطول من أن يُضمَّن."],
   removed: ["{n} AI suggestion(s) were withheld because they rewrote content or went beyond reviewing.", "حُجبت {n} من اقتراحات الذكاء الاصطناعي لأنها أعادت كتابة المحتوى أو تجاوزت المراجعة."],
+  findings: ["Findings", "الملاحظات"],
+  feedback: ["Overall feedback", "الملاحظات العامة"],
+  alignmentExplanation: ["Alignment explanation", "شرح التوافق"],
+  summary: ["Review summary", "ملخص المراجعة"],
+  quote: ["Original quote", "النص المقتبس"],
+  issue: ["Issue", "الملاحظة"],
+  created: ["Created at", "وقت المراجعة"],
   close: ["Close", "إغلاق"],
   show: ["Show AI review", "عرض المراجعة الذكية"],
   hide: ["Hide AI review", "إخفاء المراجعة الذكية"],
-  by: ["Requested by {name}", "طلبها {name}"],
+  by: ["Requested by {name}", "تم طلب المراجعة بواسطة {name}"],
 } satisfies Record<string, Pair>;
 export const ALIGNMENT: Record<DocumentReview["alignment"]["status"], Pair> = {
   ALIGNED: ["Aligned with your project", "متوافق مع مشروعكم"],
@@ -77,6 +84,36 @@ export const ALIGNMENT: Record<DocumentReview["alignment"]["status"], Pair> = {
 };
 export const reviewText = (key: keyof typeof REVIEW_TEXT, ar: boolean, vars: Record<string, string | number> = {}) =>
   REVIEW_TEXT[key][ar ? 1 : 0].replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? ""));
+
+/** Use the first strongly directional character, ignoring digits and punctuation. */
+export function reviewDirection(text: string): "rtl" | "ltr" {
+  const first = text.match(/\p{Letter}/u)?.[0];
+  return first && /[\p{Script=Arabic}\p{Script=Hebrew}]/u.test(first) ? "rtl" : "ltr";
+}
+
+/** Split LTR technical tokens from prose without changing the text. */
+export function reviewTextParts(text: string): { text: string; isolate: boolean }[] {
+  const token = /\b(?:\d+(?:[.,]\d+)?\s*(?:mV|kV|V|mA|A|kHz|MHz|Hz|W)\b|[A-Za-z][A-Za-z0-9_./+-]*|\d+(?:[.,]\d+)?)/g;
+  const parts: { text: string; isolate: boolean }[] = [];
+  let end = 0;
+  for (const match of text.matchAll(token)) {
+    const start = match.index;
+    if (start > end) parts.push({ text: text.slice(end, start), isolate: false });
+    parts.push({ text: match[0], isolate: true });
+    end = start + match[0].length;
+  }
+  if (end < text.length) parts.push({ text: text.slice(end), isolate: false });
+  return parts;
+}
+
+/** Keep long feedback readable while retaining its sentences and wording. */
+export function reviewParagraphs(text: string): string[] {
+  const sentences = text.split(/(?<=[.!؟])\s+(?=\S)/u);
+  if (sentences.length < 4) return [text];
+  const paragraphs: string[] = [];
+  for (let i = 0; i < sentences.length; i += 2) paragraphs.push(sentences.slice(i, i + 2).join(" "));
+  return paragraphs;
+}
 
 /** Where a finding points: report section or slide number. */
 export function findingLocation(f: DocumentReviewFinding, ar: boolean) {

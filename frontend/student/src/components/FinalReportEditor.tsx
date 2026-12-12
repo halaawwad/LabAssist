@@ -7,6 +7,7 @@ import { COVER, coverYear } from "../../../../shared/reports/cover-layout";
 import { projectMarkUrl } from "../../../../shared/reports/project-mark";
 import { ReportHistoryDialog } from "./ReportHistoryDialog";
 import { DocumentReviewPanel } from "./DocumentReviewPanel";
+import { resolveReportFinding } from "../../../../shared/learning-hub/review-location";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowDown,
@@ -100,6 +101,31 @@ export function FinalReportEditor() {
   const showSource = false;
   const [confirmSubmit, setConfirmSubmit] = useState(false);
   const imageInput = useRef<HTMLInputElement>(null);
+  const [reviewTarget, setReviewTarget] = useState<ReturnType<typeof resolveReportFinding>>(null);
+  useEffect(() => {
+    if (!reviewTarget || selected !== reviewTarget.sectionId) return;
+    const timer = window.setTimeout(() => {
+      const target = reviewTarget.blockId
+        ? Array.from(document.querySelectorAll<HTMLElement>("[data-review-block]")).find((node) => node.dataset["reviewBlock"] === reviewTarget.blockId)
+        : document.querySelector<HTMLElement>("[data-review-section]");
+      if (!target) return;
+      target.scrollIntoView({ behavior: "smooth", block: "center" });
+      target.setAttribute("data-review-highlight", "true");
+      const input = target.querySelector<HTMLTextAreaElement>("textarea");
+      if (input && reviewTarget.quote && reviewTarget.offset !== undefined && input.value.slice(reviewTarget.offset, reviewTarget.offset + reviewTarget.quote.length) === reviewTarget.quote) {
+        input.focus({ preventScroll: true });
+        input.setSelectionRange(reviewTarget.offset, reviewTarget.offset + reviewTarget.quote.length);
+      }
+      window.setTimeout(() => {
+        target.removeAttribute("data-review-highlight");
+        if (input && reviewTarget.quote && reviewTarget.offset !== undefined && input.selectionStart === reviewTarget.offset && input.selectionEnd === reviewTarget.offset + reviewTarget.quote.length) {
+          input.setSelectionRange(input.selectionEnd, input.selectionEnd);
+        }
+      }, 4000);
+      setReviewTarget(null);
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [reviewTarget, selected]);
   const section = sections.find((s) => s.id === selected),
     checks = checkFinal(meta, sections),
     required = sections.filter((s) => !s.optional && s.id !== "disclaimer"),
@@ -307,7 +333,9 @@ export function FinalReportEditor() {
             </Button>
           )}
           {finalLive && finalProjectId && (
-            <DocumentReviewPanel projectId={finalProjectId} kind="FINAL" />
+            <DocumentReviewPanel projectId={finalProjectId} kind="FINAL"
+              locate={(finding) => { const location = resolveReportFinding(finding, sections); return location ? `Section: ${location.sectionTitle}${location.paragraph ? ` · Paragraph ${location.paragraph}` : ""}` : null; }}
+              onNavigate={(finding) => { const location = resolveReportFinding(finding, sections); if (location) { setSelected(location.sectionId); setReviewTarget(location); } }} />
           )}
           {finalProjectId && (
             <SavedProjectDrafts
@@ -578,7 +606,7 @@ export function FinalReportEditor() {
               />
             </div>
             {selected === "cover" ? (
-              <div className="final-cover-editor">
+              <div className="final-cover-editor" data-review-section="true">
                 <div
                   className="final-cover-mini"
                   style={{
@@ -843,6 +871,7 @@ export function FinalReportEditor() {
                   </p>
                   <article
                     className="final-section-paper"
+                    data-review-section="true"
                     style={{ backgroundImage: `url(${background})` }}
                   >
                     <div className="final-paper-content">
@@ -861,7 +890,7 @@ export function FinalReportEditor() {
                       ) : (
                         <>
                           {section.blocks.map((b, index) => (
-                            <div key={b.id} className={`final-block block-${b.kind}`}>
+                            <div key={b.id} data-review-block={b.id} className={`final-block block-${b.kind}`}>
                               <div className="final-block-controls">
                                 <span>{b.kind}</span>
                                 <button
