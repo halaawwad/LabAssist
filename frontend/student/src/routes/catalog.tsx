@@ -7,6 +7,7 @@ import { CatalogLibrary } from "@/components/market/CatalogLibrary";
 import { CatalogPartDialog } from "@/components/market/CatalogPartDialog";
 import { WorkspaceSidebar } from "@/components/WorkspaceSidebar";
 import { usePartPreviews } from "@/lib/lab/usePartPreviews";
+import { isGeneratedKey } from "@/lib/market/generatedParts";
 import { addToBom, readBom, type CatalogComponent, type BomEntry } from "@/lib/componentCatalog";
 
 export const Route = createFileRoute("/catalog")({
@@ -21,6 +22,10 @@ function CatalogPage() {
     [category, setCategory] = useState("All");
 
   const [spotlightKey, setSpotlightKey] = useState<string | null>(null);
+  // A stored generated part brought to the workbench from search (built-ins are already on it).
+  const [benchPart, setBenchPart] = useState<{ item: CatalogComponent; preview?: string } | null>(
+    null,
+  );
   const [libraryOpen, setLibraryOpen] = useState(false);
   const browseLibrary = () => {
     setLibraryOpen(true);
@@ -31,7 +36,8 @@ function CatalogPage() {
       }),
     );
   };
-  const showOnBench = (item: CatalogComponent) => {
+  const showOnBench = (item: CatalogComponent, preview?: string) => {
+    if (isGeneratedKey(item.key)) setBenchPart({ item, ...(preview ? { preview } : {}) });
     setCategory(item.category);
     setSpotlightKey(item.key);
     requestAnimationFrame(() => {
@@ -56,6 +62,7 @@ function CatalogPage() {
       }
       const ok = await workspace.finance.save("bom", "POST", {
         name: item.name,
+        catalogKey: item.key,
         quantityRequired: 1,
         estimatedUnitPrice: null,
         notes: "Catalog component: " + item.key,
@@ -65,6 +72,11 @@ function CatalogPage() {
           ? `${item.name} added to the shared project BOM`
           : "Could not add the part. Retry after checking project finances.",
       );
+      return;
+    }
+    // Generated parts exist only in the shared catalog, so they go to the shared project BOM.
+    if (isGeneratedKey(item.key)) {
+      setNotice("Set your project budget in My Project → Components before adding parts.");
       return;
     }
     try {
@@ -105,7 +117,12 @@ function CatalogPage() {
             <CatalogCategoryShowcase
               category={category}
               onCategory={setCategory}
-              previews={previews}
+              previews={
+                benchPart?.preview
+                  ? { ...previews, [benchPart.item.model]: benchPart.preview }
+                  : previews
+              }
+              benchPart={benchPart?.item ?? null}
               onDetails={(item: CatalogComponent) => setSelectedKey(item.key)}
               onAdd={add}
               onLab={openLab}
@@ -175,7 +192,31 @@ function CatalogPage() {
           partKey={selectedKey}
           onClose={() => setSelectedKey(null)}
           onAdd={add}
+          onAddCatalog={(item) => {
+            if (!workspace.live || !workspace.finance.data?.budget) {
+              setNotice("Set your project budget in My Project → Components before adding parts.");
+              return;
+            }
+            void workspace.finance
+              .save("bom", "POST", {
+                name: item.nameEn,
+                catalogKey: item.key,
+                quantityRequired: 1,
+                estimatedUnitPrice: null,
+                notes: "Catalog component: " + item.key,
+              })
+              .then((ok) =>
+                setNotice(
+                  ok
+                    ? `${item.nameEn} added to the shared project BOM`
+                    : "Could not add the part. Retry after checking project finances.",
+                ),
+              );
+          }}
           onLab={openLab}
+          onLabCatalog={(key) =>
+            void navigate({ to: "/lab", search: { add: key, request: Date.now().toString() } })
+          }
         />
       </div>
     </div>

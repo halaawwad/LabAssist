@@ -105,6 +105,8 @@ model accounts {
   personal_notes                                                              personal_notes?
   personal_reminders                                                          personal_reminders[]
   personal_tasks                                                              personal_tasks[]
+  projectAiAnalyses                                                           project_ai_analyses[]
+  projectAiAnalysisDrafts                                                     project_ai_analysis_drafts[]
   project_bom_items_project_bom_items_created_byToaccounts                    project_bom_items[]                           @relation("project_bom_items_created_byToaccounts")
   project_bom_items_project_bom_items_updated_byToaccounts                    project_bom_items[]                           @relation("project_bom_items_updated_byToaccounts")
   project_budgets_project_budgets_created_byToaccounts                        project_budgets[]                             @relation("project_budgets_created_byToaccounts")
@@ -385,28 +387,32 @@ model catalog_models {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model catalog_parts {
-  key                    String                  @id
-  model_id               String
-  model_version          Int
-  category_id            String
-  name_en                String
-  name_ar                String
-  typical_supply_voltage Decimal?                @db.Decimal
-  description            String                  @default("")
-  active                 Boolean                 @default(true)
-  revision               Int                     @default(0)
-  exact_identity_fields  String[]                @default(["MANUFACTURER", "MODEL", "PACKAGE_OR_REVISION"])
-  ai_part_suggestions    ai_part_suggestions[]
-  catalog_documents      catalog_documents[]
-  catalog_guides         catalog_guides[]
-  catalog_part_variants  catalog_part_variants[]
-  catalog_categories     catalog_categories      @relation(fields: [category_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  catalog_models         catalog_models          @relation(fields: [model_id, model_version], references: [id, version], onDelete: NoAction, onUpdate: NoAction)
-  learning_lesson_parts  learning_lesson_parts[]
-  market_offers          market_offers[]
-  project_bom_items      project_bom_items[]
-  shop_price_mappings    shop_price_mappings[]
-  shop_price_outcomes    shop_price_outcomes[]
+  key                                                                String                     @id
+  model_id                                                           String
+  model_version                                                      Int
+  category_id                                                        String
+  name_en                                                            String
+  name_ar                                                            String
+  typical_supply_voltage                                             Decimal?                   @db.Decimal
+  description                                                        String                     @default("")
+  active                                                             Boolean                    @default(true)
+  revision                                                           Int                        @default(0)
+  exact_identity_fields                                              String[]                   @default(["MANUFACTURER", "MODEL", "PACKAGE_OR_REVISION"])
+  ai_part_suggestions                                                ai_part_suggestions[]
+  catalog_documents                                                  catalog_documents[]
+  catalog_global_estimates                                           catalog_global_estimates[]
+  catalog_guides                                                     catalog_guides[]
+  catalog_identities                                                 catalog_identities[]
+  catalog_part_links_catalog_part_links_part_keyTocatalog_parts      catalog_part_links?        @relation("catalog_part_links_part_keyTocatalog_parts")
+  catalog_part_links_catalog_part_links_superseded_byTocatalog_parts catalog_part_links[]       @relation("catalog_part_links_superseded_byTocatalog_parts")
+  catalog_part_variants                                              catalog_part_variants[]
+  catalog_categories                                                 catalog_categories         @relation(fields: [category_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  catalog_models                                                     catalog_models             @relation(fields: [model_id, model_version], references: [id, version], onDelete: NoAction, onUpdate: NoAction)
+  learning_lesson_parts                                              learning_lesson_parts[]
+  market_offers                                                      market_offers[]
+  project_bom_items                                                  project_bom_items[]
+  shop_price_mappings                                                shop_price_mappings[]
+  shop_price_outcomes                                                shop_price_outcomes[]
 
   @@index([name_en, key], map: "catalog_part_name_order")
 }
@@ -1001,28 +1007,30 @@ model meetings {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model notification_events {
-  id                 String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  event_key          String               @unique
-  kind               String
-  actor_id           String               @db.Uuid
-  message_id         String?              @db.Uuid
-  meeting_id         String?              @db.Uuid
-  submission_id      String?              @db.Uuid
-  feedback_id        String?              @db.Uuid
-  document_id        String?              @db.Uuid
-  data               Json                 @default("{}")
-  created_at         DateTime             @default(now()) @db.Timestamptz(6)
-  workshop_record_id String?              @db.Uuid
-  meeting_request_id String?              @db.Uuid
-  accounts           accounts             @relation(fields: [actor_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  report_documents   report_documents?    @relation(fields: [document_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  report_feedback    report_feedback?     @relation(fields: [feedback_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  meetings           meetings?            @relation(fields: [meeting_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  meeting_requests   meeting_requests?    @relation(fields: [meeting_request_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  chat_messages      chat_messages?       @relation(fields: [message_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  report_submissions report_submissions?  @relation(fields: [submission_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  workshop_records   workshop_records?    @relation(fields: [workshop_record_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  notification_inbox notification_inbox[]
+  id                          String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  event_key                   String                     @unique
+  kind                        String
+  actor_id                    String                     @db.Uuid
+  message_id                  String?                    @db.Uuid
+  meeting_id                  String?                    @db.Uuid
+  submission_id               String?                    @db.Uuid
+  feedback_id                 String?                    @db.Uuid
+  document_id                 String?                    @db.Uuid
+  data                        Json                       @default("{}")
+  created_at                  DateTime                   @default(now()) @db.Timestamptz(6)
+  workshop_record_id          String?                    @db.Uuid
+  meeting_request_id          String?                    @db.Uuid
+  component_generation_job_id String?                    @db.Uuid
+  accounts                    accounts                   @relation(fields: [actor_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  component_generation_jobs   component_generation_jobs? @relation(fields: [component_generation_job_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  report_documents            report_documents?          @relation(fields: [document_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  report_feedback             report_feedback?           @relation(fields: [feedback_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  meetings                    meetings?                  @relation(fields: [meeting_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  meeting_requests            meeting_requests?          @relation(fields: [meeting_request_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  chat_messages               chat_messages?             @relation(fields: [message_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  report_submissions          report_submissions?        @relation(fields: [submission_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  workshop_records            workshop_records?          @relation(fields: [workshop_record_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  notification_inbox          notification_inbox[]
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
@@ -1113,9 +1121,15 @@ model project_bom_items {
   updated_at                                      DateTime                @default(now()) @db.Timestamptz(6)
   catalog_key                                     String?
   ai_suggestion_id                                String?                 @unique @db.Uuid
+  owned_quantity                                  Int                     @default(0)
+  preferred_shop                                  String?
+  preferred_variant_id                            String?                 @db.Uuid
+  reference_price_observed_at                     DateTime?               @db.Timestamptz(6)
+  reference_price_url                             String?
   ai_part_suggestions                             ai_part_suggestions?    @relation(fields: [ai_suggestion_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   catalog_parts                                   catalog_parts?          @relation(fields: [catalog_key], references: [key], onDelete: NoAction, onUpdate: NoAction)
   accounts_project_bom_items_created_byToaccounts accounts                @relation("project_bom_items_created_byToaccounts", fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  preferred_catalog_part_variant                  catalog_part_variants?  @relation("project_bom_items_preferred_variant", fields: [preferred_variant_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   project_budgets                                 project_budgets         @relation(fields: [project_id], references: [project_id], onDelete: NoAction, onUpdate: NoAction)
   accounts_project_bom_items_updated_byToaccounts accounts                @relation("project_bom_items_updated_byToaccounts", fields: [updated_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
   project_expense_lines                           project_expense_lines[]
@@ -1311,6 +1325,8 @@ model projects {
   meeting_requests                                       meeting_requests[]
   meeting_series                                         meeting_series[]
   meetings                                               meetings[]
+  project_ai_analyses                                    project_ai_analyses[]
+  project_ai_analysis_drafts                             project_ai_analysis_drafts[]
   project_budgets                                        project_budgets?
   project_issues                                         project_issues[]
   project_source_documents                               project_source_documents[]
@@ -1872,25 +1888,75 @@ model workshop_tables {
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 /// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
 model catalog_part_variants {
-  id                      String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  part_key                String
-  manufacturer            String?
-  model_number            String?
-  package_or_revision     String?
-  source_url              String?
-  created_by              String?                   @db.Uuid
-  created_at              DateTime                  @default(now()) @db.Timestamptz(6)
-  accounts                accounts?                 @relation(fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  catalog_parts           catalog_parts             @relation(fields: [part_key], references: [key], onDelete: NoAction, onUpdate: NoAction)
-  global_price_references global_price_references[]
-  market_offers           market_offers[]
-  shop_price_mappings     shop_price_mappings[]
-  shop_price_outcomes     shop_price_outcomes[]
+  id                                  String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  part_key                            String
+  manufacturer                        String?
+  model_number                        String?
+  package_or_revision                 String?
+  source_url                          String?
+  created_by                          String?                    @db.Uuid
+  created_at                          DateTime                   @default(now()) @db.Timestamptz(6)
+  catalog_global_estimates            catalog_global_estimates[]
+  accounts                            accounts?                  @relation(fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  catalog_parts                       catalog_parts              @relation(fields: [part_key], references: [key], onDelete: NoAction, onUpdate: NoAction)
+  global_price_references             global_price_references[]
+  market_offers                       market_offers[]
+  project_bom_items_preferred_variant project_bom_items[]        @relation("project_bom_items_preferred_variant")
+  shop_price_mappings                 shop_price_mappings[]
+  shop_price_outcomes                 shop_price_outcomes[]
 
   @@unique([id, part_key])
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model catalog_global_estimates {
+  identity_key          String                 @id
+  catalog_key           String
+  variant_id            String?                @db.Uuid
+  low_ils               Decimal                @db.Decimal(14, 2)
+  high_ils              Decimal                @db.Decimal(14, 2)
+  generated_at          DateTime               @default(now()) @db.Timestamptz(6)
+  model                 String
+  catalog_parts         catalog_parts          @relation(fields: [catalog_key], references: [key], onDelete: NoAction, onUpdate: NoAction)
+  catalog_part_variants catalog_part_variants? @relation(fields: [variant_id, catalog_key], references: [id, part_key], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model project_analysis_missing_estimates {
+  identity_key String   @id
+  low_ils      Decimal  @db.Decimal(14, 2)
+  high_ils     Decimal  @db.Decimal(14, 2)
+  generated_at DateTime @default(now()) @db.Timestamptz(6)
+  model        String
+}
+
+model project_ai_analyses {
+  id                   String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  project_id           String   @db.Uuid
+  created_by           String   @db.Uuid
+  title                String
+  original_description String
+  original_snapshot    Json
+  snapshot             Json
+  created_at           DateTime @default(now()) @db.Timestamptz(6)
+  updated_at           DateTime @default(now()) @db.Timestamptz(6)
+  active               Boolean  @default(true)
+  accounts             accounts @relation(fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  projects             projects @relation(fields: [project_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([project_id, created_at(sort: Desc)], map: "project_ai_analyses_project_created_idx")
+}
+
+model project_ai_analysis_drafts {
+  project_id  String   @db.Uuid
+  student_id  String   @db.Uuid
+  description String
+  updated_at  DateTime @default(now()) @db.Timestamptz(6)
+  projects    projects @relation(fields: [project_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  accounts    accounts @relation(fields: [student_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([project_id, student_id])
+}
+
 model market_price_observations {
   id               String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   offer_id         String         @db.Uuid
@@ -2368,4 +2434,107 @@ model meeting_series {
   meetings         meetings[]
 
   @@unique([organizer_id, request_key])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model catalog_identities {
+  identity_key  String        @id
+  part_key      String
+  manufacturer  String?
+  model_ids     String[]      @default([])
+  compact_name  String
+  source        String
+  kind          String
+  created_at    DateTime      @default(now()) @db.Timestamptz(6)
+  catalog_parts catalog_parts @relation(fields: [part_key], references: [key], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([part_key], map: "catalog_identities_part_key")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model catalog_part_links {
+  part_key                                                      String         @id
+  superseded_by                                                 String?
+  reason                                                        String
+  linked_at                                                     DateTime       @default(now()) @db.Timestamptz(6)
+  catalog_parts_catalog_part_links_part_keyTocatalog_parts      catalog_parts  @relation("catalog_part_links_part_keyTocatalog_parts", fields: [part_key], references: [key], onDelete: NoAction, onUpdate: NoAction)
+  catalog_parts_catalog_part_links_superseded_byTocatalog_parts catalog_parts? @relation("catalog_part_links_superseded_byTocatalog_parts", fields: [superseded_by], references: [key], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model component_generation_attempts {
+  id             String    @id @db.Uuid
+  requested_name String
+  started_at     DateTime  @default(now()) @db.Timestamptz(6)
+  completed_at   DateTime? @db.Timestamptz(6)
+  outcome        String    @default("STARTED")
+  stage          String
+  diagnostics    Json      @default("{}")
+}
+
+model component_generation_job_requesters {
+  job_id                    String                    @db.Uuid
+  account_id                String                    @db.Uuid
+  component_generation_jobs component_generation_jobs @relation(fields: [job_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([job_id, account_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model component_generation_jobs {
+  id                                  String                                @id @db.Uuid
+  identity_key                        String
+  requested_name                      String
+  evidence_snapshot_id                String?
+  requested_by                        String                                @db.Uuid
+  state                               String
+  stage                               String
+  result_key                          String?
+  generated                           Boolean?
+  error                               String?
+  created_at                          DateTime                              @default(now()) @db.Timestamptz(6)
+  updated_at                          DateTime                              @default(now()) @db.Timestamptz(6)
+  lease_until                         DateTime?                             @db.Timestamptz(6)
+  worker_token                        String?                               @db.Uuid
+  execution_count                     Int                                   @default(0)
+  provider_requests                   Int                                   @default(0)
+  provider_operations                 Json                                  @default("{}")
+  provider_not_before                 DateTime?                             @db.Timestamptz(6)
+  checkpoint                          Json?
+  component_generation_job_requesters component_generation_job_requesters[]
+  notification_events                 notification_events[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model component_openai_budgets {
+  id                        String                      @id
+  limit_microusd            BigInt
+  reserved_microusd         BigInt                      @default(0)
+  component_openai_requests component_openai_requests[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model component_openai_count_claims {
+  budget_id    String
+  identity_key String
+  stage        String
+  created_at   DateTime  @default(now()) @db.Timestamptz(6)
+  input_tokens BigInt?
+  completed_at DateTime? @db.Timestamptz(6)
+
+  @@id([budget_id, identity_key, stage])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model component_openai_requests {
+  budget_id                String
+  identity_key             String
+  stage                    String
+  reserved_microusd        BigInt
+  state                    String                   @default("RESERVED")
+  usage                    Json?
+  created_at               DateTime                 @default(now()) @db.Timestamptz(6)
+  settled_microusd         BigInt?
+  component_openai_budgets component_openai_budgets @relation(fields: [budget_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([budget_id, identity_key, stage])
 }

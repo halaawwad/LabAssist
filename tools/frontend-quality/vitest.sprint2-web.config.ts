@@ -8,6 +8,7 @@ export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: {
+      "@tanstack/react-router": path.join(root, "frontend/student/node_modules/@tanstack/react-router"),
       "@testing-library/react": path.resolve(
         import.meta.dirname,
         "node_modules/@testing-library/react",
@@ -26,6 +27,8 @@ export default defineConfig({
     include: [
       "frontend/student/src/test/project-finance.test.tsx",
       "frontend/student/src/test/purchase-assistant*.test.tsx",
+      "frontend/student/src/test/analysis-persistence.test.tsx",
+      "frontend/student/src/test/global-price-guard.test.ts",
       "tools/frontend-quality/sprint2-tests/**/*.test.tsx",
       "tools/frontend-quality/sprint3-tests/task-weeks.test.tsx",
       "tools/frontend-quality/sprint2-native-tests/semesters.test.tsx",

@@ -19,6 +19,11 @@ export default defineConfig({
   ],
   resolve: {
     alias: {
+      "expo-audio": path.resolve(import.meta.dirname, "task45-native-tests/audio.ts"),
+      "expo-file-system": path.resolve(import.meta.dirname, "task45-native-tests/device-modules.tsx"),
+      "lucide-react-native": path.resolve(import.meta.dirname, "task45-native-tests/icons.tsx"),
+      "react-native-svg": path.resolve(import.meta.dirname, "task45-native-tests/svg.ts"),
+      "expo-router": path.resolve(import.meta.dirname, "task45-native-tests/expo-router.ts"),
       "@testing-library/react": path.resolve(
         import.meta.dirname,
         "node_modules/@testing-library/react",

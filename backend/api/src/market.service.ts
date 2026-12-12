@@ -2,6 +2,7 @@ import {BadRequestException,ConflictException,ForbiddenException,HttpException,I
 import {Prisma} from '@prisma/client';
 import {Database} from './database/database.service';
 import {Actor,Role} from './common/security/identity';
+import {resolveIdentity} from './generated-catalog/identity-registry';
 import {CatalogPartUpdateDto,CatalogQuery,CompareQuery,ExactCompareQuery,IdentityFieldsDto,ManagedOfferQuery,OfferDto,OfferQuery,OfferUpdateDto,OfferVariantDto,PageQuery,PriceObservationDto,ReviewDto,RevokeDto,SellerDto,SellerQuery,SourceDto,SourceQuery,VariantDto} from './market.dto';
 type Tx=Prisma.TransactionClient|Database;
 const money=(v:any)=>v==null?null:Number(v).toFixed(2);
@@ -89,14 +90,22 @@ const json=(value:Record<string,any>|null)=>value==null?null:JSON.stringify(valu
   return page(rows,limit,r=>({id:r.id,nameEn:r.name_en,nameAr:r.name_ar,sortOrder:r.sort_order}),r=>({sort:r.sort_order}));});}
  parts(a:Actor,q:CatalogQuery){return this.run(async()=>{await this.reader(a);const all=flag(q.includeInactive);if(all)this.requireManager(a);const search=q.search?.trim()??'',category=q.category??null,c=decode(q.cursor,['name','key']),limit=size(q);
   // Same search semantics as read_catalog/read_catalog_page, with a category filter applied before paging.
-  const rows=await this.db.$queryRaw<any[]>`SELECT * FROM labassist_student.catalog_parts p WHERE (${all} OR p.active) AND (strpos(lower(p.name_en),lower(${search}))>0 OR strpos(p.name_ar,${search})>0 OR strpos(p.key,lower(${search}))>0)
+    // The unified identity registry adds exact names and designations ("hc sr04" -> HC-SR04); a part superseded by an
+  // identical existing part is hidden from search but stays reachable by key, so saved circuits keep working.
+  const compact=search.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'');
+  const rows=await this.db.$queryRaw<any[]>`SELECT * FROM labassist_student.catalog_parts p WHERE (${all} OR p.active) AND (${all} OR NOT EXISTS (SELECT 1 FROM labassist_student.catalog_part_links l WHERE l.part_key=p.key AND l.superseded_by IS NOT NULL))
+   AND (strpos(lower(p.name_en),lower(${search}))>0 OR strpos(p.name_ar,${search})>0 OR strpos(p.key,lower(${search}))>0
+    OR (${compact}<>'' AND EXISTS (SELECT 1 FROM labassist_student.catalog_identities i WHERE i.part_key=p.key AND (i.compact_name=${compact} OR ${compact}=ANY(i.model_ids)))))
    AND (${category}::text IS NULL OR p.category_id=${category}) AND (${c?.key??null}::text IS NULL OR (p.name_en,p.key)>(${c?.name??null}::text,${c?.key??null}::text)) ORDER BY p.name_en,p.key LIMIT ${limit+1}::int`;
-  return page(rows,limit,part,r=>({name:r.name_en,key:r.key}));});}
+  // A confirmed exact identity (unified registry) lets the client hide "Request component"; any other result keeps it.
+  const resolved=search.length>=2&&!c?await resolveIdentity(this.db as any,search):null;
+  return {...page(rows,limit,part,r=>({name:r.name_en,key:r.key})),exactMatch:resolved?.status==='exact'?resolved.key:null};});}
  partDetail(a:Actor,key:string){return this.run(async()=>{await this.reader(a);const p=await this.activePart(key,a);
   const [counts,guides]=await Promise.all([
    this.db.$queryRaw<any[]>`SELECT (SELECT count(*)::int FROM labassist_student.catalog_pins WHERE model_id=${p.model_id} AND model_version=${p.model_version}) pins,(SELECT count(*)::int FROM labassist_student.catalog_documents WHERE part_key=${key}) documents`,
    this.db.$queryRaw<any[]>`SELECT DISTINCT ON(language) language,version,content FROM labassist_student.catalog_guides WHERE part_key=${key} ORDER BY language,version DESC`]);
-  return {...part(p),guides:guides.map(g=>({language:g.language,version:g.version,content:g.content})),pinCount:counts[0].pins,documentCount:counts[0].documents};});}
+  const generated=p.key.startsWith('generated-')?(await this.db.$queryRaw<any[]>`SELECT definition FROM labassist_student.catalog_models WHERE id=${p.model_id} AND version=${p.model_version} AND sealed`)[0]?.definition??null:null;
+  return {...part(p),generated,guides:guides.map(g=>({language:g.language,version:g.version,content:g.content})),pinCount:counts[0].pins,documentCount:counts[0].documents};});}
  pins(a:Actor,key:string,q:PageQuery){return this.run(async()=>{const c=decode(q.cursor,['pinIndex']);
   const rows=await this.db.$queryRaw<any[]>`SELECT labassist_student.catalog_pin_page(${a.id}::uuid,${key}::text,${size(q)}::int,${c?.pinIndex??null}::int) result`;const r=rows[0].result;
   return {part:r.part,modelId:r.model_id,modelVersion:r.model_version,wiringSafety:r.wiring_safety,items:r.items.map((x:any)=>pin(x,r)),nextCursor:r.next==null?null:encode({pinIndex:r.next})};});}

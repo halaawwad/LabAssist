@@ -1,5 +1,12 @@
 // Component definitions transcribed from the uploaded Hardware_Catalog.pdf.
 import type { PlacedPart } from "./types";
+import { approximatePinPosition } from "../../../../shared/lab/generatedComponent";
+import type {
+  ConnectorKind,
+  Exit,
+  PinPositionSource,
+  TerminalType,
+} from "../../../../shared/lab/generatedComponent";
 export type PinKind =
   | "power"
   | "ground"
@@ -25,6 +32,17 @@ export interface PinDef {
   headerSide?: "left" | "right";
   headerRow?: number;
   internalNet?: string;
+  position?: [number, number, number];
+  /** Generated parts only (see shared/lab/generatedComponent.ts): stable terminal id. */
+  id?: string;
+  /** Generated parts only: how the physical terminal accepts a wire. */
+  connector?: ConnectorKind;
+  /** Generated parts only: the electrical role is not documented; wiring is unconfirmed. */
+  unverified?: boolean;
+  /** Generated parts only: where the pin position comes from. */
+  positionSource?: PinPositionSource;
+  terminalType?: TerminalType;
+  exit?: Exit;
 }
 export const CATEGORIES = [
   "Microcontrollers",
@@ -48,6 +66,13 @@ export interface PartDef {
   draw: number;
   logic?: number;
   pins: PinDef[];
+  /** Generated parts only: validated geometry and pin contract from the backend. */
+  engineering?: unknown;
+  /** Generated parts only: generation status and missing information. */
+  generation?: { status?: string; missingInformation?: string[] } | undefined;
+  /** Generated parts only: set by normalizeGeneratedDefinition. */
+  geometry?: "engineered" | "approximate";
+  spec?: { physical?: { modelType: string; packageType?: "dip"|"smd"|"through-hole"|"wire-lead"|"axial"|"radial"|"module"|"unknown"; shape: string; dimensionsMm: { width:number; depth:number; height:number }; color:string; material:string; connectors: {type:string; location:string}[]; features:string[]; elements?: { kind:"chip"|"screen"|"header"|"mounting-hole"|"probe"; xMm:number; yMm:number; zMm:number; widthMm:number; heightMm:number; depthMm:number; color:string; rotationDeg:number }[] } };
 }
 const P = (
   name: string,
@@ -841,6 +866,16 @@ export const PIN_COLORS: Record<PinKind, string> = {
 };
 /** Shared positions for visible sockets, pin targets and wiring. */
 export function pinLocal(def: PartDef, index: number): [number, number, number] {
+  if (def.id.startsWith("generated-") && def.pins[index]?.position) return def.pins[index]!.position!;
+  if (def.id.startsWith("generated-") && def.pins[index]?.physicalNumber != null && def.spec?.physical) {
+    const physical = def.spec.physical;
+    const dip = physical.packageType === "dip" || (physical.packageType === "through-hole" && physical.connectors.some(connector => /\bdip\b/i.test(connector.type)));
+    const count = def.pins.length, number = def.pins[index]!.physicalNumber!;
+    if (dip && count > 1 && count % 2 === 0 && number >= 1 && number <= count) {
+      const half = count / 2, row = number <= half ? -1 : 1, slot = number <= half ? number - 1 : count - number;
+      return [row * (physical.dimensionsMm.width / 20 + 0.0635), 0.2, (slot - (half - 1) / 2) * 0.254];
+    }
+  }
   if (def.id === "power-source") return [(index - 0.5) * 0.4, 0.22, 0.57];
   if (def.id === "power-switch") return [(index - 0.5) * 0.3, 0.12, 0.46];
   if (def.id === "xl4015") return [index < 2 ? -0.8 : 0.8, 0.2, index % 2 ? 0.2 : -0.2];
@@ -1045,6 +1080,8 @@ export function pinLocal(def: PartDef, index: number): [number, number, number] 
     const number = def.pins[index]!.physicalNumber!;
     return [number % 2 ? 1.06 : 1.19, 0.32, -1.77 + Math.floor((number - 1) / 2) * 0.13];
   }
+  // Generated parts without a stored position: on the body, explicitly approximate.
+  if (def.id.startsWith("generated-")) return approximatePinPosition(def, index);
   if (def.id === "arduino-uno") {
     if (index < 14) return [-1.72 + index * 0.26, 0.2, -1.34];
     if (index < 20) return [0.53 + (index - 14) * 0.23, 0.2, 1.34];

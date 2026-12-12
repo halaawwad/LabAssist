@@ -26,6 +26,7 @@ export class Part{
 }
 export class Guide{@ApiProperty() language!:string;@ApiProperty() version!:number;@ApiProperty({type:'object',additionalProperties:true}) content!:object;}
 export class PartDetail extends Part{
+ @ApiProperty({type:'object',additionalProperties:true,nullable:true,description:'Sealed AI-generated model definition (unverified) for generated-* parts; null for curated parts.'}) generated!:Record<string,unknown>|null;
  @ApiProperty({type:[Guide],description:'Latest guide per language (at most one per ar/en/mixed).'}) guides!:Guide[];
  @ApiProperty({description:'Use the pins endpoint to page through them.'}) pinCount!:number;
  @ApiProperty({description:'Use the documents endpoint to page through them.'}) documentCount!:number;
@@ -85,6 +86,10 @@ export class BookmarkedOffer{
  @ApiProperty({type:PublicOffer,nullable:true,description:'Current public offer; null when unavailable.'}) publicOffer!:PublicOffer|null;
 }
 export class BookmarkResult{@ApiProperty() offerId!:string;@ApiProperty() bookmarked!:boolean;}
-export const CategoryPage=Page(Category,'CategoryPage'),PartPage=Page(Part,'PartPage'),DocumentPage=Page(CatalogDocument,'DocumentPage'),VariantPage=Page(Variant,'VariantPage');
+export const CategoryPage=Page(Category,'CategoryPage'),DocumentPage=Page(CatalogDocument,'DocumentPage'),VariantPage=Page(Variant,'VariantPage');
+export class PartPage extends Page(Part,'PartPageBase'){
+ @ApiProperty({type:String,nullable:true,description:'Key of the part that is exactly the searched identity (unified registry); null when none is confirmed.'}) exactMatch!:string|null;
+}
+Object.defineProperty(PartPage,'name',{value:'PartPage'});
 export const SellerPage=Page(Seller,'SellerPage'),SourcePage=Page(Source,'SourcePage'),OfferPage=Page(Offer,'OfferPage'),ObservationPage=Page(Observation,'ObservationPage');
 export const HistoryPage=Page(HistoryEntry,'HistoryPage'),PublicOfferPage=Page(PublicOffer,'PublicOfferPage'),BookmarkPage=Page(BookmarkedOffer,'BookmarkPage');

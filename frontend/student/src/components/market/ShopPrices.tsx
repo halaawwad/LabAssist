@@ -14,6 +14,7 @@ import {
   type Tone,
 } from "@/lib/market/shopPrices";
 import { LoadMore, MarketStatus } from "./MarketStatus";
+import { GlobalPriceEstimate } from "./GlobalPriceEstimate";
 
 const toneClass: Record<Tone, string> = {
   good: "border-success/40 bg-success/10 text-success",
@@ -164,6 +165,9 @@ export function ShopPriceCards({
           {currencyMismatch(data.localShops) && (
             <p className="text-[11px] text-muted-foreground">{copy.currencyMismatch}</p>
           )}
+          {!data.localShops.some(
+            (row) => row.priceStatus === "PRICE_FOUND" && row.price !== null,
+          ) && <GlobalPriceEstimate key={variantId} variantId={variantId} />}
           {global && global.kind !== "hidden" && (
             <article
               aria-label={global.title}
@@ -226,6 +230,8 @@ export function ExactShopPrices({ partKey }: { partKey: string }) {
   const exact = Array.isArray(variants.items)
     ? variants.items.filter((variant) => variant.exact)
     : [];
+  const selectedVariant =
+    variantId || (!variants.nextCursor && exact.length === 1 ? exact[0]!.id : "");
   return (
     <section aria-label="Shop prices · أسعار المتاجر" className="space-y-2">
       {variants.status === "ready" ? (
@@ -235,7 +241,7 @@ export function ExactShopPrices({ partKey }: { partKey: string }) {
               {copy.exactIdentity} · <span lang="ar">{ar.exactIdentity}</span>
               <select
                 className="glass-inset mt-1 w-full rounded-lg px-2 py-2"
-                value={variantId}
+                value={selectedVariant}
                 onChange={(event) => setVariantId(event.target.value)}
               >
                 <option value="">
@@ -262,8 +268,8 @@ export function ExactShopPrices({ partKey }: { partKey: string }) {
             <p className="text-[11px] text-muted-foreground">{copy.incomplete}</p>
           )}
           <LoadMore {...variants} onMore={variants.loadMore} label="part identities" />
-          {variantId ? (
-            <ShopPriceCards variantId={variantId} />
+          {selectedVariant ? (
+            <ShopPriceCards variantId={selectedVariant} />
           ) : (
             exact.length > 0 && (
               <p className="text-[11px] text-muted-foreground">

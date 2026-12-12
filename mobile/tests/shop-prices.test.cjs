@@ -127,10 +127,10 @@ test("partial failure retains the last known price with its original date", () =
   assert.equal(t.lower || p.lower, false);
 });
 
-test("different currencies or stale prices are not compared", () => {
+test("different currencies are not compared, while dated reference prices are", () => {
   assert.equal(prices.lowerLocalShop([row("TECHNOLAB"), row("PIC_INDUSTRIAL", { currency: "USD" })]), null);
   assert.equal(prices.currencyMismatch([row("TECHNOLAB"), row("PIC_INDUSTRIAL", { currency: "USD" })]), true);
-  assert.equal(prices.lowerLocalShop([row("TECHNOLAB", { stale: true }), row("PIC_INDUSTRIAL")]), null);
+  assert.equal(prices.lowerLocalShop([row("TECHNOLAB", { stale: true }), row("PIC_INDUSTRIAL")]), "PIC_INDUSTRIAL");
 });
 
 test("Arabic labels, Latin digits and isolates for Latin text", () => {

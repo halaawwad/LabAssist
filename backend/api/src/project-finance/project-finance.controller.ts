@@ -27,7 +27,15 @@ import {
 import { SessionGuard } from "../auth/guards/session.guard";
 import { Actor } from "../common/security/identity";
 import { ProjectFinanceService } from "./project-finance.service";
-import { BomDto, BudgetDto, ExpenseDto, UpdateBomDto, VoidExpenseDto } from "./project-finance.dto";
+import {
+  BomDto,
+  BudgetDto,
+  ExpenseDto,
+  UpdateBomDto,
+  VoidExpenseDto,
+  ReplaceBomDto,
+  SelectBomShopDto,
+} from "./project-finance.dto";
 @ApiTags("Project finance")
 @ApiBearerAuth()
 @UseGuards(SessionGuard)
@@ -70,6 +78,22 @@ export class ProjectFinanceController {
     @Body() b: ExpenseDto,
   ) {
     return this.finance.expense(r.actor, id, b);
+  }
+  @Post("bom/:id/replace") @ApiCreatedResponse({ type: FinanceMutationResponse }) replaceBom(
+    @Req() r: { actor: Actor },
+    @Param("projectId", ParseUUIDPipe) projectId: string,
+    @Param("id", ParseUUIDPipe) id: string,
+    @Body() body: ReplaceBomDto,
+  ) {
+    return this.finance.replaceBom(r.actor, projectId, id, body);
+  }
+  @Post("bom/:id/shop") @ApiCreatedResponse({ type: FinanceMutationResponse }) selectShop(
+    @Req() r: { actor: Actor },
+    @Param("projectId", ParseUUIDPipe) projectId: string,
+    @Param("id", ParseUUIDPipe) id: string,
+    @Body() body: SelectBomShopDto,
+  ) {
+    return this.finance.selectShop(r.actor, projectId, id, body);
   }
   @Post("expenses/:id/void") @HttpCode(200) @ApiOkResponse({ type: FinanceMutationResponse }) void(
     @Req() r: { actor: Actor },

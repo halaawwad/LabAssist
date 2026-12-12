@@ -35,3 +35,14 @@ export function monthGrid(month: string) {
 export const shiftMonth = (month: string, delta: number) => { const [y = 1970, m = 1] = month.split("-").map(Number), d = new Date(Date.UTC(y, m - 1 + delta, 1)); return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}`; };
 export const MEETING_TYPE_LABELS = { ONLINE: { en: "Online Meeting", ar: "اجتماع عبر الإنترنت" }, WORKSHOP: { en: "Workshop", ar: "الورشة" }, SUPERVISOR_OFFICE: { en: "Supervisor Office", ar: "مكتب المشرف" } } as const;
 export const MEET_URL_PATTERN = /^https:\/\/meet\.google\.com\/[a-z]{3}-[a-z]{4}-[a-z]{3}(\?\S*)?$/;
+
+/** True only after 15:30 in Palestine local time. */
+export function workshopAccessNotice(type: string | null | undefined, startsAt: string | null | undefined) {
+  if (type !== "WORKSHOP" || !startsAt || !Number.isFinite(Date.parse(startsAt))) return false;
+  const p = fields(new Date(startsAt));
+  return p.hour > 15 || (p.hour === 15 && (p.minute > 30 || (p.minute === 30 && p.second > 0)));
+}
+export const WORKSHOP_ACCESS_NOTICE = {
+  en: "Workshop Access Notice: The entrance on the Workshop Manager's side closes at 3:30 PM.",
+  ar: "تنبيه: يُغلق باب الورشة من جهة مسؤول الورشة الساعة 3:30 مساءً.",
+} as const;

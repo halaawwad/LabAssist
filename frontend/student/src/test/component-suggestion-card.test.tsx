@@ -1,39 +1,57 @@
-﻿import { fireEvent, render, screen } from "@testing-library/react";
+import { useState } from "react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { ComponentSuggestionCard } from "@/components/ComponentSuggestionCard";
+function Example() {
+  const [open, setOpen] = useState(false);
+  return (
+    <ComponentSuggestionCard
+      part={{ name: "Board", quantity: 2, role: "Controls the pump", reason: "Automates watering" }}
+      catalog
+      image="/board.png"
+      category="Controllers"
+      price={{
+        kind: "verified",
+        amount: 10,
+        currency: "ILS",
+        source: "Technolab",
+        observedAt: null,
+        checkedAt: null,
+        stale: false,
+        url: null,
+        variant: {
+          id: "v",
+          partKey: "board",
+          manufacturer: "Maker",
+          modelNumber: "X",
+          packageOrRevision: null,
+          sourceUrl: null,
+          exact: true,
+          createdAt: "",
+        },
+      }}
+      priceLoading={false}
+      arabic={false}
+      open={open}
+      onToggle={() => setOpen(!open)}
+      onDetails={vi.fn()}
+      onQuantity={vi.fn()}
+      onRemove={vi.fn()}
+    />
+  );
+}
 describe("component card details", () => {
-  it("reveals details on focus and on a touch-style click", () => {
-    render(
-      <ComponentSuggestionCard
-        part={{
-          name: "Board",
-          quantity: 1,
-          role: "Controls the pump",
-          reason: "Automates watering",
-        }}
-        catalog
-        image="/board.png"
-        category="Controllers"
-        priceLoading={false}
-        arabic={false}
-        onDetails={vi.fn()}
-        onQuantity={vi.fn()}
-        onRemove={vi.fn()}
-      />,
-    );
-    expect(screen.queryByText(/Controls the pump/)).toBeNull();
-    const trigger = screen.getByRole("button", { name: "Show component details" });
+  it("opens and closes information inside the card without a floating panel", () => {
+    render(<Example />);
+    const trigger = screen.getByRole("button", { name: "Show component details Board" });
     fireEvent.focus(trigger);
-    expect(screen.getByText(/Controls the pump/)).toBeTruthy();
-    expect(
-      trigger
-        .closest("article")
-        ?.contains(screen.getByRole("region", { name: "Component details" })),
-    ).toBe(false);
-    expect(screen.getByRole("img", { name: "Board" })).toBeVisible();
-    fireEvent.click(screen.getByRole("button", { name: "Close details" }));
     expect(screen.queryByText(/Controls the pump/)).toBeNull();
     fireEvent.click(trigger);
-    expect(screen.getByText(/Automates watering/)).toBeTruthy();
+    const region = screen.getByRole("region", { name: "Board details" });
+    expect(trigger.closest("article")?.contains(region)).toBe(true);
+    expect(screen.getByText(/Controls the pump/)).toBeVisible();
+    expect(screen.getByText("20.00 ILS")).toBeVisible();
+    fireEvent.click(trigger);
+    expect(screen.queryByText(/Controls the pump/)).toBeNull();
   });
 });

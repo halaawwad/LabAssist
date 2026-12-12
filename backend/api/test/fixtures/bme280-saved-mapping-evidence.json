@@ -1,0 +1,269 @@
+{
+ "description": "Excerpt of the saved evidence snapshot temp/manual-bme280/evidence/36bf6109…json (no binary data). mockedReadings are simulated AI output transcribed from the two saved manufacturer photographs; no provider was called.",
+ "snapshotSha256": "36bf6109a4b30025b883b4fa87265c700eb01d8ad1a6b7dd73f6e59907dc2417",
+ "name": "Adafruit BME280 2652",
+ "sources": [
+  {
+   "index": 0,
+   "url": "https://dfimg.dfrobot.com/wiki/18542/SEN0236_gravity-bme280-environmental-sensor_datasheet_v1.0.pdf",
+   "title": "BME280 Combined humidity and pressure sensor",
+   "kind": "pdf",
+   "tier": "distributor"
+  },
+  {
+   "index": 1,
+   "url": "https://datasheet.octopart.com/2652-Adafruit-Industries-datasheet-129166738.pdf",
+   "title": "https://datasheet.octopart.com/2652-Adafruit-Industries-datasheet-129166738.pdf",
+   "kind": "pdf",
+   "tier": "other"
+  },
+  {
+   "index": 2,
+   "url": "https://learn.adafruit.com/llm-agent-embodiment-kit/bme280",
+   "title": "BME280 | LLM Agent Embodiment Kit | Adafruit Learning System",
+   "kind": "html",
+   "tier": "manufacturer"
+  },
+  {
+   "index": 3,
+   "url": "https://docs.circuitpython.org/projects/bme280/en/latest/api.html",
+   "title": "API Reference &mdash; Adafruit BME280 Library 1.0 documentation",
+   "kind": "html",
+   "tier": "other"
+  },
+  {
+   "index": 4,
+   "url": "https://www.embeddedrelated.com/parts/p/2652",
+   "title": "Adafruit BME280 Breakout Board | Adafruit Industries LLC",
+   "kind": "html",
+   "tier": "other"
+  },
+  {
+   "index": 5,
+   "url": "https://cdn-learn.adafruit.com/guides/images/000/004/537/medium800/guide_thumnail.png",
+   "title": "Unclassified image candidate",
+   "kind": "image",
+   "tier": "manufacturer"
+  },
+  {
+   "index": 6,
+   "url": "https://cdn-learn.adafruit.com/assets/assets/000/097/127/medium640/adafruit_products_BME280_Feather_SPI_original.png?1605727206",
+   "title": "Unclassified image candidate",
+   "kind": "image",
+   "tier": "manufacturer"
+  },
+  {
+   "index": 7,
+   "url": "https://cdn-learn.adafruit.com/assets/assets/000/097/123/medium640/adafruit_products_BME280_Feather_I2C_STEMMA_bb.jpg?1605727115",
+   "title": "Unclassified image candidate",
+   "kind": "image",
+   "tier": "manufacturer"
+  },
+  {
+   "index": 8,
+   "url": "https://cdn-learn.adafruit.com/assets/assets/000/097/124/medium640/adafruit_products_BME280_Feather_I2C_breadboard_bb.jpg?1605727139",
+   "title": "Unclassified image candidate",
+   "kind": "image",
+   "tier": "manufacturer"
+  },
+  {
+   "index": 9,
+   "url": "https://cdn-learn.adafruit.com/assets/assets/000/097/125/medium640/adafruit_products_BME280_Feather_I2C_original.png?1605727156",
+   "title": "Unclassified image candidate",
+   "kind": "image",
+   "tier": "manufacturer"
+  },
+  {
+   "index": 10,
+   "url": "https://cdn-learn.adafruit.com/assets/assets/000/097/126/medium640/adafruit_products_BME280_Feather_SPI_bb.jpg?1605727186",
+   "title": "Unclassified image candidate",
+   "kind": "image",
+   "tier": "manufacturer"
+  },
+  {
+   "index": 11,
+   "url": "https://cdn-learn.adafruit.com/assets/assets/000/097/128/medium640/adafruit_products_BME280_RasPi_I2C_STEMMA_bb.jpg?1605727237",
+   "title": "Unclassified image candidate",
+   "kind": "image",
+   "tier": "manufacturer"
+  },
+  {
+   "index": 12,
+   "url": "https://cdn-learn.adafruit.com/assets/assets/000/097/129/medium640/adafruit_products_BME280_RasPi_I2C_breadboard_bb.jpg?1605727266",
+   "title": "Unclassified image candidate",
+   "kind": "image",
+   "tier": "manufacturer"
+  },
+  {
+   "index": 13,
+   "url": "https://cdn-learn.adafruit.com/assets/assets/000/097/131/medium640/adafruit_products_BME280_RasPi_SPI_bb.jpg?1605727322",
+   "title": "Unclassified image candidate",
+   "kind": "image",
+   "tier": "manufacturer"
+  },
+  {
+   "index": 14,
+   "url": "https://cdn-learn.adafruit.com/assets/assets/000/097/132/medium640/adafruit_products_BME280_RasPi_SPI_original.png?1605727339",
+   "title": "Unclassified image candidate",
+   "kind": "image",
+   "tier": "manufacturer"
+  },
+  {
+   "index": 15,
+   "url": "https://cdn-shop.adafruit.com/640x480/2652-04.jpg",
+   "title": "Unclassified image candidate",
+   "kind": "image",
+   "tier": "manufacturer"
+  },
+  {
+   "index": 16,
+   "url": "https://cdn-learn.adafruit.com/assets/assets/000/097/130/medium640/adafruit_products_BME280_RasPi_I2C_original.png?1605727284",
+   "title": "Unclassified image candidate",
+   "kind": "image",
+   "tier": "manufacturer"
+  },
+  {
+   "index": 17,
+   "url": "https://cdn-shop.adafruit.com/970x728/2652-04.jpg",
+   "title": "Unclassified image candidate",
+   "kind": "image",
+   "tier": "manufacturer"
+  },
+  {
+   "index": 18,
+   "url": "https://cdn-shop.adafruit.com/970x728/2652-10.jpg",
+   "title": "Unclassified image candidate",
+   "kind": "image",
+   "tier": "manufacturer"
+  },
+  {
+   "index": 19,
+   "url": "https://cdn-shop.adafruit.com/970x728/2652-11.jpg",
+   "title": "Unclassified image candidate",
+   "kind": "image",
+   "tier": "manufacturer"
+  },
+  {
+   "index": 20,
+   "url": "https://cdn-shop.adafruit.com/970x728/2652-12.jpg",
+   "title": "Unclassified image candidate",
+   "kind": "image",
+   "tier": "manufacturer"
+  },
+  {
+   "index": 21,
+   "url": "https://cdn-shop.adafruit.com/480x360/2652-04.jpg",
+   "title": "Unclassified image candidate",
+   "kind": "image",
+   "tier": "manufacturer"
+  },
+  {
+   "index": 22,
+   "url": "https://mm.digikey.com/Volume0/opasdata/d220001/medias/images/7187/2652.jpg",
+   "title": "Unclassified image candidate",
+   "kind": "image",
+   "tier": "distributor"
+  },
+  {
+   "index": 23,
+   "url": "https://mm.digikey.com/Volume0/opasdata/d220001/derivates/6/003/256/202/2652_view2_web%28640x640%29.jpg?hidebanner=true",
+   "title": "Unclassified image candidate",
+   "kind": "image",
+   "tier": "distributor"
+  }
+ ],
+ "documentaryText": {
+  "0": "Final Datasheet BME280 Environmental sensor Page 41 BST-BME280-DS001-10 | Revision 1.1 | May 2015 Bosch Sensortec © Bosch Sensortec GmbH reserves all rights even in the event of industrial property rights. We reserve all rights of disposal such as copying and passing on to third parties. BOSCH and the symbol are registered trademarks of Robert Bosch GmbH, Germany. Note: Specifications within this document are subject to change without notice. 7.5 Package dimensions Figure 20: Package dimensions for top, bottom and side view",
+  "1": "2 3 6 6 6 7 8 8 9 10 12 12 12 13 14 15 17 17 17 18 18 19 20 22 23 23 23 24 24 24 24 24 Guide Contents Guide Contents Overview Pinouts Power Pins: SPI Logic pins: I2C Logic pins: Assembly Prepare the header strip: Add the breakout board: And Solder! Arduino Test I2C Wiring SPI Wiring Install Adafruit_BME280 library Load Demo Library Reference Python & CircuitPython Test CircuitPython Microcontroller Wiring Python Computer Wiring CircuitPython Installation of BME280 Library Python Installation of BME280 Library CircuitPython & Python Usage Full Example Code Python Docs F.A.Q. How come the altitude calculation is wrong? Is my sensor broken? If I have long delays between reads, the first data read seems wrong? Downloads Documents Alternative Driver (Python) Schematic Dimensions © Adafruit Industries https://learn.adafruit.com/adafruit-bme280-humidity-barometric-pressure-temperature- sensor-breakout Page 2 of 25\nPinouts Power Pins: Vin - this is the power pin. Since the sensor chip uses 3 VDC, we have included a voltage regulator on board that will take 3-5VDC and safely convert it down. To power the board, give it the same power as the logic level of your microcontroller - e.g. for a 5V micro like Arduino, use 5V 3Vo - this is the 3.3V output from the voltage regulator, you can grab up to 100mA from this if you like GND - common ground for power and logic SPI Logic pins: All pins going into the breakout have level shifting circuitry to make them 3-5V logic level safe. Use whatever logic level is on Vin! SCK - This is the S PI C loc k pin, its an input to the chip SDO - this is the S erial D ata O ut / M aster I n S lave O ut pin, for data sent from the BMP183 to your processor SDI - this is the S erial D ata I n / M aster O ut S lave I n pin, for data sent from your processor to the BME280 CS - this is the C hip S elect pin, drop it low to start an SPI transaction. Its an input to the chip If you want to connect multiple BME280's to one microcontroller, have them share the SDI, SDO and SCK pins. Then assign each one a unique CS pin. © Adafruit Industries https://learn.adafruit.com/adafruit-bme280-humidity-barometric-pressure-temperature- sensor-breakout Page 6 of 25",
+  "2": "Skip to main content\nSkip to article content\nShop\nLearn\nBlog\nForums\nIO\nLIVE!\nAdaBox\ntoggle menu\nSearch\n0\nSign In | Create Account\nPlayground\nNew Guides\nSeries\nWishlists\nShop\nLearn\nBlog\nForums\nIO\nLIVE!\nAdaBox\nSign In\n0\nExplore & Learn\nLearn Categories\n3D Printing\nAdaBox\nAdafruit Products\nArduino Compatibles\nBreakout Boards\nCircuit Playground\nCircuitPython\nCLUE\nCommunity Support\nComponents\nCrickit\nCustomer & Partner Projects\nDevelopment Boards\nEducators\nEL Wire/Tape/Panel\nFeather\nGaming\nHacks\nInternet of Things - IOT\nLCDs & Displays\nLEDs\nMachine Learning\nMakeCode\nMaker Business\nmicro:bit\nMicrocontrollers\nProgramming\nRaspberry Pi\nRobotics & CNC\nSensors\nSTEMMA\nTools\nTrellis\nWearables\nExplore\nGroups to get your gears turning\nExplore Groups\nNew Guides\nPlayground\nLLM Agent Embodiment Kit BME280\nLLM Agent Embodiment Kit\nBuild a device that lets an LLM agent sense and interact with the environment around its user.\nby\nTim C\npublished May 26, 2026, last edited May 27, 2026\nposted in Sensors\nLCDs & Displays\nFeather\nCircuitPython\nBreakout Boards\nSave\nNew Favorite\n&times;\nPlease sign in to include this guide in your list of favorites.\nYou will be redirected back to this guide once you sign in , and can then save this guide as one of your favorites.\nClose\nLink Note\nDownload\nOverview\nDemos\nIndividual Components\nPiezo Buzzer\nPDM Mic\nNeoPixels\nBME280\nVEML770\nDRV2605\nLIS3DH\nAssemble\nInstall CircuitPython\nCreate Your settings.toml File\nUse With Adafruit IO\nIO Feed Setup\nUse With HTTPServer\nSingle page\nFeedback? Corrections?\nText View\nGuide Products\nview all\nYour browser does not support the video tag.\nFeatured\nAdafruit ESP32-S3 Reverse TFT Feather\nOut of Stock\nFeatured\nAdafruit Perma-Proto Half-sized Breadboard PCB - Single\nOut of Stock\nFeatured\nAdafruit PDM MEMS Microphone Breakout\n$4.95\nAdd to Cart\nFeatured\nPiezo Buzzer\n$1.50\nAdd to Cart\nFeatured\nNeoPixel Stick - 8 x 5050 RGB LED with Integrated Drivers\nOut of Stock\nFeatured\nAdafruit BME280 I2C or SPI Temperature Humidity Pressure Sensor\n$14.95\nAdd to Cart\nFeatured\nAdafruit VEML7700 Lux Sensor - I2C Light Sensor\n$4.95\nAdd to Cart\nYour browser does not support the video tag.\nFeatured\nAdafruit DRV2605L Haptic Motor Controller - STEMMA QT / Qwiic\n$7.95\nAdd to Cart\nView product details\n10\nIntermediate\nProject guide\n🔥\n3\nBME280\nIt's easy to use the BME280 sensor with Python or CircuitPython and the Adafruit CircuitPython BME280 module. This module allows you to easily write Python code that reads the humidity, temperature, pressure, and more from the sensor.\nYou can use this sensor with any CircuitPython microcontroller board or with a computer that has GPIO and Python thanks to Adafruit_Blinka, our CircuitPython-for-Python compatibility library .\nCircuitPython Microcontroller Wiring\nFirst wire up a BME280 to your board exactly as shown on the previous pages for Arduino. You can use either I2C or SPI wiring, although it's recommended to use I2C for simplicity. Here's an example of wiring a Feather M0 to the sensor with I2C:\nBoard 3V to sensor VIN\nBoard GND to sensor GND\nBoard SCL to sensor SCK\nBoard SDA to sensor SDI\nAnd an example of a Feather M0 wired with hardware SPI:\nBoard 3V to sensor VIN\nBoard GND to sensor GND\nBoard SCK to sensor SCK\nBoard MOSI to sensor SDI\nBoard MISO to sensor SDO\nBoard D5 to sensor CS (or use any other free digital I/O pin)\nPython Computer Wiring\nSince there's dozens of Linux computers/boards you can use we will show wiring for Raspberry Pi. For other platforms, please visit the guide for CircuitPython on Linux to see whether your platform is supported .\nHere's the Raspberry Pi wired with I2C:\nPi 3V3 to sensor VIN\nPi GND to sensor GND\nPi SCL to sensor SCK\nPi SDA to sensor SDI\nAnd an example on the Raspberry Pi 3 Model B wired with SPI:\nPi 3V3 to sensor VIN\nPi GND to sensor GND\nPi MOSI to sensor SDI\nPi MISO to sensor SDO\nPi SCLK to sensor SCK\nPi #5 to sensor CS (or use any other free GPIO pin)\nCircuitPython Installation of BME280 Library\nYou'll need to install the Adafruit CircuitPython BME280 library on your CircuitPython board.\nFirst make sure you are running the latest version of Adafruit CircuitPython for your board.\nNext you'll need to install the necessary libraries to use the hardware--carefully follow the steps to find and install these libraries from Adafruit's CircuitPython library bundle . Our CircuitPython starter guide has a great page on how to install the library bundle .\nBefore continuing make sure your board's lib folder or root filesystem has the adafruit_bme280, and adafruit_bus_device folders copied over. Both of these are folders with library files in them. Make sure to copy the whole folder for both into your lib folder!\nNext connect to the board's serial REPL so you are at the CircuitPython >>> prompt.\nPython Installation of BME280 Library\nYou'll need to install the Adafruit_Blinka library that provides the CircuitPython support in Python. This may also require enabling I2C on your platform and verifying you are running Python 3. Since each platform is a little different, and Linux changes often, please visit the CircuitPython on Linux guide to get your computer ready !\nOnce that's done, and with the Blinka virtual environment active, run the following on the command line:\npip3 install adafruit-circuitpython-bme280\nIf your default Python is version 3 you may need to run 'pip' instead. Just make sure you aren't trying to use CircuitPython on Python 2.x, it isn't supported!\nCircuitPython & Python Usage\nTo demonstrate the usage of the sensor we'll initialize it and read the temperature, humidity, and more from the board's Python REPL.\nIf you're using an I2C connection run the following code to import the necessary modules and initialize the I2C connection with the sensor:\nCopy Code\nimport board\nfrom adafruit_bme280 import basic as adafruit_bme280\ni2c = board.I2C() # uses board.SCL and board.SDA\nbme280 = adafruit_bme280.Adafruit_BME280_I2C(i2c)\n1\n2\n3\n4\nimport board\nfrom adafruit_bme280 import basic as adafruit_bme280\ni2c = board.I2C() # uses board.SCL and board.SDA\nbme280 = adafruit_bme280.Adafruit_BME280_I2C(i2c)\nOr if you're using a SPI connection run this code instead to setup the SPI connection and sensor:\nDownload File\nCopy Code\nimport board\nimport digitalio\nfrom adafruit_bme280 import basic as adafruit_bme280\nspi = board.SPI()\ncs = digitalio.DigitalInOut(board.D5)\nbme280 = adafruit_bme280.Adafruit_BME280_SPI(spi, cs)\n1\n2\n3\n4\n5\n6\nimport board\nimport digitalio\nfrom adafruit_bme280 import basic as adafruit_bme280\nspi = board.SPI()\ncs = digitalio.DigitalInOut(board.D5)\nbme280 = adafruit_bme280.Adafruit_BME280_SPI(spi, cs)\nNow you're ready to read values from the sensor using any of these properties:\ntemperature - The sensor temperature in degrees Celsius.\nhumidity - The percent humidity as a value from 0 to 100%.\npressure - The pressure in hPa.\naltitude - The altitude in meters.\nFor example to print temperature, humidity, and pressure:\nCopy Code\nprint(\"\\nTemperature: %0.1f C\" % bme280.temperature)\nprint(\"Humidity: %0.1f %%\" % bme280.humidity)\nprint(\"Pressure: %0.1f hPa\" % bme280.pressure)\n1\n2\n3\nprint(\"\\nTemperature: %0.1f C\" % bme280.temperature)\nprint(\"Humidity: %0.1f %%\" % bme280.humidity)\nprint(\"Pressure: %0.1f hPa\" % bme280.pressure)\nFor altitude you'll want to set the pressure at sea level for your location to get the most accurate measure (remember these sensors can only infer altitude based on pressure and need a set calibration point). Look at your local weather report for a pressure at sea level reading and set the sea_level_pressure property:\nCopy Code\nbme280.sea_level_pressure = 1013.4\n1\nbme280.sea_level_pressure = 1013.4\nThen read the altitude property for a more accurate altitude reading (but remember this altitude will fluctuate based on atmospheric pressure changes!):\nCopy Code\nprint(\"Altitude = %0.2f meters\" % bme280.altitude)\n1\nprint(\"Altitude = %0.2f meters\" % bme280.altitude)\nYou can use the BME280 temperature and humidity to calculate the dew point using the Magnus formula ! For this example, you'll need to import an additional library: math . Run the following code:\nDownload File\nCopy Code\nimport math\nb = 17.62\nc = 243.12\ngamma = (b * bme280.temperature /(c + bme280.temperature)) + math.log(bme280.humidity / 100.0)\ndewpoint = (c * gamma) / (b - gamma)\nprint(dewpoint)\n1\n2\n3\n4\n5\n6\nimport math\nb = 17.62\nc = 243.12\ngamma = (b * bme280.temperature /(c + bme280.temperature)) + math.log(bme280.humidity / 100.0)\ndewpoint = (c * gamma) / (b - gamma)\nprint(dewpoint)\nThat's all there is to using the BME280 sensor with CircuitPython!\nFull Example Code\nDownload Project Bundle\nCopy Code\n# SPDX-FileCopyrightText: 2021 ladyada for Adafruit Industries\n# SPDX-License-Identifier: MIT\nimport time\nimport board\nfrom adafruit_bme280 import basic as adafruit_bme280\n# Create sensor object, using the board's default I2C bus.\ni2c = board.I2C() # uses board.SCL and board.SDA\n# i2c = board.STEMMA_I2C() # For using the built-in STEMMA QT connector on a microcontroller\nbme280 = adafruit_bme280.Adafruit_BME280_I2C(i2c)\n# OR create sensor object, using the board's default SPI bus.\n# import digitalio\n# spi = board.SPI()\n# bme_cs = digitalio.DigitalInOut(board.D10)\n# bme280 = adafruit_bme280.Adafruit_BME280_SPI(spi, bme_cs)\n# change this to match the location's pressure (hPa) at sea level\nbme280.sea_level_pressure = 1013.25\nwhile True:\nprint(f\"\\nTemperature: {bme280.temperature:0.1f} C\")\nprint(f\"Humidity: {bme280.relative_humidity:0.1f} %\")\nprint(f\"Pressure: {bme280.pressure:0.1f} hPa\")\nprint(f\"Altitude = {bme280.altitude:0.2f} meters\")\ntime.sleep(2)\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n# SPDX-FileCopyrightText: 2021 ladyada for Adafruit Industries\n# SPDX-License-Identifier: MIT\nimport time\nimport board\nfrom adafruit_bme280 import basic as adafruit_bme280\n# Create sensor object, using the board's default I2C bus.\ni2c = board.I2C() # uses board.SCL and board.SDA\n# i2c = board.STEMMA_I2C() # For using the built-in STEMMA QT connector on a microcontroller\nbme280 = adafruit_bme280.Adafruit_BME280_I2C(i2c)\n# OR create sensor object, using the board's default SPI bus.\n# import digitalio\n# spi = board.SPI()\n# bme_cs = digitalio.DigitalInOut(board.D10)\n# bme280 = adafruit_bme280.Adafruit_BME280_SPI(spi, bme_cs)\n# change this to match the location's pressure (hPa) at sea level\nbme280.sea_level_pressure = 1013.25\nwhile True:\nprint(f\"\\nTemperature: {bme280.temperature:0.1f} C\")\nprint(f\"Humidity: {bme280.relative_humidity:0.1f} %\")\nprint(f\"Pressure: {bme280.pressure:0.1f} hPa\")\nprint(f\"Altitude = {bme280.altitude:0.2f} meters\")\ntime.sleep(2)\nelements--code-expander#toggle\"\ndata-line-count=\"29\">\nShow all 29 lines\nView on GitHub\nPage last edited\nNeoPixels\nVEML770\nRelated Guides\nAdafruit NeoPixel Überguide\nBy\nPhillip Burgess\nProduct Guide\n1.14K\nAdafruit VEML7700 Ambient Light Sensor\nBy\nKattni Rembor\nProduct Guide\n26\nAdafruit ESP32-S3 Reverse TFT Feather\nBy\nLiz Clark\nProduct Guide\n76\nA NeoPixel Pomodoro Timer\nBy\nDave Astels\nintermediate\n48\nYour browser does not support the video tag. This links to the guide Monster Matrix with WLED.\nMonster Matrix with WLED\nBy\nErin St Blaine\nintermediate\n27\n4x4 Rotary Encoder MIDI Messenger\nBy\nLiz Clark\nintermediate\n20\nIntroducing Adafruit Feather RP2040\nBy\nKattni Rembor\nProduct Guide\n174\nSpy Theme Playback Device\nBy\nJohn Park\nbeginner\n22\nYour browser does not support the video tag. This links to the guide Raspberry Pi Video Synth with Blinka and Processing.\nRaspberry Pi Video Synth with Blinka and Processing\nBy\nLiz Clark\nbeginner\n31\nHumidity and Temperature Monitor with E-Ink Display\nBy\nDave Astels\nbeginner\n20\nYour browser does not support the video tag. This links to the guide PixelDust Digital Sand for CircuitPython.\nPixelDust Digital Sand for CircuitPython\nBy\nTim C\nbeginner\n6\nNew\nQT Py Snap Fit Case\nBy\nRuiz Brothers\nbeginner\n44\nDIY Trinkey No-Soldering USB Air Quality Monitor\nBy\nCarter Nelson\nbeginner\n45\nAdafruit RP2040 CAN Bus Feather\nBy\nLiz Clar",
+  "3": "Adafruit BME280 Library\nIntroduction\nExamples\nSimple test\nNormal Mode\nRP Pico Example\nAPI Reference\nAPI Reference\nadafruit_bme280.basic\nImplementation Notes\nAdafruit_BME280\nAdafruit_BME280.altitude\nAdafruit_BME280.humidity\nAdafruit_BME280.mode\nAdafruit_BME280.pressure\nAdafruit_BME280.relative_humidity\nAdafruit_BME280.sea_level_pressure\nAdafruit_BME280.temperature\nAdafruit_BME280_I2C\nAdafruit_BME280_SPI\nIIR_FILTER_DISABLE\nMODE_NORMAL\nOVERSCAN_X16\nSTANDBY_TC_125\nadafruit_bme280.advanced\nImplementation Notes\nAdafruit_BME280_Advanced\nAdafruit_BME280_Advanced.iir_filter\nAdafruit_BME280_Advanced.measurement_time_max\nAdafruit_BME280_Advanced.measurement_time_typical\nAdafruit_BME280_Advanced.overscan_humidity\nAdafruit_BME280_Advanced.overscan_pressure\nAdafruit_BME280_Advanced.overscan_temperature\nAdafruit_BME280_Advanced.standby_period\nAdafruit_BME280_I2C\nAdafruit_BME280_SPI\nI2C_Impl\nI2C_Impl.read_register()\nI2C_Impl.write_register_byte()\nSPI_Impl\nSPI_Impl.read_register()\nSPI_Impl.write_register_byte()\nTutorials\nAdafruit BME280 I2C or SPI Temperature Humidity Pressure Sensor Learning Guide\nRelated Products\nAdafruit BME280 I2C or SPI Temperature Humidity Pressure Sensor\nOther Links\nDownload from GitHub\nDownload Library Bundle\nCircuitPython Reference Documentation\nCircuitPython Support Forum\nDiscord Chat\nAdafruit Learning System\nAdafruit Blog\nAdafruit Store\nAdafruit BME280 Library\nAPI Reference\nView page source\nAPI Reference \nadafruit_bme280.basic \nCircuitPython driver from BME280 Temperature, Humidity and Barometric\nPressure sensor\nAuthor(s): ladyada, Jose David M.\nImplementation Notes \nHardware:\nAdafruit BME280 Temperature, Humidity and Barometric Pressure sensor (Product ID: 2652)\nSoftware and Dependencies:\nAdafruit CircuitPython firmware for the supported boards:\nhttps://circuitpython.org/downloads\nAdafruit’s Bus Device library:\nhttps://github.com/adafruit/Adafruit_CircuitPython_BusDevice\nclass adafruit_bme280.basic. Adafruit_BME280 ( bus_implementation : I2C_Impl | SPI_Impl ) [source] \nDriver from BME280 Temperature, Humidity and Barometric Pressure sensor\nNote\nThe operational range of the BME280 is 300-1100 hPa.\nPressure measurements outside this range may not be as accurate.\nproperty altitude : float \nThe altitude based on current pressure versus the sea level pressure\n( sea_level_pressure ) - which you must enter ahead of time)\nproperty humidity : float \nThe relative humidity in RH %\nproperty mode : int \nOperation mode\nAllowed values are the constants MODE_*\nproperty pressure : float \nThe compensated pressure in hectoPascals.\nproperty relative_humidity : float \nThe relative humidity in RH %\nsea_level_pressure \nPressure in hectoPascals at sea level. Used to calibrate altitude .\nproperty temperature : float \nThe compensated temperature in degrees Celsius.\nclass adafruit_bme280.basic. Adafruit_BME280_I2C ( i2c : I2C , address : int = 119 ) [source] \nDriver for BME280 connected over I2C\nParameters :\ni2c ( I2C ) – The I2C bus the BME280 is connected to.\naddress ( int ) – I2C device address. Defaults to 0x77 .\nbut another address can be passed in as an argument\nNote\nThe operational range of the BMP280 is 300-1100 hPa.\nPressure measurements outside this range may not be as accurate.\nQuickstart: Importing and using the BME280\nHere is an example of using the Adafruit_BME280_I2C .\nFirst you will need to import the libraries to use the sensor\nimport board\nfrom adafruit_bme280 import basic as adafruit_bme280\nOnce this is done you can define your board.I2C object and define your sensor object\ni2c = board . I2C () # uses board.SCL and board.SDA\nbme280 = adafruit_bme280 . Adafruit_BME280_I2C ( i2c )\nYou need to setup the pressure at sea level\nbme280 . sea_level_pressure = 1013.25\nNow you have access to the temperature , relative_humidity\npressure and altitude attributes\ntemperature = bme280 . temperature\nrelative_humidity = bme280 . relative_humidity\npressure = bme280 . pressure\naltitude = bme280 . altitude\nclass adafruit_bme280.basic. Adafruit_BME280_SPI ( spi : SPI , cs : DigitalInOut , baudrate : int = 100000 ) [source] \nDriver for BME280 connected over SPI\nParameters :\nspi ( SPI ) – SPI device\ncs ( DigitalInOut ) – Chip Select\nbaudrate ( int ) – Clock rate, default is 100000. Can be changed with baudrate()\nNote\nThe operational range of the BMP280 is 300-1100 hPa.\nPressure measurements outside this range may not be as accurate.\nQuickstart: Importing and using the BME280\nHere is an example of using the Adafruit_BME280_SPI class.\nFirst you will need to import the libraries to use the sensor\nimport board\nfrom digitalio import DigitalInOut\nfrom adafruit_bme280 import basic as adafruit_bme280\nOnce this is done you can define your board.SPI object and define your sensor object\ncs = digitalio . DigitalInOut ( board . D10 )\nspi = board . SPI ()\nbme280 = adafruit_bme280 . Adafruit_BME280_SPI ( spi , cs )\nYou need to setup the pressure at sea level\nbme280 . sea_level_pressure = 1013.25\nNow you have access to the temperature , relative_humidity\npressure and altitude attributes\ntemperature = bme280 . temperature\nrelative_humidity = bme280 . relative_humidity\npressure = bme280 . pressure\naltitude = bme280 . altitude\nadafruit_bme280.basic. IIR_FILTER_DISABLE = 0 \nstandby timeconstant values\nTC_X[_Y] where X=milliseconds and Y=tenths of a millisecond\nadafruit_bme280.basic. MODE_NORMAL = 3 \nOther Registers\nadafruit_bme280.basic. OVERSCAN_X16 = 5 \nmode values\nadafruit_bme280.basic. STANDBY_TC_125 = 2 \nmode values\nadafruit_bme280.advanced \nCircuitPython driver from BME280 Temperature, Humidity and Barometric\nPressure sensor\nAuthor(s): ladyada, Jose David M.\nImplementation Notes \nHardware:\nAdafruit BME280 Temperature, Humidity and Barometric Pressure sensor (Product ID: 2652)\nSoftware and Dependencies:\nAdafruit CircuitPython firmware for the supported boards:\nhttps://circuitpython.org/downloads\nAdafruit’s Bus Device library:\nhttps://github.com/adafruit/Adafruit_CircuitPython_BusDevice\nclass adafruit_bme280.advanced. Adafruit_BME280_Advanced ( proxy : I2C_Impl | SPI_Impl ) [source] \nDriver from BME280 Temperature, Humidity and Barometric Pressure sensor\nNote\nThe operational range of the BMP280 is 300-1100 hPa.\nPressure measurements outside this range may not be as accurate.\nproperty iir_filter : int \nControls the time constant of the IIR filter\nAllowed values are the constants IIR_FILTER_*\nproperty measurement_time_max : float \nMaximum time in milliseconds required to complete a measurement in normal mode\nproperty measurement_time_typical : float \nTypical time in milliseconds required to complete a measurement in normal mode\nproperty overscan_humidity : int \nHumidity Oversampling\nAllowed values are the constants OVERSCAN_*\nproperty overscan_pressure : int \nPressure Oversampling\nAllowed values are the constants OVERSCAN_*\nproperty overscan_temperature : int \nTemperature Oversampling\nAllowed values are the constants OVERSCAN_*\nproperty standby_period : int \nControl the inactive period when in Normal mode\nAllowed standby periods are the constants STANDBY_TC_*\nclass adafruit_bme280.advanced. Adafruit_BME280_I2C ( i2c : I2C , address : int = micropython.const ) [source] \nDriver for BME280 connected over I2C\nParameters :\ni2c ( I2C ) – The I2C bus the BME280 is connected to.\naddress ( int ) – I2C device address. Defaults to 0x77 .\nbut another address can be passed in as an argument\nNote\nThe operational range of the BMP280 is 300-1100 hPa.\nPressure measurements outside this range may not be as accurate.\nQuickstart: Importing and using the BME280\nHere is an example of using the Adafruit_BME280_I2C .\nFirst you will need to import the libraries to use the sensor\nimport board\nimport adafruit_bme280.advanced as adafruit_bme280\nOnce this is done you can define your board.I2C object and define your sensor object\ni2c = board . I2C () # uses board.SCL and board.SDA\nbme280 = adafruit_bme280 . Adafruit_BME280_I2C ( i2c )\nYou need to setup the pressure at sea level\nbme280 . sea_level_pressure = 1013.25\nNow you have access to the temperature , relative_humidity\npressure and altitude attributes\ntemperature = bme280 . temperature\nrelative_humidity = bme280 . relative_humidity\npressure = bme280 . pressure\naltitude = bme280 . altitude\nclass adafruit_bme280.advanced. Adafruit_BME280_SPI ( spi : SPI , cs : DigitalInOut , baudrate : int = 100000 ) [source] \nDriver for BME280 connected over SPI\nParameters :\nspi ( SPI ) – SPI device\ncs ( DigitalInOut ) – Chip Select\nbaudrate ( int ) – Clock rate, default is 100000. Can be changed with baudrate()\nNote\nThe operational range of the BMP280 is 300-1100 hPa.\nPressure measurements outside this range may not be as accurate.\nQuickstart: Importing and using the BME280\nHere is an example of using the Adafruit_BME280_SPI class.\nFirst you will need to import the libraries to use the sensor\nimport board\nfrom digitalio import DigitalInOut\nimport adafruit_bme280.advanced as adafruit_bme280\nOnce this is done you can define your board.SPI object and define your sensor object\ncs = digitalio . DigitalInOut ( board . D10 )\nspi = board . SPI ()\nbme280 = adafruit_bme280 . Adafruit_BME280_SPI ( spi , cs )\nYou need to setup the pressure at sea level\nbme280 . sea_level_pressure = 1013.25\nNow you have access to the temperature , relative_humidity\npressure and altitude attributes\ntemperature = bme280 . temperature\nrelative_humidity = bme280 . relative_humidity\npressure = bme280 . pressure\naltitude = bme280 . altitude\nProvides the protocol objects for I2C and SPI\nclass adafruit_bme280.protocol. I2C_Impl ( i2c : I2C , address : int ) [source] \nProtocol implementation for the I2C bus.\nread_register ( register : int , length : int ) &#x2192; bytearray [source] \nRead from the device register.\nwrite_register_byte ( register : int , value : int ) &#x2192; None [source] \nWrite to the device register\nclass adafruit_bme280.protocol. SPI_Impl ( spi : SPI , cs : DigitalInOut , baudrate : int = 100000 ) [source] \nProtocol implemenation for the SPI bus.\nread_register ( register : int , length : int ) &#x2192; bytearray [source] \nRead from the device register.\nwrite_register_byte ( register : int , value : int ) &#x2192; None [source] \nWrite value to the device register.\nPrevious\n&#169; Copyright 2017 - 2026 ladyada.\nBuilt with Sphinx using a\ntheme\nprovided by Read the Docs .",
+  "4": "Home\nBlogs\nForums\nQuizzes!\nCourses\nBooks\nFree PDFs\nWebinars\nCode Snippets\nLogin / Register\nHome\nBlogs\nFrom the Editor\nRecent Posts\nPopular (this month)\nPopular (all time)\nForums\nQuizzes!\nCourses\nBooks\nFree PDFs\nWebinars\nCode Snippets\nParts\n2652\nAdafruit BME280 Breakout Board\nMPN: 2652\nAdafruit Industries LLC\nBME280 - Humidity, Pressure, Temperature Sensor Evaluation Board\nActive 2,190 in stock\nDatasheet\nDigi-Key\nMouser\nCompare Prices\nOverview\nThe Adafruit 2652 is a breakout board featuring the Bosch BME280, a precision sensor capable of measuring relative humidity, barometric pressure, and ambient temperature. This evaluation board includes an onboard 3.3V regulator and level shifting circuitry, making it compatible with both 3V and 5V logic systems.\nWhy Choose This Part\nThe board is versatile, supporting both I2C and SPI communication protocols to suit different microcontroller constraints. With integrated level shifting and a wide 3V to 5V input range, it eliminates the need for external voltage translation when interfacing with 5V platforms like the Arduino Uno.\nApplications\nWeather Station Monitoring\nHighly accurate humidity and temperature sensing for localized environmental logging.\nIndoor Navigation\nUtilizes precise barometric pressure readings to detect altitude changes for floor-level tracking.\nAltimeter Systems\nCalculates altitude based on air pressure changes for drones or handheld devices.\nHVAC Optimization\nProvides feedback for climate control systems to maintain specific humidity and temperature levels.\nGetting Started\nConnect the board to an Arduino or Raspberry Pi via the I2C pins and use the Adafruit BME280 library available in the Arduino Library Manager. Ensure the VIN pin is connected to your microcontroller power supply (3V to 5V) and the logic levels will be automatically matched.\nAlso Consider\nAdafruit BME680\nAdafruit Industries LLC\n- An upgraded version that includes gas sensing for air quality monitoring in addition to pressure, humidity, and temperature.\nSign in\nSign in\nRemember me\nForgot username or password? | Create account\nRegistration Open\nIn person &middot; Silicon Valley\nJanuary 26-28, 2027\nRegister for ESS 2027\nCan't travel? The Embedded Online Conference &rarr;\nProjects Using This Part\nCoin-Cell Wireless Temperature Sensor for Home Assistant Advanced · 11 parts\nArticles About This Part\nSupply Chain Games: What Have We Learned From the Great Semiconductor Shortage of 2021? (Part 3) How Moore&#039;s Law, fab depreciation, and node mix determined winners and losers in the 2021 chip shortage\nVideo-Based STEM Embedded Systems Curriculum, Part 1 Turn free online videos into a hands-on embedded systems curriculum for middle-school to adult learners\nTurn It On Again: Modeling Power MOSFET Turn-On Dependence on Source Inductance How source inductance dominates MOSFET turn-on, with S1 to S8 estimates and IRL640 simulations to guide gate-drive and layout\nProject Advisor\nDescribe what you want to build and get a complete parts list, design notes, and a BOM estimate in seconds.\nStart a project\nQuick Links\nHome\nBlogs\nForums\nQuizzes!\nCourses\nBooks\nFree PDFs\nWebinars\nCode Snippets\ncomp.arch.embedded\nAbout EmbeddedRelated.com\nAdvertise\nContact\nPrivacy Policy\nTerms of Service\nCookies Policy\nCookie settings\nTry the new design\nThe Related Sites\nWe value your privacy\nWe use cookies to deliver our services and show you relevant content.\nSee our Cookie Policy , Privacy Policy , and Terms of Service .\nAccept All\nNecessary Only"
+ },
+ "imageHashes": {
+  "5": "165c5acfec05f5aff62db66dd3faad0ece52b87c6df544740cdca1d4e2c22a11",
+  "6": "a306d007859884a8e4d83ee3aefe2328d950750a07f523cb913a949ab43c4d2e",
+  "7": "48c23f1d0a87888174aab0b958bf8327543d8d7acf5c460af5370611a27489a9",
+  "8": "da4f7cb1f9beeab6ac1e91abfdc5e9981297aaf3c3d4bb1d283c10f0aa59ee90",
+  "9": "95c4464c2276c12f6435232235f47d8b7f0d9305cf08e91db56cb472e5e8f521",
+  "10": "e0d1739124e4cbebc9e3ba60c8dd7687d63b4719d6cbca99e95ab98b15694ec2",
+  "11": "b29def4957802e4c8879229f9b4bdf32e9f7a423eaf9195c4969d60eb4014883",
+  "12": "4ec7d60eafbc0dae706445c371a6440e9ee5b2d9f6d7daa983aaa26d1427d9c7",
+  "13": "76d0450ab3015bd7a2085f4d5ead0c7c694b33a89682ce56f1e2cecc73c296c7",
+  "14": "c116dc4be5c6763edac7c5ae0d0daa52a0c7af96431ae414631b538cb30eb891",
+  "15": "32a3584899f38fb1ed7ab2c42899d2bc45d4b65c8ef0601c280324d4338a5219",
+  "16": "0d9db4f76fc2fe27057a72bb85b0c5c4f2843547890b35608976176c5568450c",
+  "17": "8ec03ebc4b8c9717c37fe2848b67e24093d0aefc5e3da4564f391a345038b024",
+  "18": "1c9f3617e6c5663f126a43345fc356d22feb39629111fe21989df0c3932d97ba",
+  "19": "4ad7b340482f1deb98fd613d1c40422430a7b91dcd9aa92a8e97615e1f3671bc",
+  "20": "5824ad29fed491e6b1dc0acae4a1c86a6ebe4ce14793cab0ebf19f31ba49cef0",
+  "21": "697b4d81a318931d3cbeec470841730f8891836958c8229b1e6d41517b84acb1",
+  "22": "11c243b0e8c0838f1c861748227464365037920762fda8e3409c4e48179b56f8",
+  "23": "b82d8484e93b5ae4a0daa9c02b962be86ad5c6c1883ae32b492c897b830f8e0f"
+ },
+ "mockedReadings": [
+  {
+   "product": "Adafruit BME280 2652",
+   "revision": "STEMMA QT",
+   "observations": [
+    {
+     "method": "image",
+     "sourceIndex": 20,
+     "imageSha256": "5824ad29fed491e6b1dc0acae4a1c86a6ebe4ce14793cab0ebf19f31ba49cef0",
+     "region": [
+      0.26,
+      0.62,
+      0.5,
+      0.18
+     ],
+     "product": "Adafruit BME280 2652",
+     "revision": "STEMMA QT",
+     "view": "top",
+     "imageUp": "-z",
+     "order": "left-to-right",
+     "part": 2,
+     "labels": [
+      "VIN",
+      "3Vo",
+      "GND",
+      "SCK",
+      "SDO",
+      "SDI",
+      "CS"
+     ]
+    }
+   ]
+  },
+  {
+   "product": "Adafruit BME280 2652",
+   "revision": "STEMMA QT",
+   "observations": [
+    {
+     "method": "image",
+     "sourceIndex": 17,
+     "imageSha256": "8ec03ebc4b8c9717c37fe2848b67e24093d0aefc5e3da4564f391a345038b024",
+     "region": [
+      0.25,
+      0.33,
+      0.32,
+      0.42
+     ],
+     "product": "Adafruit BME280 2652",
+     "revision": "STEMMA QT",
+     "view": "top",
+     "imageUp": "-z",
+     "order": "left-to-right",
+     "part": 2,
+     "labels": [
+      "VIN",
+      "3Vo",
+      "GND",
+      "SCK",
+      "SDO",
+      "SDI",
+      "CS"
+     ]
+    }
+   ]
+  }
+ ]
+}

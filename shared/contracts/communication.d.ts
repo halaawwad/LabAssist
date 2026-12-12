@@ -20,6 +20,7 @@ export interface DirectMessagePreview {
   deletedForEveryone: boolean;
   edited: boolean;
   forwarded: boolean;
+  starred: boolean;
   replyToId: string | null;
   reactions: CommunicationReaction[];
   attachments: CommunicationAttachment[];

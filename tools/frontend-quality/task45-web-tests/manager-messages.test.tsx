@@ -53,7 +53,7 @@ it('filters unread conversations and opens their history', async () => {
   await waitFor(()=>expect(state.request).toHaveBeenCalledWith('/communication/direct/chat/messages'))
 })
 it('retains the message when sending fails', async () => {
-  state.request.mockImplementation(async (path: string, method?: string) => { if (method === 'POST') throw new Error('offline'); return path === '/communication/conversations' ? [{ id: 'chat',kind:'DIRECT',name:'', peerName: 'Student', peerRole: 'STUDENT', unread: 1, lastMessage: null }] : path === '/communication/direct/chat/messages' || path.endsWith('/files') || path.endsWith('/pins') ? [] : { id: 'request' } })
+  state.request.mockImplementation(async (path: string, method?: string) => { if (method === 'POST' && path !== '/communication/self') throw new Error('offline'); return path === '/communication/conversations' ? [{ id: 'chat',kind:'DIRECT',name:'', peerName: 'Student', peerRole: 'STUDENT', unread: 1, lastMessage: null }] : path === '/communication/direct/chat/messages' || path.endsWith('/files') || path.endsWith('/pins') ? [] : { id: 'request' } })
   render(<MessagesPage />); const input = await screen.findByLabelText('messages.placeholder') as HTMLInputElement
   fireEvent.click(screen.getByRole('button', { name: 'messages.send' }))
   expect((await screen.findByRole('alert')).textContent).toContain('Unable to send'); expect(input.value).toBe('Please return the kit')

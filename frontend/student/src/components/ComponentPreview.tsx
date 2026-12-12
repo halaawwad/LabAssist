@@ -1,27 +1,39 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { CATALOG_MAP } from "@/lib/lab/catalog";
+import { CATALOG_MAP, type PartDef } from "@/lib/lab/catalog";
 import { buildModel } from "@/lib/lab/models";
 import { createCatalogDemo } from "@/lib/lab/catalogDemo";
 import { RotateCcw, ZoomIn, ZoomOut } from "lucide-react";
+import { assetOf, onComponentAsset } from "../../../../shared/lab/componentAsset";
 
 export function ComponentPreview({
   model,
   showcase = false,
   demoCategory,
+  definition,
 }: {
   model: string;
   showcase?: boolean;
   demoCategory?: number;
+  definition?: PartDef;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const actions = useRef<{ zoom: (factor: number) => void; reset: () => void } | null>(null);
   const [failed, setFailed] = useState(false);
+  const [assetRevision, setAssetRevision] = useState(0);
+  useEffect(() => {
+    const asset = assetOf(definition?.engineering);
+    if (!asset) return;
+    return onComponentAsset((sha) => {
+      if (sha === asset.sha256) setAssetRevision((revision) => revision + 1);
+    });
+  }, [definition]);
   useEffect(() => {
     const element = host.current;
-    const def = CATALOG_MAP[model];
+    const def = definition ?? CATALOG_MAP[model];
     if (!element || !def) return;
+    setFailed(false);
     let renderer: THREE.WebGLRenderer | undefined;
     let controls: OrbitControls | undefined;
     let part: THREE.Group | undefined;
@@ -47,6 +59,7 @@ export function ComponentPreview({
       light.position.set(-3, 6, 4);
       scene.add(light);
       part = buildModel(def);
+      if (part.userData["modelUnavailable"]) throw new Error("Model unavailable");
       scene.add(part);
       const bounds = new THREE.Box3().setFromObject(part);
       const center = bounds.getCenter(new THREE.Vector3());
@@ -123,12 +136,27 @@ export function ComponentPreview({
           draw();
         },
       };
+      let previousAspect = 0;
       observer = new ResizeObserver(() => {
         const width = element.clientWidth,
           height = element.clientHeight;
         if (!width || !height) return;
         renderer!.setSize(width, height);
         camera.aspect = width / height;
+        // Fit the bounding sphere to the narrower field of view, including portrait previews.
+        const vertical = THREE.MathUtils.degToRad(camera.fov) / 2;
+        const horizontal = Math.atan(Math.tan(vertical) * camera.aspect);
+        const fitted =
+          (radius / Math.sin(Math.min(vertical, horizontal))) * (showcase ? 1.08 : 1.18);
+        if (!previousAspect || camera.aspect < previousAspect) {
+          const offset = camera.position.clone().sub(controls!.target);
+          offset.setLength(Math.max(offset.length(), fitted));
+          camera.position.copy(controls!.target).add(offset);
+          controls!.maxDistance = Math.max(radius * 9, fitted * 3);
+          controls!.update();
+          if (!previousAspect) controls!.saveState();
+        }
+        previousAspect = camera.aspect;
         camera.updateProjectionMatrix();
         draw();
       });
@@ -161,13 +189,13 @@ export function ComponentPreview({
       renderer?.forceContextLoss();
       renderer?.domElement.remove();
     };
-  }, [model, showcase, demoCategory]);
+  }, [model, showcase, demoCategory, definition, assetRevision]);
   return (
     <div className={`component-preview ${showcase ? "component-preview-showcase" : ""}`}>
       <div ref={host} className="component-preview-canvas" />
       {failed && (
         <p className="absolute inset-0 flex items-center justify-center text-xs">
-          3D preview is unavailable in this browser.
+          3D preview is unavailable for this component or browser.
         </p>
       )}
       <div className="component-preview-controls">

@@ -1,0 +1,52 @@
+{
+  "size": [55.3, 2.72, 2.72],
+  "package": "DO-41",
+  "parts": [
+    {
+      "type": "body",
+      "size": [5.21, 2.72, 2.72],
+      "position": [27.65, 1.36, 1.36],
+      "shape": "cylinder",
+      "color": "black"
+    },
+    {
+      "type": "terminal",
+      "size": [25.4, 0.864, 0.864],
+      "position": [12.7, 1.36, 1.36],
+      "shape": "cylinder",
+      "color": "silver"
+    },
+    {
+      "type": "terminal",
+      "size": [25.4, 0.864, 0.864],
+      "position": [42.6, 1.36, 1.36],
+      "shape": "cylinder",
+      "color": "silver"
+    },
+    {
+      "type": "cathode band",
+      "size": [0.5, 2.72, 2.72],
+      "position": [25.5, 1.36, 1.36],
+      "shape": "ring",
+      "color": "silver"
+    }
+  ],
+  "pins": [
+    {
+      "number": 1,
+      "name": "cathode",
+      "function": "cathode",
+      "kind": "terminal",
+      "position": [0, 1.36, 1.36],
+      "source": 0
+    },
+    {
+      "number": 2,
+      "name": "anode",
+      "function": "anode",
+      "kind": "terminal",
+      "position": [55.3, 1.36, 1.36],
+      "source": 0
+    }
+  ]
+}

@@ -23,7 +23,24 @@ export type Part = {
   exactIdentityFields: string[];
 };
 export type Guide = { language: string; version: number; content: Record<string, unknown> };
-export type PartDetail = Part & { guides: Guide[]; pinCount: number; documentCount: number };
+export type PartDetail = Part & {
+  guides: Guide[];
+  pinCount: number;
+  documentCount: number;
+  generated?:
+    | (import("../lab/catalog").PartDef & {
+        exactIdentity?: { manufacturer: string; model: string; variant: string };
+        technicalDetails?: { label: string; value: string; sourceUrl: string; status: string }[];
+        sources?: { image: string };
+        information: {
+          whatItIs?: string;
+          typicalUse: string;
+          voltage: string;
+          safetyNotes: string[];
+        };
+      })
+    | null;
+};
 export type Pin = {
   id: string;
   modelId: string;
@@ -197,14 +214,76 @@ export function createMarketClient({
   }
   const key = (value: string) => encodeURIComponent(value);
   return {
+    resolveComponent: async (name: string, onProgress?: (stage: string) => void) => {
+      if (!baseUrl) throw new ApiNotConfiguredError();
+      const token = await session.getAccessToken();
+      if (!token) throw new SessionUnavailableError();
+      const response = await fetchImpl(
+        `${baseUrl.replace(/\/+$/, "")}/v1/catalog/generation-jobs`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            Accept: "application/json",
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ name }),
+        },
+      );
+      const body = await response.json().catch(() => null);
+      if (!response.ok) {
+        if (response.status === 401) session.onUnauthorized?.();
+        throw new MarketApiError(
+          response.status,
+          typeof body?.message === "string" ? body.message : "Component request failed.",
+        );
+      }
+      const jobId = body?.jobId;
+      if (typeof jobId !== "string")
+        throw new MarketApiError(500, "Invalid generation job response.");
+      for (;;) {
+        const status = await get<{
+          state: string;
+          stage: string;
+          key: string | null;
+          generated: boolean | null;
+          error: string | null;
+        }>(`/catalog/generation-jobs/${encodeURIComponent(jobId)}`, {});
+        onProgress?.(status.stage);
+        if (status.state === "COMPLETED" && status.key)
+          return { key: status.key, generated: !!status.generated };
+        if (status.state === "FAILED")
+          throw new MarketApiError(503, status.error || "Component generation failed.");
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+      }
+    },
     categories: (q: Paging, signal?: AbortSignal) =>
       get<Page<Category>>("/catalog/categories", q, signal),
     parts: (
       q: Paging & { search?: string | undefined; category?: string | undefined },
       signal?: AbortSignal,
-    ) => get<Page<Part>>("/catalog/parts", q, signal),
+    ) => get<Page<Part> & { exactMatch?: string | null }>("/catalog/parts", q, signal),
     part: (partKey: string, signal?: AbortSignal) =>
       get<PartDetail>(`/catalog/parts/${key(partKey)}`, {}, signal),
+    /**
+     * A curated component model (GLB) by its API path. Only LabAssist asset paths are
+     * accepted (never a third-party URL); the caller verifies the SHA-256.
+     */
+    componentAsset: async (uri: string): Promise<ArrayBuffer> => {
+      if (!baseUrl) throw new ApiNotConfiguredError();
+      if (!/^\/v1\/catalog\/assets\/[0-9a-f]{64}\.glb$/.test(uri))
+        throw new MarketApiError(400, "Unsupported component model address.");
+      const token = await session.getAccessToken();
+      if (!token) throw new SessionUnavailableError();
+      const response = await fetchImpl(`${baseUrl.replace(/\/+$/, "")}${uri}`, {
+        headers: { Authorization: `Bearer ${token}`, Accept: "model/gltf-binary" },
+      });
+      if (!response.ok) {
+        if (response.status === 401) session.onUnauthorized?.();
+        throw new MarketApiError(response.status, "Component model unavailable.");
+      }
+      return response.arrayBuffer();
+    },
     pins: (partKey: string, q: Paging, signal?: AbortSignal) =>
       get<PinPage>(`/catalog/parts/${key(partKey)}/pins`, q, signal),
     documents: (partKey: string, q: Paging, signal?: AbortSignal) =>

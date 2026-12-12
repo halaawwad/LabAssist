@@ -230,11 +230,8 @@ function cardFor(
   };
 }
 
-const unavailableNow = (availability: string | null) =>
-  availability === "OUT_OF_STOCK" || availability === "COMING_SOON";
 /**
- * The lower of the two local prices, only when both are current confirmed prices for the same
- * request (same variant and quantity), in the same currency, and purchasable. Otherwise null.
+ * The lower imported reference price for the same exact variant, quantity and currency.
  */
 export function lowerLocalShop(rows: LocalShopPrice[]): ShopCode | null {
   const usable = SHOP_ORDER.map((shop) => rows.find((row) => row.shop === shop));
@@ -242,10 +239,10 @@ export function lowerLocalShop(rows: LocalShopPrice[]): ShopCode | null {
   const [a, b] = usable as [LocalShopPrice, LocalShopPrice];
   const comparable = (row: LocalShopPrice) =>
     row.priceStatus === "PRICE_FOUND" &&
-    !row.stale &&
     !!row.currency &&
     priceAmount(row.price) !== null &&
-    !unavailableNow(row.availability);
+    row.availability !== "OUT_OF_STOCK" &&
+    row.availability !== "COMING_SOON";
   if (!comparable(a) || !comparable(b)) return null;
   if (a.currency!.trim().toUpperCase() !== b.currency!.trim().toUpperCase()) return null;
   const pa = priceAmount(a.price)!,
@@ -338,7 +335,7 @@ export function globalCard(data: ShopPriceComparison, lang: PriceLanguage): Glob
 export function shopPriceCopy(lang: PriceLanguage) {
   const t = (en: string, ar: string) => pick(lang, en, ar);
   return {
-    heading: t("Prices in Nablus shops", "الأسعار في متاجر نابلس"),
+    heading: t("Reference prices in Nablus shops", "الأسعار في متاجر نابلس"),
     forQuantity: (quantity: number) =>
       quantity === 1
         ? t("Price for 1 unit", "سعر القطعة الواحدة")
@@ -355,7 +352,7 @@ export function shopPriceCopy(lang: PriceLanguage) {
       "Incomplete identities are not offered for shop prices.",
       "لا تُعرض الهويات غير المكتملة لأسعار المتاجر.",
     ),
-    priceObserved: (date: string) => t(`Price checked ${date}`, `تاريخ فحص السعر ${date}`),
+    priceObserved: (date: string) => t(`Collected ${date}`, `تاريخ فحص السعر ${date}`),
     viewShop: t("View on shop site", "عرض في موقع المتجر"),
     viewSupplier: t("View supplier page", "عرض صفحة المورّد"),
     currencyMismatch: t(

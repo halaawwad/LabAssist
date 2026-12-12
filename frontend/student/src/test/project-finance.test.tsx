@@ -33,6 +33,94 @@ const fake = (save = vi.fn(async () => true)): FinanceClient => ({
   save,
 });
 describe("shared project finance drafts", () => {
+  it("reloads a teammate's saved budget on the other client", async () => {
+    vi.useFakeTimers();
+    let server = structuredClone(data);
+    const client = {
+      authorizedRequest: vi.fn(
+        async (_path: string, method?: string, body?: { amount: string }) => {
+          if (method === "PUT" && body)
+            server = { ...server, budget: { ...server.budget!, amount: body.amount, revision: 3 } };
+          return structuredClone(server);
+        },
+      ),
+    } as unknown as SessionClient;
+    const first = renderHook(() => useProjectFinance(client, "first", "p"));
+    const second = renderHook(() => useProjectFinance(client, "second", "p"));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    await act(async () => {
+      await first.result.current.save("budget", "PUT", {
+        amount: "175.00",
+        currency: "ILS",
+        expectedRevision: 2,
+      });
+    });
+    expect(second.result.current.data?.budget?.amount).toBe("100.00");
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(15000);
+    });
+    expect(second.result.current.data?.budget?.amount).toBe("175.00");
+    first.unmount();
+    second.unmount();
+    vi.useRealTimers();
+  });
+  it("periodically reloads the shared project finance for teammate changes", async () => {
+    vi.useFakeTimers();
+    const client = { authorizedRequest: vi.fn(async () => data) } as unknown as SessionClient;
+    const view = renderHook(() => useProjectFinance(client, "student", "project"));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(client.authorizedRequest).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(15000);
+    });
+    expect(client.authorizedRequest).toHaveBeenCalledTimes(2);
+    view.unmount();
+    vi.useRealTimers();
+  });
+  it("updates quantity with the current revision and preserves the other item fields", async () => {
+    const save = vi.fn(async () => true);
+    const { result } = renderHook(() => useFinanceEditor(fake(save)));
+    const part = {
+      id: "part",
+      revision: 3,
+      name: "Sensor",
+      quantityRequired: 2,
+      estimatedUnitPrice: "1.25",
+      notes: "keep",
+      isNeeded: true,
+      notNeededReason: "",
+      acquiredQuantity: 1,
+      missingQuantity: 1,
+      supplyStatus: "PARTIAL" as const,
+    };
+    await act(async () => {
+      await result.current.changeQuantity(part, 3);
+    });
+    expect(save).toHaveBeenCalledWith("bom/part", "PATCH", {
+      name: "Sensor",
+      quantityRequired: 3,
+      estimatedUnitPrice: "1.25",
+      notes: "keep",
+      expectedRevision: 3,
+      isNeeded: true,
+      notNeededReason: "",
+    });
+    await act(async () => {
+      await result.current.changeQuantity(part, 0);
+    });
+    expect(save).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      await result.current.removeBom(part);
+    });
+    expect(save).toHaveBeenLastCalledWith("bom/part/suggestion", "PATCH", {
+      expectedRevision: 3,
+      remove: true,
+    });
+  });
   it("preserves an uncertain purchase and reuses its idempotency key on retry", async () => {
     const save = vi.fn(async () => false),
       finance = fake(save);

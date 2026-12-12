@@ -19,6 +19,7 @@ export type LiveMessagingExtras = {
   editingId: string | null;
   pinned: (id: string) => boolean;
   pinnedIds: string[];
+  starredMessages: { id: string; conversationId: string; senderId: string; createdAt: string; body: string | null }[];
   edited: (id: string) => boolean;
   deleted: (id: string) => boolean;
   reactions: (id: string) => { emoji: string; count: number; mine: boolean }[];

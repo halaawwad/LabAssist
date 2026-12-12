@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
+import { CatalogPrice } from "@/components/market/CatalogPrice";
 import { ExactShopPrices, ShopPriceCards } from "@/components/market/ShopPrices";
 import type { MarketSession } from "@/lib/market/client";
 import { MarketSessionProvider, unavailableSession } from "@/lib/market/session";
@@ -80,7 +81,9 @@ describe("shop price presentation rules", () => {
     expect(lowerLocalShop(comparison().localShops)).toBe("PIC_INDUSTRIAL");
     const usd = [row("TECHNOLAB"), row("PIC_INDUSTRIAL", { currency: "USD" })];
     expect(lowerLocalShop(usd)).toBeNull();
-    expect(lowerLocalShop([row("TECHNOLAB"), row("PIC_INDUSTRIAL", { stale: true })])).toBeNull();
+    expect(lowerLocalShop([row("TECHNOLAB"), row("PIC_INDUSTRIAL", { stale: true })])).toBe(
+      "PIC_INDUSTRIAL",
+    );
     expect(
       lowerLocalShop([row("TECHNOLAB"), row("PIC_INDUSTRIAL", { availability: "OUT_OF_STOCK" })]),
     ).toBeNull();
@@ -272,7 +275,7 @@ describe("ShopPriceCards", () => {
     const t = technolab();
     expect(within(t).getByText("Update failed")).toBeInTheDocument();
     expect(within(t).getByText(/last known price from 20 Nov 2026/)).toBeInTheDocument();
-    expect(within(t).getByText("Price checked 20 Nov 2026")).toBeInTheDocument();
+    expect(within(t).getByText("Collected 20 Nov 2026")).toBeInTheDocument();
     expect(within(t).getByText("Last successful check: 20 Nov 2026")).toBeInTheDocument();
     expect(screen.queryByText("Lower local price")).toBeNull();
   });
@@ -288,7 +291,7 @@ describe("ShopPriceCards", () => {
     );
     await screen.findByText("45.00 ILS");
     expect(within(technolab()).getByText("Not checked recently")).toBeInTheDocument();
-    expect(screen.queryByText("Lower local price")).toBeNull();
+    expect(within(pic()).getByText("Lower local price")).toBeInTheDocument();
   });
 
   it("rejects an out-of-order response after the variant changes", async () => {
@@ -400,7 +403,7 @@ describe("ExactShopPrices (catalog details)", () => {
     );
     expect(await screen.findByText("Invalid variant response. Please retry.")).toBeInTheDocument();
   });
-  it("offers only exact identities and loads prices only after an explicit choice", async () => {
+  it("offers exact identities and automatically loads the only exact variant", async () => {
     const fetchImpl = vi.fn(async (input: string) => {
       const url = new URL(input);
       if (url.pathname.endsWith("/variants"))
@@ -445,11 +448,43 @@ describe("ExactShopPrices (catalog details)", () => {
     expect(
       screen.getByText("Incomplete identities are not offered for shop prices."),
     ).toBeInTheDocument();
-    expect(fetchImpl.mock.calls.some(([u]) => String(u).includes("/prices/compare"))).toBe(false);
-    fireEvent.change(select, { target: { value: "v-exact" } });
+    expect(select).toHaveValue("v-exact");
     await screen.findByText("45.00 ILS");
     expect(fetchImpl.mock.calls.at(-1)![0]).toContain(
       "/v1/market/prices/compare?variantId=v-exact&quantity=1",
+    );
+  });
+});
+
+describe("catalog spotlight price", () => {
+  it("selects the only exact variant and displays its least expensive stored shop link", async () => {
+    const fetchImpl = vi.fn(async (input: string) => {
+      const url = new URL(input);
+      if (url.pathname.endsWith("/variants"))
+        return reply({
+          items: [
+            {
+              id: "v1",
+              partKey: "board",
+              manufacturer: "Fixture",
+              modelNumber: "X",
+              packageOrRevision: "A",
+              exact: true,
+            },
+          ],
+          nextCursor: null,
+        });
+      return reply(comparison());
+    });
+    render(
+      <MarketSessionProvider session={sessionA} baseUrl="https://api.test" fetchImpl={fetchImpl}>
+        <CatalogPrice partKey="board" />
+      </MarketSessionProvider>,
+    );
+    const link = await screen.findByRole("link", { name: /42.50 ILS.*PIC Industrial/ });
+    expect(link).toHaveAttribute("href", "https://fixture.test/pic_industrial");
+    expect(fetchImpl.mock.calls.every(([url]) => !String(url).includes("price-estimates"))).toBe(
+      true,
     );
   });
 });

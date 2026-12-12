@@ -33,7 +33,11 @@ export function useProjectFinance(
   }, [client, key, projectId]);
   useEffect(() => {
     void reload();
+    const timer = setInterval(() => {
+      if (!busy.current) void reload();
+    }, 15000);
     return () => {
+      clearInterval(timer);
       request.current++;
     };
   }, [reload]);
@@ -91,3 +95,8 @@ export function newExpenseKey() {
   });
 }
 export const validMoney = (v: string) => /^(0|[1-9]\d{0,11})(\.\d{1,2})?$/.test(v);
+export function financeLineTotal(price: string, quantity: number) {
+  const [whole = "0", fraction = ""] = price.split(".");
+  const cents = (BigInt(whole) * 100n + BigInt(fraction.padEnd(2, "0"))) * BigInt(quantity);
+  return `${cents / 100n}.${String(cents % 100n).padStart(2, "0")}`;
+}

@@ -5,11 +5,7 @@
  */
 export type ShopCode = "TECHNOLAB" | "PIC_INDUSTRIAL";
 export type PriceStatus =
-  | "PRICE_FOUND"
-  | "PRICE_NOT_LISTED"
-  | "NO_MATCH"
-  | "FETCH_FAILED"
-  | "MATCH_UNRESOLVED";
+  "PRICE_FOUND" | "PRICE_NOT_LISTED" | "NO_MATCH" | "FETCH_FAILED" | "MATCH_UNRESOLVED";
 export type Inclusion = "UNKNOWN" | "INCLUDED" | "EXCLUDED";
 export type LocalShopPrice = {
   shop: ShopCode;
@@ -48,7 +44,9 @@ export function assertShopPriceComparison(value: unknown): ShopPriceComparison {
     !body ||
     !Array.isArray(body.localShops) ||
     typeof body.globalFallbackEligible !== "boolean" ||
-    body.localShops.some((row) => !row || typeof row.shop !== "string" || typeof row.priceStatus !== "string")
+    body.localShops.some(
+      (row) => !row || typeof row.shop !== "string" || typeof row.priceStatus !== "string",
+    )
   )
     throw new Error("Shop prices returned an unexpected response. Please retry.");
   return body as ShopPriceComparison;
@@ -148,7 +146,10 @@ function cardFor(
       hasPrice: false,
       availability: null,
       badge: null,
-      note: t("No price information was returned for this shop.", "لم تصل معلومات سعر لهذا المتجر."),
+      note: t(
+        "No price information was returned for this shop.",
+        "لم تصل معلومات سعر لهذا المتجر.",
+      ),
       priceDate: null,
       lastCheck: t("No successful check yet", "لا يوجد فحص ناجح بعد"),
       stockCheck: null,
@@ -169,7 +170,10 @@ function cardFor(
       if (!price) note = t("No listed price was returned.", "لم يصل سعر منشور.");
       else if (row.stale) {
         badge = { text: t("Not checked recently", "لم يُفحص مؤخراً"), tone: "warn" };
-        note = t("This price may have changed since it was checked.", "قد يكون السعر تغيّر منذ فحصه.");
+        note = t(
+          "This price may have changed since it was checked.",
+          "قد يكون السعر تغيّر منذ فحصه.",
+        );
       }
       break;
     case "PRICE_NOT_LISTED":
@@ -207,22 +211,27 @@ function cardFor(
     name,
     priceText: shownPrice ?? MISSING_PRICE,
     hasPrice: !!shownPrice,
-    availability: confirmed && (shownPrice || row.availability) ? availabilityLabel(row.availability, lang) : null,
+    availability:
+      confirmed && (shownPrice || row.availability)
+        ? availabilityLabel(row.availability, lang)
+        : null,
     badge,
     note,
     priceDate: shownPrice ? observed : null,
     lastCheck,
-    stockCheck: confirmed ? t(`Stock last checked: ${formatShopDate(row.stockCheckedAt ?? null, lang) ?? "unknown"}`, `آخر فحص للتوفر: ${formatShopDate(row.stockCheckedAt ?? null, lang) ?? "غير معروف"}`) : null,
+    stockCheck: confirmed
+      ? t(
+          `Stock last checked: ${formatShopDate(row.stockCheckedAt ?? null, lang) ?? "unknown"}`,
+          `آخر فحص للتوفر: ${formatShopDate(row.stockCheckedAt ?? null, lang) ?? "غير معروف"}`,
+        )
+      : null,
     sourceUrl: confirmed ? row.sourceUrl : null,
     lower: lowerShop === shop,
   };
 }
 
-const unavailableNow = (availability: string | null) =>
-  availability === "OUT_OF_STOCK" || availability === "COMING_SOON";
 /**
- * The lower of the two local prices, only when both are current confirmed prices for the same
- * request (same variant and quantity), in the same currency, and purchasable. Otherwise null.
+ * The lower imported reference price for the same exact variant, quantity and currency.
  */
 export function lowerLocalShop(rows: LocalShopPrice[]): ShopCode | null {
   const usable = SHOP_ORDER.map((shop) => rows.find((row) => row.shop === shop));
@@ -230,10 +239,10 @@ export function lowerLocalShop(rows: LocalShopPrice[]): ShopCode | null {
   const [a, b] = usable as [LocalShopPrice, LocalShopPrice];
   const comparable = (row: LocalShopPrice) =>
     row.priceStatus === "PRICE_FOUND" &&
-    !row.stale &&
     !!row.currency &&
     priceAmount(row.price) !== null &&
-    !unavailableNow(row.availability);
+    row.availability !== "OUT_OF_STOCK" &&
+    row.availability !== "COMING_SOON";
   if (!comparable(a) || !comparable(b)) return null;
   if (a.currency!.trim().toUpperCase() !== b.currency!.trim().toUpperCase()) return null;
   const pa = priceAmount(a.price)!,
@@ -326,9 +335,11 @@ export function globalCard(data: ShopPriceComparison, lang: PriceLanguage): Glob
 export function shopPriceCopy(lang: PriceLanguage) {
   const t = (en: string, ar: string) => pick(lang, en, ar);
   return {
-    heading: t("Prices in Nablus shops", "الأسعار في متاجر نابلس"),
+    heading: t("Reference prices in Nablus shops", "الأسعار في متاجر نابلس"),
     forQuantity: (quantity: number) =>
-      quantity === 1 ? t("Price for 1 unit", "سعر القطعة الواحدة") : t(`Price for ${quantity} units`, `السعر لعدد ${quantity} قطع`),
+      quantity === 1
+        ? t("Price for 1 unit", "سعر القطعة الواحدة")
+        : t(`Price for ${quantity} units`, `السعر لعدد ${quantity} قطع`),
     lower: t("Lower local price", "السعر المحلي الأقل"),
     noPrice: t("No price available", "لا يوجد سعر"),
     exactIdentity: t("Exact identity", "الهوية الدقيقة"),
@@ -341,7 +352,7 @@ export function shopPriceCopy(lang: PriceLanguage) {
       "Incomplete identities are not offered for shop prices.",
       "لا تُعرض الهويات غير المكتملة لأسعار المتاجر.",
     ),
-    priceObserved: (date: string) => t(`Price checked ${date}`, `تاريخ فحص السعر ${date}`),
+    priceObserved: (date: string) => t(`Collected ${date}`, `تاريخ فحص السعر ${date}`),
     viewShop: t("View on shop site", "عرض في موقع المتجر"),
     viewSupplier: t("View supplier page", "عرض صفحة المورّد"),
     currencyMismatch: t(
@@ -361,8 +372,14 @@ export function shopPriceCopy(lang: PriceLanguage) {
       "هذه الهوية غير محددة بما يكفي لمطابقة منتجات المتاجر.",
     ),
     loading: t("Loading shop prices…", "جارٍ تحميل أسعار المتاجر…"),
-    signIn: t("Sign in to LabAssist to see shop prices.", "سجّل الدخول إلى LabAssist لعرض أسعار المتاجر."),
-    unconfigured: t("Shop prices are not available in this build.", "أسعار المتاجر غير متاحة في هذه النسخة."),
+    signIn: t(
+      "Sign in to LabAssist to see shop prices.",
+      "سجّل الدخول إلى LabAssist لعرض أسعار المتاجر.",
+    ),
+    unconfigured: t(
+      "Shop prices are not available in this build.",
+      "أسعار المتاجر غير متاحة في هذه النسخة.",
+    ),
     failed: t("Shop prices could not be loaded.", "تعذّر تحميل أسعار المتاجر."),
     retry: t("Retry", "إعادة المحاولة"),
     language: t("عربي", "English"),

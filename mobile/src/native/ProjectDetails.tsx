@@ -24,6 +24,7 @@ export function ReferenceProject({ initial = "Overview" }: { initial?: string })
   const statusLabel = (status: string) =>
     status === "In Progress" ? copy("In Progress", "قيد التنفيذ") : status;
   const workspace = useProjectWorkspace();
+  const [componentTab, setComponentTab] = useState("analysis");
   const [tab, setTab] = useState(initial),
     [edit, setEdit] = useState(false),
     [issue, setIssue] = useState("");
@@ -394,8 +395,9 @@ export function ReferenceProject({ initial = "Overview" }: { initial?: string })
       {tab === "Components" &&
         (workspace.liveMode ? (
           <>
-            <LiveProjectAnalysis />
-            <LiveFinancePanel />
+            <SegmentedControl value={componentTab} onChange={setComponentTab} accessibilityLabel={copy("Components", "المكونات")} options={[{id:"analysis",label:copy("AI Analysis", "تحليل الذكاء الاصطناعي")},{id:"bom",label:copy("BOM", "قائمة المواد")},{id:"budget",label:copy("Budget & Purchases", "الميزانية والمشتريات")}]} />
+            <View style={{display: componentTab === "analysis" ? "flex" : "none"}}><LiveProjectAnalysis /></View>
+            <LiveFinancePanel tab={componentTab} />
           </>
         ) : (
           <>

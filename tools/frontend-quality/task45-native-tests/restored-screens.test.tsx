@@ -91,3 +91,24 @@ it.each(['student','supervisor'] as const)('renders %s meeting filters and marks
  fireEvent.click(screen.getByRole('button',{name:'View Cancelled review'}));
  expect(await screen.findByText('Participants')).toBeTruthy();
 });
+it('keeps the persisted meeting type independent of the location while editing', async () => {
+ fixture.state={users:[{...actor,role:'supervisor'},peer],projects:[{id:'p',title:'Project',studentIds:['peer'],supervisorIds:['me']}],meetings:[{id:'m',title:'Workshop review',date:'2099-01-01',time:'16:00',duration:60,creatorId:'me',inviteeIds:['peer'],cancelled:false,location:'Room 42',venueType:'WORKSHOP',workshopAccessNotice:true,agenda:'',responses:{}}]};
+ const live:any={unread:{all:0,upcoming:0,invitations:0,requests:0,past:0,cancelled:0},loading:false,error:'',notes:()=>[],addNote:vi.fn(),deleteNote:vi.fn(),cancel:vi.fn(),openChat:vi.fn(),typeLabel:()=>''};
+ render(<LiveMeetingsContext.Provider value={live}><StudentMeetingsPanel /></LiveMeetingsContext.Provider>);
+ fireEvent.click(await screen.findByRole('button',{name:'View Workshop review'}));
+ fireEvent.click(screen.getByRole('button',{name:'Edit'}));
+ expect(screen.getByText(/Workshop Access Notice/)).toBeTruthy();
+ fireEvent.click(screen.getByRole('button',{name:'Online'}));
+ expect(screen.queryByText(/Workshop Access Notice/)).toBeNull();
+ fireEvent.click(screen.getByRole('button',{name:'Workshop'}));
+ expect(screen.getByText(/Workshop Access Notice/)).toBeTruthy();
+});
+it('opens a self conversation and invokes its message star action', async () => {
+ fixture.state={users:[actor],projects:[],threads:[{id:'self-chat',name:'Actual Student',memberIds:['me'],starredBy:[]}],messages:[{id:'mine',threadId:'self-chat',senderId:'me',body:'Private note',createdAt:'2026-01-01T12:00:00Z',seenBy:[],starredBy:[]}]};
+ render(<LiveMessagingContext.Provider value={messaging}><NativeMessages embedded /></LiveMessagingContext.Provider>);
+ fireEvent.click(screen.getByRole('button',{name:/Actual Student/}));
+ expect(await screen.findByText('Private note')).toBeTruthy();
+ fireEvent.click(screen.getByRole('button',{name:"You: Private note"}));
+ fireEvent.click(screen.getByRole('button',{name:'Star message'}));
+ await waitFor(()=>expect(fixture.act).toHaveBeenCalledWith({type:'message.star',id:'mine'}));
+});

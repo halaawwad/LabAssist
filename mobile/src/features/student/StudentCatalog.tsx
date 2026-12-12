@@ -29,6 +29,7 @@ import { useMarketClient } from "@/lib/market/session";
 import { useDebouncedValue, usePagedResource } from "@/lib/market/useMarketData";
 import { MarketState, More } from "./MarketState";
 import { ApiPartDetails } from "./ApiPartDetails";
+import { CatalogPrice } from "./CatalogPrice";
 
 type Component = (typeof hardware.parts)[number];
 const categoryNames = [
@@ -56,6 +57,10 @@ export function CatalogPanel() {
   const [notice, setNotice] = useState("");
   const [failed, setFailed] = useState(false);
   const [unknownKey, setUnknownKey] = useState<string | null>(null);
+  const [requesting, setRequesting] = useState(false);
+  const [generationStage, setGenerationStage] = useState('queued');
+  // The search the API confirmed as exactly one existing part (unified identity registry).
+  const [exact, setExact] = useState<{ search: string; key: string | null }>({ search: "", key: null });
   const client = useMarketClient();
   const searchValue = useDebouncedValue(search.trim());
   const categories = usePagedResource("categories", (cursor, signal) =>
@@ -71,10 +76,13 @@ export function CatalogPanel() {
         category: category === "all" ? undefined : category,
       },
       signal,
-    ),
+    ).then((page) => {
+      if (!cursor) setExact({ search: searchValue, key: page.exactMatch ?? null });
+      return page;
+    }),
     client,
   );
-  const items = parts.items.filter(
+  const items = [...new Map(parts.items.map((part) => [part.key, part])).values()].filter(
     (part) => voltage === "all" || part.typicalSupplyVoltage === Number(voltage),
   );
   const label = (value: string) =>
@@ -91,7 +99,7 @@ export function CatalogPanel() {
     if (!selected) return;
     if (workspace.liveMode) {
       if (!workspace.finance.data?.budget) {setFailed(true);setNotice(t("Set the project budget in My Project → Components first.","حدّد ميزانية المشروع من مشروعي ← المكونات أولاً."));return;}
-      const ok = await workspace.finance.save("bom","POST",{name:selected.name,quantityRequired:1,estimatedUnitPrice:null,notes:"Catalog component: "+selected.key});
+      const ok = await workspace.finance.save("bom","POST",{name:selected.name,catalogKey:selected.key,quantityRequired:1,estimatedUnitPrice:null,notes:"Catalog component: "+selected.key});
       setFailed(!ok);setNotice(ok?t("Added to the shared project BOM.","أُضيفت القطعة لقائمة مواد الفريق."):t("Could not add the part. Retry.","تعذّرت الإضافة، حاول مجدداً."));return;
     }
     if (!project) return;
@@ -153,6 +161,11 @@ export function CatalogPanel() {
           </Pressable>
         )}
       </View>
+
+      {searchValue.length >= 2 && !(exact.search === searchValue && !!exact.key && items.some((part) => part.key === exact.key)) && <Button title={requesting ? ({queued:'Waiting to start',configuration:'Preparing',discovery:'Searching for references',extraction:'Analyzing physical details','provider-retry-2':'Provider busy; retrying (2 of 3)','provider-retry-3':'Provider busy; retrying (3 of 3)','production-rendering':'Building the 3D model','visual-verification':'Verifying visual accuracy','interactive-validation':'Checking lab interaction','catalog-persistence':'Finalizing component'} as Record<string,string>)[generationStage] ?? t('Processing…','جارٍ المعالجة…') : t("Find or generate exact component", "البحث عن القطعة أو إنشاؤها")} disabled={requesting} variant="ghost" onPress={() => {
+        setRequesting(true); setNotice("");
+        void client.resolveComponent(searchValue,setGenerationStage).then(result => { parts.retry(); setUnknownKey(result.key); }).catch(error => { setFailed(true); setNotice(error instanceof Error ? error.message : "Could not request component."); }).finally(() => setRequesting(false));
+      }} />}
 
       <ScrollView
         key={dir}
@@ -273,6 +286,11 @@ export function CatalogPanel() {
                 ) : (
                   <CircuitBoard size={42} color={colors.primary} />
                 )}
+                {!local && part.key.startsWith("generated-") && (
+                  <AppText variant="caption" tone="primary">
+                    {t("Stored 3D model", "نموذج ثلاثي الأبعاد محفوظ")}
+                  </AppText>
+                )}
               </View>
               <View style={s.cardBody}>
                 <AppText variant="caption" tone="primary">
@@ -326,13 +344,19 @@ export function CatalogPanel() {
             <Button title={t("Back", "رجوع")} variant="soft" onPress={() => setUnknownKey(null)} />
           </View>
           <ScrollView contentContainerStyle={s.detailContent}>
-            {unknownKey && <ApiPartDetails partKey={unknownKey} />}
-            <AppText>
+            {unknownKey && <><ApiPartDetails key={unknownKey} partKey={unknownKey} /><Button title={t("Add to shared BOM", "إضافة لقائمة المشروع")} disabled={!workspace.finance.data?.budget} onPress={() => {
+              void client.part(unknownKey).then(part => workspace.finance.save("bom", "POST", { catalogKey: part.key, name: part.nameEn, quantityRequired: 1, estimatedUnitPrice: null, notes: "Catalog component: " + part.key })).then(ok => { setFailed(!ok); setNotice(ok ? t("Added to the shared project BOM.", "أضيفت القطعة لقائمة المشروع.") : t("Could not add component.", "تعذرت إضافة القطعة.")); if (ok) setUnknownKey(null); }).catch(() => { setFailed(true); setNotice(t("Could not add component.", "????? ????? ??????.")); });
+            }} />{unknownKey.startsWith("generated-") && <Button title={t("Open in 3D Lab", "فتح في مختبر 3D")} variant="soft" onPress={() => {
+              const key = unknownKey;
+              setUnknownKey(null);
+              router.push(`/native/student/lab?add=${encodeURIComponent(key)}`);
+            }} />}</>}
+            {!unknownKey?.startsWith("generated-") && <AppText>
               {t(
                 "No local preview or wiring sheet for this exact key.",
                 "لا توجد معاينة أو ورقة توصيل محلية لهذا المفتاح.",
               )}
-            </AppText>
+            </AppText>}
           </ScrollView>
         </SafeAreaView>
       </Modal>
@@ -370,7 +394,7 @@ export function CatalogPanel() {
               showsVerticalScrollIndicator={false}
               contentContainerStyle={s.detailContent}
             >
-              <ApiPartDetails partKey={selected.key} />
+              <ApiPartDetails key={selected.key} partKey={selected.key} />
               <AppText variant="caption">
                 {t(
                   "Local reference content below; check the original datasheet and pinout. Functional grouping does not indicate physical pin placement.",
@@ -394,6 +418,7 @@ export function CatalogPanel() {
                   nodes={[{ model: selected.model, x: 0, z: 0 }]}
                   height={260}
                 />
+                <CatalogPrice key={selected.key} partKey={selected.key} />
                 <AppText variant="caption" tone="muted">
                   {t(
                     "Drag to orbit · Pinch to zoom. Structural preview; no electrical simulation.",
