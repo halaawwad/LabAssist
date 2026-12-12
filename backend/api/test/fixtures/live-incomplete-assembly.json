@@ -1,0 +1,63 @@
+{
+  "size": [19, 1.6, 16],
+  "package": "breakout board",
+  "parts": [
+    {
+      "type": "pcb",
+      "size": [19, 1.6, 16],
+      "position": [0, 0.8, 0],
+      "outline": [[-9.5, -8], [9.5, -8], [9.5, 8], [-9.5, 8]]
+    },
+    {
+      "type": "chip",
+      "size": [2.5, 0.93, 2.5],
+      "position": [0, 2.06, 0]
+    },
+    {
+      "type": "femaleHeader",
+      "size": [17.78, 8.5, 2.54],
+      "position": [0, 5.85, 3.5],
+      "rotation": [0, 0, 0],
+      "pitch": 2.54,
+      "rows": 1,
+      "columns": 7
+    }
+  ],
+  "buildPlan": [
+    {
+      "builder": "pcb",
+      "part": 0
+    },
+    {
+      "builder": "chip",
+      "part": 1,
+      "parent": 0,
+      "position": [0, 0.93, 0],
+      "template": "lga",
+      "parameters": {
+        "pinCount": 8,
+        "pitchMm": 0.65
+      }
+    },
+    {
+      "builder": "femaleHeader",
+      "part": 2,
+      "parent": 0,
+      "position": [0, 0.8, 3.5],
+      "template": "jst",
+      "parameters": {
+        "pinCount": 7,
+        "pitchMm": 2.54
+      }
+    }
+  ],
+  "markings": [
+    {
+      "text": "BME280",
+      "surface": "top",
+      "position": [0, 0.8, -4],
+      "height": 1.5,
+      "color": "white"
+    }
+  ]
+}

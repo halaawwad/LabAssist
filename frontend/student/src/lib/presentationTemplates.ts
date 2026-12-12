@@ -2,6 +2,14 @@ import type { Slide } from "./presentations";
 
 export const templates = [
   {
+    id: "student-showcase",
+    name: "Student Showcase",
+    category: "Formal",
+    description:
+      "A reusable student-project cover: oversized title, a framed visual and a clean author panel. Inspired by the ShopMate presentation layout.",
+  },
+
+  {
     id: "margin",
     name: "Quiet Margin",
     category: "Minimal",
@@ -193,6 +201,25 @@ export function composeSlide(
     font: TextItem["font"] = "Arial",
     align: TextItem["align"] = "left";
   switch (id) {
+    case "student-showcase":
+      // Reuse the composition, never another team's logo, names or report content.
+      rect(0, 0, 960, 9, p.accent);
+      rect(44, 370, 872, 116, p.soft);
+      line(44, 347, 872);
+      font = "Georgia";
+      kicker = { x: 46, y: 38, w: 868, h: 26 };
+      title = { x: 44, y: 103, w: s.image ? 520 : 872, h: 204 };
+      body = { x: 65, y: 390, w: 825, h: 75 };
+      c.image = { x: 610, y: 93, w: 280, h: 230 };
+      size = s.layout === "cover" ? 72 : 48;
+      if (s.layout !== "cover") {
+        title = { x: 44, y: 92, w: 872, h: 95 };
+        body = { x: 62, y: 230, w: s.image ? 475 : 828, h: 235 };
+        c.image = { x: 600, y: 213, w: 290, h: 250 };
+        rect(44, 212, s.image ? 515 : 872, 274, p.soft);
+      }
+      break;
+
     case "margin":
       rect(35, 52, 4, 410, p.accent);
       title = { x: 70, y: 120, w: 540, h: 135 };

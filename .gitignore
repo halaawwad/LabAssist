@@ -35,3 +35,12 @@ node_modules/
 .local/
 coverage/
 .scannerwork/
+
+# Local component-generation evidence and evaluation artifacts
+/temp/
+/backend/api/data/component-candidates/
+/backend/api/data/component-evidence/
+/backend/api/generation-attempt.txt
+/backend/api/generation-job.txt
+/backend/api/generation-model.txt
+/mobile/.expo-attendance-build/

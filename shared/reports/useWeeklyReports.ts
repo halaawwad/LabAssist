@@ -45,7 +45,7 @@ export type WeeklyDocument = {
 };
 export type WeeklyOpened = WeeklySubmission & {
   content: WeeklyContent;
-  feedback: { id: string; body: string; decision: string; createdBy: string; createdAt: string }[];
+  feedback: { id: string; body: string; decision: string; createdBy: string; createdByName?: string; createdAt: string }[];
 };
 export type WeeklyVersionHint = {
   revision?: number | undefined;

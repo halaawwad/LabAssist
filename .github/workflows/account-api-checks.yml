@@ -33,7 +33,8 @@ concurrency:
 jobs:
   accounts:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    # Includes the reproducible headless-render suites and the dedicated verification database.
+    timeout-minutes: 25
     services:
       postgres:
         image: postgres:17
@@ -52,6 +53,8 @@ jobs:
       MAIL_ENCRYPTION_KEY: "0000000000000000000000000000000000000000000000000000000000000000"
       PUBLIC_APP_URL: http://localhost:8081/native
       CORS_ORIGINS: http://localhost:8081
+      # Candidate rendering runs the student model factory in the runner's preinstalled Chrome.
+      COMPONENT_CHROMIUM_PATH: /usr/bin/google-chrome
     defaults:
       run:
         working-directory: backend/api
@@ -63,6 +66,19 @@ jobs:
           cache: npm
           cache-dependency-path: backend/api/package-lock.json
       - run: npm ci
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.3.3"
+      # The root package.json lists frontend/student as an npm workspace, so Bun would migrate the
+      # root package-lock.json; install from the student's own bun.lock in its isolated workspace.
+      - name: Install the student model factory used by candidate rendering
+        working-directory: .
+        run: |
+          bash .github/scripts/prepare-web-workspace.sh student
+          (cd "$RUNNER_TEMP/labassist-student/frontend/student" && bun install --frozen-lockfile)
+          ln -s "$RUNNER_TEMP/labassist-student/frontend/student/node_modules" frontend/student/node_modules
+          # Shared web modules (served by the student dev server) resolve React and icons from the root.
+          ln -s "$PWD/frontend/student/node_modules" node_modules
       - run: npm run prisma:generate
       - run: npm run db:verify-baseline
       - run: npm run test:shared-data
@@ -70,6 +86,12 @@ jobs:
       - name: Validate Task 4.4 k6 scenario syntax
         run: node --check test/load/workshop-tables.k6.js
       - run: npm run test:coverage
+      - name: Generation diagnostics on a dedicated verification database
+        env:
+          TEST_DATABASE_URL: postgresql://labassist_ci:labassist_ci@localhost:5432/labassist_generation_verify_test?schema=labassist_student
+        run: |
+          PGPASSWORD=labassist_ci psql -h localhost -U labassist_ci -d labassist_ci_test -c "CREATE DATABASE labassist_generation_verify_test"
+          npm run test:generation-verify
       - name: Sprint 1 minimum 90 percent coverage
         run: npm run test:sprint1
       - name: Sprint 2 project-work and finance minimum 90 percent coverage

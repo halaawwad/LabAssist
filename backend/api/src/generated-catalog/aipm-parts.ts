@@ -36,13 +36,23 @@ export const CATEGORIES = [
   "Wireless",
 ] as const;
 export type Category = (typeof CATEGORIES)[number];
+/**
+ * Scene scale of the Hardware Lab: 1 scene unit = 20 mm, the scale of the built-in lab
+ * models (breadboard pitch 2.54 mm = 0.125 units). Millimetres stay authoritative in
+ * the stored specification and engineering contract; definitions record the scale they
+ * were written with in `geometryScale`, so clients never scale twice. Definitions
+ * stored before this field existed used 10 mm per unit.
+ */
+export const MM_PER_SCENE_UNIT = 20;
 export interface PartDef {
   id: string;
   name: string;
   category: Category;
+  /** Scene units (MM_PER_SCENE_UNIT): width along X, depth along Z, height along Y. */
   w: number;
   d: number;
   h: number;
+  geometryScale?: { mmPerSceneUnit: number };
   color: string;
   vMax: number;
   draw: number;
@@ -137,10 +147,10 @@ export function validateCustomPartSpec(raw: unknown): PartSpecCheck {
     const types: PhysicalType[] = ["pcb", "sensor", "cable", "tube", "fan", "pump", "motor", "led", "resistor", "capacitor", "battery", "display", "connector", "switch", "breadboard", "generic"];
     if (!isRecord(value) || (!["modelType", "shape", "dimensionsMm", "color", "material", "connectors", "features"].every(k => k in value) || Object.keys(value).some(k => !["modelType", "packageType", "shape", "dimensionsMm", "color", "material", "connectors", "features", "elements"].includes(k))) || !types.includes(value["modelType"] as PhysicalType) || (value["packageType"] != null && !["dip", "smd", "through-hole", "wire-lead", "axial", "radial", "module", "unknown"].includes(value["packageType"] as string)) || !["box", "cylinder", "flexible"].includes(value["shape"] as string) || !["plastic", "metal", "mixed", "unknown"].includes(value["material"] as string) || typeof value["color"] !== "string" || !/^#[0-9a-f]{6}$/i.test(value["color"])) return reject("invalid physical model");
     const dimensions = value["dimensionsMm"];
-    if (!isRecord(dimensions) || !hasOnlyKeys(dimensions, ["width", "depth", "height"]) || ![dimensions.width, dimensions.depth, dimensions.height].every(n => validNumber(n) && n >= 0.5 && n <= 1000)) return reject("invalid physical dimensions");
-    if (!Array.isArray(value["connectors"]) || value["connectors"].length > 40 || !value["connectors"].every(c => isRecord(c) && hasOnlyKeys(c, ["type", "location"]) && typeof c.type === "string" && c.type.length <= 40 && typeof c.location === "string" && c.location.length <= 80)) return reject("invalid connectors");
+    if (!isRecord(dimensions) || !hasOnlyKeys(dimensions, ["width", "depth", "height"]) || ![dimensions["width"], dimensions["depth"], dimensions["height"]].every(n => validNumber(n) && n >= 0.5 && n <= 1000)) return reject("invalid physical dimensions");
+    if (!Array.isArray(value["connectors"]) || value["connectors"].length > 40 || !value["connectors"].every(c => isRecord(c) && hasOnlyKeys(c, ["type", "location"]) && typeof c["type"] === "string" && c["type"].length <= 40 && typeof c["location"] === "string" && c["location"].length <= 80)) return reject("invalid connectors");
     if (!Array.isArray(value["features"]) || value["features"].length > 20 || !value["features"].every(f => typeof f === "string" && f.length <= 100)) return reject("invalid physical features");
-    if (value.elements != null && (!Array.isArray(value.elements) || value.elements.length > 24 || !value.elements.every((e:unknown) => isRecord(e) && hasOnlyKeys(e,["kind","xMm","yMm","zMm","widthMm","heightMm","depthMm","color","rotationDeg"]) && ["chip","screen","header","mounting-hole","probe"].includes(e.kind as string) && [e.xMm,e.yMm,e.zMm].every(n => validNumber(n) && Math.abs(n) <= 1000) && [e.widthMm,e.heightMm,e.depthMm].every(n => validNumber(n) && n >= 0.1 && n <= 1000) && validNumber(e.rotationDeg) && Math.abs(e.rotationDeg) <= 360 && typeof e.color === "string" && /^#[0-9a-f]{6}$/i.test(e.color)))) return reject("invalid visual elements");
+    if (value["elements"] != null && (!Array.isArray(value["elements"]) || value["elements"].length > 24 || !value["elements"].every((e:unknown) => isRecord(e) && hasOnlyKeys(e,["kind","xMm","yMm","zMm","widthMm","heightMm","depthMm","color","rotationDeg"]) && ["chip","screen","header","mounting-hole","probe"].includes(e["kind"] as string) && [e["xMm"],e["yMm"],e["zMm"]].every(n => validNumber(n) && Math.abs(n) <= 1000) && [e["widthMm"],e["heightMm"],e["depthMm"]].every(n => validNumber(n) && n >= 0.1 && n <= 1000) && validNumber(e["rotationDeg"]) && Math.abs(e["rotationDeg"]) <= 360 && typeof e["color"] === "string" && /^#[0-9a-f]{6}$/i.test(e["color"])))) return reject("invalid visual elements");
     physical = value as unknown as PhysicalSpec;
   }
 
@@ -218,7 +228,7 @@ export function validateCustomPartSpec(raw: unknown): PartSpecCheck {
       return reject("signal pins need a logic voltage; other pins use null");
     }
     const position = rawPin["positionMm"];
-    if (position != null && (!physical || !isRecord(position) || !hasOnlyKeys(position, ["x", "y", "z"]) || ![position.x, position.y, position.z].every(n => validNumber(n) && Math.abs(n) <= 1000))) return reject("invalid pin position");
+    if (position != null && (!physical || !isRecord(position) || !hasOnlyKeys(position, ["x", "y", "z"]) || ![position["x"], position["y"], position["z"]].every(n => validNumber(n) && Math.abs(n) <= 1000))) return reject("invalid pin position");
     const direction = rawPin["direction"], number = rawPin["physicalNumber"], fn = rawPin["function"];
     if (direction != null && !["in","out","io"].includes(direction as string)) return reject("invalid pin direction");
     if (number != null && (!validNumber(number) || !Number.isInteger(number) || number < 1 || number > 1000)) return reject("invalid physical pin number");
@@ -290,8 +300,9 @@ export function customPartDefinition(part: SavedCustomPart): PartDef {
       if (number < 1 || number > spec.pins.length) return undefined;
       const row = number <= half ? -1 : 1;
       const slot = number <= half ? number - 1 : spec.pins.length - number;
-      const z = (slot - (half - 1) / 2) * 2.54 / 10;
-      return [row * (Math.max(0.1, spec.physical!.dimensionsMm.width / 20) + 0.0635), 0.2, z] as [number, number, number];
+      const unit = MM_PER_SCENE_UNIT;
+      const z = ((slot - (half - 1) / 2) * 2.54) / unit;
+      return [(row * (Math.max(1, spec.physical!.dimensionsMm.width / 2) + 0.635)) / unit, 2 / unit, z] as [number, number, number];
     })();
     return {
       name: pin.name,
@@ -304,7 +315,7 @@ export function customPartDefinition(part: SavedCustomPart): PartDef {
           : pin.logicVoltage !== null
             ? { voltage: pin.logicVoltage }
             : {}),
-      ...(pin.positionMm ? { position: [pin.positionMm.x / 10, pin.positionMm.y / 10, pin.positionMm.z / 10] as [number, number, number] } : packagePosition ? { position: packagePosition } : {}),
+      ...(pin.positionMm ? { position: [pin.positionMm.x / MM_PER_SCENE_UNIT, pin.positionMm.y / MM_PER_SCENE_UNIT, pin.positionMm.z / MM_PER_SCENE_UNIT] as [number, number, number] } : packagePosition ? { position: packagePosition } : {}),
       ...(pin.physicalNumber != null ? { physicalNumber: pin.physicalNumber } : {}),
       ...(pin.function ? { functions: pin.function } : {}),
       headerSide: row === 0 ? "left" : "right",
@@ -315,13 +326,14 @@ export function customPartDefinition(part: SavedCustomPart): PartDef {
     id: part.id,
     name: part.name,
     category: spec.category,
-    w: spec.boardSizeMm.width / 10,
-    d: spec.boardSizeMm.depth / 10,
-    h: spec.physical ? spec.physical.dimensionsMm.height / 10 : 0.36,
+    w: spec.boardSizeMm.width / MM_PER_SCENE_UNIT,
+    d: spec.boardSizeMm.depth / MM_PER_SCENE_UNIT,
+    h: (spec.physical ? spec.physical.dimensionsMm.height : 3.6) / MM_PER_SCENE_UNIT,
+    geometryScale: { mmPerSceneUnit: MM_PER_SCENE_UNIT },
     color: spec.physical?.color ?? categoryColors[spec.category],
     vMax: spec.operatingVoltage?.max ?? 0,
     draw: 0,
-    logic: pins.find((pin) => SIGNAL_KINDS.has(pin.kind) && pin.voltage !== undefined)?.voltage,
+    ...((logic => logic === undefined ? {} : { logic })(pins.find((pin) => SIGNAL_KINDS.has(pin.kind) && pin.voltage !== undefined)?.voltage)),
     pins,
   };
 }

@@ -1,0 +1,62 @@
+{
+  "size": [19, 1.6, 17.5],
+  "parts": [
+    {
+      "type": "pcb",
+      "size": [19, 1.6, 17.5],
+      "position": [0, 0.8, 0],
+      "color": "#000000",
+      "outline": [[-9.5, -8.75], [9.5, -8.75], [9.5, 8.75], [-9.5, 8.75]],
+      "cutouts": [
+        {"kind": "hole", "shape": "cylinder", "position": [-7.5, 0, -6.75], "diameter": 2.5},
+        {"kind": "hole", "shape": "cylinder", "position": [7.5, 0, -6.75], "diameter": 2.5},
+        {"kind": "hole", "shape": "cylinder", "position": [-7.5, 0, 6.75], "diameter": 2.5},
+        {"kind": "hole", "shape": "cylinder", "position": [7.5, 0, 6.75], "diameter": 2.5}
+      ]
+    },
+    {
+      "type": "chip",
+      "size": [2.5, 0.93, 2.5],
+      "position": [0, 2.065, -3.5],
+      "label": "BME280"
+    },
+    {
+      "type": "maleHeader",
+      "size": [17.78, 8.5, 2.54],
+      "position": [0, 5.85, 5],
+      "rows": 1,
+      "columns": 7,
+      "step": [2.54, 0, 0]
+    },
+    {
+      "type": "box",
+      "size": [6, 5, 5],
+      "position": [-5, 4.1, 0],
+      "label": "JST-SH",
+      "outline": [[-3, -2.5], [3, -2.5], [3, 2.5], [-3, 2.5]]
+    },
+    {
+      "type": "box",
+      "size": [6, 5, 5],
+      "position": [5, 4.1, 0],
+      "label": "JST-SH",
+      "outline": [[-3, -2.5], [3, -2.5], [3, 2.5], [-3, 2.5]]
+    }
+  ],
+  "buildPlan": [
+    {"builder": "pcb", "part": 0},
+    {"builder": "chip", "part": 1, "parent": 0, "anchor": "top", "template": "lga", "parameters": {"pinCount": 8, "pitchMm": 0.65}},
+    {"builder": "maleHeader", "part": 2, "parent": 0, "anchor": "top", "parameters": {"pinCount": 7, "pitchMm": 2.54}},
+    {"builder": "box", "part": 3, "parent": 0, "anchor": "top", "template": "jst", "parameters": {"pinCount": 4}},
+    {"builder": "box", "part": 4, "parent": 0, "anchor": "top", "template": "jst", "parameters": {"pinCount": 4}}
+  ],
+  "pins": [
+    {"number": 1, "name": "VIN", "function": "power", "kind": "supply", "source": 1},
+    {"number": 2, "name": "GND", "function": "ground", "kind": "ground", "source": 1},
+    {"number": 3, "name": "3Vo", "function": "output", "kind": "supply", "source": 1},
+    {"number": 4, "name": "SCK", "function": "clock", "kind": "input", "source": 1},
+    {"number": 5, "name": "SDO", "function": "dataout", "kind": "io", "source": 1},
+    {"number": 6, "name": "SDI", "function": "datain", "kind": "io", "source": 1},
+    {"number": 7, "name": "CS", "function": "select", "kind": "input", "source": 1}
+  ]
+}

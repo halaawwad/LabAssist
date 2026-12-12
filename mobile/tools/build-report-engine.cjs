@@ -25,6 +25,11 @@ window.addEventListener('message',e=>receive(e.data));document.addEventListener(
       {
         name: "report-assets",
         setup(build) {
+          build.onResolve({ filter: /^\.\/reports$/ }, (args) =>
+            args.importer.endsWith("reportPdf.tsx")
+              ? { path: path.join(root, "src/domain/finalReport.ts") }
+              : undefined,
+          );
           build.onResolve({ filter: /^@\/lib\/reports$/ }, () => ({
             path: path.join(root, "src/domain/finalReport.ts"),
           }));
@@ -35,18 +40,16 @@ window.addEventListener('message',e=>receive(e.data));document.addEventListener(
             loader: "tsx",
             contents: fs
               .readFileSync(args.path, "utf8")
-              .replace(
-                '"/report-fonts/amiri-regular.ttf"',
-                JSON.stringify(
-                  data(path.join(web, "public/report-fonts/amiri-regular.ttf"), "font/ttf"),
-                ),
-              )
-              .replace(
-                '"/report-fonts/amiri-bold.ttf"',
-                JSON.stringify(
-                  data(path.join(web, "public/report-fonts/amiri-bold.ttf"), "font/ttf"),
-                ),
-              ),
+              .replace(/(["'])\/report-fonts\/([^"']+\.ttf)\1/g, (_match, _quote, filename) => {
+                const file = path.join(web, "public/report-fonts", filename);
+                const bytes = fs.readFileSync(file);
+                if (
+                  bytes.readUInt32BE(0) !== 0x00010000 &&
+                  bytes.toString("ascii", 0, 4) !== "OTTO"
+                )
+                  throw new Error(`Invalid report font: ${filename}`);
+                return JSON.stringify(data(file, "font/ttf"));
+              }),
           }));
         },
       },

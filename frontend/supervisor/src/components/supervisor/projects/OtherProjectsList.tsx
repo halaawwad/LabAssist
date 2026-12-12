@@ -1,3 +1,4 @@
+import {StyledSelect} from "../../StyledSelect";
 import { useState } from 'react'
 import { CalendarDays, ChevronDown, ChevronRight, LayoutGrid, List } from 'lucide-react'
 import type { SupervisedProject } from '../../../data/supervisor/projectsMockData'
@@ -36,13 +37,13 @@ export function OtherProjectsList({ projects, onSelect }: OtherProjectsListProps
         <h2 id="mp-others-title">{t('projects.others.title')}</h2>
         <label className="mp-sort">
           <span>{t('projects.others.sortBy')}</span>
-          <select value={sort} onChange={(event) => setSort(event.target.value as SortKey)}>
+          <StyledSelect value={sort} onChange={(event) => setSort(event.target.value as SortKey)}>
             {(Object.keys(sortLabels) as SortKey[]).map((key) => (
               <option value={key} key={key}>
                 {t(sortLabels[key])}
               </option>
             ))}
-          </select>
+          </StyledSelect>
           <ChevronDown size={17} aria-hidden="true" />
         </label>
         <div className="mp-view-toggle" role="group" aria-label={t('projects.others.layout')}>

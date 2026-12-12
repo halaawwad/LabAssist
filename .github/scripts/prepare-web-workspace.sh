@@ -23,11 +23,28 @@ if [ "$role" != workshop ]; then
   cp frontend/workshop/src/assets/{workshop-room-clean,workshop-table-rect,workshop-table-round}.png "$target/frontend/workshop/src/assets/"
 fi
 
+# The student lab and shared build plan reuse the backend's dependency-free catalog geometry
+# modules; its tests replay the backend fixtures and curated component models.
+if [ "$role" = student ]; then
+  mkdir -p "$target/backend/api/src" "$target/backend/api/test" "$target/backend/api/assets"
+  cp -a backend/api/src/{generated-catalog,suggest,component-assets} "$target/backend/api/src/"
+  cp -a backend/api/test/fixtures "$target/backend/api/test/"
+  cp -a backend/api/assets/component-models "$target/backend/api/assets/"
+fi
+
 # The shared login keeps the student illustration and department preview link.
 if [ "$role" != student ]; then
   mkdir -p "$target/frontend/student/src/assets" "$target/frontend/student/src/lib"
   cp frontend/student/src/assets/login-workshop-backlight-sage.png "$target/frontend/student/src/assets/"
   cp frontend/student/src/lib/departmentUrl.ts "$target/frontend/student/src/lib/"
+fi
+
+# Supervisor views and downloads reuse the original student PDF and slide engines.
+if [ "$role" = supervisor ]; then
+  mkdir -p "$target/frontend/student/src/components" "$target/frontend/student/src/lib" "$target/frontend/student/src/assets"
+  cp -a frontend/student/src/lib/. "$target/frontend/student/src/lib/"
+  cp frontend/student/src/components/PresentationCanvas.tsx "$target/frontend/student/src/components/"
+  cp frontend/student/src/assets/report-page-background.jpg "$target/frontend/student/src/assets/"
 fi
 
 # Shared React modules use the same locked React/lucide installation as the app.

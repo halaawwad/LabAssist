@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState } from "react";
 import {
   CalendarDays,
   Check,
@@ -11,37 +11,39 @@ import {
   MessageSquareText,
   Save,
   Upload,
-} from 'lucide-react'
+} from "lucide-react";
 import {
   abetCriteria,
   nextMajorVersion,
   type AbetCriterionId,
   type FinalReportReview,
-} from '../../../data/supervisor/finalReportsMockData'
-import { useI18n } from '../../../i18n/i18nContext'
-import { profileInitial } from '../../../state/supervisor/accountContext'
-import { fill, type FinalReportsLabels } from './finalReportsLabels'
-import { currentSubmission, isCovered, splitDateTime } from './finalReportsHelpers'
-import { StatusPill } from './StatusPill'
+} from "../../../data/supervisor/finalReportsMockData";
+import { useI18n } from "../../../i18n/i18nContext";
+import { profileInitial } from "../../../state/supervisor/accountContext";
+import { fill, type FinalReportsLabels } from "./finalReportsLabels";
+import { currentSubmission, isCovered, splitDateTime } from "./finalReportsHelpers";
+import { StatusPill } from "./StatusPill";
 
 type ReviewPanelProps = {
-  review: FinalReportReview
-  labels: FinalReportsLabels
-  supervisor: { name: string; photo: string | null }
-  onToggleCriterion: (criterion: AbetCriterionId) => void
-  onOpenCriterion: (criterion: AbetCriterionId) => void
-  onSaveFeedback: (text: string) => void
-  onApprove: (text: string) => void
-  onRequestRevision: (text: string) => void
-  onSimulateResubmission: () => void
-}
+  review: FinalReportReview;
+  readOnly?: boolean;
+  labels: FinalReportsLabels;
+  supervisor: { name: string; photo: string | null };
+  onToggleCriterion: (criterion: AbetCriterionId) => void;
+  onOpenCriterion: (criterion: AbetCriterionId) => void;
+  onSaveFeedback: (text: string) => void | boolean | Promise<void | boolean>;
+  onApprove: (text: string) => void | boolean | Promise<void | boolean>;
+  onRequestRevision: (text: string) => void | boolean | Promise<void | boolean>;
+  onSimulateResubmission: () => void;
+};
 
-const ringRadius = 30
-const ringLength = 2 * Math.PI * ringRadius
+const ringRadius = 30;
+const ringLength = 2 * Math.PI * ringRadius;
 
 /** Review column: submitted PDF metadata and history, ABET-aligned checklist and the review decision. */
 export function ReviewPanel({
   review,
+  readOnly = false,
   labels: l,
   supervisor,
   onToggleCriterion,
@@ -51,33 +53,38 @@ export function ReviewPanel({
   onRequestRevision,
   onSimulateResubmission,
 }: ReviewPanelProps) {
-  const { formatDate, formatTime, language } = useI18n()
-  const [text, setText] = useState('')
-  const [error, setError] = useState('')
-  const submission = currentSubmission(review)
-  const covered = abetCriteria.filter((criterion) => isCovered(review, criterion)).length
-  const percent = Math.round((covered / abetCriteria.length) * 100)
-  const latest = review.feedback[review.feedback.length - 1]
-  const earlier = review.feedback.slice(0, -1).reverse()
+  const { formatDate, formatTime, language } = useI18n();
+  const [text, setText] = useState("");
+  const [error, setError] = useState("");
+  const submission = currentSubmission(review);
+  const covered = abetCriteria.filter((criterion) => isCovered(review, criterion)).length;
+  const percent = Math.round((covered / abetCriteria.length) * 100);
+  const latest = review.feedback[review.feedback.length - 1];
+  const earlier = review.feedback.slice(0, -1).reverse();
   // Only a submitted version awaiting review can be approved or sent back.
-  const canDecide = submission.status === 'submitted'
-  const trimmed = text.trim()
-  const shortDate = (date: string) => formatDate(date, { month: 'short', day: 'numeric', year: 'numeric' })
+  const canDecide = !readOnly && submission.status === "submitted";
+  const trimmed = text.trim();
+  const shortDate = (date: string) =>
+    formatDate(date, { month: "short", day: "numeric", year: "numeric" });
   const stamp = (value: string | null) => {
-    if (!value) return l.notSubmitted
-    const [date, time] = splitDateTime(value)
-    return `${shortDate(date)}, ${formatTime(time)}`
-  }
+    if (!value) return l.notSubmitted;
+    const [date, time] = splitDateTime(value);
+    return `${shortDate(date)}, ${formatTime(time)}`;
+  };
 
-  const act = (action: (value: string) => void) => {
+  const act = async (action: (value: string) => void | boolean | Promise<void | boolean>) => {
     try {
-    action(trimmed)
-    setText('')
-    setError('')
+      if ((await action(trimmed)) === false) return;
+      setText("");
+      setError("");
     } catch {
-      setError(language === 'ar' ? 'لم تُحفظ الملاحظات. حاول مجدداً.' : 'Feedback was not saved. Please try again.')
+      setError(
+        language === "ar"
+          ? "لم تُحفظ الملاحظات. حاول مجدداً."
+          : "Feedback was not saved. Please try again.",
+      );
     }
-  }
+  };
 
   return (
     <aside className="fr-side" aria-label={l.reportStatus}>
@@ -107,7 +114,9 @@ export function ReviewPanel({
           <div>
             <FileStack size={17} strokeWidth={1.7} aria-hidden="true" />
             <dt>{l.pdfFile}</dt>
-            <dd>{fill(l.pdfValue, { size: submission.fileSizeMb, pages: submission.pageCount })}</dd>
+            <dd>
+              {fill(l.pdfValue, { size: submission.fileSizeMb, pages: submission.pageCount })}
+            </dd>
           </div>
         </dl>
         <details className="fr-history">
@@ -119,7 +128,11 @@ export function ReviewPanel({
               <li key={item.version}>
                 <strong>{item.version}</strong>
                 <StatusPill status={item.status} labels={l} />
-                <small>{item.submittedAt ? shortDate(splitDateTime(item.submittedAt)[0]) : l.notSubmitted}</small>
+                <small>
+                  {item.submittedAt
+                    ? shortDate(splitDateTime(item.submittedAt)[0])
+                    : l.notSubmitted}
+                </small>
               </li>
             ))}
           </ol>
@@ -152,16 +165,17 @@ export function ReviewPanel({
         </div>
         <ul className="fr-criteria">
           {abetCriteria.map((criterion) => {
-            const ok = isCovered(review, criterion)
-            const name = l.criteria[criterion]
+            const ok = isCovered(review, criterion);
+            const name = l.criteria[criterion];
             return (
-              <li key={criterion} className={ok ? 'is-covered' : 'is-missing'}>
+              <li key={criterion} className={ok ? "is-covered" : "is-missing"}>
                 <button
                   type="button"
                   className="fr-criterion-check"
                   aria-pressed={ok}
                   aria-label={fill(ok ? l.toggleMissing : l.toggleCovered, { name })}
                   title={fill(ok ? l.toggleMissing : l.toggleCovered, { name })}
+                  disabled={readOnly}
                   onClick={() => onToggleCriterion(criterion)}
                 >
                   {ok ? <Check size={13} strokeWidth={3} /> : <CircleAlert size={14} />}
@@ -179,7 +193,7 @@ export function ReviewPanel({
                   <ChevronRight size={15} aria-hidden="true" />
                 </button>
               </li>
-            )
+            );
           })}
         </ul>
       </section>
@@ -188,7 +202,11 @@ export function ReviewPanel({
         <h2 id="fr-feedback-title">{l.feedbackTitle}</h2>
         <div className="fr-feedback-author">
           <span className="avatar fr-avatar">
-            {supervisor.photo ? <img src={supervisor.photo} alt="" /> : <span aria-hidden="true">{profileInitial(supervisor.name)}</span>}
+            {supervisor.photo ? (
+              <img src={supervisor.photo} alt="" />
+            ) : (
+              <span aria-hidden="true">{profileInitial(supervisor.name)}</span>
+            )}
           </span>
           <span>
             <strong>{supervisor.name}</strong>
@@ -199,7 +217,9 @@ export function ReviewPanel({
             </small>
           </span>
         </div>
-        {latest ? <blockquote className={`fr-feedback-latest is-${latest.kind}`}>{latest.text}</blockquote> : null}
+        {latest ? (
+          <blockquote className={`fr-feedback-latest is-${latest.kind}`}>{latest.text}</blockquote>
+        ) : null}
         {earlier.length ? (
           <details className="fr-feedback-history">
             <summary>
@@ -209,8 +229,9 @@ export function ReviewPanel({
               {earlier.map((item) => (
                 <li key={item.id}>
                   <small>
-                    {formatDate(item.date, { month: 'short', day: 'numeric' })} · {item.version} · {l.feedbackKinds[item.kind]}
-                  </small>{' '}
+                    {formatDate(item.date, { month: "short", day: "numeric" })} · {item.version} ·{" "}
+                    {l.feedbackKinds[item.kind]}
+                  </small>{" "}
                   {item.text}
                 </li>
               ))}
@@ -219,16 +240,17 @@ export function ReviewPanel({
         ) : null}
         <div className="fr-feedback-compose">
           <textarea
+            disabled={readOnly}
             value={text}
             rows={3}
             maxLength={1000}
             aria-label={l.feedbackLabel}
             placeholder={l.feedbackPlaceholder}
             aria-invalid={error ? true : undefined}
-            aria-describedby={error ? 'fr-feedback-error' : undefined}
+            aria-describedby={error ? "fr-feedback-error" : undefined}
             onChange={(event) => {
-              setText(event.target.value)
-              setError('')
+              setText(event.target.value);
+              setError("");
             }}
           />
           <button
@@ -236,7 +258,7 @@ export function ReviewPanel({
             className="fr-tool"
             aria-label={l.saveFeedback}
             title={l.saveFeedback}
-            disabled={!trimmed}
+            disabled={readOnly || !trimmed}
             onClick={() => act(onSaveFeedback)}
           >
             <Save size={16} />
@@ -247,28 +269,44 @@ export function ReviewPanel({
             {error}
           </p>
         ) : null}
-        {submission.status === 'draft' ? <p className="fr-feedback-hint">{l.lockedDraft}</p> : null}
-        {submission.status === 'revision' ? (
+        {submission.status === "draft" ? <p className="fr-feedback-hint">{l.lockedDraft}</p> : null}
+        {submission.status === "revision" ? (
           <div className="fr-review-note is-revision">
             <p>
-              {fill(l.revisionPending, { version: submission.version, next: nextMajorVersion(submission.version) })}
+              {fill(l.revisionPending, {
+                version: submission.version,
+                next: nextMajorVersion(submission.version),
+              })}
             </p>
-            <button type="button" className="fr-simulate" disabled title="Student group submission requires the backend" onClick={onSimulateResubmission}>
+            <button
+              type="button"
+              className="fr-simulate"
+              disabled
+              title="Student group submission requires the backend"
+              onClick={onSimulateResubmission}
+            >
               <Upload size={14} aria-hidden="true" />
-              {language === 'ar' ? 'بانتظار تسليم الفريق عبر الخادم' : 'Awaiting student submission through the backend'}
+              {language === "ar"
+                ? "بانتظار تسليم الفريق عبر الخادم"
+                : "Awaiting student submission through the backend"}
             </button>
           </div>
         ) : null}
-        {submission.status === 'approved' ? (
+        {submission.status === "approved" ? (
           <p className="fr-review-note is-approved">
             {fill(l.approvedNote, {
               version: submission.version,
-              date: submission.reviewedAt ? shortDate(submission.reviewedAt) : '',
+              date: submission.reviewedAt ? shortDate(submission.reviewedAt) : "",
             })}
           </p>
         ) : null}
         <div className="fr-decision">
-          <button type="button" className="fr-primary-button" disabled={!canDecide} onClick={() => act(onApprove)}>
+          <button
+            type="button"
+            className="fr-primary-button"
+            disabled={!canDecide}
+            onClick={() => act(onApprove)}
+          >
             <Check size={16} aria-hidden="true" />
             {l.approve}
           </button>
@@ -278,10 +316,10 @@ export function ReviewPanel({
             disabled={!canDecide}
             onClick={() => {
               if (!trimmed) {
-                setError(l.feedbackRequired)
-                return
+                setError(l.feedbackRequired);
+                return;
               }
-              act(onRequestRevision)
+              act(onRequestRevision);
             }}
           >
             <MessageSquareText size={16} aria-hidden="true" />
@@ -290,5 +328,5 @@ export function ReviewPanel({
         </div>
       </section>
     </aside>
-  )
+  );
 }

@@ -97,7 +97,7 @@ export const demoTeam = {
 export const demoStudents = [
   {
     id: demoTeam.studentIds[0]!,
-    name: "Noor Ahmad Salem",
+    name: "Noor Owaissi",
     number: "20260001",
     email: "s20260001@stu.najah.edu",
   },

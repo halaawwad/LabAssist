@@ -1,3 +1,5 @@
+import { reportFilesRoot } from "../../common/storage/report-files-root";
+import { Throttle } from "@nestjs/throttler";
 import {
   BadRequestException,
   Body,
@@ -38,12 +40,13 @@ export function fileType(bytes: Buffer, name: string) {
     return "text/plain";
   throw new BadRequestException("Choose a valid JPG, PNG, WebP, PDF or UTF-8 text file.");
 }
+@Throttle({ default: { limit: 360, ttl: 60000 } })
 @UseGuards(SessionGuard)
 @Controller("projects/:projectId/report-files")
 export class ReportFilesController {
   constructor(private db: Database) {}
   private root() {
-    return resolve(process.env.REPORT_FILES_ROOT || ".local/report-files");
+    return reportFilesRoot();
   }
   @Post() async upload(
     @Req() req: { actor: Actor },

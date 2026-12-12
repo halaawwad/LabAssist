@@ -1,9 +1,15 @@
+import { TaskWeekSelect } from "@/components/TaskWeekSelect";
+import {
+  taskWeek,
+  taskWeekOptions,
+  tasksForWeek,
+} from "../../../../shared/project-work/task-weeks";
 import { projectToday, validTaskDeadline } from "../../../../shared/project-work/task-dates";
 import { ProjectWorkspaceStatus } from "@/components/ProjectWorkspaceStatus";
 import { TeamPersonalProgress } from "@/components/TeamPersonalProgress";
 import { TeamConnectionVisual } from "@/components/TeamConnectionVisual";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -57,8 +63,17 @@ function TeamPage() {
     month: "2-digit",
     day: "2-digit",
   }).format(new Date());
+  const [selectedWeek, setSelectedWeek] = useState(taskWeek());
+  const historical = !!workspace.project?.readOnly;
+  useEffect(() => {
+    if (historical) {
+      const weeks = taskWeekOptions(workspace.teamTasks, true);
+      if (weeks.length && !weeks.some((w) => w.id === selectedWeek)) setSelectedWeek(weeks[0]!.id);
+    }
+  }, [historical, workspace.teamTasks, selectedWeek]);
+  const weeklyTasks = tasksForWeek(workspace.teamTasks, selectedWeek);
   const members = workspace.members.map((p, index) => {
-    const assigned = workspace.teamTasks.filter((t) => t.owner === index),
+    const assigned = weeklyTasks.filter((t) => t.owner === index),
       done = assigned.filter((t) => workspace.completed.includes(t.id)).length,
       total = assigned.length,
       inProgress = assigned.filter(
@@ -80,10 +95,10 @@ function TeamPage() {
       members.reduce((sum, m) => sum + m.progress, 0) / Math.max(1, members.length),
     ),
     openCount = members.reduce((sum, m) => sum + m.total - m.done, 0),
-    late = workspace.teamTasks.filter(
+    late = weeklyTasks.filter(
       (t) => !workspace.completed.includes(t.id) && !!t.due && t.due < today,
     ),
-    help = workspace.teamTasks.filter((t) => t.help && !workspace.completed.includes(t.id)),
+    help = weeklyTasks.filter((t) => t.help && !workspace.completed.includes(t.id)),
     task = workspace.teamTasks.find((t) => t.id === selected);
   const showTask = (t: TeamTask) => {
     setSelected(t.id);
@@ -162,7 +177,9 @@ function TeamPage() {
                 onClick={() => {
                   setTitle("");
                   setDescription("");
-                  setDue(today);
+                  setDue(
+                    selectedWeek !== "unscheduled" && selectedWeek > today ? selectedWeek : today,
+                  );
                   setModal("add");
                 }}
               >
@@ -171,6 +188,12 @@ function TeamPage() {
               </Button>
             </div>
           </header>
+          <TaskWeekSelect
+            historical={historical}
+            tasks={workspace.teamTasks}
+            value={selectedWeek}
+            onChange={setSelectedWeek}
+          />
           <section className="team-hero">
             <div>
               <span className="team-project-tag">
@@ -597,7 +620,7 @@ function TeamPage() {
                 ))}
               </div>
               <div className="team-all-tasks">
-                {workspace.teamTasks
+                {weeklyTasks
                   .filter(
                     (t) =>
                       filter === "all" ||
@@ -620,7 +643,7 @@ function TeamPage() {
                       <ArrowRight size={14} />
                     </button>
                   ))}
-                {!workspace.teamTasks.some(
+                {!weeklyTasks.some(
                   (t) =>
                     filter === "all" ||
                     (filter === "open" && !workspace.completed.includes(t.id)) ||

@@ -93,6 +93,7 @@ export const deadlines = [
   },
 ];
 export type TeamTask = {
+  createdOn?: string;
   id: string;
   owner: number;
   title: string;
@@ -235,6 +236,7 @@ function useWorkspaceState() {
       title: task.title,
       description: task.description,
       due: task.dueOn ?? "",
+        createdOn: task.createdOn ?? "",
       inProgress: task.status === "IN_PROGRESS",
       help: task.needsHelp,
     })),

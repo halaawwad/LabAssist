@@ -1,3 +1,5 @@
+import { useSemesterProjects } from "../../state/supervisor/useSemesterProjects";
+import { StyledSelect } from "../../components/StyledSelect";
 import { apiMode } from "../../../../../shared/auth/web-session";
 import { useWeeklyReviewApi } from "./useWeeklyReviewApi";
 import { useEffect, useState, type ReactNode } from "react";
@@ -41,10 +43,25 @@ export function WeeklyReports() {
     date ? formatStoredDate(date, options) : "—";
   const real = apiMode(import.meta.env),
     live = useWeeklyReviewApi(real);
-  const reportTeams = real ? live.reportTeams : demoTeams,
-    reportWeeks = real ? live.reportWeeks : demoWeeks,
-    weeklyTeamReports = real ? live.weeklyTeamReports : demoReports;
-  const latestWeek = real ? live.latestWeek : demoWeeks[demoWeeks.length - 1];
+  const scope = useSemesterProjects();
+  const visibleIds = new Set(scope.projects.map((p) => p.id));
+  const reportTeams = real ? live.reportTeams.filter((t) => visibleIds.has(t.id)) : demoTeams,
+    reportWeeks = real
+      ? live.reportWeeks.filter((w) =>
+          scope.projects.some(
+            (p) =>
+              (!p.term.startsOn || w.end >= p.term.startsOn) &&
+              (!p.term.endsOn || w.start <= p.term.endsOn),
+          ),
+        )
+      : demoWeeks,
+    weeklyTeamReports = real
+      ? live.weeklyTeamReports.filter((r) => visibleIds.has(r.team.id))
+      : demoReports;
+  const latestWeek = real
+    ? (reportWeeks.filter((w) => w.start <= todayIso()).at(-1) ??
+      reportWeeks[0] ?? { id: "", number: 0, start: "", end: "" })
+    : demoWeeks[demoWeeks.length - 1];
   const { profile } = useAccount();
   const linkedTeams = real
     ? reportTeams
@@ -84,6 +101,11 @@ export function WeeklyReports() {
     );
   };
   const [notice, setNotice] = useNotice();
+  useEffect(() => {
+    setProject("all");
+    setTeamId("all");
+    setWeekId(latestWeek.id);
+  }, [scope.term, latestWeek.id]);
   useEffect(() => {
     if (real && linkedReport) setWeekId(linkedReport.weekId);
   }, [real, linkedReport?.weekId]);
@@ -176,7 +198,7 @@ export function WeeklyReports() {
 
         <div className="reports-filters" role="group" aria-label={t("reports.filters.aria")}>
           <FilterCard icon={Layers} label={t("reports.filters.project")}>
-            <select
+            <StyledSelect
               value={project}
               onChange={(event) => {
                 setProject(event.target.value);
@@ -190,30 +212,30 @@ export function WeeklyReports() {
                   {name}
                 </option>
               ))}
-            </select>
+            </StyledSelect>
           </FilterCard>
           <FilterCard icon={Users} label={t("reports.filters.team")}>
-            <select value={teamId} onChange={(event) => setTeamId(event.target.value)}>
+            <StyledSelect value={teamId} onChange={(event) => setTeamId(event.target.value)}>
               <option value="all">{t("reports.filters.allTeams")}</option>
               {teamOptions.map((team) => (
                 <option value={team.id} key={team.id}>
                   {team.name}
                 </option>
               ))}
-            </select>
+            </StyledSelect>
           </FilterCard>
           <FilterCard icon={CalendarDays} label={t("reports.filters.week")}>
-            <select value={week.id} onChange={(event) => setWeekId(event.target.value)}>
+            <StyledSelect value={week.id} onChange={(event) => setWeekId(event.target.value)}>
               {[...reportWeeks].reverse().map((item) => (
                 <option value={item.id} key={item.id}>
                   {formatDate(item.start)} –{" "}
                   {formatDate(item.end, { month: "short", day: "numeric", year: "numeric" })}
                 </option>
               ))}
-            </select>
+            </StyledSelect>
           </FilterCard>
           <FilterCard icon={ListFilter} label={t("reports.filters.status")}>
-            <select
+            <StyledSelect
               value={status}
               onChange={(event) => setStatusFilter(event.target.value as ReportStatus | "all")}
             >
@@ -223,7 +245,7 @@ export function WeeklyReports() {
                   {t(`reports.status.${item}`)}
                 </option>
               ))}
-            </select>
+            </StyledSelect>
           </FilterCard>
         </div>
 

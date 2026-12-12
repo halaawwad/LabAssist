@@ -1,6 +1,7 @@
 import { CATALOG_MAP } from "./catalog";
 import { WIRE_TYPES, type CircuitData, type PinRef, type WireType } from "./types";
-export type ConnectorKind = "socket" | "header" | "terminal" | "solder" | "unknown";
+import { generatedConnector, type ConnectorKind } from "../../../../shared/lab/generatedComponent";
+export type { ConnectorKind };
 const maleHeaders = new Set([
   "arduino-nano",
   "esp32",
@@ -48,6 +49,8 @@ export function connectorFor(type: string, pin: number): ConnectorKind {
   const def = CATALOG_MAP[type],
     name = def?.pins[pin]?.name;
   if (!name) return "unknown";
+  // Generated parts carry their connector in their own definition; nothing is registered by id.
+  if (type.startsWith("generated-")) return def ? generatedConnector(def, pin) : "unknown";
   if (
     [
       "arduino-uno",
@@ -94,6 +97,8 @@ const fits = (connector: ConnectorKind, end: CableEnd) =>
         : false;
 export type WireFit = {
   ok: boolean;
+  /** Electrical compatibility, as far as the documented pin metadata can tell. */
+  electrical?: "unconfirmed";
   title: string;
   message: string;
   from: string;
@@ -164,7 +169,30 @@ export function translatedWireName(type: WireType, language: AssistantLanguage) 
     ? `${label} (${type === "power" ? "DC power" : type.replace("jumper-", "").toUpperCase()})`
     : label;
 }
+/**
+ * Connector fit of a new wire. A fitting wire that touches a terminal whose electrical
+ * role is undocumented is still allowed physically, but marked `electrical: "unconfirmed"`
+ * and never described as safe.
+ */
 export function checkWireFit(data: CircuitData, from: PinRef, to: PinRef, type: WireType): WireFit {
+  const fit = connectorFit(data, from, to, type);
+  if (!fit.ok) return fit;
+  const pinOf = (ref: PinRef) =>
+    CATALOG_MAP[data.parts.find((part) => part.id === ref.partId)?.type ?? ""]?.pins[ref.pin];
+  if (!pinOf(from)?.unverified && !pinOf(to)?.unverified) return fit;
+  return {
+    ...fit,
+    electrical: "unconfirmed",
+    title: "Electrical compatibility cannot be confirmed",
+    message: `${fit.message} The function of at least one of these terminals is not documented, so this connection is not confirmed as electrically safe.`,
+    arabic: {
+      title: "لا يمكن تأكيد التوافق الكهربائي",
+      message:
+        "يتناسب طرفا السلك مع المدخلين، لكن وظيفة أحد الطرفين غير موثقة، لذلك لا يمكن تأكيد أن هذه التوصيلة آمنة كهربائيًا.",
+    },
+  };
+}
+function connectorFit(data: CircuitData, from: PinRef, to: PinRef, type: WireType): WireFit {
   const a = data.parts.find((part) => part.id === from.partId),
     b = data.parts.find((part) => part.id === to.partId),
     aDef = a && CATALOG_MAP[a.type],

@@ -34,7 +34,7 @@ type Mode =
   | { m: "pan"; sx: number; sy: number; target: THREE.Vector3; moved: boolean }
   | { m: "drag"; id: string; off: THREE.Vector2; moved: boolean; sx: number; sy: number }
   | { m: "wire"; from: PinRef; start: THREE.Vector3; sx: number; sy: number; moved: boolean }
-  | { m: "ctrl"; id: string };
+  | { m: "ctrl"; id: string; original: [number, number] | undefined };
 
 const CAM_OFFSET = new THREE.Vector3(14, 18, 14);
 const VIEW = 14;
@@ -64,6 +64,8 @@ export class LabEngine {
   private ro: ResizeObserver;
   private pinLabelCache = new Map<string, THREE.Texture>();
   private hoverPin: THREE.Mesh | null = null;
+  private touches = new Map<number, { x: number; y: number }>();
+  private pinchDistance = 0;
 
   constructor(
     private el: HTMLElement,
@@ -135,9 +137,11 @@ export class LabEngine {
     this.resize();
 
     const c = this.renderer.domElement;
+    c.style.touchAction = "none";
     c.addEventListener("pointerdown", this.down);
     window.addEventListener("pointermove", this.move);
     window.addEventListener("pointerup", this.up);
+    window.addEventListener("pointercancel", this.cancel);
     c.addEventListener("wheel", this.wheel, { passive: false });
     c.addEventListener("contextmenu", (e) => e.preventDefault());
     el.addEventListener("dragover", this.dragOver);
@@ -158,6 +162,7 @@ export class LabEngine {
     this.ro.disconnect();
     window.removeEventListener("pointermove", this.move);
     window.removeEventListener("pointerup", this.up);
+    window.removeEventListener("pointercancel", this.cancel);
     this.el.removeEventListener("dragover", this.dragOver);
     this.el.removeEventListener("drop", this.drop);
     this.scene.traverse((o) => {
@@ -293,11 +298,17 @@ export class LabEngine {
       "breadboard-400",
     ].includes(def.id);
     const headGeo = new THREE.SphereGeometry(detailedHeader ? 0.045 : 0.07, 14, 10);
+    // Undocumented terminals keep a small grey marker; documented ones behave like the
+    // built-in detailed parts (the drawn terminal is visible, the target is not).
+    const generatedHeadGeo = new THREE.SphereGeometry(0.04, 14, 10);
     const nameBacking = new THREE.MeshBasicMaterial({ color: "#f7faf9", side: THREE.DoubleSide });
     const rowCount = def.pins.length > 8 ? Math.ceil(def.pins.length / 2) : def.pins.length;
     const labelWidth = Math.min(0.24, ((def.w - 0.3) / Math.max(rowCount - 1, 1)) * 0.82);
     const labelDepth = 0.65;
     const uno = def.id === "arduino-uno";
+    // Generated parts: the target sits exactly on the terminal's attachment point.
+    const generated = def.id.startsWith("generated-");
+    const engineered = generated && def.geometry === "engineered";
 
     def.pins.forEach((p, i) => {
       const [x, y, z] = pinLocal(def, i);
@@ -305,23 +316,25 @@ export class LabEngine {
         header,
         new THREE.MeshStandardMaterial({ color: "#c9a227", metalness: 0.8, roughness: 0.3 }),
       );
-      post.position.set(x, y + 0.04, z);
+      post.position.set(x, generated ? y - 0.07 : y + 0.04, z);
       post.raycast = () => {};
-      if (uno || detailedHeader) post.visible = false;
+      // An engineered model already draws this terminal at the same position.
+      if (uno || detailedHeader || engineered) post.visible = false;
       group.add(post);
+      const colour = generated && p.unverified ? "#9aa1a6" : PIN_COLORS[p.kind];
       const head = new THREE.Mesh(
-        headGeo,
+        generated ? generatedHeadGeo : headGeo,
         new THREE.MeshStandardMaterial({
-          color: PIN_COLORS[p.kind],
+          color: colour,
           roughness: 0.35,
-          emissive: PIN_COLORS[p.kind],
+          emissive: colour,
           emissiveIntensity: 0.15,
         }),
       );
-      head.position.set(x, detailedHeader ? y : y + 0.11, z);
-      head.userData = { partId: id, pin: i };
+      head.position.set(x, detailedHeader || generated ? y : y + 0.11, z);
+      head.userData = { partId: id, pin: i, ...(p.id ? { pinId: p.id } : {}) };
       head.castShadow = true;
-      if (uno || detailedHeader) {
+      if (uno || detailedHeader || (engineered && !p.unverified)) {
         // The physical black socket remains visible; this invisible target keeps wiring unchanged.
         (head as THREE.Mesh<THREE.BufferGeometry, THREE.Material>).material =
           new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
@@ -535,6 +548,15 @@ export class LabEngine {
   }
 
   private down = (e: PointerEvent) => {
+    if (e.pointerType === "touch") {
+      this.touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (this.touches.size >= 2) {
+        this.cancelGesture();
+        const [a, b] = [...this.touches.values()];
+        this.pinchDistance = Math.hypot(a!.x - b!.x, a!.y - b!.y);
+        return;
+      }
+    }
     this.setNdc(e);
     this.cb.onPinInfo(null);
     const panBtn = e.button === 1 || e.button === 2;
@@ -544,7 +566,8 @@ export class LabEngine {
         this.ray.intersectObject(this.handle).length &&
         this.selection?.kind === "wire"
       ) {
-        this.mode = { m: "ctrl", id: this.selection.id };
+        const ctrl = this.data.wires.find((wire) => wire.id === this.selection?.id)?.ctrl;
+        this.mode = { m: "ctrl", id: this.selection.id, original: ctrl ? [...ctrl] : undefined };
         return;
       }
       const pin = this.hitPin();
@@ -552,7 +575,7 @@ export class LabEngine {
         const ref = pin.userData as PinRef;
         this.mode = {
           m: "wire",
-          from: { partId: ref.partId, pin: ref.pin },
+          from: { partId: ref.partId, pin: ref.pin, ...(ref.pinId ? { pinId: ref.pinId } : {}) },
           start: pin.getWorldPosition(new THREE.Vector3()),
           sx: e.clientX,
           sy: e.clientY,
@@ -594,6 +617,17 @@ export class LabEngine {
   };
 
   private move = (e: PointerEvent) => {
+    if (e.pointerType === "touch" && this.touches.has(e.pointerId)) {
+      this.touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (this.touches.size >= 2) {
+        const [a, b] = [...this.touches.values()];
+        const distance = Math.hypot(a!.x - b!.x, a!.y - b!.y);
+        if (this.pinchDistance > 0 && distance > 0) this.zoom(distance / this.pinchDistance);
+        this.pinchDistance = distance;
+        return;
+      }
+      if (this.pinchDistance) return;
+    }
     const md = this.mode;
     if (md.m === "idle") {
       if (e.target !== this.renderer.domElement) {
@@ -693,6 +727,13 @@ export class LabEngine {
   };
 
   private up = (e: PointerEvent) => {
+    if (e.pointerType === "touch") {
+      this.touches.delete(e.pointerId);
+      if (this.pinchDistance) {
+        if (!this.touches.size) this.pinchDistance = 0;
+        return;
+      }
+    }
     const md = this.mode;
     this.mode = { m: "idle" };
     if (md.m === "pan" && !md.moved && e.target === this.renderer.domElement)
@@ -718,9 +759,40 @@ export class LabEngine {
       } else if (pin) {
         const to = pin.userData as PinRef;
         if (to.partId !== md.from.partId || to.pin !== md.from.pin)
-          this.cb.onConnect(md.from, { partId: to.partId, pin: to.pin });
+          this.cb.onConnect(md.from, {
+            partId: to.partId,
+            pin: to.pin,
+            ...(to.pinId ? { pinId: to.pinId } : {}),
+          });
       }
     }
+  };
+
+  private cancelGesture() {
+    const md = this.mode;
+    this.mode = { m: "idle" };
+    if (md.m === "ctrl") {
+      const wire = this.data.wires.find((item) => item.id === md.id);
+      if (wire) {
+        wire.ctrl = md.original;
+        this.buildWire(wire);
+      }
+    }
+    if (md.m === "drag") {
+      this.syncParts();
+      this.syncWires(md.id);
+    }
+    if (this.preview) {
+      this.disposeObj(this.preview);
+      this.preview = null;
+    }
+    this.dirty = true;
+  }
+
+  private cancel = (e: PointerEvent) => {
+    this.touches.delete(e.pointerId);
+    this.cancelGesture();
+    if (!this.touches.size) this.pinchDistance = 0;
   };
 
   private wheel = (e: WheelEvent) => {

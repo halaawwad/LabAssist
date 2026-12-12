@@ -1,6 +1,7 @@
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
+@import "../../../shared/web/scrollbars.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -1832,3 +1833,63 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, .dashboard-background::-webkit
 .inventory-workshop-photo { width: min(390px, 100%); margin: 0; position: relative; overflow: hidden; border-radius: 28px; border: 1px solid #d8ddcf; box-shadow: 0 16px 38px #36432b18; }
 .inventory-workshop-photo img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: 90% center; }
 .inventory-workshop-photo figcaption { position: absolute; inset: auto 14px 14px; display: flex; align-items: center; gap: 8px; padding: 12px 15px; border-radius: 16px; background: #fffffff0; color: #42553a; font-size: 13px; font-weight: 600; backdrop-filter: blur(8px); }
+
+/* Report-only typeface; preserves all workspace visual tokens. */
+@font-face{font-family:ReportTinos;src:url(/report-fonts/Tinos-Regular.ttf) format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:ReportTinos;src:url(/report-fonts/Tinos-Bold.ttf) format("truetype");font-weight:700;font-display:swap}
+
+/* Student attendance: one compact month, using the workspace palette. */
+.student-attendance-calendar{margin-top:14px;color:var(--foreground,#182032)}
+.attendance-term-row{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#747e70;font-size:12px;margin-bottom:18px;min-width:0}.attendance-term-row>span{display:flex;align-items:center;gap:7px;min-width:0}.attendance-term-row select{max-width:65%;border:1px solid #dce3d4;border-radius:9px;padding:6px;background:#ffffffb3;font:inherit}
+.attendance-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:20px}.attendance-stat{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:5px 8px;border-radius:13px;padding:12px}.attendance-stat strong{font-size:21px;line-height:1.1}.attendance-stat span{grid-column:1/-1;font-size:11px}
+.student-attendance-calendar .status-present{background:#e8efdf;color:#526543}.student-attendance-calendar .status-absent{background:#fae9e5;color:#a65245}.student-attendance-calendar .status-pending{background:#f6f0df;color:#927a43}
+.attendance-month-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.attendance-month-nav h3{font-size:14px;font-weight:700;margin:0}.attendance-month-nav button{display:grid;place-items:center;width:30px;height:30px;border:1px solid #e1e5dc;border-radius:9px;background:#ffffffb3}.attendance-month-nav button:disabled{opacity:.3;cursor:default}
+.attendance-weekdays,.attendance-month-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}.attendance-weekdays{font-size:10px;color:#889080;margin-bottom:8px}.attendance-month-grid{list-style:none;padding:0;margin:0}.attendance-month-grid li{aspect-ratio:1;min-width:0;min-height:30px;max-height:50px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:600}.attendance-inactive{color:#bdc2b8;background:#f3f5f080}.attendance-day-dot{width:4px;height:4px;border-radius:50%;background:currentColor}.attendance-legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:16px;font-size:10px;color:#7e8778}.attendance-legend>span{display:flex;align-items:center;gap:6px}.attendance-legend i{width:7px;height:7px;border-radius:50%}.attendance-legend i.status-present{background:#819566}.attendance-legend i.status-absent{background:#c58070}.attendance-legend i.status-pending{background:#c5ad73}.attendance-calendar-note{font-size:10px;line-height:1.6;color:#949b8e;margin:12px 0 0}
+
+.task-week-picker{display:flex;align-items:center;gap:12px;width:min(355px,100%);min-height:66px;padding:10px 16px;margin:18px 0;border:1px solid var(--glass-border,#e0e5d8);border-radius:17px;background:rgba(255,255,255,.85);box-shadow:0 5px 18px #3b492b08;backdrop-filter:blur(16px);cursor:pointer}.task-week-icon{display:grid;place-items:center;width:38px;height:38px;flex-shrink:0;border-radius:12px;background:#e9efdf;color:#647952}.task-week-field{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}.task-week-caption{font-size:10px;font-weight:650;letter-spacing:.7px;text-transform:uppercase;color:#8a9380}.task-week-field select{appearance:none;display:block;width:100%;min-height:24px;border:0;background:transparent;padding:0 24px 0 0;color:#34412e;font-size:13px;font-weight:650;line-height:1.5;cursor:pointer;outline:none;text-overflow:ellipsis}.task-week-chevron{flex-shrink:0;color:#839174;pointer-events:none}.task-week-picker:focus-within{outline:2px solid #8ba56d;outline-offset:3px}.task-week-picker:hover{border-color:#bccbad;background:#fffffff2}
+
+.task-week-control{width:min(355px,100%);margin:18px 0}.task-week-custom-trigger.task-week-picker{width:100%;height:auto;margin:0;white-space:normal;box-shadow:0 5px 18px #3b492b08;text-align:start}.task-week-custom-trigger.task-week-picker>span{line-clamp:unset;-webkit-line-clamp:unset}.task-week-custom-trigger .task-week-field{align-items:flex-start}.task-week-selected{color:#34412e;font-size:13px;font-weight:650;line-height:1.5}.task-week-custom-trigger>svg{flex-shrink:0;color:#839174}.task-week-menu{width:var(--radix-select-trigger-width);max-width:calc(100vw - 24px);max-height:min(330px,var(--radix-select-content-available-height));border:1px solid #dce4d3;border-radius:17px;background:#fdfefb;box-shadow:0 16px 44px #31402220;padding:5px;z-index:80}.task-week-menu-label{padding:7px 10px 9px;color:#8a9380;text-transform:uppercase;letter-spacing:.7px;font-size:9px;font-weight:650}.task-week-option{padding:10px 34px 10px 11px;border-radius:11px;color:#3c4933;cursor:pointer;margin:2px 0}.task-week-option[data-highlighted]{background:#edf2e6;color:#34492a}.task-week-option[data-state=checked]{background:#e1ead6;color:#435b34}.task-week-option-copy{display:flex;flex-direction:column;align-items:flex-start;gap:3px}.task-week-option-copy strong{font-size:12px;font-weight:650}.task-week-option-copy small{font-size:10px;color:#8b957f}.task-week-option[data-state=checked] small{color:#6b8159}
+
+/* Quiet scrollbar inside the student navigation; footer actions stay outside it. */
+.workspace-sidebar nav[aria-label="Main navigation"]{min-height:0;overscroll-behavior-y:contain;scrollbar-width:thin;scrollbar-color:#8b9b7555 transparent;padding-inline-end:4px}
+@supports selector(::-webkit-scrollbar){
+ .workspace-sidebar nav[aria-label="Main navigation"]{scrollbar-width:auto}
+ .workspace-sidebar nav[aria-label="Main navigation"]::-webkit-scrollbar{width:4px;background:transparent}
+ .workspace-sidebar nav[aria-label="Main navigation"]::-webkit-scrollbar-track{background:transparent}
+ .workspace-sidebar nav[aria-label="Main navigation"]::-webkit-scrollbar-thumb{background:#8b9b7555;border-radius:20px}
+ .workspace-sidebar nav[aria-label="Main navigation"]:hover::-webkit-scrollbar-thumb{background:#7a8e6688}
+ .workspace-sidebar nav[aria-label="Main navigation"]::-webkit-scrollbar-button{display:none;width:0;height:0}
+ .workspace-sidebar nav[aria-label="Main navigation"]::-webkit-scrollbar-corner{background:transparent}
+}
+
+.report-upload-card,.report-source-card{--report-card-border:var(--glass-border,#e0e6d8);--report-card-surface:#fffffff0;--report-card-ink:#293822}
+
+/* Fit complete slide previews to the filmstrip, including imported portrait decks. */
+.deck-filmstrip { min-width:0; overflow:hidden; }
+.deck-slide-list { align-content:start; grid-auto-rows:max-content; min-width:0; }
+.deck-slide-list>button { width:100%; min-width:0; max-width:100%; flex-shrink:0; }
+.deck-slide-list>button>div { min-width:0; max-width:100%; overflow:hidden; }
+.deck-slide-list .deck-mini { display:block; width:100%; height:auto!important; min-height:0!important; max-height:none; margin:0; border-radius:6px; }
+.deck-filmstrip .deck-slide-list { scrollbar-width:none; }
+@media(max-width:850px){.deck-slide-list>button{width:140px;min-width:140px;max-width:140px}.deck-slide-list>button>div{flex:1;width:auto}}
+
+.saved-project-drafts { width:min(720px,calc(100vw - 2rem)); max-width:calc(100vw - 2rem); max-height:80vh; overflow-y:auto; overflow-x:hidden; }
+.saved-project-drafts [data-slot="dialog-description"] { overflow-wrap:anywhere; }
+.saved-project-draft-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem; padding:1rem; border:1px solid #dce4d6; border-radius:16px; background:#f6f8f2; min-width:0; }
+.saved-project-draft-info { flex:1 1 240px; min-width:0; overflow-wrap:anywhere; }
+.saved-project-draft-actions { display:flex; flex:0 1 auto; flex-wrap:wrap; align-items:center; gap:.5rem; max-width:100%; }
+.saved-project-draft-delete { color:#9a3f36; background:#f8eeeb; border:1px solid #e8c7c0; }
+.saved-project-draft-confirmation { flex-basis:100%; min-width:0; display:flex; flex-wrap:wrap; gap:.5rem; }
+.saved-project-draft-confirmation p { flex-basis:100%; }
+.saved-project-draft-row p { font-size:.8rem; color:#687565; margin-top:.35rem; }
+.deck-draft-actions { display:flex; flex-wrap:wrap; gap:.65rem; margin-bottom:1rem; }
+
+.final-report-banner > p { flex: 1 1 280px; font-size: 11px; line-height: 1.5; }
+.final-report-banner > div { flex: 1 1 100%; flex-wrap: wrap; gap: 8px; }
+
+/* Imported drawings may extend off-slide in PowerPoint; clip them to the real canvas. */
+.deck-free-canvas.is-editable { overflow: hidden; }
+
+.deck-slide-list > button.slide-drop-target { outline:2px solid #526443; outline-offset:3px; background:#e5eddd; }
+.deck-slide-list > button.slide-is-dragging { opacity:.55; cursor:grabbing; }
+.deck-slide-list > button[draggable="true"] { cursor:grab; }

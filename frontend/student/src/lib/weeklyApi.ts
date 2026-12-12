@@ -22,6 +22,21 @@ export function useWeeklyApi(projectId: string | undefined, active: boolean) {
     const active = doc.submissions.find((sub) => sub.state === "SUBMITTED");
     const opened = active ? api.opened[active.id] : undefined;
     const lastFeedback = opened?.feedback.at(-1);
+    const lastDecision = opened?.feedback.filter((f) => f.decision).at(-1);
+    const feedbackHistory = (opened?.feedback ?? []).map((f) => ({
+      id: f.id,
+      name: f.createdByName || "Supervisor",
+      date: new Date(f.createdAt).toLocaleString("en-US", {
+        timeZone: "Asia/Hebron",
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+      }),
+      text: f.body,
+      status: f.decision === "NEEDS_CHANGES" ? ("Needs Changes" as const) : ("Reviewed" as const),
+    }));
     const content = doc.state === "DRAFT" ? doc.draft : (opened?.content ?? doc.draft);
     const record: WeeklyReport = {
       ...blankWeekly(period.weekStart, 0),
@@ -32,7 +47,7 @@ export function useWeeklyApi(projectId: string | undefined, active: boolean) {
       status:
         doc.state === "DRAFT"
           ? "Draft"
-          : lastFeedback?.decision === "NEEDS_CHANGES"
+          : lastDecision?.decision === "NEEDS_CHANGES"
             ? "Needs Changes"
             : doc.state === "REVIEWED" || lastFeedback?.decision === "REVIEWED"
               ? "Reviewed"
@@ -56,11 +71,12 @@ export function useWeeklyApi(projectId: string | undefined, active: boolean) {
             ]
           : [];
       }),
+      feedbackHistory,
       ...(lastFeedback
         ? {
             feedback: {
-              name: lastFeedback.createdBy,
-              date: lastFeedback.createdAt,
+              name: lastFeedback.createdByName || "Supervisor",
+              date: feedbackHistory.at(-1)!.date,
               text: lastFeedback.body,
               status:
                 lastFeedback.decision === "NEEDS_CHANGES"

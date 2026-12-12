@@ -4,8 +4,8 @@ import {
   boundedBox,
   type CanvasObject,
   type ObjectPatch,
-} from "@/lib/presentationScene";
-import type { Deck, Slide } from "@/lib/presentations";
+} from "../lib/presentationScene";
+import type { Deck, Slide } from "../lib/presentations";
 
 export function PresentationCanvas({
   deck,

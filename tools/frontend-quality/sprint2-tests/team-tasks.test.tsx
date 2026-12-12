@@ -11,6 +11,8 @@ vi.mock("@/components/TeamPersonalProgress", () => ({
   TeamPersonalProgress: ({ value, label }: any) => <span aria-label={label}>{value}%</span>,
 }));
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-12-02T12:00:00Z"));
   state.navigate.mockReset();
   state.workspace = {
     members: [
@@ -19,9 +21,9 @@ beforeEach(() => {
       { name: "Empty", initials: "E" },
     ],
     teamTasks: [
-      { id: "open", owner: 0, title: "Wire sensor", due: "Today", inProgress: true },
-      { id: "done", owner: 0, title: "Read datasheet", due: "Yesterday" },
-      { id: "other", owner: 1, title: "Build case", due: "Tomorrow" },
+      { id: "open", owner: 0, title: "Wire sensor", due: "2026-12-02", inProgress: true },
+      { id: "done", owner: 0, title: "Read datasheet", due: "2026-12-01" },
+      { id: "other", owner: 1, title: "Build case", due: "2026-12-03" },
     ],
     completed: ["done"],
     teamActivity: [{ owner: 0, text: "Recent activity" }],
@@ -31,7 +33,7 @@ beforeEach(() => {
     logTeamActivity: vi.fn(),
   };
 });
-afterEach(cleanup);
+afterEach(() => { cleanup(); vi.useRealTimers(); });
 it("shows persisted team names, filters tasks, and limits changes to own tasks", () => {
   render(<ProjectTeamTasks />);
   expect(screen.getByText("Live name")).toBeTruthy();
@@ -64,4 +66,16 @@ it("local preview uses profile identity and saves disable all task changes", () 
   render(<ProjectTeamTasks />);
   expect(screen.getByText("Local name")).toBeTruthy();
   expect(screen.getByRole("button", { name: "Complete Wire sensor" })).toBeDisabled();
+});
+
+it("opens stored historical weeks and protects completed project task records", () => {
+ state.workspace.project = {readOnly:true};
+ state.workspace.teamTasks.forEach((t:any)=>t.due="2025-10-01");
+ render(<ProjectTeamTasks />);
+ expect(screen.getByRole("button",{name:"Complete Wire sensor"})).toBeDisabled();
+ expect(screen.getByRole("combobox",{name:"Task week"}).textContent).toContain("2025");
+});
+it("handles historical projects without any dated tasks",()=>{
+ state.workspace.project={readOnly:true};state.workspace.teamTasks=[];
+ render(<ProjectTeamTasks />);expect(screen.getAllByText("No all tasks here.")).toHaveLength(3);
 });

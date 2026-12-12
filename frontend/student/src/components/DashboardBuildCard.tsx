@@ -7,20 +7,28 @@ export function DashboardBuildCard({
   completed,
   total,
   onOpen,
+  name = project.name,
+  status = project.status,
+  milestone = project.milestone,
+  milestoneCount = project.milestoneCount,
 }: {
   progress: number;
   completed: number;
   total: number;
   onOpen: () => void;
+  name?: string;
+  status?: string;
+  milestone?: number;
+  milestoneCount?: number;
 }) {
   return (
     <article className="dashboard-build-card">
       <header>
         <span>
           <i />
-          {project.status}
+          {status}
         </span>
-        <small>{project.name}</small>
+        <small>{name}</small>
       </header>
       <div className="build-card-main">
         <div className="build-circuit-art">
@@ -78,18 +86,14 @@ export function DashboardBuildCard({
       <footer>
         <span>
           <Flag size={12} />
-          Milestone {project.milestone} of {project.milestoneCount}
+          Milestone {milestone} of {milestoneCount}
         </span>
         <div aria-hidden="true">
-          {Array.from({ length: project.milestoneCount }, (_, index) => (
+          {Array.from({ length: milestoneCount }, (_, index) => (
             <i
               key={index}
               className={
-                index < project.milestone - 1
-                  ? "is-complete"
-                  : index === project.milestone - 1
-                    ? "is-current"
-                    : ""
+                index < milestone - 1 ? "is-complete" : index === milestone - 1 ? "is-current" : ""
               }
             />
           ))}

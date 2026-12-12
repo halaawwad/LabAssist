@@ -1,3 +1,4 @@
+import {StyledSelect} from "../../StyledSelect";
 import { CalendarX2, ChevronDown, ChevronRight, Clock, MapPin, X } from 'lucide-react'
 import type { SupervisorMeeting } from '../../../data/supervisor/meetingsMockData'
 import { progressProjects } from '../../../data/supervisor/progressMockData'
@@ -65,14 +66,14 @@ export function MeetingList({
           <MeetingCalendar meetings={allMeetings} selectedDate={date} onSelectDate={onDateChange} />
           <label className="meetings-project-filter">
             <span className="visually-hidden">{t('meetings.projectFilter')}</span>
-            <select value={project} onChange={(event) => onProjectChange(event.target.value)}>
+            <StyledSelect value={project} onChange={(event) => onProjectChange(event.target.value)}>
               <option value="all">{t('meetings.allProjects')}</option>
               {progressProjects.map((item) => (
                 <option value={item.code} key={item.code}>
                   {item.code} · {item.name}
                 </option>
               ))}
-            </select>
+            </StyledSelect>
             <ChevronDown size={17} aria-hidden="true" />
           </label>
         </div>

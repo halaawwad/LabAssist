@@ -6,6 +6,8 @@ import {AppModule} from '../src/app.module';
 import {configureApp} from '../src/configure-app';
 import {Database} from '../src/database/database.service';
 import {Mailer} from '../src/mail/services/mailer.service';
+import {readFileSync} from 'node:fs';
+import {reconcileCatalogIdentities} from '../src/generated-catalog/identity-registry';
 const password='Noor123!Secure';
 const ago=(hours:number)=>new Date(Date.now()-hours*3600000).toISOString();
 const cursorOf=(value:unknown)=>Buffer.from(JSON.stringify(value)).toString('base64url');
@@ -44,6 +46,10 @@ describe('Sprint 6 catalog, shops, prices and student offers API',()=>{
    UPDATE catalog_parts SET revision=0,name_en=initcap(replace(key,'_',' ')),active=(key='sprint6_sensor'),exact_identity_fields=ARRAY['MANUFACTURER','MODEL','PACKAGE_OR_REVISION'] WHERE key LIKE 'sprint6_%';
    INSERT INTO catalog_documents(part_key,url,title,publisher,format,reference_scope) VALUES('sprint6_sensor','https://example.org/s6.pdf','Datasheet','Maker','PDF','pinout') ON CONFLICT DO NOTHING;
    INSERT INTO catalog_guides VALUES('sprint6_sensor',1,'en','{"step":"old"}'),('sprint6_sensor',2,'en','{"step":"new"}') ON CONFLICT DO NOTHING`.split(/;\s*\n/))await db.$executeRawUnsafe(sql);
+  // Self-contained: other suites truncate the catalog and startup reconciliation runs before this seed, so the
+  // built-ins are re-registered by their idempotent migration and the seeded parts by the production reconciliation.
+  for(const sql of readFileSync('prisma/migrations/20261211000100_unified_catalog_identities/migration.sql','utf8').split(/;\s*\n/).map(s=>s.replace(/^\s*--.*$/gm,'').trim()).filter(Boolean))await db.$executeRawUnsafe(sql);
+  await reconcileCatalogIdentities(db as any);
   await login('manager','WORKSHOP_MANAGER','10001');await login('noor','STUDENT','s20269001@stu.najah.edu');await login('sara','STUDENT','s20269002@stu.najah.edu');await login('outsider','STUDENT','s20269003@stu.najah.edu');await login('head','DEPARTMENT_HEAD','head@najah.edu');await login('lina','STUDENT','s20269004@stu.najah.edu');
  });
  afterAll(async()=>{if(app)await app.close();});
@@ -57,6 +63,10 @@ describe('Sprint 6 catalog, shops, prices and student offers API',()=>{
  it('pages catalog parts with bounded sizes and explicit continuation',async()=>{
   const list=await call('get','/catalog/parts?search=sprint6','noor');expect(list.status).toBe(200);expect(list.body.items.map((p:any)=>p.key)).toEqual(['sprint6_sensor']);expect(list.body.nextCursor).toBeNull();
   expect((await call('get','/catalog/parts?includeInactive=true','noor')).status).toBe(403);
+  // Only a confirmed exact identity is reported, so the client hides "Request component" for it alone.
+  expect(list.body.exactMatch).toBe('sprint6_sensor');
+  const exact=await call('get','/catalog/parts?search=arduino%20uno','noor');expect(exact.body.exactMatch).toBe('arduino_uno');expect(exact.body.items.map((p:any)=>p.key)).toContain('arduino_uno');
+  expect((await call('get','/catalog/parts?search=arduino','noor')).body.exactMatch).toBeNull();
   const first=await call('get','/catalog/parts?search=sprint6&includeInactive=true&limit=1','manager');expect(first.body.items.map((p:any)=>p.key)).toEqual(['sprint6_retired']);expect(first.body.nextCursor).toEqual(expect.any(String));
   const second=await call('get',`/catalog/parts?search=sprint6&includeInactive=true&limit=1&cursor=${first.body.nextCursor}`,'manager');expect(second.body.items.map((p:any)=>p.key)).toEqual(['sprint6_sensor']);expect(second.body.nextCursor).toBeNull();
   for(const bad of ['limit=101','limit=0','limit=2.5','cursor=not-a-cursor',`cursor=${cursorOf({other:1})}`])expect((await call('get','/catalog/parts?'+bad,'noor')).status).toBe(400);

@@ -73,6 +73,7 @@ export function LiveProjectAnalysis() {
     [savedError, setSavedError] = useState(""),
     [savedRevision, setSavedRevision] = useState(0);
   const [resolvingName, setResolvingName] = useState("");
+  const [generationStage, setGenerationStage] = useState('queued');
   const analysisFlight = useRef(false);
   const restoredProject = useRef<string | undefined>(undefined);
   const resolveFlight = useRef(false);
@@ -391,10 +392,10 @@ export function LiveProjectAnalysis() {
         {!!key && <Button size="sm" variant="ghost" title={t("View in Catalog", "\u0639\u0631\u0636 \u0641\u064a \u0627\u0644\u0643\u062a\u0627\u0644\u0648\u062c")} onPress={() => setSelected(key)} />}
         {!!local && <Button size="sm" variant="ghost" title={t("View in 3D", "\u0639\u0631\u0636 \u062b\u0644\u0627\u062b\u064a")} onPress={() => { if (key) setSelected(key); }} />}
       </View>}
-      {!key && <><Button size="sm" variant="soft" title={resolvingName === lookup ? "Generating component..." : resolveError?.name === lookup ? "Retry" : "Find or generate catalog component"} loading={resolvingName === lookup} disabled={!!resolvingName} onPress={() => {
+      {!key && <><Button size="sm" variant="soft" title={resolvingName === lookup ? ({'provider-retry-2':'Provider busy; retrying (2 of 3)','provider-retry-3':'Provider busy; retrying (3 of 3)',discovery:'Searching for references',extraction:'Analyzing physical details','production-rendering':'Building 3D model','visual-verification':'Verifying model','interactive-validation':'Checking lab interaction','catalog-persistence':'Saving approved model'} as Record<string,string>)[generationStage] ?? 'Generating component...' : resolveError?.name === lookup ? "Retry" : "Find or generate catalog component"} loading={resolvingName === lookup} disabled={!!resolvingName} onPress={() => {
         if (resolveFlight.current) return; resolveFlight.current = true;
         setResolvingName(lookup); setResolveError(null);
-        void client.resolveComponent(lookup).then(found => setResult(current => {
+        void client.resolveComponent(lookup,setGenerationStage).then(found => setResult(current => {
           const i = current?.missing.findIndex(p => missingLookup(p) === lookup) ?? -1;
           if (!current || i < 0) return current;
           const latest = current.missing[i]!;

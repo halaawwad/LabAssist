@@ -1,0 +1,651 @@
+{
+  "contract": "labassist.component-asset-manifest/1",
+  "assets": [
+    {
+      "id": "kicad-packages3d:Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x04_P2.54mm_Vertical",
+      "sha256": "b41c3208f29aea298fb9c6f3fc072ec104eabc983cbbfc2be33601da4d410bc7",
+      "bytes": 17620,
+      "format": "glb",
+      "fidelity": "package-level",
+      "package": "PinHeader-1x4-2.54mm",
+      "source": {
+        "provider": "kicad-packages3d",
+        "name": "KiCad 3D model library",
+        "url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/blob/706ebf838bc436fbfd8ff19ad9da44e89574bc11/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x04_P2.54mm_Vertical.step",
+        "revision": "706ebf838bc436fbfd8ff19ad9da44e89574bc11",
+        "path": "Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x04_P2.54mm_Vertical.step",
+        "originalFormat": "step",
+        "originalSha256": "a74079b8d06bda78847623b39ee1855ffd1d9a8c1e896b349e4f1dc2056d44d9",
+        "originalBytes": 145684
+      },
+      "license": {
+        "spdx": "CC-BY-SA-4.0",
+        "exception": "KiCad libraries exception (designs using the library are not Adapted Material)",
+        "attribution": "KiCad Libraries Team and contributors, kicad-packages3D",
+        "url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/blob/master/LICENSE.md",
+        "file": "LICENSE-kicad-packages3D.md",
+        "notice": "Converted from the original STEP model: tessellated, reoriented to the LabAssist frame (+Y up, pin 1 front-left), moved to rest on its lowest point, split into body and per-terminal nodes, and stored as GLB in metres. Licensed under CC-BY-SA 4.0."
+      },
+      "conversion": {
+        "tool": "occt-import-js@0.0.23",
+        "options": {
+          "linearUnit": "millimeter",
+          "linearDeflectionType": "bounding_box_ratio",
+          "linearDeflection": 0.001,
+          "angularDeflection": 0.5
+        },
+        "axes": "source Z-up -> +Y up, source +Y -> -Z",
+        "yawQuarterTurns": 1,
+        "translationMm": [
+          -3.81,
+          3,
+          0
+        ],
+        "units": "mm -> m (glTF)",
+        "groundPlane": "lowest point at y = 0",
+        "triangles": 292,
+        "convertedAt": "2026-12-06T19:49:05.248Z"
+      },
+      "measurements": {
+        "pitchMm": 2.54,
+        "rowSpacingMm": null,
+        "body": {
+          "lengthMm": 10.16,
+          "widthMm": 2.54,
+          "heightMm": 2.54,
+          "seatedHeightMm": 2.54
+        },
+        "overall": {
+          "widthMm": 10.16,
+          "heightMm": 11.54,
+          "depthMm": 2.54
+        },
+        "seatingPlaneMm": 3,
+        "triangles": 292
+      },
+      "boundsMm": {
+        "min": [
+          -5.08,
+          0,
+          -1.27
+        ],
+        "max": [
+          5.08,
+          11.54,
+          1.27
+        ]
+      },
+      "terminals": [
+        {
+          "number": 1,
+          "node": "terminal:1",
+          "positionMm": {
+            "x": -3.81,
+            "y": 11.24,
+            "z": 0
+          },
+          "exit": "+y"
+        },
+        {
+          "number": 2,
+          "node": "terminal:2",
+          "positionMm": {
+            "x": -1.27,
+            "y": 11.24,
+            "z": 0
+          },
+          "exit": "+y"
+        },
+        {
+          "number": 3,
+          "node": "terminal:3",
+          "positionMm": {
+            "x": 1.27,
+            "y": 11.24,
+            "z": 0
+          },
+          "exit": "+y"
+        },
+        {
+          "number": 4,
+          "node": "terminal:4",
+          "positionMm": {
+            "x": 3.81,
+            "y": 11.24,
+            "z": 0
+          },
+          "exit": "+y"
+        }
+      ],
+      "mapping": {
+        "status": "MAPPED",
+        "methods": [
+          "mesh-analysis:metallic-connected-components",
+          "package-geometry:2.54 mm pin header",
+          "cad-convention:KiCad library convention: through-hole footprints are anchored at pin 1"
+        ],
+        "checks": {
+          "triangleBudget": true,
+          "terminalCount": true,
+          "bodyPresent": true,
+          "congruentLeads": true,
+          "arrangement": true,
+          "pinOneIdentified": true,
+          "uniqueNumbers": true,
+          "orientation": true,
+          "bodyLength": true,
+          "bodyWidth": true,
+          "seatedHeight": true,
+          "attachmentOnLead": true,
+          "distinctAttachments": true,
+          "pinOneMarker": true
+        },
+        "pinOneMarker": "not-detected",
+        "issues": []
+      }
+    },
+    {
+      "id": "kicad-packages3d:Package_DIP.3dshapes/DIP-8_W7.62mm",
+      "sha256": "4b6af8deaecaaf8a3c057d0e93cc8e035cf79abf7a365b0ad33a027aa9e1ae72",
+      "bytes": 45252,
+      "format": "glb",
+      "fidelity": "package-level",
+      "package": "PDIP-8",
+      "source": {
+        "provider": "kicad-packages3d",
+        "name": "KiCad 3D model library",
+        "url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/blob/706ebf838bc436fbfd8ff19ad9da44e89574bc11/Package_DIP.3dshapes/DIP-8_W7.62mm.step",
+        "revision": "706ebf838bc436fbfd8ff19ad9da44e89574bc11",
+        "path": "Package_DIP.3dshapes/DIP-8_W7.62mm.step",
+        "originalFormat": "step",
+        "originalSha256": "4a377a56a8d9e9c0b86c095ef9ecc1869ac19e7f5069a3247b294250bf4f235d",
+        "originalBytes": 277577
+      },
+      "license": {
+        "spdx": "CC-BY-SA-4.0",
+        "exception": "KiCad libraries exception (designs using the library are not Adapted Material)",
+        "attribution": "KiCad Libraries Team and contributors, kicad-packages3D",
+        "url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/blob/master/LICENSE.md",
+        "file": "LICENSE-kicad-packages3D.md",
+        "notice": "Converted from the original STEP model: tessellated, reoriented to the LabAssist frame (+Y up, pin 1 front-left), moved to rest on its lowest point, split into body and per-terminal nodes, and stored as GLB in metres. Licensed under CC-BY-SA 4.0."
+      },
+      "conversion": {
+        "tool": "occt-import-js@0.0.23",
+        "options": {
+          "linearUnit": "millimeter",
+          "linearDeflectionType": "bounding_box_ratio",
+          "linearDeflection": 0.001,
+          "angularDeflection": 0.5
+        },
+        "axes": "source Z-up -> +Y up, source +Y -> -Z",
+        "yawQuarterTurns": 1,
+        "translationMm": [
+          -3.81,
+          3.3,
+          3.81
+        ],
+        "units": "mm -> m (glTF)",
+        "groundPlane": "lowest point at y = 0",
+        "triangles": 1072,
+        "convertedAt": "2026-12-06T19:48:59.709Z"
+      },
+      "measurements": {
+        "pitchMm": 2.54,
+        "rowSpacingMm": 7.62,
+        "body": {
+          "lengthMm": 9.27,
+          "widthMm": 6.35,
+          "heightMm": 3.3,
+          "seatedHeightMm": 3.68
+        },
+        "overall": {
+          "widthMm": 9.27,
+          "heightMm": 6.98,
+          "depthMm": 7.874
+        },
+        "seatingPlaneMm": 3.3,
+        "triangles": 1072
+      },
+      "boundsMm": {
+        "min": [
+          -4.635,
+          0,
+          -3.937
+        ],
+        "max": [
+          4.635,
+          6.98,
+          3.937
+        ]
+      },
+      "terminals": [
+        {
+          "number": 1,
+          "node": "terminal:1",
+          "positionMm": {
+            "x": -3.81,
+            "y": 1.84,
+            "z": 3.937
+          },
+          "exit": "+z"
+        },
+        {
+          "number": 2,
+          "node": "terminal:2",
+          "positionMm": {
+            "x": -1.27,
+            "y": 1.84,
+            "z": 3.937
+          },
+          "exit": "+z"
+        },
+        {
+          "number": 3,
+          "node": "terminal:3",
+          "positionMm": {
+            "x": 1.27,
+            "y": 1.84,
+            "z": 3.937
+          },
+          "exit": "+z"
+        },
+        {
+          "number": 4,
+          "node": "terminal:4",
+          "positionMm": {
+            "x": 3.81,
+            "y": 1.84,
+            "z": 3.937
+          },
+          "exit": "+z"
+        },
+        {
+          "number": 5,
+          "node": "terminal:5",
+          "positionMm": {
+            "x": 3.81,
+            "y": 1.84,
+            "z": -3.937
+          },
+          "exit": "-z"
+        },
+        {
+          "number": 6,
+          "node": "terminal:6",
+          "positionMm": {
+            "x": 1.27,
+            "y": 1.84,
+            "z": -3.937
+          },
+          "exit": "-z"
+        },
+        {
+          "number": 7,
+          "node": "terminal:7",
+          "positionMm": {
+            "x": -1.27,
+            "y": 1.84,
+            "z": -3.937
+          },
+          "exit": "-z"
+        },
+        {
+          "number": 8,
+          "node": "terminal:8",
+          "positionMm": {
+            "x": -3.81,
+            "y": 1.84,
+            "z": -3.937
+          },
+          "exit": "-z"
+        }
+      ],
+      "mapping": {
+        "status": "MAPPED",
+        "methods": [
+          "mesh-analysis:metallic-connected-components",
+          "package-geometry:JEDEC MS-001",
+          "cad-convention:KiCad library convention: through-hole footprints are anchored at pin 1",
+          "mesh-analysis:pin-one-marker"
+        ],
+        "checks": {
+          "triangleBudget": true,
+          "terminalCount": true,
+          "bodyPresent": true,
+          "congruentLeads": true,
+          "arrangement": true,
+          "pinOneIdentified": true,
+          "numberingDirection": true,
+          "uniqueNumbers": true,
+          "orientation": true,
+          "bodyLength": true,
+          "bodyWidth": true,
+          "seatedHeight": true,
+          "attachmentOnLead": true,
+          "distinctAttachments": true,
+          "pinOneMarker": true
+        },
+        "pinOneMarker": "agrees",
+        "issues": []
+      }
+    },
+    {
+      "id": "kicad-packages3d:Package_SO.3dshapes/SOIC-8_3.9x4.9mm_P1.27mm",
+      "sha256": "a40201541a01ff991df1df217cff94cc7d4d2a48859d50526d333f798bf2cdd1",
+      "bytes": 53340,
+      "format": "glb",
+      "fidelity": "package-level",
+      "package": "SOIC-8",
+      "source": {
+        "provider": "kicad-packages3d",
+        "name": "KiCad 3D model library",
+        "url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/blob/706ebf838bc436fbfd8ff19ad9da44e89574bc11/Package_SO.3dshapes/SOIC-8_3.9x4.9mm_P1.27mm.step",
+        "revision": "706ebf838bc436fbfd8ff19ad9da44e89574bc11",
+        "path": "Package_SO.3dshapes/SOIC-8_3.9x4.9mm_P1.27mm.step",
+        "originalFormat": "step",
+        "originalSha256": "07f46cff378d30e6c27dfd5a03092c795323f86d91c71fc7e743f4f418dc553a",
+        "originalBytes": 125320
+      },
+      "license": {
+        "spdx": "CC-BY-SA-4.0",
+        "exception": "KiCad libraries exception (designs using the library are not Adapted Material)",
+        "attribution": "KiCad Libraries Team and contributors, kicad-packages3D",
+        "url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/blob/master/LICENSE.md",
+        "file": "LICENSE-kicad-packages3D.md",
+        "notice": "Converted from the original STEP model: tessellated, reoriented to the LabAssist frame (+Y up, pin 1 front-left), moved to rest on its lowest point, split into body and per-terminal nodes, and stored as GLB in metres. Licensed under CC-BY-SA 4.0."
+      },
+      "conversion": {
+        "tool": "occt-import-js@0.0.23",
+        "options": {
+          "linearUnit": "millimeter",
+          "linearDeflectionType": "bounding_box_ratio",
+          "linearDeflection": 0.001,
+          "angularDeflection": 0.5
+        },
+        "axes": "source Z-up -> +Y up, source +Y -> -Z",
+        "yawQuarterTurns": 1,
+        "translationMm": [
+          0,
+          0,
+          0
+        ],
+        "units": "mm -> m (glTF)",
+        "groundPlane": "lowest point at y = 0",
+        "triangles": 1314,
+        "convertedAt": "2026-12-06T19:49:01.753Z"
+      },
+      "measurements": {
+        "pitchMm": 1.27,
+        "rowSpacingMm": 5.386,
+        "body": {
+          "lengthMm": 4.9,
+          "widthMm": 3.9,
+          "heightMm": 1.65,
+          "seatedHeightMm": 1.75
+        },
+        "overall": {
+          "widthMm": 4.9,
+          "heightMm": 1.75,
+          "depthMm": 6
+        },
+        "seatingPlaneMm": 0,
+        "triangles": 1314
+      },
+      "boundsMm": {
+        "min": [
+          -2.45,
+          0,
+          -3
+        ],
+        "max": [
+          2.45,
+          1.75,
+          3
+        ]
+      },
+      "terminals": [
+        {
+          "number": 1,
+          "node": "terminal:1",
+          "positionMm": {
+            "x": -1.905,
+            "y": 0.29,
+            "z": 2.641
+          },
+          "exit": "+z"
+        },
+        {
+          "number": 2,
+          "node": "terminal:2",
+          "positionMm": {
+            "x": -0.635,
+            "y": 0.29,
+            "z": 2.641
+          },
+          "exit": "+z"
+        },
+        {
+          "number": 3,
+          "node": "terminal:3",
+          "positionMm": {
+            "x": 0.635,
+            "y": 0.29,
+            "z": 2.641
+          },
+          "exit": "+z"
+        },
+        {
+          "number": 4,
+          "node": "terminal:4",
+          "positionMm": {
+            "x": 1.905,
+            "y": 0.29,
+            "z": 2.641
+          },
+          "exit": "+z"
+        },
+        {
+          "number": 5,
+          "node": "terminal:5",
+          "positionMm": {
+            "x": 1.905,
+            "y": 0.29,
+            "z": -2.641
+          },
+          "exit": "-z"
+        },
+        {
+          "number": 6,
+          "node": "terminal:6",
+          "positionMm": {
+            "x": 0.635,
+            "y": 0.29,
+            "z": -2.641
+          },
+          "exit": "-z"
+        },
+        {
+          "number": 7,
+          "node": "terminal:7",
+          "positionMm": {
+            "x": -0.635,
+            "y": 0.29,
+            "z": -2.641
+          },
+          "exit": "-z"
+        },
+        {
+          "number": 8,
+          "node": "terminal:8",
+          "positionMm": {
+            "x": -1.905,
+            "y": 0.29,
+            "z": -2.641
+          },
+          "exit": "-z"
+        }
+      ],
+      "mapping": {
+        "status": "MAPPED",
+        "methods": [
+          "mesh-analysis:metallic-connected-components",
+          "package-geometry:JEDEC MS-012",
+          "cad-convention:KiCad library convention: pin 1 at the top-left in the default orientation",
+          "mesh-analysis:pin-one-marker"
+        ],
+        "checks": {
+          "triangleBudget": true,
+          "terminalCount": true,
+          "bodyPresent": true,
+          "congruentLeads": true,
+          "arrangement": true,
+          "pinOneIdentified": true,
+          "numberingDirection": true,
+          "uniqueNumbers": true,
+          "orientation": true,
+          "bodyLength": true,
+          "bodyWidth": true,
+          "seatedHeight": true,
+          "attachmentOnLead": true,
+          "distinctAttachments": true,
+          "pinOneMarker": true
+        },
+        "pinOneMarker": "agrees",
+        "issues": []
+      }
+    },
+    {
+      "id": "kicad-packages3d:Package_TO_SOT_THT.3dshapes/TO-92_Inline",
+      "sha256": "db0db3ccc3b42df2960d6000764a600ac0e5202f96194127841aa069979203e4",
+      "bytes": 10988,
+      "format": "glb",
+      "fidelity": "package-level",
+      "package": "TO-92",
+      "source": {
+        "provider": "kicad-packages3d",
+        "name": "KiCad 3D model library",
+        "url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/blob/706ebf838bc436fbfd8ff19ad9da44e89574bc11/Package_TO_SOT_THT.3dshapes/TO-92_Inline.step",
+        "revision": "706ebf838bc436fbfd8ff19ad9da44e89574bc11",
+        "path": "Package_TO_SOT_THT.3dshapes/TO-92_Inline.step",
+        "originalFormat": "step",
+        "originalSha256": "f0b61c32ecbf0067157adc5a3d4966ceadf5d6dafe93c51af35f76c41c71a54a",
+        "originalBytes": 27693
+      },
+      "license": {
+        "spdx": "CC-BY-SA-4.0",
+        "exception": "KiCad libraries exception (designs using the library are not Adapted Material)",
+        "attribution": "KiCad Libraries Team and contributors, kicad-packages3D",
+        "url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/blob/master/LICENSE.md",
+        "file": "LICENSE-kicad-packages3D.md",
+        "notice": "Converted from the original STEP model: tessellated, reoriented to the LabAssist frame (+Y up, pin 1 front-left), moved to rest on its lowest point, split into body and per-terminal nodes, and stored as GLB in metres. Licensed under CC-BY-SA 4.0."
+      },
+      "conversion": {
+        "tool": "occt-import-js@0.0.23",
+        "options": {
+          "linearUnit": "millimeter",
+          "linearDeflectionType": "bounding_box_ratio",
+          "linearDeflection": 0.001,
+          "angularDeflection": 0.5
+        },
+        "axes": "source Z-up -> +Y up, source +Y -> -Z",
+        "yawQuarterTurns": 0,
+        "translationMm": [
+          -1.27,
+          2.5,
+          0
+        ],
+        "units": "mm -> m (glTF)",
+        "groundPlane": "lowest point at y = 0",
+        "triangles": 220,
+        "convertedAt": "2026-12-06T19:49:03.326Z"
+      },
+      "measurements": {
+        "pitchMm": 1.27,
+        "rowSpacingMm": null,
+        "body": {
+          "lengthMm": 4.829,
+          "widthMm": 3.742,
+          "heightMm": 4.8,
+          "seatedHeightMm": 7.3
+        },
+        "overall": {
+          "widthMm": 4.829,
+          "heightMm": 9.8,
+          "depthMm": 3.742
+        },
+        "seatingPlaneMm": 2.5,
+        "triangles": 220
+      },
+      "boundsMm": {
+        "min": [
+          -2.415,
+          0,
+          -2.412
+        ],
+        "max": [
+          2.415,
+          9.8,
+          1.33
+        ]
+      },
+      "terminals": [
+        {
+          "number": 1,
+          "node": "terminal:1",
+          "positionMm": {
+            "x": -1.27,
+            "y": 2.5,
+            "z": 0
+          },
+          "exit": "+z"
+        },
+        {
+          "number": 2,
+          "node": "terminal:2",
+          "positionMm": {
+            "x": 0,
+            "y": 2.5,
+            "z": 0
+          },
+          "exit": "+z"
+        },
+        {
+          "number": 3,
+          "node": "terminal:3",
+          "positionMm": {
+            "x": 1.27,
+            "y": 2.5,
+            "z": 0
+          },
+          "exit": "+z"
+        }
+      ],
+      "mapping": {
+        "status": "MAPPED",
+        "methods": [
+          "mesh-analysis:metallic-connected-components",
+          "package-geometry:JEDEC TO-226",
+          "cad-convention:KiCad library convention: through-hole footprints are anchored at pin 1"
+        ],
+        "checks": {
+          "triangleBudget": true,
+          "terminalCount": true,
+          "bodyPresent": true,
+          "congruentLeads": true,
+          "arrangement": true,
+          "pinOneIdentified": true,
+          "uniqueNumbers": true,
+          "orientation": true,
+          "bodyLength": true,
+          "bodyWidth": true,
+          "seatedHeight": true,
+          "attachmentOnLead": true,
+          "distinctAttachments": true,
+          "pinOneMarker": true
+        },
+        "pinOneMarker": "not-detected",
+        "issues": []
+      }
+    }
+  ]
+}

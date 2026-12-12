@@ -3,6 +3,46 @@ import { ArrowLeft } from "lucide-react";
 import { HardwareLab } from "@/components/lab/HardwareLab";
 import { useEffect, useState } from "react";
 import { CATALOG_MAP } from "@/lib/lab/catalog";
+import {
+  normalizeGeneratedDefinition,
+  resolvePinIndex,
+} from "../../../../shared/lab/generatedComponent";
+import { loadComponentAssets } from "../../../../shared/lab/componentAsset";
+
+const PROJECT_KEY = "hardwaremate.lab.project.v1";
+
+/**
+ * Re-points saved wires that recorded a stable pin id at that pin's current index, so a
+ * globally replaced generated model keeps every saved connection on the same terminal.
+ */
+function reconcileSavedWires() {
+  const raw = localStorage.getItem(PROJECT_KEY);
+  if (!raw) return;
+  const project = JSON.parse(raw);
+  let changed = false;
+  for (const circuit of project?.circuits ?? []) {
+    for (const data of [
+      circuit.data,
+      ...(circuit.versions ?? []).map((v: { data: unknown }) => v.data),
+    ]) {
+      const types = new Map<string, string>(
+        (data?.parts ?? []).map((part: { id: string; type: string }) => [part.id, part.type]),
+      );
+      for (const wire of data?.wires ?? [])
+        for (const end of [wire.from, wire.to]) {
+          const def = CATALOG_MAP[types.get(end?.partId) ?? ""];
+          if (!def || !end?.pinId) continue;
+          const index = resolvePinIndex(def, end);
+          const safeIndex = index ?? -1;
+          if (safeIndex !== end.pin) {
+            end.pin = safeIndex;
+            changed = true;
+          }
+        }
+    }
+  }
+  if (changed) localStorage.setItem(PROJECT_KEY, JSON.stringify(project));
+}
 import { useMarketClient } from "@/lib/market/session";
 
 export const Route = createFileRoute("/lab")({
@@ -44,7 +84,7 @@ function LabPage() {
     const ids = new Set<string>();
     if (search.add?.startsWith("generated-")) ids.add(search.add);
     try {
-      const project = JSON.parse(localStorage.getItem("hardwaremate.lab.project.v1") || "null");
+      const project = JSON.parse(localStorage.getItem(PROJECT_KEY) || "null");
       for (const circuit of project?.circuits ?? []) {
         for (const data of [
           circuit.data,
@@ -67,9 +107,23 @@ function LabPage() {
         return [id, part.generated] as const;
       }),
     )
+      .then(async (models) => {
+        // Ready-made package models are fetched from the LabAssist API and verified before
+        // the lab opens; any failure keeps the procedural model for that part.
+        await loadComponentAssets(
+          models.map(([, model]) => model),
+          (uri) => client.componentAsset(uri),
+        );
+        return models;
+      })
       .then((models) => {
         if (!active) return;
-        for (const [id, model] of models) CATALOG_MAP[id] = model;
+        for (const [id, model] of models) CATALOG_MAP[id] = normalizeGeneratedDefinition(model);
+        try {
+          reconcileSavedWires();
+        } catch {
+          // An unreadable project is reported by the lab itself; nothing is rewritten here.
+        }
         setReady(true);
       })
       .catch(() => {

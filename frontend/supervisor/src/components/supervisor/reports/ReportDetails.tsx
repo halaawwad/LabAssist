@@ -1,3 +1,4 @@
+import '../../../../../../shared/reports/report-panels.css';
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   CircleAlert,
@@ -224,7 +225,8 @@ export function ReportDetailsModal({
           ) : null}
         </div>
 
-        <section className="report-sheet-feedback">
+        <section className="report-sheet-feedback supervisor-feedback-note">
+          <span className="supervisor-note-label">SUPERVISOR NOTES</span>
           <h3>{t("reports.details.feedback")}</h3>
           {report.feedback.length > 0 ? (
             <ul>

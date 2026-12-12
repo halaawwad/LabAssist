@@ -1,6 +1,8 @@
 import type {Slide} from './presentations';
 
 export const templates = [
+  { id: "student-showcase", name: "Student Showcase", category: "Formal", description: "A reusable student-project cover: oversized title, a framed visual and a clean author panel. Inspired by the ShopMate presentation layout." },
+
  {id:'margin',name:'Quiet Margin',category:'Minimal',description:'Generous space, a small side rule and understated typography.'},
  {id:'editorial',name:'The Editorial',category:'Editorial',description:'Serif headlines, a magazine column and a numbered masthead.'},
  {id:'stripe',name:'Bold Statement',category:'Modern',description:'A confident vertical band and large, direct headlines.'},
@@ -40,6 +42,25 @@ export function composeSlide(template:string|undefined,s:Slide,p:Palette,index=0
  let title:Box={x:60,y:115,w:510,h:125},body:Box={x:60,y:270,w:510,h:190},kicker:Box={x:60,y:55,w:800,h:25};
  let size=46,font:TextItem['font']='Arial',align:TextItem['align']='left';
  switch(id){
+    case "student-showcase":
+      // Reuse the composition, never another team's logo, names or report content.
+      rect(0, 0, 960, 9, p.accent);
+      rect(44, 370, 872, 116, p.soft);
+      line(44, 347, 872);
+      font = "Georgia";
+      kicker = { x: 46, y: 38, w: 868, h: 26 };
+      title = { x: 44, y: 103, w: s.image ? 520 : 872, h: 204 };
+      body = { x: 65, y: 390, w: 825, h: 75 };
+      c.image = { x: 610, y: 93, w: 280, h: 230 };
+      size = s.layout === "cover" ? 72 : 48;
+      if (s.layout !== "cover") {
+        title = { x: 44, y: 92, w: 872, h: 95 };
+        body = { x: 62, y: 230, w: s.image ? 475 : 828, h: 235 };
+        c.image = { x: 600, y: 213, w: 290, h: 250 };
+        rect(44, 212, s.image ? 515 : 872, 274, p.soft);
+      }
+      break;
+
  case 'margin': rect(35,52,4,410,p.accent);title={x:70,y:120,w:540,h:135};body={x:72,y:290,w:500,h:165};c.image={x:640,y:170,w:255,h:250};break;
  case 'editorial':font='Georgia';line(48,85,864);rect(603,115,1,350,p.accent);title={x:48,y:122,w:520,h:150};body={x:50,y:300,w:500,h:165};c.image={x:636,y:124,w:275,h:295};break;
  case 'stripe':rect(0,0,105,540,p.accent);rect(105,0,855,12,p.accent);kicker={x:145,y:50,w:740,h:25};title={x:145,y:112,w:440,h:155};body={x:148,y:300,w:430,h:160};c.image={x:625,y:145,w:285,h:280};size=49;break;

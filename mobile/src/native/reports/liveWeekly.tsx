@@ -1,3 +1,4 @@
+import { currentProjectTerm, projectReadOnly } from "../../../../shared/project-work/semesters";
 import { useState, type ReactNode } from "react";
 import { View } from "react-native";
 import { AppText, Button } from "@/components";
@@ -27,6 +28,9 @@ export type LiveReportsData = {
   actorId: string;
   error: string;
   act: (action: Action) => Promise<boolean>;
+  loading?: boolean;
+  refreshReports?: () => void;
+  setReportWindow?: (projectId: string, isOpen: boolean) => Promise<boolean>;
 };
 const blank = (): WeeklyContent => ({
   work: "",
@@ -72,6 +76,9 @@ function projectOf(p: ProjectWorkspace): Project {
     title: p.name,
     description: p.abstract,
     termId: p.term.id,
+    termName: p.term.name,
+    currentTerm: currentProjectTerm(p),
+    readOnly: projectReadOnly(p),
     studentIds: p.students.map((m) => m.id),
     supervisorIds: p.supervisors.map((m) => m.id),
     table: "",
@@ -232,6 +239,12 @@ export function LiveWeeklyStudent() {
     );
   return (
     <View style={kit.stack}>
+      <AppText variant="caption">
+        {t(
+          "Weekly updates are optional. Share an update when you have progress to report.",
+          "التقارير الأسبوعية اختيارية؛ ارفعوا تحديثًا لما يكون عندكم تقدم تشاركوه.",
+        )}
+      </AppText>
       <WeeklyReportEditor
         key={report.id}
         report={report}

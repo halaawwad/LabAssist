@@ -1,14 +1,31 @@
-import { ActivityPanel } from '../../components/supervisor/ActivityPanel'
-import { DashboardHeader } from '../../components/supervisor/DashboardHeader'
-import { HardwareSupportCard } from '../../components/supervisor/HardwareSupportCard'
-import { ProgressOverview } from '../../components/supervisor/ProgressOverview'
-import { StatCard } from '../../components/supervisor/StatCard'
-import { stats } from '../../data/supervisor/supervisorMockData'
-import { useI18n } from '../../i18n/i18nContext'
-import './dashboard.css'
+import { useSemesterProjects } from "../../state/supervisor/useSemesterProjects";
+import { ActivityPanel } from "../../components/supervisor/ActivityPanel";
+import { DashboardHeader } from "../../components/supervisor/DashboardHeader";
+import { HardwareSupportCard } from "../../components/supervisor/HardwareSupportCard";
+import { ProgressOverview } from "../../components/supervisor/ProgressOverview";
+import { StatCard } from "../../components/supervisor/StatCard";
+import { stats } from "../../data/supervisor/supervisorMockData";
+import { useI18n } from "../../i18n/i18nContext";
+import "./dashboard.css";
 
 export function SupervisorDashboard() {
-  const { t } = useI18n()
+  const { t } = useI18n();
+  const scope = useSemesterProjects();
+  const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Hebron" }).format(new Date());
+  const values = {
+    myProjects: scope.projects.length,
+    delayed: scope.projects.filter((p) =>
+      p.tasks.some((task) => task.status !== "DONE" && task.dueOn && task.dueOn < today),
+    ).length,
+    reports: null,
+    issues: scope.projects.flatMap((p) => p.issues).filter((i) => i.status !== "RESOLVED").length,
+  };
+  const displayedStats = scope.real
+    ? stats.map((stat) => ({
+        ...stat,
+        value: values[stat.id] === null ? "—" : String(values[stat.id]),
+      }))
+    : stats;
 
   return (
     <div className="dashboard-page">
@@ -55,13 +72,13 @@ export function SupervisorDashboard() {
       <div className="dashboard-main">
         <DashboardHeader />
 
-        <section className="stats-grid" aria-label={t('dashboard.statsAria')}>
-          {stats.map((stat) => (
+        <section className="stats-grid" aria-label={t("dashboard.statsAria")}>
+          {displayedStats.map((stat) => (
             <StatCard key={stat.id} stat={stat} />
           ))}
         </section>
 
-        <section className="dashboard-grid" aria-label={t('dashboard.detailsAria')}>
+        <section className="dashboard-grid" aria-label={t("dashboard.detailsAria")}>
           <div className="main-stack">
             <ProgressOverview />
             <ActivityPanel />
@@ -70,5 +87,5 @@ export function SupervisorDashboard() {
       </div>
       <HardwareSupportCard />
     </div>
-  )
+  );
 }

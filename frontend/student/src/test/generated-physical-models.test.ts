@@ -57,7 +57,10 @@ describe("generated physical geometry", () => {
       },
     ];
     const model = buildModel(d);
-    expect(model.children.some((c) => c.position.x === 0.4 && c.position.z === 0.3)).toBe(true);
+    // Stored at the legacy 10 mm/unit scale (4 mm, 3 mm); placed at the lab scale (20 mm/unit).
+    expect(model.children.some((c) => c.position.x === 4 / 20 && c.position.z === 3 / 20)).toBe(
+      true,
+    );
   });
   it("builds hollow tubing without a circuit board", () => {
     const kinds = geometries(buildModel(definition("tube")));

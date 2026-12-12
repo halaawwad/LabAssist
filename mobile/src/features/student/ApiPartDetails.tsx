@@ -8,6 +8,15 @@ import { ExactShopPrices } from "./ShopPrices";
 import { useState } from "react";
 import { authClient } from "@/features/auth/client";
 import { hasStoredLocalPrice } from "../../../../shared/project-work/localPriceAvailability";
+import {
+  dimensionsQualifier,
+  formatDimensionsMm,
+  generatedIdentityText,
+  generatedVerificationLabel,
+  isVerifiedGenerated,
+  normalizeGeneratedDefinition,
+} from "../../../../shared/lab/generatedComponent";
+import { LabView } from "@/components/LabView";
 export function ApiPartDetails({ partKey }: { partKey: string }) {
   const t = useCopy(),
     client = useMarketClient();
@@ -80,17 +89,33 @@ export function ApiPartDetails({ partKey }: { partKey: string }) {
       <ExactShopPrices key={partKey} partKey={partKey} />
       {!!detail.data?.generated && (
         <>
+          {/* The stored model, exactly as the 3D Lab loads it; nothing is generated here. */}
+          {detail.data.generated.id === detail.data.key && (
+            <LabView
+              key={detail.data.key}
+              nodes={[{ model: detail.data.key, x: 0, z: 0 }]}
+              generated={[normalizeGeneratedDefinition(detail.data.generated)]}
+              height={260}
+              preview
+            />
+          )}
           <AppText>
-            {t(
-              "AI-generated information and pinout are unverified.",
-              "معلومات وأطراف مولدة بالذكاء الاصطناعي وغير متحققة.",
-            )}
+            {isVerifiedGenerated((detail.data.generated as { verification?: unknown }).verification)
+              ? t(
+                  "AI-generated model. Check pin functions before wiring.",
+                  "نموذج مولد بالذكاء الاصطناعي. تحقق من وظائف الأطراف قبل التوصيل.",
+                )
+              : t(
+                  "AI-generated information and pinout are unverified.",
+                  "معلومات وأطراف مولدة بالذكاء الاصطناعي وغير متحققة.",
+                )}
           </AppText>
+          <AppText>Verification: {generatedVerificationLabel((detail.data.generated as { verification?: unknown }).verification)}</AppText>
           <AppText>Description: {detail.data.generated.information.whatItIs || "Unknown"}</AppText>
-          <AppText>Physical form: {detail.data.generated.spec?.physical?.modelType || "Unknown"} (unverified)</AppText>
-          <AppText>Dimensions: {detail.data.generated.spec?.physical ? `${detail.data.generated.spec.physical.dimensionsMm.width} x ${detail.data.generated.spec.physical.dimensionsMm.depth} x ${detail.data.generated.spec.physical.dimensionsMm.height} mm (approximate)` : "Unknown"}</AppText>
+          <AppText>Physical form: {detail.data.generated.spec?.physical?.modelType || "Unknown"}{isVerifiedGenerated((detail.data.generated as { verification?: unknown }).verification) ? "" : " (unverified)"}</AppText>
+          <AppText>Dimensions (W × D × H): {formatDimensionsMm(detail.data.generated.spec?.physical?.dimensionsMm) ? `${formatDimensionsMm(detail.data.generated.spec?.physical?.dimensionsMm)} (${dimensionsQualifier(detail.data.generated)})` : "Unknown"}</AppText>
           <AppText>Connectors: {detail.data.generated.spec?.physical?.connectors.map(c => `${c.type}: ${c.location}`).join(", ") || "Unknown"}</AppText>
-          {!!detail.data.generated.exactIdentity && <AppText>Identity (unverified): {detail.data.generated.exactIdentity.manufacturer} {detail.data.generated.exactIdentity.model} {detail.data.generated.exactIdentity.variant}</AppText>}
+          {!!generatedIdentityText(detail.data.generated.exactIdentity) && <AppText>Identity{isVerifiedGenerated((detail.data.generated as { verification?: unknown }).verification) ? "" : " (unverified)"}: {generatedIdentityText(detail.data.generated.exactIdentity)}</AppText>}
           {detail.data.generated.technicalDetails?.length ? detail.data.generated.technicalDetails.map((item,index) => <View key={index}><AppText>{item.label}: {item.value} (unverified)</AppText><Button title="View source" size="sm" variant="ghost" onPress={() => void Linking.openURL(item.sourceUrl)} /></View>) : <AppText>Current, power, protocols and wiring instructions: Unknown</AppText>}
           {!!detail.data.generated.sources?.image && <Button title="Reference image (unverified)" size="sm" variant="ghost" onPress={() => void Linking.openURL(detail.data!.generated!.sources!.image)} />}
           <AppText>{detail.data.generated.information.typicalUse}</AppText>

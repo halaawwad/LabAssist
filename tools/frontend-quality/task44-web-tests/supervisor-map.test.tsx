@@ -3,9 +3,9 @@ import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { expect, it, vi } from 'vitest'
 
-const state = vi.hoisted(() => ({ navigate: vi.fn(), api: true, photo: null as string | null, language: 'en', projects: [] as any[] }))
+const state = vi.hoisted(() => ({ navigate: vi.fn(), api: true, photo: null as string | null, language: 'en', search: '', projects: [] as any[] }))
 vi.mock('../../../shared/auth/web-session', () => ({ apiMode: () => state.api, webClient: () => ({ account: {id:"supervisor"} }) }))
-vi.mock('react-router-dom', () => ({ useNavigate: () => state.navigate }))
+vi.mock('react-router-dom', () => ({ useNavigate: () => state.navigate, useLocation: () => ({pathname:'/supervisor/projects',search:state.search}) }))
 vi.mock('../../../frontend/supervisor/src/i18n/i18nContext', () => ({ useI18n: () => ({ t: (k: string) => k, tp: (k: string) => k, language: state.language }) }))
 vi.mock('../../../frontend/supervisor/src/state/supervisor/accountContext', () => ({ useAccount: () => ({ profile: { name: 'Supervisor', photo: state.photo } }), profileInitial: () => 'S' }))
 vi.mock('../../../frontend/supervisor/src/state/supervisor/notificationsContext', () => ({ useNotifications: () => ({ unreadCount: 2 }) }))
@@ -34,8 +34,8 @@ it('opens the authorized map and preserves existing supervisor navigation', asyn
   await click('button[aria-label="topbar.openProfile"]')
   expect(state.navigate).toHaveBeenCalledWith('/supervisor/profile')
   await click('.semester-pill')
-  await act(async () => host.querySelector<HTMLButtonElement>('.dialog-primary-button')!.click())
-  expect(state.navigate).toHaveBeenCalledWith('/supervisor/reports')
+  await act(async () => host.querySelector<HTMLButtonElement>('.mp-semester-option')!.click())
+  expect(state.navigate).toHaveBeenCalledWith({pathname:'/supervisor/projects',search:'?term=current'})
   await act(async () => root.unmount()); host.remove()
 })
 
@@ -84,4 +84,25 @@ it.each(['en','ar'])('preserves real project search and semester filtering along
  await act(async()=>{Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value')!.set!.call(search,'Actual student');search.dispatchEvent(new Event('input',{bubbles:true}))});
  const result=[...host.querySelectorAll('button')].find(b=>b.textContent?.includes('Actual student'))!;expect(result).toBeTruthy();await act(async()=>result.click());expect(state.navigate).toHaveBeenCalledWith('/supervisor/projects?project=real-1');
  await act(async()=>root.unmount());host.remove();state.projects=[];state.language='en';
+});
+
+it.each(['en','ar'])('default semester selector includes archived projects and updates the current route (%s)', async language=>{
+ Object.assign(globalThis,{IS_REACT_ACT_ENVIRONMENT:true});state.api=true;state.language=language;state.navigate.mockClear();
+ state.projects=[{id:'p',name:'Archived project',projectNumber:'OLD',readOnly:true,term:{id:'old-term',name:'Previous term',startsOn:'2025-09-01',endsOn:'2026-01-31'},students:[],tasks:[],issues:[]}, {id:'c',name:'Current project',term:{id:'current-term',name:'Current term',startsOn:'2026-11-23',endsOn:'2027-03-23'},students:[],tasks:[],issues:[]}];
+ const host=document.createElement('div');document.body.appendChild(host);const root=createRoot(host);
+ await act(async()=>root.render(<SupervisorTopBar/>));
+ await act(async()=>host.querySelector<HTMLButtonElement>('.semester-pill')!.click());
+ const option=[...host.querySelectorAll<HTMLButtonElement>('.mp-semester-option')].find(b=>b.textContent?.includes('Previous term'))!;
+ expect(option).toBeTruthy();await act(async()=>option.click());
+ expect(state.navigate).toHaveBeenCalledWith({pathname:'/supervisor/projects',search:'?term=old-term'});
+ await act(async()=>root.unmount());host.remove();state.projects=[];state.language='en';
+});
+
+it('keeps the selected previous semester visible after a route reload',async()=>{
+ Object.assign(globalThis,{IS_REACT_ACT_ENVIRONMENT:true});state.api=true;state.search='?term=old';
+ state.projects=[{id:'p',name:'Old',term:{id:'old',name:'Archived semester'},readOnly:true,students:[],tasks:[],issues:[]}];
+ const host=document.createElement('div');document.body.appendChild(host);const root=createRoot(host);
+ await act(async()=>root.render(<SupervisorTopBar/>));
+ expect(host.querySelector('.semester-pill')!.textContent).toContain('Archived semester');
+ await act(async()=>root.unmount());host.remove();state.search='';state.projects=[];
 });

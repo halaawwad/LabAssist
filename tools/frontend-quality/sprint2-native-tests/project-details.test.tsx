@@ -68,6 +68,7 @@ vi.mock("@/components", () => ({
 }));
 vi.mock("@/components/MobileKit", () => ({
   kit: {},
+  SelectField: ({label,value,options,onChange}:any)=><select aria-label={label} value={value} onChange={e=>onChange(e.target.value)}>{options.map((o:any)=><option key={o.id} value={o.id}>{o.label}</option>)}</select>,
   useCopy: () => (en: string) => en,
   Panel: ({ children, title }: any) => (
     <section>
@@ -91,6 +92,8 @@ vi.mock("@/components/MobileKit", () => ({
   ),
 }));
 beforeEach(() => {
+  vi.useFakeTimers({toFake:["Date"]});
+  vi.setSystemTime(new Date("2026-12-02T12:00:00Z"));
   state.push.mockReset();
   state.workspace = {
     liveMode: true,
@@ -119,12 +122,12 @@ beforeEach(() => {
         owner: 0,
         title: "Own task",
         description: "Wire it",
-        due: "Today",
+        due: "2026-12-02",
         inProgress: false,
       },
-      { id: "done", owner: 0, title: "Done task", due: "Yesterday" },
-      { id: "progress", owner: 0, title: "Progress task", due: "Today", inProgress: true },
-      { id: "other", owner: 1, title: "Partner task", due: "Tomorrow" },
+      { id: "done", owner: 0, title: "Done task", due: "2026-12-01" },
+      { id: "progress", owner: 0, title: "Progress task", due: "2026-12-02", inProgress: true },
+      { id: "other", owner: 1, title: "Partner task", due: "2026-12-03" },
     ],
     completed: ["done"],
     progress: 25,
@@ -140,7 +143,7 @@ beforeEach(() => {
     updateStatus: vi.fn(),
   };
 });
-afterEach(cleanup);
+afterEach(()=>{cleanup();vi.useRealTimers();});
 const fill = (label: string, value: string) =>
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
 it.each([true, false])("missing project explains loading or retry (loading=%s)", (loading) => {
@@ -234,4 +237,18 @@ it("reference preview retains its component and task presentation separately fro
   fill("Project sections", "Team & Tasks");
   fireEvent.click(screen.getByText("Add task"));
   expect(state.push).toHaveBeenCalledWith("/native/student/tasks");
+});
+
+it("opens archived task weeks without offering edits or future weeks",()=>{
+ state.workspace.project.readOnly=true;
+ state.workspace.teamTasks.forEach((t:any)=>t.due="2025-10-01");
+ render(<ReferenceProject initial="Team & Tasks" />);
+ expect(screen.getByRole("checkbox",{name:/Own task/})).toBeDisabled();
+ expect(screen.getByLabelText("Task week")).toHaveValue("2025-09-29");
+ expect(screen.getByLabelText("Task week").querySelectorAll("option")).toHaveLength(1);
+ expect(screen.queryByText("Live task form")).toBeNull();
+});
+it("keeps empty archives usable when there are no stored weeks",()=>{
+ state.workspace.project.readOnly=true;state.workspace.teamTasks=[];
+ render(<ReferenceProject initial="Team & Tasks"/>);expect(screen.getByLabelText("Task week")).toBeTruthy();
 });

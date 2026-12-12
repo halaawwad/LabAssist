@@ -1,12 +1,16 @@
-import { BookOpen } from 'lucide-react'
-import type { FinalReportProject, ReportBlock, ReportPage } from '../../../data/supervisor/finalReportsMockData'
+import { BookOpen } from "lucide-react";
+import type {
+  FinalReportProject,
+  ReportBlock,
+  ReportPage,
+} from "../../../data/supervisor/finalReportsMockData";
 
 type ReportSheetProps = {
-  project: FinalReportProject
-  page: ReportPage
-  supervisor: string
-  query: string
-}
+  project: FinalReportProject;
+  page: ReportPage;
+  supervisor: string;
+  query: string;
+};
 
 /** One page of the submitted report PDF (read only), laid out like the An-Najah template. */
 export function ReportSheet({ project, page, supervisor, query }: ReportSheetProps) {
@@ -25,23 +29,28 @@ export function ReportSheet({ project, page, supervisor, query }: ReportSheetPro
         </span>
       </header>
 
-      {page.section === 'cover' ? (
+      {page.section === "cover" ? (
         <div className="fr-sheet-cover">
           <h2>
-            <Highlight text={project.name} query={query} />
+            <Highlight text={project.finalDocument?.meta.title ?? project.name} query={query} />
           </h2>
           <p className="fr-sheet-cover-kind">Graduation Project Report</p>
           <dl>
             <dt>Prepared by:</dt>
-            {project.students.map((student) => (
+            {(
+              project.finalDocument?.meta.students.map((student) => ({
+                id: student.number,
+                name: student.name,
+              })) ?? project.students
+            ).map((student) => (
               <dd key={student.id}>
                 <Highlight text={`${student.name} ${student.id}`} query={query} />
               </dd>
             ))}
             <dt>Supervisor:</dt>
-            <dd>{supervisor}</dd>
+            <dd>{project.finalDocument?.meta.supervisor ?? supervisor}</dd>
           </dl>
-          <p className="fr-sheet-cover-year">{project.year}</p>
+          <p className="fr-sheet-cover-year">{project.finalDocument?.meta.date ?? project.year}</p>
         </div>
       ) : (
         <div className="fr-sheet-body">
@@ -63,32 +72,32 @@ export function ReportSheet({ project, page, supervisor, query }: ReportSheetPro
         </span>
       </footer>
     </article>
-  )
+  );
 }
 
 function ReportBlockView({ block, query }: { block: ReportBlock; query: string }) {
   switch (block.kind) {
-    case 'heading':
+    case "heading":
       return (
         <h3 className="fr-sheet-heading">
           <Highlight text={block.text} query={query} />
         </h3>
-      )
-    case 'paragraph':
+      );
+    case "paragraph":
       return (
         <p>
           <Highlight text={block.text} query={query} />
         </p>
-      )
-    case 'list': {
+      );
+    case "list": {
       const items = block.items.map((item, index) => (
         <li key={index}>
           <Highlight text={item} query={query} />
         </li>
-      ))
-      return block.ordered ? <ol>{items}</ol> : <ul>{items}</ul>
+      ));
+      return block.ordered ? <ol>{items}</ol> : <ul>{items}</ul>;
     }
-    case 'table':
+    case "table":
       return (
         <figure className="fr-sheet-table">
           <table>
@@ -113,8 +122,8 @@ function ReportBlockView({ block, query }: { block: ReportBlock; query: string }
           </table>
           <figcaption>{block.caption}</figcaption>
         </figure>
-      )
-    case 'figure':
+      );
+    case "figure":
       return (
         <figure className="fr-sheet-figure">
           <img src={block.image} alt="" />
@@ -122,12 +131,12 @@ function ReportBlockView({ block, query }: { block: ReportBlock; query: string }
             <Highlight text={block.caption} query={query} />
           </figcaption>
         </figure>
-      )
-    case 'entries':
+      );
+    case "entries":
       return (
         <ol className="fr-sheet-entries">
           {block.entries.map((entry, index) => (
-            <li className={entry.level === 1 ? 'is-chapter' : undefined} key={index}>
+            <li className={entry.level === 1 ? "is-chapter" : undefined} key={index}>
               <span>
                 <Highlight text={entry.label} query={query} />
               </span>
@@ -136,8 +145,8 @@ function ReportBlockView({ block, query }: { block: ReportBlock; query: string }
             </li>
           ))}
         </ol>
-      )
-    case 'definitions':
+      );
+    case "definitions":
       return (
         <dl className="fr-sheet-definitions">
           {block.entries.map(([term, meaning]) => (
@@ -149,18 +158,16 @@ function ReportBlockView({ block, query }: { block: ReportBlock; query: string }
             </div>
           ))}
         </dl>
-      )
+      );
   }
 }
 
 /** Marks every case-insensitive occurrence of the search query. */
 function Highlight({ text, query }: { text: string; query: string }) {
-  const needle = query.trim()
-  if (!needle) return <>{text}</>
-  const parts = text.split(new RegExp(`(${needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi'))
+  const needle = query.trim();
+  if (!needle) return <>{text}</>;
+  const parts = text.split(new RegExp(`(${needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi"));
   return (
-    <>
-      {parts.map((part, index) => (index % 2 === 1 ? <mark key={index}>{part}</mark> : part))}
-    </>
-  )
+    <>{parts.map((part, index) => (index % 2 === 1 ? <mark key={index}>{part}</mark> : part))}</>
+  );
 }

@@ -1,3 +1,4 @@
+import {StyledSelect} from "../../StyledSelect";
 import { CalendarDays, Check, ChevronDown, Ellipsis } from 'lucide-react'
 import type { SupervisorTask } from '../../../data/supervisor/tasksMockData'
 import { useI18n, type TranslationKey } from '../../../i18n/i18nContext'
@@ -55,10 +56,10 @@ export function TaskList({
           </div>
           <label className="tasks-sort">
             <span>{t('tasks.list.sortBy')}</span>
-            <select value={sort} onChange={(event) => onSortChange(event.target.value as TaskSort)}>
+            <StyledSelect value={sort} onChange={(event) => onSortChange(event.target.value as TaskSort)}>
               <option value="dueDate">{t('tasks.list.sortDueDate')}</option>
               <option value="priority">{t('tasks.list.sortPriority')}</option>
-            </select>
+            </StyledSelect>
             <ChevronDown size={15} aria-hidden="true" />
           </label>
         </div>

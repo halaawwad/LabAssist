@@ -72,7 +72,7 @@ export function useWeeklyReviewApi(active: boolean) {
         id: f.id,
         submissionId: entry.id,
         supervisorId: f.createdBy,
-        from: f.createdBy === client?.account?.id ? "me" : f.createdBy,
+        from: f.createdBy === client?.account?.id ? "me" : (f.createdByName || "Supervisor"),
         text: f.body,
         date: f.createdAt.slice(0, 10),
       })),

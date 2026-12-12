@@ -171,7 +171,7 @@ describe("Sprint 2A project workspace", () => {
     }
   });
 
-  it("keeps assigned historical projects visible to supervisors without selecting them as a current student project", async () => {
+  it("lets a former student reopen their own historical project read-only", async () => {
     const db = app.get(Database);
     await db.$executeRaw`UPDATE labassist_student.academic_terms SET starts_on=current_date-90,ends_on=current_date-30 WHERE id=${termId}::uuid`;
     try {
@@ -180,7 +180,8 @@ describe("Sprint 2A project workspace", () => {
       expect(assigned.body).toHaveLength(1);
       expect(assigned.body[0].readOnly).toBe(true);
       expect(assigned.body[0].term.startsOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-      await call("get","/mine","member").expect(404);
+      const historical=await call("get","/mine","member").expect(200);
+      expect(historical.body).toMatchObject({id:projectId,readOnly:true});
       await call("get","/"+projectId,"outsider").expect(404);
       await call("get","/supervised","member").expect(403);
     } finally {

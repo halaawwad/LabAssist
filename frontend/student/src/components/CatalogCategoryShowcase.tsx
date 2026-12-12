@@ -44,6 +44,7 @@ export function CatalogCategoryShowcase({
   onAdd,
   onLab,
   spotlightKey,
+  benchPart = null,
   onSpotlight,
   onBrowse,
   actions,
@@ -55,13 +56,19 @@ export function CatalogCategoryShowcase({
   onAdd: (item: CatalogComponent) => void;
   onLab: (item: CatalogComponent) => void;
   spotlightKey: string | null;
+  /** A stored generated part brought from search; shown on its category's shelf. */
+  benchPart?: CatalogComponent | null;
   onSpotlight: (item: CatalogComponent) => void;
   onBrowse: () => void;
   actions?: ReactNode;
 }) {
   const index = catalogCategories.indexOf(category),
     active = Math.max(0, index);
-  const shelf = componentCatalog.filter((part) => part.category === catalogCategories[active]);
+  const builtIns = componentCatalog.filter((part) => part.category === catalogCategories[active]);
+  const shelf =
+    benchPart && benchPart.category === catalogCategories[active] && index >= 0
+      ? [...builtIns, benchPart]
+      : builtIns;
   const item =
     shelf.find((part) => part.key === spotlightKey) ??
     componentCatalog.find((part) => part.key === representatives[active])!;
@@ -165,7 +172,11 @@ export function CatalogCategoryShowcase({
             );
           })}
           <div className="category-featured-image" key={item.key}>
-            <ComponentPreview model={item.model} showcase demoCategory={active} />
+            {item === benchPart ? (
+              <ComponentPreview model={item.model} showcase definition={item.def} />
+            ) : (
+              <ComponentPreview model={item.model} showcase demoCategory={active} />
+            )}
           </div>
           <span className="category-object-caption">
             <i /> {item.voltage ? `${item.voltage}V` : "Circuit dependent"} <span>·</span>{" "}

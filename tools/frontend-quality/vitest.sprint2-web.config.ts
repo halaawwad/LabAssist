@@ -30,6 +30,7 @@ export default defineConfig({
       "frontend/student/src/test/analysis-persistence.test.tsx",
       "frontend/student/src/test/global-price-guard.test.ts",
       "tools/frontend-quality/sprint2-tests/**/*.test.tsx",
+      "tools/frontend-quality/sprint3-tests/task-weeks.test.tsx",
       "tools/frontend-quality/sprint2-native-tests/semesters.test.tsx",
       "tools/frontend-quality/sprint2-native-tests/percent.test.tsx",
       "tools/frontend-quality/sprint2-native-tests/task-dates.test.tsx",

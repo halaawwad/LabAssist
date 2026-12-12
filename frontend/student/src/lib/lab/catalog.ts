@@ -1,5 +1,12 @@
 // Component definitions transcribed from the uploaded Hardware_Catalog.pdf.
 import type { PlacedPart } from "./types";
+import { approximatePinPosition } from "../../../../../shared/lab/generatedComponent";
+import type {
+  ConnectorKind,
+  Exit,
+  PinPositionSource,
+  TerminalType,
+} from "../../../../../shared/lab/generatedComponent";
 export type PinKind =
   | "power"
   | "ground"
@@ -26,6 +33,16 @@ export interface PinDef {
   headerRow?: number;
   internalNet?: string;
   position?: [number, number, number];
+  /** Generated parts only (see shared/lab/generatedComponent.ts): stable terminal id. */
+  id?: string;
+  /** Generated parts only: how the physical terminal accepts a wire. */
+  connector?: ConnectorKind;
+  /** Generated parts only: the electrical role is not documented; wiring is unconfirmed. */
+  unverified?: boolean;
+  /** Generated parts only: where the pin position comes from. */
+  positionSource?: PinPositionSource;
+  terminalType?: TerminalType;
+  exit?: Exit;
 }
 export const CATEGORIES = [
   "Microcontrollers",
@@ -49,6 +66,12 @@ export interface PartDef {
   draw: number;
   logic?: number;
   pins: PinDef[];
+  /** Generated parts only: validated geometry and pin contract from the backend. */
+  engineering?: unknown;
+  /** Generated parts only: generation status and missing information. */
+  generation?: { status?: string; missingInformation?: string[] } | undefined;
+  /** Generated parts only: set by normalizeGeneratedDefinition. */
+  geometry?: "engineered" | "approximate";
   spec?: {
     physical?: {
       modelType: string;
@@ -1095,6 +1118,8 @@ export function pinLocal(def: PartDef, index: number): [number, number, number] 
     const number = def.pins[index]!.physicalNumber!;
     return [number % 2 ? 1.06 : 1.19, 0.32, -1.77 + Math.floor((number - 1) / 2) * 0.13];
   }
+  // Generated parts without a stored position: on the body, explicitly approximate.
+  if (def.id.startsWith("generated-")) return approximatePinPosition(def, index);
   if (def.id === "arduino-uno") {
     if (index < 14) return [-1.72 + index * 0.26, 0.2, -1.34];
     if (index < 20) return [0.53 + (index - 14) * 0.23, 0.2, 1.34];

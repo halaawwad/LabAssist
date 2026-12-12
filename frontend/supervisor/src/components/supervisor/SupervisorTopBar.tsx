@@ -1,9 +1,10 @@
+import { supervisedTerms, currentProjectTerm } from "../../../../../shared/project-work/semesters";
 import { WorkshopMapViewer } from "../../../../../shared/web/WorkshopMapViewer";
 import { apiMode, webClient } from "../../../../../shared/auth/web-session";
 import { useSupervisedProjects } from "../../../../../shared/project-work/useSupervisedProjects";
 import { Bell, CalendarDays, ChevronDown, Map, Search } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { useI18n } from "../../i18n/i18nContext";
 import { profileInitial, useAccount } from "../../state/supervisor/accountContext";
 import { useNotifications } from "../../state/supervisor/notificationsContext";
@@ -18,7 +19,7 @@ import { useIssues } from "../../state/supervisor/issuesStore";
 import "./interactions.css";
 
 export function SupervisorTopBar({
-  semesterFilter,
+  semesterFilter: providedSemesterFilter,
 }: {
   semesterFilter?: {
     value: string;
@@ -27,9 +28,33 @@ export function SupervisorTopBar({
   };
 } = {}) {
   const { t, tp, language } = useI18n();
+  const location = useLocation();
   const real = apiMode(import.meta.env);
   const client = webClient(import.meta.env);
   const live = useSupervisedProjects(client, real ? client.account?.id : undefined);
+  const semesterFilter =
+    providedSemesterFilter ??
+    (real
+      ? {
+          value: new URLSearchParams(location.search).get("term") || "current",
+          options: [
+            { id: "current", label: language === "ar" ? "الفصل الحالي" : "Current semester" },
+            ...supervisedTerms(live.projects)
+              .filter(
+                (term) =>
+                  !live.projects.some((p) => p.term.id === term.id && currentProjectTerm(p)),
+              )
+              .map((term) => ({
+                id: term.id,
+                label: term.name,
+                detail:
+                  language === "ar" ? "فصل سابق · للقراءة فقط" : "Previous semester · Read only",
+              })),
+          ],
+          onChange: (id: string) =>
+            navigate({ pathname: location.pathname, search: "?term=" + encodeURIComponent(id) }),
+        }
+      : undefined);
   const liveTargets = live.projects.flatMap((project) => {
     const route = `/supervisor/projects?project=${encodeURIComponent(project.id)}`;
     return [
@@ -43,7 +68,7 @@ export function SupervisorTopBar({
   const { profile } = useAccount();
   const { unreadCount: demoUnreadCount } = useNotifications();
   const unreadCount = real ? 0 : demoUnreadCount;
-  const [mapOpen,setMapOpen] = useState(false);
+  const [mapOpen, setMapOpen] = useState(false);
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState<"search" | "semester" | null>(null);
@@ -135,7 +160,16 @@ export function SupervisorTopBar({
           <kbd>{t("topbar.shortcut")}</kbd>
         </label>
 
-        {apiMode(import.meta.env) && <button className="icon-button" type="button" aria-label={language === 'ar' ? 'خريطة الورشة' : 'Workshop map'} onClick={() => setMapOpen(true)}><Map size={22} /></button>}
+        {apiMode(import.meta.env) && (
+          <button
+            className="icon-button"
+            type="button"
+            aria-label={language === "ar" ? "خريطة الورشة" : "Workshop map"}
+            onClick={() => setMapOpen(true)}
+          >
+            <Map size={22} />
+          </button>
+        )}
         <button
           className="icon-button notification-button"
           type="button"
@@ -179,9 +213,14 @@ export function SupervisorTopBar({
           <ChevronDown size={18} />
         </button>
       </div>
-      {mapOpen && <WorkshopMapViewer env={import.meta.env} ar={language === 'ar'} onClose={() => setMapOpen(false)} />}
-      {open === 'search' && (
-
+      {mapOpen && (
+        <WorkshopMapViewer
+          env={import.meta.env}
+          ar={language === "ar"}
+          onClose={() => setMapOpen(false)}
+        />
+      )}
+      {open === "search" && (
         <ActionDialog
           title={l.search}
           description={l.searchHint}

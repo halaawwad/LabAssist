@@ -1,3 +1,6 @@
+import { COVER, coverYear, engineeringDepartment } from "../../../../shared/reports/cover-layout";
+import { SvgXml } from "react-native-svg";
+import { projectMarkSvg } from "../../../../shared/reports/project-mark";
 import { useCopy } from "@/components/MobileKit";
 import { TouchTarget as Pressable } from "@/components/TouchTarget";
 import { MobileModal as Modal } from "@/components/MobileModal";
@@ -54,23 +57,52 @@ function CoverPage({ meta, width, guides }: { meta: Meta; width: number; guides:
             Graduation Project Report
           </Text>
           <Text allowFontScaling={false} style={s.department}>
-            {meta.department || "[Department]"} Engineering Department
+            {engineeringDepartment(meta.department) || "[Engineering department]"}
           </Text>
-          <View style={s.group}>
+          {meta.projectMark && (
+            <View
+              style={{
+                position: "absolute",
+                top: COVER.markTop,
+                left: (COVER.width - COVER.markSize) / 2,
+              }}
+            >
+              <SvgXml
+                xml={projectMarkSvg(meta.projectMark)}
+                width={COVER.markSize}
+                height={COVER.markSize}
+              />
+            </View>
+          )}
+          <View
+            style={[
+              s.group,
+              { position: "absolute", top: COVER.peopleTop, left: COVER.peopleLeft, right: 76 },
+            ]}
+          >
             <Text allowFontScaling={false} style={s.label}>
               Prepared by:
             </Text>
             {meta.students.map((student, i) => (
-              <Text allowFontScaling={false} style={s.body} key={i}>
+              <Text
+                allowFontScaling={false}
+                style={[s.body, { paddingLeft: COVER.nameIndent }]}
+                key={i}
+              >
                 {student.name || "[Student name]"} {student.number}
               </Text>
             ))}
           </View>
-          <View style={s.group}>
+          <View
+            style={[
+              s.group,
+              { position: "absolute", top: COVER.supervisorTop, left: COVER.peopleLeft, right: 76 },
+            ]}
+          >
             <Text allowFontScaling={false} style={s.label}>
               Supervisor:
             </Text>
-            <Text allowFontScaling={false} style={s.body}>
+            <Text allowFontScaling={false} style={[s.body, { paddingLeft: COVER.nameIndent }]}>
               {meta.supervisor || "[Supervisor name]"}
             </Text>
           </View>
@@ -79,7 +111,7 @@ function CoverPage({ meta, width, guides }: { meta: Meta; width: number; guides:
             {meta.specialization || "[Name of Specialization]"}.
           </Text>
           <Text allowFontScaling={false} style={s.date}>
-            {meta.date || "[Date]"}
+            {coverYear(meta.date)}
           </Text>
         </View>
       </View>
@@ -95,6 +127,8 @@ export function ReportCoverPreview({ meta }: { meta: Meta }) {
     [enlarged, setEnlarged] = useState(false),
     [zoom, setZoom] = useState(1);
   const [fontsReady, fontError] = useFonts({
+    ReportTinos: require("../../../assets/report-fonts/Tinos-Regular.ttf"),
+    ReportTinosBold: require("../../../assets/report-fonts/Tinos-Bold.ttf"),
     ReportAmiri: require("../../../assets/report-fonts/amiri-regular.ttf"),
     ReportAmiriBold: require("../../../assets/report-fonts/amiri-bold.ttf"),
   });
@@ -236,26 +270,38 @@ export function ReportCoverPreview({ meta }: { meta: Meta }) {
 }
 const s = StyleSheet.create({
   stationery: { position: "absolute", left: 0, top: 0, width: PAGE_WIDTH, height: PAGE_HEIGHT },
-  content: { paddingTop: 132, paddingHorizontal: 56, paddingBottom: 58 },
+  content: { height: PAGE_HEIGHT, position: "relative" },
   title: {
-    fontFamily: "ReportAmiriBold",
-    fontSize: 27,
+    fontFamily: "ReportTinosBold",
+    position: "absolute",
+    top: COVER.titleTop,
+    left: 56,
+    right: 56,
+    fontSize: COVER.titleSize,
     lineHeight: 33.75,
     color: "#171717",
     textAlign: "center",
-    marginTop: 25,
+    marginTop: 0,
   },
   subtitle: {
     fontFamily: "ReportAmiriBold",
-    fontSize: 17,
+    position: "absolute",
+    top: COVER.subtitleTop,
+    left: 56,
+    right: 56,
+    fontSize: COVER.subtitleSize,
     lineHeight: 23,
     color: "#171717",
     textAlign: "center",
-    marginTop: 16,
+    marginTop: 0,
     marginBottom: 35,
   },
   department: {
-    fontFamily: "ReportAmiri",
+    position: "absolute",
+    top: 610,
+    left: 85,
+    right: 85,
+    fontFamily: "ReportTinos",
     fontSize: 12,
     lineHeight: 18,
     color: "#171717",
@@ -268,7 +314,7 @@ const s = StyleSheet.create({
     fontSize: 12,
     lineHeight: 18,
     color: "#171717",
-    marginBottom: 6,
+    marginBottom: 12,
   },
   body: {
     fontFamily: "ReportAmiri",
@@ -278,11 +324,15 @@ const s = StyleSheet.create({
     writingDirection: "auto",
   },
   date: {
+    position: "absolute",
+    top: COVER.yearTop,
+    left: 56,
+    right: 56,
     fontFamily: "ReportAmiri",
     fontSize: 12,
     lineHeight: 18,
     color: "#171717",
-    marginTop: 35,
+    marginTop: 0,
     textAlign: "center",
   },
   safeArea: {

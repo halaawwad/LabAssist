@@ -50,10 +50,8 @@ function DemoProjects() {
             <button
               className="new-project-button"
               type="button"
-              onClick={() => {
-                setError('')
-                setCreating(true)
-              }}
+              disabled
+              title={language === 'ar' ? 'رئيس القسم فقط ينشئ مجموعات المشاريع.' : 'Only the Department Head creates project groups.'}
             >
               <Plus size={20} />
               <span>{t('projects.newProject')}</span>

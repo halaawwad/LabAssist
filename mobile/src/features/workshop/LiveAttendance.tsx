@@ -92,7 +92,7 @@ export function LivePersonalAttendance() {
   return <Panel title={t("Workshop attendance", "حضور الورشة")}>
     {error ? <><AppText accessibilityRole="alert">{t("Could not load attendance.", "تعذر تحميل الحضور.")}</AppText><Button title={t("Retry", "إعادة المحاولة")} onPress={() => setAttempt(v => v + 1)} /></>
       : !terms ? <AppText>{t("Loading…", "جارٍ التحميل…")}</AppText>
-      : !terms.length ? <AppText>{t("No active semester.", "لا يوجد فصل حالي.")}</AppText>
+      : !terms.length ? <AppText>{t("No attendance semesters recorded.", "لا توجد فصول مسجلة للحضور.")}</AppText>
       : terms.map(term => <View key={term.termId} style={{ gap: 5 }}><AppText weight="bold">{term.name}</AppText>{attendanceCalendar(term, today()).map(item => <AppText key={item.day}>{item.day} · {item.status === "PRESENT" ? t("Present", "حاضر") : item.status === "ABSENT" ? t("Absent", "غائب") : t("Pending", "قيد الانتظار")}</AppText>)}</View>)}
   </Panel>;
 }

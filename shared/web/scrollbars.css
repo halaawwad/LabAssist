@@ -1,0 +1,11 @@
+/* Keep wheel, touch and keyboard scrolling without visible scrollbar chrome. */
+html,
+body,
+* {
+  scrollbar-width: none !important;
+}
+*::-webkit-scrollbar {
+  width: 0 !important;
+  height: 0 !important;
+  display: none !important;
+}

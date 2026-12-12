@@ -95,6 +95,7 @@ const defaultAbstract =
   "We're developing an autonomous smart car that detects obstacles and navigates safely using ultrasonic sensors, an Arduino controller, and a dual motor driver. Our goal is to combine reliable sensing, efficient power management, and responsive motor control into an affordable, compact prototype. The expected result is a working vehicle that identifies obstacles in real time, adjusts its path, and demonstrates the practical use of embedded systems in autonomous navigation.";
 
 export type TeamTask = {
+  createdOn?: string;
   id: string;
   owner: number;
   title: string;
@@ -284,6 +285,7 @@ function useWorkspaceState() {
         title: task.title,
         description: task.description,
         due: task.dueOn ?? "",
+        createdOn: task.createdOn ?? "",
         inProgress: task.status === "IN_PROGRESS",
         help: task.needsHelp,
       }))
@@ -313,6 +315,11 @@ function useWorkspaceState() {
     error: live.error,
     saving: live.saving,
     reload: live.reload,
+    issues: client
+      ? (project?.issues ?? [])
+          .filter((item) => item.status !== "RESOLVED")
+          .map((item) => item.title)
+      : demo.issues,
     details: client
       ? {
           name: project?.name ?? "",
