@@ -18,9 +18,11 @@ type Transport = (
 export class ApiError extends Error {
   status: number;
   requestId?: string;
-  constructor(status: number, requestId?: string) {
+  detail?: string;
+  constructor(status: number, requestId?: string, detail?: string) {
     super(status === 0 ? "Connection unavailable" : `Account request failed (${status})`);
     this.status = status;
+    if (detail && detail.length <= 350) this.detail = detail;
     if (requestId && /^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/i.test(requestId))
       this.requestId = requestId;
   }
@@ -56,14 +58,17 @@ export class SessionClient {
     this.store = store;
     this.transport = transport;
   }
-  private async request(path: string, body?: unknown, access?: string | null, method?: string) {
+  private async request(path: string, body?: unknown, access?: string | null, method?: string, signal?: AbortSignal) {
     if (!this.base) throw new ApiError(0);
     const abort = new AbortController();
+    const cancel=()=>abort.abort();
+    if(signal?.aborted)throw new ApiError(0);
+    signal?.addEventListener("abort",cancel,{once:true});
     const uploadRequest = /^\/projects\/[^/]+\/report-imports\//.test(path);
     const multipart = typeof FormData !== "undefined" && body instanceof FormData;
     const aiRequest = /^\/projects\/[^/]+\/purchase-assistant\/(?:preview|transcribe)$/.test(path);
     const learningAi = learningAiRoute(path, method ?? (body === undefined ? "GET" : "POST"));
-    const timeout = setTimeout(() => abort.abort(), learningAi ? LEARNING_AI_TIMEOUT_MS : uploadRequest || (path.split("?")[0]??path).endsWith("/report-sources/review") ? 60000 : aiRequest ? 45000 : 15000);
+    const timeout = setTimeout(() => abort.abort(), learningAi ? LEARNING_AI_TIMEOUT_MS : path.split("?")[0] === "/circuits/advisory/hybrid" ? 120000 : uploadRequest || (path.split("?")[0]??path).endsWith("/report-sources/review") ? 60000 : aiRequest ? 45000 : 15000);
     try {
       const res = await this.transport(this.base + path, {
         method: method ?? (body === undefined ? "GET" : "POST"),
@@ -71,13 +76,24 @@ export class SessionClient {
           ...(multipart ? {} : { "Content-Type": "application/json" }),
           ...(access ? { Authorization: `Bearer ${access}` } : {}),
         },
-        ...(body === undefined ? {} : { body: multipart ? body as FormData : JSON.stringify(body) }),
+        ...(body === undefined
+          ? {}
+          : { body: multipart ? (body as FormData) : JSON.stringify(body) }),
         signal: abort.signal,
       });
       if (!res.ok) {
         let requestId: string | undefined;
+        let circuitDetail: string | undefined;
         try {
           const detail: unknown = await res.json();
+          if (
+            path.startsWith("/circuits/") &&
+            detail &&
+            typeof detail === "object" &&
+            "message" in detail &&
+            typeof detail.message === "string"
+          )
+            circuitDetail = detail.message;
           if (
             detail &&
             typeof detail === "object" &&
@@ -88,7 +104,7 @@ export class SessionClient {
         } catch {
           /* Non-JSON failures still retain their HTTP status. */
         }
-        throw new ApiError(res.status, requestId);
+        throw new ApiError(res.status, requestId, circuitDetail);
       }
       return await res.json();
     } catch (error) {
@@ -96,6 +112,7 @@ export class SessionClient {
       throw new ApiError(0);
     } finally {
       clearTimeout(timeout);
+      signal?.removeEventListener("abort",cancel);
     }
   }
   publicRequest(path: string, body: unknown) {
@@ -103,8 +120,8 @@ export class SessionClient {
   }
   /** One pending Sprint 8 AI generation per route, so a double submission never starts a second paid call. */
   private pendingAi = new Map<string, { body: string; result: Promise<unknown> }>();
-  authorizedRequest<T>(path: string, method = "GET", body?: unknown): Promise<T> {
-    if (!learningAiRoute(path, method)) return this.authorized<T>(path, method, body);
+  authorizedRequest<T>(path: string, method = "GET", body?: unknown, signal?:AbortSignal): Promise<T> {
+    if (!learningAiRoute(path, method)) return this.authorized<T>(path, method, body, signal);
     const key = path.split("?")[0] ?? path;
     const encoded = typeof FormData !== "undefined" && body instanceof FormData ? "" : JSON.stringify(body ?? null);
     const pending = this.pendingAi.get(key);
@@ -113,12 +130,13 @@ export class SessionClient {
     this.pendingAi.set(key, { body: encoded, result });
     return result;
   }
-  private async authorized<T>(path: string, method = "GET", body?: unknown): Promise<T> {
+  private async authorized<T>(path: string, method = "GET", body?: unknown, signal?:AbortSignal): Promise<T> {
+      if(signal?.aborted)throw new ApiError(0);
     const epoch = this.epoch;
     if (!this.access && !(await this.restore())) throw new ApiError(401);
     const attempted = this.access;
     const send = async (access: string | null): Promise<T> => {
-      const result = await this.request(path, body, access, method);
+      const result = await this.request(path, body, access, method, signal);
       if (epoch !== this.epoch) throw new ApiError(401);
       return result;
     };

@@ -353,7 +353,10 @@ export type MentorAnalysis = {
   diagrams?: LessonDiagram[];
   checklist?: string[];
 };
+export type MentorCircuitSnapshot={revisionKey:string;graphHash:string;engineVersion:string;knowledgeVersion:string;status:'issues_found'|'needs_information'|'no_detected_issue';parts:number;wires:number};
+export type MentorCircuitInput={revisionKey:string;data:import('./circuits').ArchiveData;analysisConditions?:import('./circuit-advisory').ElectricalAnalysisConditions};
 export type MentorMessage = {
+  circuitContext?:MentorCircuitSnapshot;
   id: string;
   role: "MEMBER" | "ASSISTANT";
   author: LearningPerson | null;
@@ -386,6 +389,7 @@ export type MentorConversation = MentorConversationSummary & {
 };
 export type MentorImageInput = { name: string; dataBase64: string };
 export type MentorMessageInput = {
+  circuit?:MentorCircuitInput;
   clientKey: string;
   body: string;
   mode: MentorMode;

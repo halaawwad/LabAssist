@@ -1,0 +1,205 @@
+{
+  "version": "wiring-bipolar-motor-2026-12-13-v29-r1",
+  "parent": "wiring-runtime-2026-12-13-v28-r1",
+  "review": {
+    "decision": "approve_for_virtual_model_implementation",
+    "approval": "User explicitly approved new documented component in this conversation2026-12-13; existing54 components preserved",
+    "sourceReview": "Original drawing visually reviewed; no physical test or simulation"
+  },
+  "profiles": [
+    {
+      "id": "soyo-sy42sth38-1684a-drawing060038079",
+      "model": "soyo-sy42sth38-1684a",
+      "modelVersion": 1,
+      "automaticVirtualDefault": true,
+      "commonPins": [],
+      "channels": [
+        "A_PLUS",
+        "A_MINUS",
+        "B_PLUS",
+        "B_MINUS"
+      ],
+      "powerInputs": [],
+      "moduleTopology": "bipolar-two-phase",
+      "evidenceIds": [
+        "v29-soyo-sy42sth38-1684a"
+      ],
+      "limitations": [
+        "Logical endpoint labels are not manufacturer header numbers.",
+        "2.8V rated coil voltage is not the supply rating of a chopper driver.",
+        "No driver DIP/current peak-RMS setting,rotor movement,inductance transient or physical thermal state inferred."
+      ],
+      "phaseRatedCurrentA": 1.68,
+      "phaseResistanceOhm": {
+        "min": 1.485,
+        "max": 1.815,
+        "nominal": 1.65,
+        "temperatureC": 25
+      },
+      "windingPairs": [
+        [
+          "A_PLUS",
+          "A_MINUS"
+        ],
+        [
+          "B_PLUS",
+          "B_MINUS"
+        ]
+      ]
+    }
+  ],
+  "facts": [
+    {
+      "id": "v29-soyo-rated_phase_current",
+      "model": "soyo-sy42sth38-1684a",
+      "modelVersion": 1,
+      "variant": "soyo-sy42sth38-1684a-drawing060038079",
+      "pins": [
+        "A_PLUS",
+        "A_MINUS",
+        "B_PLUS",
+        "B_MINUS"
+      ],
+      "quantity": "rated_phase_current",
+      "unit": "A",
+      "value": 1.68,
+      "ratingKind": "rated_operating",
+      "evidenceIds": [
+        "v29-soyo-sy42sth38-1684a"
+      ],
+      "verificationStatus": "source_reviewed_virtual_model",
+      "conditions": [
+        "Exact SY42STH38-1684A winding; resistance tolerance at25C; phase current is a rated operating point,not guaranteed demand.",
+        "No arbitrary TB6600 module/DIP interpretation."
+      ],
+      "sourceReferences": [
+        {
+          "evidenceId": "v29-soyo-sy42sth38-1684a",
+          "documentRevision": "Undated manufacturer drawing060038079,as linked from Pololu2267 resources",
+          "pages": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v29-soyo-rated_coil_voltage",
+      "model": "soyo-sy42sth38-1684a",
+      "modelVersion": 1,
+      "variant": "soyo-sy42sth38-1684a-drawing060038079",
+      "pins": [
+        "A_PLUS",
+        "A_MINUS",
+        "B_PLUS",
+        "B_MINUS"
+      ],
+      "quantity": "rated_coil_voltage",
+      "unit": "V",
+      "value": 2.8,
+      "ratingKind": "rated_operating",
+      "evidenceIds": [
+        "v29-soyo-sy42sth38-1684a"
+      ],
+      "verificationStatus": "source_reviewed_virtual_model",
+      "conditions": [
+        "Exact SY42STH38-1684A winding; resistance tolerance at25C; phase current is a rated operating point,not guaranteed demand.",
+        "No arbitrary TB6600 module/DIP interpretation."
+      ],
+      "sourceReferences": [
+        {
+          "evidenceId": "v29-soyo-sy42sth38-1684a",
+          "documentRevision": "Undated manufacturer drawing060038079,as linked from Pololu2267 resources",
+          "pages": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v29-soyo-phase_resistance",
+      "model": "soyo-sy42sth38-1684a",
+      "modelVersion": 1,
+      "variant": "soyo-sy42sth38-1684a-drawing060038079",
+      "pins": [
+        "A_PLUS",
+        "A_MINUS",
+        "B_PLUS",
+        "B_MINUS"
+      ],
+      "quantity": "phase_resistance",
+      "unit": "ohm",
+      "value": 1.65,
+      "min": 1.485,
+      "max": 1.815,
+      "ratingKind": "characteristic",
+      "evidenceIds": [
+        "v29-soyo-sy42sth38-1684a"
+      ],
+      "verificationStatus": "source_reviewed_virtual_model",
+      "conditions": [
+        "Exact SY42STH38-1684A winding; resistance tolerance at25C; phase current is a rated operating point,not guaranteed demand.",
+        "No arbitrary TB6600 module/DIP interpretation."
+      ],
+      "sourceReferences": [
+        {
+          "evidenceId": "v29-soyo-sy42sth38-1684a",
+          "documentRevision": "Undated manufacturer drawing060038079,as linked from Pololu2267 resources",
+          "pages": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v29-soyo-phase_inductance",
+      "model": "soyo-sy42sth38-1684a",
+      "modelVersion": 1,
+      "variant": "soyo-sy42sth38-1684a-drawing060038079",
+      "pins": [
+        "A_PLUS",
+        "A_MINUS",
+        "B_PLUS",
+        "B_MINUS"
+      ],
+      "quantity": "phase_inductance",
+      "unit": "mH",
+      "value": 3.2,
+      "min": 2.56,
+      "max": 3.84,
+      "ratingKind": "characteristic",
+      "evidenceIds": [
+        "v29-soyo-sy42sth38-1684a"
+      ],
+      "verificationStatus": "source_reviewed_virtual_model",
+      "conditions": [
+        "Exact SY42STH38-1684A winding; resistance tolerance at25C; phase current is a rated operating point,not guaranteed demand.",
+        "No arbitrary TB6600 module/DIP interpretation."
+      ],
+      "sourceReferences": [
+        {
+          "evidenceId": "v29-soyo-sy42sth38-1684a",
+          "documentRevision": "Undated manufacturer drawing060038079,as linked from Pololu2267 resources",
+          "pages": [
+            1
+          ]
+        }
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "v29-soyo-sy42sth38-1684a",
+      "title": "SOYO SY42STH38-1684A drawing060038079",
+      "url": "https://www.pololu.com/file/0J714/SY42STH38-1684A.pdf",
+      "documentRevision": "Undated manufacturer drawing060038079,as linked from Pololu2267 resources",
+      "pages": [
+        1
+      ],
+      "scope": "soyo-sy42sth38-1684a",
+      "section": "Electrical table and winding diagram,page1",
+      "sourceSha256": "0c0d8e87a3c910433468c3f66562952f9219169c345c478929999e25f3c8f94a",
+      "verificationStatus": "technical_source_review_not_physical_testing",
+      "text": "Two independent phases:black-green and red-blue; rated1.68A/phase,2.8V;1.65ohm +/-10% at25C,3.2mH +/-20%. No commercial driver current-setting table."
+    }
+  ]
+}

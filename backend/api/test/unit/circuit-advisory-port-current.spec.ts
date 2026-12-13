@@ -1,0 +1,23 @@
+import{portCurrentGroups,type PortLoad}from '../../src/circuit-advisory/port-current';
+const load=(pin:string,amps:number,id=pin,direction:'source'|'sink'='source',model='arduino-uno',boardId='b'):PortLoad=>({id,pin,amps,direction,model,boardId,wireIds:['w'+id],partIds:['p'+id]});
+it.each([.099,.1,.101])('compares100mA boundary:%s',amps=>expect(portCurrentGroups([load('D8',amps)])[0]!.exceeds).toBe(amps>.1));
+it('aggregates loads across instances',()=>{const g=portCurrentGroups([load('D8',.055,'a'),load('D9',.051,'b')])[0]!;expect(g.amps).toBeCloseTo(.106,9);expect(g.exceeds).toBe(true);expect(g.wireIds).toEqual(['wa','wb']);});
+it('keeps source groups separate',()=>expect(portCurrentGroups([load('D4',.06),load('D5',.06)]).every(g=>!g.exceeds)).toBe(true));
+it('sink groups differ',()=>{expect(portCurrentGroups([load('A0',.06,'a'),load('D4',.06,'b')])[0]!.exceeds).toBe(true);expect(portCurrentGroups([load('A0',.06,'a','sink'),load('D4',.06,'b','sink')]).every(g=>!g.exceeds)).toBe(true);});
+it('separates directions',()=>expect(portCurrentGroups([load('D8',.06,'a'),load('D9',.06,'b','sink')]).every(g=>!g.exceeds)).toBe(true));
+it('separates controllers',()=>expect(portCurrentGroups([load('D8',.06,'a'),load('D9',.06,'b','source','arduino-uno','other')]).every(g=>!g.exceeds)).toBe(true));
+it.each(['arduino-mega','esp32','raspberry-pi-4'])('does not borrow limits for%s',model=>expect(portCurrentGroups([load('D8',1,'x','source',model)])).toEqual([]));
+it.each(['A6','A7','GPIO34'])('rejects non-GPIO%s',pin=>expect(portCurrentGroups([load(pin,1)])).toEqual([]));
+it('supports classic Nano',()=>expect(portCurrentGroups([load('D8',.101,'x','source','arduino-nano')])[0]!.exceeds).toBe(true));
+it('rejects duplicate accounting',()=>expect(()=>portCurrentGroups([load('D8',.06),load('D8',.06)])).toThrow('Duplicate'));
+it.each([NaN,Infinity,-1])('excludes unknown or negative demand%s',n=>expect(portCurrentGroups([load('D8',n)])).toEqual([]));
+
+import{analyzeCircuit}from '../../src/circuit-advisory/engine';
+import{DEFAULT_KNOWLEDGE}from '../../src/circuit-advisory/knowledge-data';
+import{models}from './advisory-fixtures';
+import cases from '../../../../frontend/student/src/test/fixtures/wiring-atlas-remediation.json';
+const display=(ohms:number)=>{const d=JSON.parse(JSON.stringify(cases.find(c=>c.id==='C35-A')!.data));for(const p of d.parts)if(p.type.startsWith('resistor-'))p.resistance=ohms;return d;};
+const review=(d:any)=>analyzeCircuit(d,models,'en',{},'',false,DEFAULT_KNOWLEDGE,{virtualProfiles:true});
+it('ordinary automatic display wiring produces source-backed group projections without firmware dropdowns',()=>{const r=review(display(220));const g=r.findings.filter(f=>f.code==='GPIO_GROUP_ESTIMATE');expect(g).toHaveLength(2);expect(g.every(f=>f.evidenceIds.includes('v26-atmega328p-gpio-groups'))).toBe(true);expect(g.map(f=>f.pins.length).sort()).toEqual([3,5]);expect(r.findings.some(f=>f.code==='GPIO_GROUP_CURRENT')).toBe(false);});
+it('changing actual resistor values triggers aggregate warnings and fixing values removes them',()=>{const d=display(47),before=JSON.stringify(d),r=review(d);const xs=r.findings.filter(f=>f.code==='GPIO_GROUP_CURRENT');expect(xs).toHaveLength(2);expect(xs.every(f=>f.severity==='warning'&&f.wireIds.length>=6&&f.reason.includes('not achieved current'))).toBe(true);expect(JSON.stringify(d)).toBe(before);expect(review(display(1000)).findings.some(f=>f.code==='GPIO_GROUP_CURRENT')).toBe(false);});
+it('aggregates additional display instances on the same controller rather than checking each device independently',()=>{const d=display(220),copy=JSON.parse(JSON.stringify(d));const map=(id:string)=>id==='u'?id:id+'2';for(const p of copy.parts)if(p.id!=='u')d.parts.push({...p,id:map(p.id)});for(const w of copy.wires)d.wires.push({...w,id:w.id+'2',from:{...w.from,partId:map(w.from.partId)},to:{...w.to,partId:map(w.to.partId)}});expect(review(display(220)).findings.some(f=>f.code==='GPIO_GROUP_CURRENT')).toBe(false);const warnings=review(d).findings.filter(f=>f.code==='GPIO_GROUP_CURRENT');expect(warnings.length).toBeGreaterThan(0);expect(warnings.some(f=>f.partIds.includes('dut')&&f.partIds.includes('dut2'))).toBe(true);});

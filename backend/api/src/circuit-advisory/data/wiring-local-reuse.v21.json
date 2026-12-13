@@ -1,0 +1,240 @@
+{
+  "version": "wiring-knowledge-2026-12-11-v21-local-reuse-r1",
+  "parent": "wiring-runtime-2026-12-11-v20-r1",
+  "classification": "source-reviewed-virtual-representatives",
+  "review": {
+    "method": "Original TI pages3/4 and Elecfreaks pages1/2 reviewed. Old approved learned LM35 release is bundled byte-for-byte for deterministic worker reuse.",
+    "physicalTests": 0,
+    "simulationTests": 0
+  },
+  "profiles": [
+    {
+      "id": "ti-lm35-basic",
+      "model": "lm35",
+      "modelVersion": 1,
+      "automaticVirtualDefault": true,
+      "powerInputs": [
+        "VS"
+      ],
+      "groundPin": "GND",
+      "evidenceIds": [
+        "source-v21-ti-lm35-basic"
+      ],
+      "limitations": [
+        "TO92 package orientation and exact grade must be checked on a physical sample.",
+        "Actual temperature/output voltage is not inferred.",
+        "10mA output is absolute stress, not guaranteed drive capability."
+      ]
+    },
+    {
+      "id": "elecfreaks-hcsr04",
+      "model": "hc-sr04",
+      "modelVersion": 1,
+      "automaticVirtualDefault": true,
+      "powerInputs": [
+        "VCC"
+      ],
+      "groundPin": "GND",
+      "pinMap": {
+        "VCC": "1",
+        "TRIG": "2",
+        "ECHO": "3",
+        "GND": "4"
+      },
+      "evidenceIds": [
+        "source-v21-elecfreaks-hcsr04"
+      ],
+      "limitations": [
+        "Nominal5V source does not define a supply tolerance or guaranteed ECHO level.",
+        "Actual echo timing, acoustic response and firmware are not simulated."
+      ]
+    }
+  ],
+  "facts": [
+    {
+      "id": "v21-ti-lm35-basic-operating_supply_voltage",
+      "model": "lm35",
+      "modelVersion": 1,
+      "variant": "ti-lm35-basic",
+      "quantity": "operating_supply_voltage",
+      "pins": [
+        "VS"
+      ],
+      "unit": "V",
+      "min": 4,
+      "max": 30,
+      "ratingKind": "recommended",
+      "conditions": [
+        "TI LM35 family, recommended operating conditions, section6.3."
+      ],
+      "evidenceIds": [
+        "source-v21-ti-lm35-basic"
+      ],
+      "verificationStatus": "source_reviewed_virtual_model",
+      "sourceReferences": [
+        {
+          "evidenceId": "source-v21-ti-lm35-basic",
+          "documentRevision": "H / 2017-12",
+          "pages": [
+            3,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v21-elecfreaks-hcsr04-rated_supply_voltage",
+      "model": "hc-sr04",
+      "modelVersion": 1,
+      "variant": "elecfreaks-hcsr04",
+      "quantity": "rated_supply_voltage",
+      "pins": [
+        "VCC"
+      ],
+      "unit": "V",
+      "value": 5,
+      "ratingKind": "nominal",
+      "conditions": [
+        "Elecfreaks module working-voltage specification; no min/max tolerance stated."
+      ],
+      "evidenceIds": [
+        "source-v21-elecfreaks-hcsr04"
+      ],
+      "verificationStatus": "source_reviewed_virtual_model",
+      "sourceReferences": [
+        {
+          "evidenceId": "source-v21-elecfreaks-hcsr04",
+          "documentRevision": "Unversioned; cached 2026-12-09",
+          "pages": [
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v21-elecfreaks-hcsr04-control_pulse_width",
+      "model": "hc-sr04",
+      "modelVersion": 1,
+      "variant": "elecfreaks-hcsr04",
+      "quantity": "control_pulse_width",
+      "pins": [
+        "TRIG"
+      ],
+      "unit": "us",
+      "min": 10,
+      "ratingKind": "functional_requirement",
+      "conditions": [
+        "High TTL trigger pulse; do not confuse with40kHz acoustic carrier."
+      ],
+      "evidenceIds": [
+        "source-v21-elecfreaks-hcsr04"
+      ],
+      "verificationStatus": "source_reviewed_virtual_model",
+      "sourceReferences": [
+        {
+          "evidenceId": "source-v21-elecfreaks-hcsr04",
+          "documentRevision": "Unversioned; cached 2026-12-09",
+          "pages": [
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v21-elecfreaks-hcsr04-measurement_cycle",
+      "model": "hc-sr04",
+      "modelVersion": 1,
+      "variant": "elecfreaks-hcsr04",
+      "quantity": "measurement_cycle",
+      "pins": [
+        "TRIG",
+        "ECHO"
+      ],
+      "unit": "ms",
+      "min": 60,
+      "ratingKind": "manufacturer_recommendation",
+      "conditions": [
+        "Manufacturer suggests over60ms cycle to avoid trigger/echo interaction."
+      ],
+      "evidenceIds": [
+        "source-v21-elecfreaks-hcsr04"
+      ],
+      "verificationStatus": "source_reviewed_virtual_model",
+      "sourceReferences": [
+        {
+          "evidenceId": "source-v21-elecfreaks-hcsr04",
+          "documentRevision": "Unversioned; cached 2026-12-09",
+          "pages": [
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v21-elecfreaks-hcsr04-supply_current",
+      "model": "hc-sr04",
+      "modelVersion": 1,
+      "variant": "elecfreaks-hcsr04",
+      "quantity": "supply_current",
+      "pins": [
+        "VCC"
+      ],
+      "unit": "mA",
+      "value": 15,
+      "ratingKind": "nominal",
+      "conditions": [
+        "Working-current figure, no guaranteed minimum/maximum or peak duration stated."
+      ],
+      "applicableVoltageV": 5,
+      "evidenceIds": [
+        "source-v21-elecfreaks-hcsr04"
+      ],
+      "verificationStatus": "source_reviewed_virtual_model",
+      "sourceReferences": [
+        {
+          "evidenceId": "source-v21-elecfreaks-hcsr04",
+          "documentRevision": "Unversioned; cached 2026-12-09",
+          "pages": [
+            1,
+            2
+          ]
+        }
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "source-v21-ti-lm35-basic",
+      "title": "Texas Instruments LM35 SNIS159H",
+      "url": "https://www.ti.com/lit/ds/symlink/lm35.pdf",
+      "scope": "lm35",
+      "documentRevision": "H / 2017-12",
+      "pages": [
+        3,
+        4
+      ],
+      "section": "Original source pages 3, 4",
+      "sourceSha256": "889c0c94b03d4fb31ea9c6a0a9656594568d472c3f6898c31ae552118d23cbf1",
+      "verificationStatus": "original_source_review_2026_12_11",
+      "text": "Virtual representative; operating, nominal and absolute conditions remain distinct. No physical testing."
+    },
+    {
+      "id": "source-v21-elecfreaks-hcsr04",
+      "title": "ElecFreaks HC-SR04 module",
+      "url": "https://cdn.sparkfun.com/datasheets/Sensors/Proximity/HCSR04.pdf",
+      "scope": "hc-sr04",
+      "documentRevision": "Unversioned; cached 2026-12-09",
+      "pages": [
+        1,
+        2
+      ],
+      "section": "Original source pages 1, 2",
+      "sourceSha256": "4ebdc3e1f70d84a1ca856d8fcd7f8b1f9e548a94e4012cd86d14ca0b30543b06",
+      "verificationStatus": "original_source_review_2026_12_11",
+      "text": "Virtual representative; operating, nominal and absolute conditions remain distinct. No physical testing."
+    }
+  ]
+}

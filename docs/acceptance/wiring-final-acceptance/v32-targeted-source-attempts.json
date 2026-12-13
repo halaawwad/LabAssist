@@ -1,0 +1,621 @@
+{
+  "scope": "Only material source quantities from the30 reviewed cases; no student context sent,no OpenAI or paid search,no promotion",
+  "results": [
+    {
+      "key": "5ba1b5e5eebd35ef035e97aa901ad367a9fd29197d55952cb092ae7b69fd4acb",
+      "component": "mq2",
+      "variant": "sunfounder-umsk-mq2-module",
+      "revision": "Unversioned guide",
+      "topic": "supply",
+      "quantities": [
+        "heater_voltage",
+        "heater_resistance",
+        "heater_power",
+        "heater_supply_topology"
+      ],
+      "caseIds": [
+        "C17-A",
+        "C17-C"
+      ],
+      "referenceOnly": false,
+      "status": "evidence_found",
+      "online": "completed",
+      "semantic": "completed",
+      "cache": "hit",
+      "sources": [
+        {
+          "id": "27e86815b04f015860ebffb7ba771610ceab8c1087aa013b5aa237e2009ebb03",
+          "url": "https://docs.sunfounder.com/projects/umsk/en/latest/01_components_basic/04-component_gas.html",
+          "page": null,
+          "revision": "Unversioned guide"
+        },
+        {
+          "id": "e08aba17cb1eaeef9ea7ef1909ef809647dd4c637b8f968ef375cd6c336887d3",
+          "url": "https://docs.sunfounder.com/projects/umsk/en/latest/01_components_basic/04-component_gas.html",
+          "page": null,
+          "revision": "Unversioned guide"
+        },
+        {
+          "id": "77edc8d48f9baa17f1cb7d17490fe95c69d294ca257a9bc58059b96d6216e35e",
+          "url": "https://docs.sunfounder.com/projects/umsk/en/latest/01_components_basic/04-component_gas.html",
+          "page": null,
+          "revision": "Unversioned guide"
+        }
+      ],
+      "discoveries": [
+        {
+          "url": "https://docs.sunfounder.com/projects/umsk/en/latest/01_components_basic/04-component_gas.html",
+          "title": "sunfounder-umsk-mq2-module",
+          "revision": "Unversioned guide",
+          "sourceScope": "Complete4pin5V module; no heater or board current limit given Complete4pin5V module; no heater or board current limit given",
+          "evidenceId": "sunfounder-umsk-mq2-module",
+          "sourceVariant": "sunfounder-umsk-mq2-module",
+          "retrievedBytes": 18248,
+          "sha256": "04620e55a507bcb97107af1928f9fd26cc5efb022ea41e4d993224cb01329734",
+          "status": "fetched_needs_identity_and_licensing_review"
+        }
+      ],
+      "limitations": [
+        "Static evidence retrieval is not electrical simulation or physical testing."
+      ],
+      "apiCalls": 0,
+      "authoritativeRulesChanged": false,
+      "notEvidenceOfOperatingState": true
+    },
+    {
+      "key": "784f0ab68ca9bb8a7c8ce16f14a2c641da3ad7d7d071fe09faefcb1e0c273efd",
+      "component": "mg995",
+      "variant": "soldered109042-mg995",
+      "revision": "unversioned_snapshot",
+      "topic": "supply",
+      "quantities": [
+        "stall_current",
+        "control_pulse_width",
+        "signal_voltage"
+      ],
+      "caseIds": [
+        "C25-A",
+        "I02-A",
+        "I02-1"
+      ],
+      "referenceOnly": false,
+      "status": "needs_information",
+      "online": "unavailable",
+      "semantic": "unavailable",
+      "cache": "miss",
+      "sources": [],
+      "discoveries": [],
+      "limitations": [
+        "Static evidence retrieval is not electrical simulation or physical testing.",
+        "Semantic retrieval unavailable; exact cached/local retrieval remains available.",
+        "Approved source is inaccessible or blocked by robots/access policy."
+      ],
+      "apiCalls": 0,
+      "authoritativeRulesChanged": false,
+      "notEvidenceOfOperatingState": true
+    },
+    {
+      "key": "50aac82f9dafc7055cf59f2cd536cc56c731e9cc2c3bac8b96cab732cfbb2366",
+      "component": "l298n",
+      "variant": "sunfounder-l298n-module",
+      "revision": "Unversioned module guide; checksum-bound",
+      "topic": "protection",
+      "quantities": [
+        "logic_supply_voltage"
+      ],
+      "caseIds": [
+        "C26-A",
+        "C47-C",
+        "I08-A"
+      ],
+      "referenceOnly": true,
+      "status": "evidence_found",
+      "online": "unavailable",
+      "semantic": "completed",
+      "cache": "miss",
+      "sources": [
+        {
+          "id": "8677c50d47217d01cf6b0d10e37c5b97f47f8b9f594e988a92cae10d62b1de2b",
+          "url": "https://docs.sunfounder.com/projects/sf-components/en/latest/component_l298n_module.html",
+          "page": null,
+          "revision": "Unversioned module guide; checksum-bound"
+        },
+        {
+          "id": "f3ea8a7bdcb3ce435d7dc2410e5e97c951b08e899a5b66f91942e67aab9dd34f",
+          "url": "https://docs.sunfounder.com/projects/sf-components/en/latest/component_l298n_module.html",
+          "page": null,
+          "revision": "Unversioned module guide; checksum-bound"
+        },
+        {
+          "id": "096b02fc9dac4bc1aaee63e3e7c7c111791f0b58e88099b82749a34f5b0c70c5",
+          "url": "https://docs.sunfounder.com/projects/sf-components/en/latest/component_l298n_module.html",
+          "page": null,
+          "revision": "Unversioned module guide; checksum-bound"
+        }
+      ],
+      "discoveries": [],
+      "limitations": [
+        "Static evidence retrieval is not electrical simulation or physical testing.",
+        "Approved source is inaccessible or blocked by robots/access policy."
+      ],
+      "apiCalls": 0,
+      "authoritativeRulesChanged": false,
+      "notEvidenceOfOperatingState": true
+    },
+    {
+      "key": "e9e96304760e20375976d5f206cf46d3eae1643a8d814a8c680138f5d2ecdfc2",
+      "component": "dc-motor",
+      "variant": "pololu-mp-6v-2365",
+      "revision": "unversioned_snapshot",
+      "topic": "protection",
+      "quantities": [
+        "rated_voltage",
+        "startup_current",
+        "stall_current"
+      ],
+      "caseIds": [
+        "C26-A",
+        "C47-C",
+        "I08-A"
+      ],
+      "referenceOnly": true,
+      "status": "evidence_found",
+      "online": "completed",
+      "semantic": "completed",
+      "cache": "miss",
+      "sources": [
+        {
+          "id": "022ab10eebed4f8e997f636e18f180ccb29f1cdf8c2c0c9e542ed10c5014d93b",
+          "url": "https://www.pololu.com/product/2365",
+          "page": null,
+          "revision": "unversioned_snapshot"
+        },
+        {
+          "id": "013ed2460efb415b5e7676e0f54112d88667785df5e363c431feb02d717138fa",
+          "url": "https://www.pololu.com/product/2365",
+          "page": null,
+          "revision": "unversioned_snapshot"
+        },
+        {
+          "id": "fc15fd0a8a48d8a776e56ce29a4ea3f0f024c2c33bedabad8ad9ac66406a54a8",
+          "url": "https://www.pololu.com/product/2365",
+          "page": null,
+          "revision": "unversioned_snapshot"
+        },
+        {
+          "id": "37d7f7c1a7d6b4e98fa499b89c48720f07566f7b89735868986181e3e45185c6",
+          "url": "https://www.pololu.com/product/2365",
+          "page": null,
+          "revision": "unversioned_snapshot"
+        },
+        {
+          "id": "a155cbd041cd955248399123d00cecafc0b75ad4d1446f94a224e587810dc465",
+          "url": "https://www.pololu.com/product/2365",
+          "page": null,
+          "revision": "unversioned_snapshot"
+        }
+      ],
+      "discoveries": [
+        {
+          "url": "https://www.pololu.com/product/2365",
+          "title": "Pololu 50:1 MP 6V motor2365",
+          "revision": "unversioned_snapshot",
+          "sourceScope": "dc-motor reference_gearmotor_not_matching_generic_mesh_identity",
+          "evidenceId": "pololu-mp-6v-2365",
+          "sourceVariant": "pololu-mp-6v-2365",
+          "retrievedBytes": 137774,
+          "sha256": "3ee89c0fc4c047647c043d89607c27709d177a3ab08bab8a8c0c8dfa0e382b0f",
+          "status": "fetched_needs_identity_and_licensing_review"
+        }
+      ],
+      "limitations": [
+        "Static evidence retrieval is not electrical simulation or physical testing."
+      ],
+      "apiCalls": 0,
+      "authoritativeRulesChanged": false,
+      "notEvidenceOfOperatingState": true
+    },
+    {
+      "key": "642f89f2b5fd821e9e1d6376d0b85379150c6357517f3d81c0d96725f9c4353e",
+      "component": "buzzer",
+      "variant": "samesky-cmi1295ic0385t",
+      "revision": "1.02 / 2024-09-11",
+      "topic": "supply",
+      "quantities": [
+        "drive_topology"
+      ],
+      "caseIds": [
+        "C28-A",
+        "C28-C",
+        "C28-D"
+      ],
+      "referenceOnly": true,
+      "status": "evidence_found",
+      "online": "completed",
+      "semantic": "completed",
+      "cache": "hit",
+      "sources": [
+        {
+          "id": "70c27c5a300a76c873504e5901e041ece08d7bcb99265de1d8e2056ac56c7b1b",
+          "url": "https://jp.sameskydevices.com/product/resource/cmi-1295ic-0385t.pdf",
+          "page": 2,
+          "revision": "1.02 / 2024-09-11"
+        },
+        {
+          "id": "68c4e76ecbc6fa400e52f9b14d1d192addad4b5ebdd5fc60b43cb3881a53bedc",
+          "url": "https://jp.sameskydevices.com/product/resource/cmi-1295ic-0385t.pdf",
+          "page": 1,
+          "revision": "1.02 / 2024-09-11"
+        }
+      ],
+      "discoveries": [
+        {
+          "url": "https://jp.sameskydevices.com/product/resource/cmi-1295ic-0385t.pdf",
+          "title": "Same Sky CMI-1295IC-0385T",
+          "revision": "1.02 / 2024-09-11",
+          "sourceScope": "buzzer complete_two_pin_active_buzzer",
+          "evidenceId": "samesky-cmi1295ic0385t",
+          "sourceVariant": "samesky-cmi1295ic0385t",
+          "retrievedBytes": 255252,
+          "sha256": "a3990276a6678414be4a33478d1d1e4f224b9e097e0dae6ac1a7d51a153fa243",
+          "status": "fetched_needs_identity_and_licensing_review"
+        }
+      ],
+      "limitations": [
+        "Static evidence retrieval is not electrical simulation or physical testing."
+      ],
+      "apiCalls": 0,
+      "authoritativeRulesChanged": false,
+      "notEvidenceOfOperatingState": true
+    },
+    {
+      "key": "74d92ead7b73ab572b5546c48ac0ea4c392fd34dd134778f101dacbb8679a2a7",
+      "component": "relay",
+      "variant": "dfrobot-dfr0017-guide",
+      "revision": "Unversioned product guide",
+      "topic": "protection",
+      "quantities": [
+        "coil_current",
+        "flyback_protection",
+        "contact_dc_inductive_rating"
+      ],
+      "caseIds": [
+        "C28-A",
+        "C28-C",
+        "C28-D",
+        "C54-A",
+        "C54-C",
+        "I01-A"
+      ],
+      "referenceOnly": true,
+      "status": "needs_information",
+      "online": "completed",
+      "semantic": "completed",
+      "cache": "miss",
+      "sources": [],
+      "discoveries": [
+        {
+          "url": "https://wiki.dfrobot.com/dfr0017/",
+          "title": "dfrobot-dfr0017-guide",
+          "revision": "Unversioned product guide",
+          "sourceScope": "Module contact and input documentation; unused terminal has no electrical mapping Module contact and input documentation; unused terminal has no electrical mapping",
+          "evidenceId": "dfrobot-dfr0017-guide",
+          "sourceVariant": "dfrobot-dfr0017-guide",
+          "retrievedBytes": 135949,
+          "sha256": "e5aebe63945eb182148c8087c6c90f41d237b5f2b32b7653f8ebc33d35e58c92",
+          "status": "fetched_needs_identity_and_licensing_review"
+        }
+      ],
+      "limitations": [
+        "Static evidence retrieval is not electrical simulation or physical testing."
+      ],
+      "apiCalls": 0,
+      "authoritativeRulesChanged": false,
+      "notEvidenceOfOperatingState": true
+    },
+    {
+      "key": "7bc9e8b2890ffb40417f92f96ba448030f05c9f3e561276735997408d3d82400",
+      "component": "relay-2",
+      "variant": "handsontec-mdu1037-canonical",
+      "revision": "Unversioned MDU1037 guide",
+      "topic": "protection",
+      "quantities": [
+        "coil_current",
+        "input_current",
+        "jd_vcc_topology"
+      ],
+      "caseIds": [
+        "C30-A"
+      ],
+      "referenceOnly": true,
+      "status": "evidence_found",
+      "online": "completed",
+      "semantic": "completed",
+      "cache": "hit",
+      "sources": [
+        {
+          "id": "eb86eb56ea5a2d1d3017cf2040400fe821ab881de674379ae21e05aee4ec4ab5",
+          "url": "https://handsontec.com/dataspecs/module/2Ch-relay.pdf",
+          "page": 2,
+          "revision": "Unversioned MDU1037 guide"
+        },
+        {
+          "id": "92933caa10fcc74213faed09765073194634f2a3be81d45bf74c2829076c77c7",
+          "url": "https://handsontec.com/dataspecs/module/2Ch-relay.pdf",
+          "page": 1,
+          "revision": "Unversioned MDU1037 guide"
+        }
+      ],
+      "discoveries": [
+        {
+          "url": "https://handsontec.com/dataspecs/module/2Ch-relay.pdf",
+          "title": "handsontec-mdu1037-canonical",
+          "revision": "Unversioned MDU1037 guide",
+          "sourceScope": "Exact two-channel optical-isolation and JD_VCC topology; no coil current inferred Exact two-channel optical-isolation and JD_VCC topology; no coil current inferred",
+          "evidenceId": "handsontec-mdu1037-canonical",
+          "sourceVariant": "handsontec-mdu1037-canonical",
+          "retrievedBytes": 804350,
+          "sha256": "4f16cc963c4f7e16d44f8b38f7fd270a7ea667b0e4e3f0ab382b8b5e4789fdc9",
+          "status": "fetched_needs_identity_and_licensing_review"
+        }
+      ],
+      "limitations": [
+        "Static evidence retrieval is not electrical simulation or physical testing."
+      ],
+      "apiCalls": 0,
+      "authoritativeRulesChanged": false,
+      "notEvidenceOfOperatingState": true
+    },
+    {
+      "key": "01581f991d63ceb16a1fd4c8090c344cd7130fc778a1090f53e9e47a2533458b",
+      "component": "relay-8",
+      "variant": "handsontec-8ch-canonical",
+      "revision": "Unversioned8-channel guide",
+      "topic": "protection",
+      "quantities": [
+        "coil_current",
+        "input_current",
+        "jd_vcc_topology"
+      ],
+      "caseIds": [
+        "C31-A"
+      ],
+      "referenceOnly": false,
+      "status": "evidence_found",
+      "online": "completed",
+      "semantic": "completed",
+      "cache": "hit",
+      "sources": [
+        {
+          "id": "69fd96426784bf4f7a92c77e9a4ea346de4d1d7a0f9d85533c6845af4af89d53",
+          "url": "https://handsontec.com/dataspecs/module/8Ch-relay.pdf",
+          "page": 2,
+          "revision": "Unversioned8-channel guide"
+        },
+        {
+          "id": "9dcd4cbf5aac27820bd51d16f577a1488bc58b21863a66bc3845b428e0102b49",
+          "url": "https://handsontec.com/dataspecs/module/8Ch-relay.pdf",
+          "page": 3,
+          "revision": "Unversioned8-channel guide"
+        },
+        {
+          "id": "9c52626702715818e533f777b39389aa5efcfffa01064205e3b3ce5a9cab9388",
+          "url": "https://handsontec.com/dataspecs/module/8Ch-relay.pdf",
+          "page": 1,
+          "revision": "Unversioned8-channel guide"
+        }
+      ],
+      "discoveries": [
+        {
+          "url": "https://handsontec.com/dataspecs/module/8Ch-relay.pdf",
+          "title": "handsontec-8ch-canonical",
+          "revision": "Unversioned8-channel guide",
+          "sourceScope": "Module schematic and input/coil domain separation; source ratings to review Module schematic and input/coil domain separation; source ratings to review",
+          "evidenceId": "handsontec-8ch-canonical",
+          "sourceVariant": "handsontec-8ch-canonical",
+          "retrievedBytes": 848365,
+          "sha256": "02f5d0a032a89c0a3f42dd3ded7287bab736d6b35cb090ea6dca92a63ec2197e",
+          "status": "fetched_needs_identity_and_licensing_review"
+        }
+      ],
+      "limitations": [
+        "Static evidence retrieval is not electrical simulation or physical testing."
+      ],
+      "apiCalls": 0,
+      "authoritativeRulesChanged": false,
+      "notEvidenceOfOperatingState": true
+    },
+    {
+      "key": "6a97bdd2c19e93b53c5a5b6b290ca2669bc0def8962e65439a58f017a0f81fab",
+      "component": "lcd-1602",
+      "variant": "ocular-gdm1602k-5v",
+      "revision": "unversioned_snapshot",
+      "topic": "supply",
+      "quantities": [
+        "backlight_current"
+      ],
+      "caseIds": [
+        "C33-A"
+      ],
+      "referenceOnly": false,
+      "status": "evidence_found",
+      "online": "completed",
+      "semantic": "completed",
+      "cache": "hit",
+      "sources": [
+        {
+          "id": "76716c252d6d65656e34857e4d5b4366dcb025b928bc67ef6b9016d7c7ff04a0",
+          "url": "https://cdn.sparkfun.com/assets/0/6/8/e/d/GDM1602K-Extended.pdf",
+          "page": 3,
+          "revision": "unversioned_snapshot"
+        },
+        {
+          "id": "83afb4b5dcdf44d19024a41a5da0303156a0220e5bea2f7a042bec9e270521ba",
+          "url": "https://cdn.sparkfun.com/assets/0/6/8/e/d/GDM1602K-Extended.pdf",
+          "page": 1,
+          "revision": "unversioned_snapshot"
+        },
+        {
+          "id": "71f528777d9f56da527b42cdd1ca5cbd019577016e25adef1bc0c5a0f9dc23be",
+          "url": "https://cdn.sparkfun.com/assets/0/6/8/e/d/GDM1602K-Extended.pdf",
+          "page": 2,
+          "revision": "unversioned_snapshot"
+        },
+        {
+          "id": "13040e5aaec17db026ad15871609775cadf76bf147d85ba132b2161c934fe2d9",
+          "url": "https://cdn.sparkfun.com/assets/0/6/8/e/d/GDM1602K-Extended.pdf",
+          "page": 3,
+          "revision": "unversioned_snapshot"
+        },
+        {
+          "id": "5d0aa3756a7c23183c50ebcf87ec8cf1a272a85761185ab5cfd77788ff530cc5",
+          "url": "https://cdn.sparkfun.com/assets/0/6/8/e/d/GDM1602K-Extended.pdf",
+          "page": 5,
+          "revision": "unversioned_snapshot"
+        }
+      ],
+      "discoveries": [
+        {
+          "url": "https://cdn.sparkfun.com/assets/0/6/8/e/d/GDM1602K-Extended.pdf",
+          "title": "Ocular GDM1602K extended datasheet",
+          "revision": "unversioned_snapshot",
+          "sourceScope": "lcd-1602 specific_display_options_not_all_backlights",
+          "evidenceId": "ocular-gdm1602k-5v",
+          "sourceVariant": "ocular-gdm1602k-5v",
+          "retrievedBytes": 278547,
+          "sha256": "f23555f07924d5bacd77556e1260e85848c972eb599bab00dfda3e9bacd15e7a",
+          "status": "fetched_needs_identity_and_licensing_review"
+        }
+      ],
+      "limitations": [
+        "Static evidence retrieval is not electrical simulation or physical testing."
+      ],
+      "apiCalls": 0,
+      "authoritativeRulesChanged": false,
+      "notEvidenceOfOperatingState": true
+    },
+    {
+      "key": "f16a530441b0f5add0a24cc43729281bf9065d9341f1a1f243aa8ea80f5bdf2e",
+      "component": "esp8266-module",
+      "variant": "ai-thinker-esp01s-v12",
+      "revision": "V1.2 / copyright2017",
+      "topic": "uart",
+      "quantities": [
+        "peak_supply_current",
+        "boot_straps"
+      ],
+      "caseIds": [
+        "C50-A"
+      ],
+      "referenceOnly": false,
+      "status": "evidence_found",
+      "online": "unavailable",
+      "semantic": "completed",
+      "cache": "miss",
+      "sources": [
+        {
+          "id": "545e6136f3b6aac03199a0825195646adea37f14ba17d9540d8e67af6b277a72",
+          "url": "https://datasheet.lcsc.com/datasheet/pdf/d2966a73d1e95869493cb148af7002bc.pdf?productCode=C503582",
+          "page": 2,
+          "revision": "V1.2 / copyright2017"
+        },
+        {
+          "id": "b09b8ef8e10979f90b02ce9a551c58217130527f63528c19377a95c4e1ad39e5",
+          "url": "https://datasheet.lcsc.com/datasheet/pdf/d2966a73d1e95869493cb148af7002bc.pdf?productCode=C503582",
+          "page": 1,
+          "revision": "V1.2 / copyright2017"
+        }
+      ],
+      "discoveries": [],
+      "limitations": [
+        "Static evidence retrieval is not electrical simulation or physical testing.",
+        "Approved source is inaccessible or blocked by robots/access policy."
+      ],
+      "apiCalls": 0,
+      "authoritativeRulesChanged": false,
+      "notEvidenceOfOperatingState": true
+    },
+    {
+      "key": "7172403127bba5fd2d8a963334dd897e11d9259ce4e6e32c15f5af86ce6bd206",
+      "component": "water-pump",
+      "variant": "generic-unverified",
+      "topic": "protection",
+      "quantities": [
+        "rated_voltage",
+        "startup_current",
+        "stall_current"
+      ],
+      "caseIds": [
+        "I01-A"
+      ],
+      "referenceOnly": true,
+      "status": "needs_information",
+      "online": "unavailable",
+      "semantic": "unavailable",
+      "cache": "miss",
+      "sources": [],
+      "discoveries": [],
+      "limitations": [
+        "Static evidence retrieval is not electrical simulation or physical testing.",
+        "Semantic retrieval unavailable; exact cached/local retrieval remains available."
+      ],
+      "apiCalls": 0,
+      "authoritativeRulesChanged": false,
+      "notEvidenceOfOperatingState": true
+    },
+    {
+      "key": "ac96e9c0282d302b4697c2c6e42fa20bf387f198fed1f17b0c2c19a7277e659d",
+      "component": "sg90",
+      "variant": "sg90-reference-sg90-maker",
+      "revision": "Unversioned product page; retrieved 2026-12-09",
+      "topic": "supply",
+      "quantities": [
+        "stall_current",
+        "control_pulse_width",
+        "signal_voltage"
+      ],
+      "caseIds": [
+        "I02-A",
+        "I02-1"
+      ],
+      "referenceOnly": true,
+      "status": "evidence_found",
+      "online": "completed",
+      "semantic": "completed",
+      "cache": "miss",
+      "sources": [
+        {
+          "id": "9cea9b1c3ce10fc5b7468326c8efd41f902a8b104ebe275103878c7e8f16ea07",
+          "url": "https://towerpro.com.tw/product/sg90-analog/",
+          "page": null,
+          "revision": "Unversioned product page; retrieved 2026-12-09"
+        },
+        {
+          "id": "8777b78219ed19863ac602f809f7d78eefd9bcc07b3a24fb511b65203fff5509",
+          "url": "https://towerpro.com.tw/product/sg90-analog/",
+          "page": null,
+          "revision": "Unversioned product page; retrieved 2026-12-09"
+        }
+      ],
+      "discoveries": [
+        {
+          "url": "https://towerpro.com.tw/product/sg90-analog/",
+          "title": "TowerPro SG90 Analog",
+          "revision": "Unversioned product page; retrieved 2026-12-09",
+          "sourceScope": "sg90 document_specific_virtual_reference",
+          "evidenceId": "sg90-sg90-maker",
+          "sourceVariant": "sg90-reference-sg90-maker",
+          "retrievedBytes": 67074,
+          "sha256": "f9b8ca0aaccfa8dbd27f755653c89c97ed8258650f4436f0fc87467b2894b0bc",
+          "status": "fetched_needs_identity_and_licensing_review"
+        }
+      ],
+      "limitations": [
+        "Static evidence retrieval is not electrical simulation or physical testing."
+      ],
+      "apiCalls": 0,
+      "authoritativeRulesChanged": false,
+      "notEvidenceOfOperatingState": true
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "version": "wiring-integration-2026-12-12-v23-r1",
+  "parent": "wiring-runtime-2026-12-11-v22-r1",
+  "classification": "hybrid-runtime-integration-policy",
+  "privacy": "public-electrical-only-v1",
+  "budget": "Existing explicitly approved lifetime grant; no reset or increase",
+  "authority": "Local deterministic decisions; retrieved candidates require technical review",
+  "knowledgeDelivery": "Authenticated approved snapshot plus SHA256 IndexedDB cache to actual worker",
+  "physicalTests": 0,
+  "simulationTests": 0,
+  "studentDataReset": false,
+  "connectorChanges": false
+}

@@ -1,3 +1,20 @@
+import {learningRevisionKey} from '../../../../../shared/circuits/learning-revision';
+import './lab-electrical.css';
+import {LabLearningMentor} from './LabLearningMentor';
+import {circuitLearningContext,circuitLearningChannel} from '../../../../../shared/circuits/learning-context';
+import {isElectricalGuidance} from '../../../../../shared/circuits/diagnostic-status';
+import {OperatingModesPanel} from "./OperatingModesPanel";
+import { WireColorPicker } from "./WireColorPicker";
+import { LabSidebarSection } from "./LabSidebarSection";
+import { WiringConnections } from "./WiringConnections";
+import { ELECTRICAL_LAB_POLICY } from "../../../../../shared/circuits/electrical-policy";
+import { previewElectricalPins } from "../../../../../shared/circuits/electrical-live";
+import { useLiveElectrical } from "@/lib/lab/useLiveElectrical";
+import type { ElectricalAnalysisConditions, WiringLanguage, WiringCorrection } from "../../../../../shared/contracts/circuit-advisory";
+import { CircuitReviewPanel } from "./CircuitReviewPanel";
+import { circuitDataForServer } from "../../../../../shared/circuits/contracts";
+import { Link } from "@tanstack/react-router";
+import { CircuitSharing } from "./CircuitSharing";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { generatedStatusText } from "../../../../../shared/lab/generatedComponent";
 import { LabAssistBrand } from "../../../../../shared/web/LabAssistBrand";
@@ -41,20 +58,14 @@ import { LabEngine, type Selection } from "@/lib/lab/engine";
 import {
   uid,
   WIRE_COLORS,
-  WIRE_TYPES,
   wireRadius,
-  type WireType,
-  type PowerGauge,
   type PinRef,
 } from "@/lib/lab/types";
 import { useProject } from "@/lib/lab/useProject";
 import {
-  checkWireFit,
   connectorFor,
   connectorLabels,
-  type WireFit,
 } from "@/lib/lab/wireCompatibility";
-import { LabWiringAssistant } from "./LabWiringAssistant";
 import { validate, type ValidationResult, type Issue } from "@/lib/lab/validate";
 import {
   Dialog,
@@ -89,7 +100,16 @@ type AcceptanceWindow = Window & { __labAcceptance?: unknown };
 export function HardwareLab({
   addComponent,
   addRequest,
-}: { addComponent?: string | undefined; addRequest?: string | undefined } = {}) {
+  verificationFixture,
+  onVerificationReview,
+  verificationHybridMode,verificationModels,onVerificationHybrid,
+}: { addComponent?: string | undefined; addRequest?: string | undefined;
+ verificationFixture?:{id:string;data:import('@/lib/lab/types').CircuitData;conditions?:ElectricalAnalysisConditions};
+ verificationHybridMode?:'local'|'rag'|'openai';
+ verificationModels?:import('../../../../../shared/circuits/contracts').CircuitModel[];
+ onVerificationHybrid?:(id:string,result:any)=>void;
+ onVerificationReview?:(id:string,review:import('../../../../../shared/contracts/circuit-advisory').WiringReview)=>void;
+} = {}) {
   const P = useProject();
   const [leftOpen, setLeftOpen] = useState(
       () => typeof window === "undefined" || window.innerWidth >= 900,
@@ -151,11 +171,45 @@ export function HardwareLab({
   }, [addComponent, addRequest]);
   const previews = usePartPreviews();
   const { active } = P;
+  const electricalDeveloper=import.meta.env.DEV&&new URLSearchParams(location.search).get("electricalDeveloper")==="1";
+  const [correctionPreview,setCorrectionPreview]=useState<{fix:WiringCorrection;key:string}|null>(null);
+  const [locatedTerminal,setLocatedTerminal]=useState<string|null>(null);
+  const [reviewOpen, setReviewOpen] = useState(false);
+  const [liveLanguage,setLiveLanguage]=useState<WiringLanguage>("mixed");
+  const [operatingConditions,setOperatingConditions]=useState<ElectricalAnalysisConditions>({});
+  const [electricalVariants,setElectricalVariants]=useState<Record<string,string>>({});
+  useEffect(()=>setElectricalVariants({}),[active.id]);
+  const activeElectricalVariants=useMemo(()=>Object.fromEntries(Object.entries(electricalVariants).filter(([id])=>active.data.parts.some(p=>p.id===id))),[electricalVariants,active.data.parts]);
+  const activeOperatingConditions=useMemo(()=>({...operatingConditions,virtualProfiles:true,boardPowerModes:Object.fromEntries(Object.entries(operatingConditions.boardPowerModes??{}).filter(([id])=>active.data.parts.some(p=>p.id===id))),pinFunctions:Object.fromEntries(Object.entries(operatingConditions.pinFunctions??{}).filter(([id])=>active.data.parts.some(p=>p.id===id))),firmwareLibraries:Object.fromEntries(Object.entries(operatingConditions.firmwareLibraries??{}).filter(([id])=>active.data.parts.some(p=>p.id===id)))}),[operatingConditions,active.data.parts]);
+  const live=useLiveElectrical(active.data,(import.meta.env.DEV&&verificationModels)||P.models,liveLanguage,activeElectricalVariants,activeOperatingConditions,import.meta.env.DEV&&verificationFixture?(verificationHybridMode??"local"):undefined);
+  const learningContextOwner=useRef(Symbol('mounted-circuit-lab'));
+  useEffect(()=>{circuitLearningChannel.publish(learningContextOwner.current,circuitLearningContext(active.data,CATALOG_MAP,live.localComplete?live.review:undefined));},[active.data,live.review,live.localComplete]);
+  useEffect(()=>{const owner=learningContextOwner.current;return()=>circuitLearningChannel.clear(owner);},[]);
+  const mentorRevision=useMemo(()=>learningRevisionKey(live.key),[live.key]);
+  const mentorCircuitState={data:active.data,models:P.models,conditions:{...activeOperatingConditions,componentVariants:{...activeOperatingConditions.componentVariants,...activeElectricalVariants}},revision:mentorRevision,review:live.localComplete?live.review:undefined};
+  const mentorCircuitRef=useRef(mentorCircuitState);
+  mentorCircuitRef.current=mentorCircuitState;
+  // Explicit development-only fixture loader: never available on the remote student workspace.
+  const verificationLoaded=useRef<string>('');
+  useEffect(()=>{
+    if(!import.meta.env.DEV||P.remote||!verificationFixture||verificationLoaded.current===verificationFixture.id)return;
+    verificationLoaded.current=verificationFixture.id;
+    setRightOpen(true);
+    setLeftOpen(false);
+    P.edit(()=>structuredClone(verificationFixture.data));
+    setOperatingConditions(verificationFixture.conditions??{});
+  },[verificationFixture,P.remote]);
+  useEffect(()=>{
+    if(import.meta.env.DEV&&!P.remote&&verificationFixture&&JSON.stringify(operatingConditions)===JSON.stringify(verificationFixture.conditions??{})&&live.localComplete&&live.review&&JSON.stringify(active.data)===JSON.stringify(verificationFixture.data))onVerificationReview?.(verificationFixture.id,live.review);
+  },[live.review,live.localComplete,verificationFixture,active.data,operatingConditions,P.remote,onVerificationReview]);
+
+  useEffect(()=>{if(import.meta.env.DEV&&verificationFixture&&live.hybrid&&JSON.stringify(active.data)===JSON.stringify(verificationFixture.data)&&JSON.stringify(operatingConditions)===JSON.stringify(verificationFixture.conditions??{}))onVerificationHybrid?.(verificationFixture.id,live.hybrid);},[live.hybrid,verificationFixture,onVerificationHybrid,active.data,operatingConditions]);
   const hostRef = useRef<HTMLDivElement>(null);
   const engineRef = useRef<LabEngine | null>(null);
   const [selection, setSelection] = useState<Selection>(null);
   const [grid, setGrid] = useState(true);
   const [snap, setSnap] = useState(true);
+  const [rotateView, setRotateView] = useState(false);
   const [pinInfo, setPinInfo] = useState<{
     ref: PinRef;
     x: number;
@@ -168,63 +222,17 @@ export function HardwareLab({
   const [query, setQuery] = useState("");
   const [cat, setCat] = useState<Category | "All">("All");
   const [wireColor, setWireColor] = useState<string>(WIRE_COLORS[2]!);
-  const [wireNotice, setWireNotice] = useState<WireFit | null>(null);
-  const [noticePin, setNoticePin] = useState<PinRef | null>(null);
-  const [assistantTarget, setAssistantTarget] =
-    useState<ReturnType<LabEngine["connectionScreenPoint"]>>(null);
-  useEffect(() => {
-    if (!wireNotice || !noticePin) {
-      setAssistantTarget(null);
-      return;
-    }
-    const update = () => {
-      const next = engineRef.current?.connectionScreenPoint(noticePin) ?? null;
-      setAssistantTarget((previous) =>
-        JSON.stringify(previous) === JSON.stringify(next) ? previous : next,
-      );
-    };
-    update();
-    const timer = setInterval(update, 100);
-    return () => clearInterval(timer);
-  }, [wireNotice, noticePin]);
-  const [wireNoticeEditId, setWireNoticeEditId] = useState<string | null>(null);
-  const changeWireType = (id: string, type: WireType) => {
-    const wire = pRef.current.active.data.wires.find((item) => item.id === id);
-    if (!wire) return;
-    const fit = checkWireFit(pRef.current.active.data, wire.from, wire.to, type);
-    setNoticePin(fit.message.startsWith("The first") ? wire.from : wire.to);
-    setWireNotice(fit);
-    setWireNoticeEditId(id);
-    if (!fit.ok) return;
-    pRef.current.edit((data) => ({
-      ...data,
-      wires: data.wires.map((item) =>
-        item.id === id
-          ? { ...item, type, ...(type === "power" ? { gauge: item.gauge ?? 22 } : {}) }
-          : item,
-      ),
-    }));
-  };
-
-  const [wireType, setWireType] = useState<WireType>("jumper-mm"),
-    [powerGauge, setPowerGauge] = useState<PowerGauge>(22);
-  const wireSpecRef = useRef({ type: wireType, gauge: powerGauge });
-  wireSpecRef.current = { type: wireType, gauge: powerGauge };
+  const wireSpecRef = useRef({type:ELECTRICAL_LAB_POLICY.virtualWireType,gauge:ELECTRICAL_LAB_POLICY.virtualWireGauge});
   const pRef = useRef(P);
   pRef.current = P;
   const colorRef = useRef(wireColor);
   colorRef.current = wireColor;
 
-  // engine lifecycle
-  useEffect(() => {
-    const eng = new LabEngine(hostRef.current!, {
-      onSelect: setSelection,
-      onMovePart: (id, x, z) =>
-        pRef.current.edit((d) => ({
-          ...d,
-          parts: d.parts.map((p) => (p.id === id ? { ...p, x, z } : p)),
-        })),
-      onConnect: (from, to) => {
+  const [pinStart,setPinStart]=useState<PinRef|null>(null);
+  const [pinSearch,setPinSearch]=useState({partId:"",query:""});
+  function connectPins(from:PinRef,to:PinRef){
+    if(pRef.current.readOnly)return;
+
         const exists = pRef.current.active.data.wires.some(
           (w) =>
             (w.from.partId === from.partId &&
@@ -240,11 +248,6 @@ export function HardwareLab({
           toast("These pins are already connected");
           return;
         }
-        const fit = checkWireFit(pRef.current.active.data, from, to, wireSpecRef.current.type);
-        setNoticePin(fit.message.startsWith("The first") ? from : to);
-        setWireNotice(fit);
-        setWireNoticeEditId(null);
-        if (!fit.ok) return;
         const id = uid();
         pRef.current.edit((d) => ({
           ...d,
@@ -261,7 +264,28 @@ export function HardwareLab({
           ],
         }));
         setSelection({ kind: "wire", id });
+  }
+  function choosePin(ref:PinRef){
+    if(!pinStart){setPinStart(ref);return;}
+    if(pinStart.partId===ref.partId&&pinStart.pin===ref.pin){setPinStart(null);return;}
+    if(pRef.current.active.data.parts.some(p=>p.id===pinStart.partId))connectPins(pinStart,ref);
+    setPinStart(null);
+  }
+  // engine lifecycle
+  useEffect(() => {
+    const eng = new LabEngine(hostRef.current!, {
+      onSelect: setSelection,
+      onWireStart: pin=>{
+        if(!pin){engineRef.current?.setDestinationHints(new Map());return;}
+        const models=Object.entries(CATALOG_MAP).map(([id,m])=>({id,version:1,definition:m,pins:m.pins.map((p,index)=>({index,name:p.name,kind:p.kind,direction:p.dir}))}));
+        engineRef.current?.setDestinationHints(previewElectricalPins(pRef.current.active.data,models,pin));
       },
+      onMovePart: (id, x, z) =>
+        pRef.current.edit((d) => ({
+          ...d,
+          parts: d.parts.map((p) => (p.id === id ? { ...p, x, z } : p)),
+        })),
+      onConnect: connectPins,
       onPinInfo: setPinInfo,
       onDropPart: (type, x, z) => addPart(type, x, z),
       onWireCtrl: (id, ctrl) =>
@@ -311,6 +335,13 @@ export function HardwareLab({
     };
   }, []);
 
+  useEffect(()=>{
+    const wires=new Map<string,string>(),parts=new Map<string,string>(),pins=new Map<string,string>();
+    for(const f of [...live.findings].sort((a,b)=>(a.severity==="error"?1:0)-(b.severity==="error"?1:0))){const color=f.state==="confirmed"?"#e5484d":f.state==="conditional"?"#f59e0b":isElectricalGuidance(f.code)?"#3b82f6":"#687583";f.wireIds.forEach(id=>wires.set(id,color));f.pins.forEach(id=>pins.set(id,color));}
+    if(selection?.kind==='wire'){const wire=active.data.wires.find(w=>w.id===selection.id);for(const e of wire?[wire.from,wire.to]:[]){const p=active.data.parts.find(p=>p.id===e.partId),name=p?CATALOG_MAP[p.type]?.pins[e.pin]?.name:undefined;if(name&&!pins.has(e.partId+':'+name))pins.set(e.partId+':'+name,'#0d9488');}}
+    if(locatedTerminal)pins.set(locatedTerminal,'#3980b1');
+    engineRef.current?.setElectricalHighlights(wires,parts,pins);
+  },[live.findings,selection,locatedTerminal,active.data]);
   const flagged = useMemo(() => {
     const s = new Set<string>();
     result?.issues
@@ -323,11 +354,15 @@ export function HardwareLab({
     engineRef.current?.setData(structuredClone(active.data), selection, flagged);
   }, [active.data, selection, flagged]);
   useEffect(
-    () => engineRef.current?.setDraftWireRadius(wireRadius(wireType, powerGauge)),
-    [wireType, powerGauge],
+    () => engineRef.current?.setDraftWireRadius(wireRadius(ELECTRICAL_LAB_POLICY.virtualWireType,ELECTRICAL_LAB_POLICY.virtualWireGauge)),
+    [],
   );
   useEffect(() => engineRef.current?.setGrid(grid), [grid]);
   useEffect(() => engineRef.current?.setSnap(snap), [snap]);
+  useEffect(
+    () => engineRef.current?.setCameraMode(P.readOnly || P.archiveLoading || rotateView),
+    [P.readOnly, P.archiveLoading, rotateView],
+  );
   useEffect(() => {
     setResult(null);
     setSelection(null);
@@ -336,7 +371,7 @@ export function HardwareLab({
   function addPart(type: string, x?: number, z?: number) {
     const [cx, cz] = x === undefined ? engineRef.current!.centerPoint() : [x, z!];
     const id = uid();
-    pRef.current.edit((d) => ({ ...d, parts: [...d.parts, { id, type, x: cx, z: cz, rot: 0 }] }));
+    pRef.current.edit((d) => ({ ...d, parts: [...d.parts, { id, type, x: cx, z: cz, rot: 0,...(type==='dc-motor'?{electricalVariant:'mabuchi-fa130ra18100'}:type==='buzzer'?{electricalVariant:'samesky-cmi1295-0585t-v103'}:{}),...(type==='l298n'?{moduleSettings:{regulatorEnabled:true}}:['relay-2','relay-8'].includes(type)?{moduleSettings:{relaySupplyJumper:true}}:{}),...(type === "power-source" ? {voltage:5}: {}) }] }));
     setSelection({ kind: "part", id });
   }
   const rotateSel = () => {
@@ -358,59 +393,7 @@ export function HardwareLab({
     } else P.edit((d) => ({ ...d, wires: d.wires.filter((w) => w.id !== selection.id) }));
     setSelection(null);
   };
-  const showIssue = (issue: Issue) => {
-    const data = pRef.current.active.data,
-      wire = data.wires.find((item) => issue.wireIds.includes(item.id));
-    const part = data.parts.find((item) => issue.partIds.includes(item.id));
-    const pin = wire?.to ?? (part ? { partId: part.id, pin: 0 } : null);
-    if (!pin) return;
-    const explanations: Record<string, string> = {
-      "Short Circuit":
-        "في قصر كهربائي بين نقاط الشبكة. راجع أطراف التغذية والأرضي وافصل المسار الخاطئ.",
-      "Missing Power": "القطعة غير موصولة بالتغذية المطلوبة. راجع مسار الطاقة والجهد المناسب.",
-      "Missing Ground": "ناقص توصيل الأرضي. تأكد من ربط الأرضي بين القطع.",
-      "Wrong Pin Type": "وظيفة المدخل لا تناسب هذا التوصيل. راجع أسماء المداخل ووظائفها.",
-      "Voltage Over Limit":
-        "الجهد يتجاوز الحد المسموح للقطعة. راجع مصدر الطاقة أو استخدم محوّل جهد مناسبًا.",
-      "Current Over Limit":
-        "التيار المطلوب يتجاوز الحد المسموح. راجع مصدر التغذية والدارة المشغّلة.",
-      "Too Many Connections": "عدد التوصيلات على المدخل زائد. راجع توزيع الأسلاك.",
-      "Compatibility Warning": "راجع توافق القطع ووظائف المداخل في هذه الشبكة.",
-    };
-    setNoticePin(pin);
-    setWireNoticeEditId(null);
-    setWireNotice({
-      ok: false,
-      title: issue.type,
-      message: issue.message,
-      from: wire
-        ? (CATALOG_MAP[data.parts.find((item) => item.id === wire.from.partId)?.type ?? ""]?.name ??
-          "Connection")
-        : "Circuit check",
-      to:
-        CATALOG_MAP[data.parts.find((item) => item.id === pin.partId)?.type ?? ""]?.name ?? "Part",
-      arabic: {
-        title: "المشكلة في هذه الشبكة",
-        message: explanations[issue.type] ?? "راجع توصيلات هذه القطعة.",
-      },
-    });
-    if (wire) setSelection({ kind: "wire", id: wire.id });
-    else if (part) setSelection({ kind: "part", id: part.id });
-  };
-  const runValidate = () => {
-    const r = validate(active.data);
-    setResult(r);
-    const first = r.issues.find((issue) => issue.severity === "error") ?? r.issues[0];
-    if (first) showIssue(first);
-    else setWireNotice(null);
-    const errs = r.issues.filter((i) => i.severity === "error").length;
-    if (errs) toast.error(`${errs} wiring error${errs > 1 ? "s" : ""} found`);
-    else if (active.data.parts.some((part) => part.type.startsWith("generated-")))
-      toast.warning(
-        "Generated pinouts are unverified. Check manufacturer information before wiring.",
-      );
-    else toast.success("Wiring looks good");
-  };
+  const runValidate = () => setReviewOpen(true);
 
   // keyboard shortcuts
   useEffect(() => {
@@ -426,8 +409,9 @@ export function HardwareLab({
         P.redo();
       } else if (mod && e.key.toLowerCase() === "s") {
         e.preventDefault();
-        P.save();
-        toast.success("Circuit saved");
+        void Promise.resolve(P.save()).then((ok) => {
+          if (ok !== false) toast.success("Circuit saved");
+        });
       } else if (e.key === "r" || e.key === "R") rotateSel();
       else if (e.key === "Delete" || e.key === "Backspace") deleteSel();
       else if (e.key === "Escape") {
@@ -441,6 +425,7 @@ export function HardwareLab({
 
   const parts = CATALOG.filter(
     (c) =>
+      (!P.remote || P.models.some((m) => m.id === c.id)) &&
       !["resistor-220", "resistor-10k"].includes(c.id) &&
       (cat === "All" || c.category === cat) &&
       c.name.toLowerCase().includes(query.toLowerCase()),
@@ -465,13 +450,14 @@ export function HardwareLab({
     setText(initial);
     setDialog(k);
   };
-  const submitText = () => {
+  const submitText = async () => {
     const v = text.trim();
     if (!v) return;
-    if (dialog === "new") P.createCircuit(v);
-    if (dialog === "rename") P.renameCircuit(active.id, v);
+    if (dialog === "new" && (await P.createCircuit(v)) === false) return;
+    if (dialog === "rename" && (await P.renameCircuit(active.id, v)) === false) return;
     if (dialog === "version") {
-      P.saveVersion(v);
+      const ok = await P.saveVersion(v);
+      if (ok === false) return;
       toast.success(`Version "${v}" saved`);
     }
     setDialog(null);
@@ -495,6 +481,53 @@ export function HardwareLab({
             ))}
         </div>
       )}
+      {P.readOnly && (
+        <div role="status" className="bg-mint px-4 py-2 text-xs">
+          Read only · Open a personal circuit or create a new one from My Circuits
+        </div>
+      )}
+      {P.archiveError && <div role="alert">{P.archiveError}</div>}
+      <CircuitSharing key={P.active.id} project={P} />
+      <Dialog open={reviewOpen} onOpenChange={setReviewOpen}>
+        <DialogContent className="circuit-advisory-dialog">
+          <DialogHeader>
+            <DialogTitle>Wiring review · مراجعة التسبيك</DialogTitle>
+          </DialogHeader>
+          <CircuitReviewPanel
+            dataKey={JSON.stringify({data:active.data,componentVariants:activeElectricalVariants,operatingConditions:activeOperatingConditions})}
+            componentVariants={activeElectricalVariants}
+            analysisConditions={activeOperatingConditions}
+            localReview={live.localComplete?live.review:undefined}
+            models={P.models}
+            readOnly={P.readOnly}
+            onVariant={(id,variant)=>setElectricalVariants(old=>{const next={...old};if(variant==="generic-unverified")delete next[id];else next[id]=variant;return next;})}
+            getData={() => circuitDataForServer(active.data, P.models, CATALOG_MAP)}
+            onHighlight={(finding) => {
+              const wire = finding.wireIds.find((id) => active.data.wires.some((w) => w.id === id));
+              const part = finding.partIds.find((id) => active.data.parts.some((p) => p.id === id));
+              if (wire) setSelection({ kind: "wire", id: wire });
+              else if (part) setSelection({ kind: "part", id: part });
+              setReviewOpen(false);
+            }}
+            onApply={(fix) => {
+              P.edit((data) => {
+                const next = structuredClone(data),
+                  wire = next.wires.find((w) => w.id === fix.wireId),
+                  part = next.parts.find((p) => p.id === fix.partId);
+                if (!wire || !part) return data;
+                const index =
+                  CATALOG_MAP[part.type]?.pins.findIndex((p) => p.name === fix.pinName) ?? -1;
+                if (index < 0) return data;
+                wire[fix.end] = { partId: part.id, pin: index };
+                return next;
+              });
+              toast("Correction applied to the draft. Recheck the circuit before continuing.");
+            }}
+          />
+        </DialogContent>
+      </Dialog>
+
+      {P.remote&&<div className="flex justify-end px-3"><LabLearningMentor ar={liveLanguage!=='en'} revision={live.localComplete?mentorRevision:undefined} getCircuit={()=>{const v=mentorCircuitRef.current;if(!v.review)return undefined;return{revisionKey:v.revision,data:circuitDataForServer(v.data,v.models,CATALOG_MAP),analysisConditions:v.conditions};}}/></div>}
       {/* ===== Toolbar */}
       <header className="lab-main-toolbar flex h-14 shrink-0 items-center gap-1 border-b bg-panel px-3">
         <div className="flex items-center gap-2 pr-3">
@@ -543,13 +576,14 @@ export function HardwareLab({
               className="text-destructive"
             >
               <Trash2 className="size-4" />
-              Delete current
+              Archive current circuit
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
         <Sep />
         <button
           className="tool-btn"
+          disabled={P.busy || P.archiveLoading}
           onClick={() => openText("new", `Circuit ${P.project.circuits.length + 1}`)}
         >
           <FilePlus2 className="size-4" />
@@ -557,16 +591,32 @@ export function HardwareLab({
         </button>
         <button
           className="tool-btn"
+          disabled={P.readOnly || P.archiveLoading}
           onClick={() => {
-            P.save();
-            toast.success("Circuit saved");
+            if (P.readOnly) return;
+            void Promise.resolve(P.save()).then((ok) => {
+              if (ok !== false) toast.success("Circuit saved");
+            });
           }}
         >
           <Save className="size-4" />
           Save
         </button>
+        <Link
+          className="tool-btn"
+          to="/circuits"
+          onClick={(event) => {
+            if (P.dirty) {
+              event.preventDefault();
+              toast.error("Save your circuit changes before leaving the editor.");
+            }
+          }}
+        >
+          <History className="size-4" /> My Circuits
+        </Link>
         <button
           className="tool-btn"
+          disabled={P.readOnly}
           onClick={() => openText("version", `v${active.versions.length + 1}`)}
         >
           <Bookmark className="size-4" />
@@ -601,6 +651,41 @@ export function HardwareLab({
         >
           <Maximize className="size-4" />
         </button>
+        <button
+          className="tool-btn"
+          disabled={P.readOnly || P.archiveLoading}
+          data-active={P.readOnly || rotateView}
+          aria-pressed={P.readOnly || rotateView}
+          title="Rotate freely around components; turn off to move parts and connect pins"
+          onClick={() => {
+            engineRef.current?.setCameraMode(P.readOnly || !rotateView);
+            setRotateView(!rotateView);
+          }}
+        >
+          <RotateCw className="size-4" />
+          Rotate view
+        </button>
+        <button
+          className="tool-btn"
+          disabled={selection?.kind !== "part"}
+          onClick={() => engineRef.current?.focusSelection()}
+        >
+          Focus part
+        </button>
+        <button
+          className="tool-btn"
+          title="View top of components"
+          onClick={() => engineRef.current?.viewSide("top")}
+        >
+          Top
+        </button>
+        <button
+          className="tool-btn"
+          title="View underside and solder joints"
+          onClick={() => engineRef.current?.viewSide("bottom")}
+        >
+          Underneath
+        </button>
         <Sep />
         <button className="tool-btn" data-active={grid} onClick={() => setGrid(!grid)}>
           <Grid3x3 className="size-4" />
@@ -611,10 +696,13 @@ export function HardwareLab({
           Snap
         </button>
         <div className="flex-1" />
-        <Button onClick={runValidate} size="sm">
+        <Button onClick={() => setReviewOpen(true)} size="sm">
           <ShieldCheck className="size-4" />
-          Validate Wiring
+          Wiring review · مراجعة التسبيك
         </Button>
+        <button className="tool-btn" onClick={runValidate}>
+          Electrical details
+        </button>
       </header>
 
       <div className="lab-panel-toolbar">
@@ -635,6 +723,13 @@ export function HardwareLab({
             <PanelRight size={15} />
             {rightOpen ? "Hide inspector" : "Show inspector"}
           </button>
+        </div>
+        <div className="lab-toolbar-wire-colors" role="group" aria-label="New wire color">
+          <span>{selWire ? (liveLanguage === "en" ? "Selected wire color" : "لون السلك المحدد") : (liveLanguage === "en" ? "New wire color" : "لون السلك الجديد")}</span>
+          <WireColorPicker value={selWire?.color ?? wireColor} disabled={Boolean(selWire && P.readOnly)} onChange={color=>{
+            setWireColor(color);
+            if(selWire && !P.readOnly)P.edit(data=>({...data,wires:data.wires.map(w=>w.id===selWire.id?{...w,color}:w)}));
+          }}/>
         </div>
         <button
           className="lab-focus-button"
@@ -770,19 +865,6 @@ export function HardwareLab({
         )}
         <main className="lab-workspace relative min-w-0 flex-1">
           <div ref={hostRef} className="absolute inset-0" />
-          <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap gap-1.5">
-            {(["power", "ground", "digital", "pwm", "analog", "sda", "scl", "motor"] as const).map(
-              (k) => (
-                <span
-                  key={k}
-                  className="flex items-center gap-1 rounded-full border bg-card/90 px-2 py-0.5 font-mono text-[10px] uppercase text-muted-foreground backdrop-blur"
-                >
-                  <span className="size-2 rounded-full" style={{ background: PIN_COLORS[k] }} />
-                  {k}
-                </span>
-              ),
-            )}
-          </div>
           <div className="pointer-events-none absolute bottom-3 left-3 rounded-md border bg-card/90 px-2 py-1 font-mono text-[11px] text-muted-foreground backdrop-blur">
             {active.data.parts.length} parts · {active.data.wires.length} wires
           </div>
@@ -867,21 +949,7 @@ export function HardwareLab({
                 </div>
               );
             })()}
-          <LabWiringAssistant
-            target={assistantTarget}
-            notice={wireNotice}
-            onClose={() => setWireNotice(null)}
-            onUse={() => {
-              if (!wireNotice?.suggested) return;
-              if (wireNoticeEditId) {
-                changeWireType(wireNoticeEditId, wireNotice.suggested);
-              } else {
-                setWireType(wireNotice.suggested);
-                setWireNotice(null);
-                toast("Wire type updated. Connect the pins again.");
-              }
-            }}
-          />
+
         </main>
 
         {/* ===== Right panel */}
@@ -920,17 +988,19 @@ export function HardwareLab({
           className={`lab-side-panel lab-inspector-panel flex shrink-0 flex-col border-l bg-panel ${rightOpen ? "" : "lab-panel-hidden"}`}
           style={{ width: rightWidth }}
         >
-          <section className="lab-wire-setup border-b p-3">
-            <h2 className="mb-3 text-sm font-semibold">New wire setup</h2>
-            <WireOptions
-              type={wireType}
-              gauge={powerGauge}
-              color={wireColor}
-              onType={setWireType}
-              onGauge={setPowerGauge}
-              onColor={setWireColor}
-            />
-          </section>
+          <div className="lab-sidebar-heading"><strong>{liveLanguage === "en" ? "Circuit workspace" : "لوحة الدارة"}</strong><small>{liveLanguage === "en" ? "Open or collapse each section · scroll for more" : "افتح أو سكّر كل قسم · مرّر لباقي التفاصيل"}</small></div>
+          {pinStart&&<div className="lab-pin-start" role="status">{liveLanguage==='en'?'Choose the destination pin':'اختَر الطرف الثاني لإكمال السلك'} · {pinLabel(pinStart)} <button type="button" onClick={()=>setPinStart(null)}>{liveLanguage==='en'?'Cancel':'إلغاء'}</button></div>}
+          {electricalDeveloper&&<LabSidebarSection title="Developer electrical configuration" initiallyOpen={false}><OperatingModesPanel data={active.data} value={activeOperatingConditions} onChange={setOperatingConditions} language={liveLanguage}/></LabSidebarSection>}
+          <LabSidebarSection title={liveLanguage === "en" ? "Connections" : "التوصيلات"} count={active.data.wires.length} revealKey={selWire?.id}>
+          <WiringConnections data={active.data} selectedWire={selWire?.id} onSelectPart={id=>setSelection({kind:"part",id})} language={liveLanguage} onSelect={id=>setSelection({kind:"wire",id})}
+            findings={live.findings} review={live.review} backgroundAnalysis={live.hybridPending} pending={live.pending} onLanguage={setLiveLanguage} readOnly={P.readOnly}
+            onDetails={()=>setReviewOpen(true)} technical={`${live.review?.engineVersion??'initializing'} · ${live.review?.runtime?.version??''} · server ${live.serverRuntime?.version??'unavailable'} · database ${live.serverRuntime?.databaseVerified?'verified':'not verified'}`}
+            onLocate={(id,name)=>{setSelection({kind:"part",id});setLocatedTerminal(name?id+':'+name:null);}}
+            onPreview={fix=>{setCorrectionPreview(fix?{fix,key:live.key}:null);const wire=fix?active.data.wires.find(w=>w.id===fix.wireId):undefined;const part=fix?active.data.parts.find(p=>p.id===fix.partId):undefined;const index=part&&fix?CATALOG_MAP[part.type]?.pins.findIndex(p=>p.name===fix.pinName):-1;if(fix&&wire&&index!==undefined&&index>=0){const moved={partId:fix.partId,pin:index};engineRef.current?.previewConnection(fix.end==='from'?moved:wire.from,fix.end==='to'?moved:wire.to);}else engineRef.current?.previewConnection(null,null);}}
+            onApply={fix=>{if(P.readOnly||correctionPreview?.key!==live.key||correctionPreview.fix.id!==fix.id||!live.review?.findings.some(f=>f.corrections.some(c=>c.id===fix.id)))return;P.edit(data=>{const next=structuredClone(data),wire=next.wires.find(w=>w.id===fix.wireId),part=next.parts.find(p=>p.id===fix.partId);if(!wire||!part)return data;const index=CATALOG_MAP[part.type]?.pins.findIndex(p=>p.name===fix.pinName)??-1;if(index<0)return data;wire[fix.end]={partId:part.id,pin:index};return next;});setCorrectionPreview(null);engineRef.current?.previewConnection(null,null);}}
+          />
+          </LabSidebarSection>
+          <LabSidebarSection title={liveLanguage === "en" ? "Selected component or wire" : "القطعة أو السلك المحدد"} revealKey={selPart?.id ?? selWire?.id} initiallyOpen={false}>
           <section className="border-b p-3">
             <div className="mb-2 flex items-center justify-between">
               <h2 className="text-sm font-semibold">Inspector</h2>
@@ -950,8 +1020,8 @@ export function HardwareLab({
                     <div>
                       <div className="font-medium">{def.name}</div>
                       <div className="font-mono text-[11px] text-muted-foreground">
-                        x {selPart.x.toFixed(2)} · z {selPart.z.toFixed(2)} · {selPart.rot * 90}° ·
-                        max {def.vMax || "—"}V · {def.draw}mA
+                        x {selPart.x.toFixed(2)} · z {selPart.z.toFixed(2)} · {selPart.rot * 90}°
+
                       </div>
                     </div>
                     <div className="flex gap-2">
@@ -969,28 +1039,37 @@ export function HardwareLab({
                         Delete
                       </Button>
                     </div>
+                    {selPart.type==='dc-motor'&&<label className="block text-xs">{liveLanguage==='en'?'Motor electrical model':'النموذج الكهربائي للمحرك'}<select aria-label="Motor electrical model" disabled={P.readOnly} value={selPart.electricalVariant??''} onChange={e=>{const value=e.target.value;P.edit(data=>({...data,parts:data.parts.map(part=>{if(part.id!==selPart.id)return part;const {electricalVariant:_,...base}=part;return value?{...base,electricalVariant:value}:base;})}));}}><option value="">{liveLanguage==='en'?'Unspecified legacy motor; ratings required':'محرك سابق غير محدد؛ يلزم تصنيفه'}</option><option value="mabuchi-fa130ra18100">Mabuchi FA-130RA-18100 · 1.5–3V</option></select></label>}
+                    {(['l298n','relay-2','relay-8'].includes(selPart.type))&&<label className="block text-xs">{liveLanguage==='en'?'Module jumper':'جمپر الموديول'}<select disabled={P.readOnly} aria-label={selPart.type==='l298n'?'5V regulator jumper':'VCC to JD-VCC jumper'} value={(selPart.type==='l298n'?selPart.moduleSettings?.regulatorEnabled:selPart.moduleSettings?.relaySupplyJumper)===undefined?'unknown':(selPart.type==='l298n'?selPart.moduleSettings?.regulatorEnabled:selPart.moduleSettings?.relaySupplyJumper)?'connected':'removed'} onChange={e=>{const field=selPart.type==='l298n'?'regulatorEnabled':'relaySupplyJumper',value=e.target.value;P.edit(data=>({...data,parts:data.parts.map(part=>{if(part.id!==selPart.id)return part;const settings={...part.moduleSettings};if(value==='unknown')delete settings[field];else settings[field]=value==='connected';return{...part,moduleSettings:settings};})}));}}><option value="unknown">{liveLanguage==='en'?'Unspecified saved state':'وضع محفوظ غير محدد'}</option><option value="connected">{liveLanguage==='en'?'Connected':'موصول'}</option><option value="removed">{liveLanguage==='en'?'Removed':'مفصول'}</option></select><small>{liveLanguage==='en'?'New virtual parts start connected; legacy states are preserved as unknown.':'القطع الافتراضية الجديدة تبدأ موصولة؛ الحالات القديمة تبقى غير محددة.'}</small></label>}
+                    {selPart.type === "potentiometer" && <label className="block text-xs">Wiper position from END2 (%)<Input type="number" min="0" max="100" step="any" value={selPart.potentiometerPosition===undefined?"":selPart.potentiometerPosition*100} onChange={e=>{const text=e.target.value.trim();if(!text){P.edit(data=>({...data,parts:data.parts.map(part=>{if(part.id!==selPart.id)return part;const {potentiometerPosition:_,...unknown}=part;return unknown;})}));return;}const value=Number(text);if(!Number.isFinite(value)||value<0||value>100)return;P.edit(data=>({...data,parts:data.parts.map(part=>part.id===selPart.id?{...part,potentiometerPosition:value/100}:part)}));}}/><span>Unknown until set; ideal 10 kΩ virtual model.</span></label>}
                     {(["power-source", "xl4015"].includes(selPart.type) ||
-                      selPart.type.startsWith("resistor-")) && (
+                      (selPart.type.startsWith("resistor-") || selPart.type === "ldr-bare")) && (
                       <label className="block text-xs">
-                        {selPart.type.startsWith("resistor-")
+                        {(selPart.type.startsWith("resistor-") || selPart.type === "ldr-bare")
                           ? "Resistance (Ω)"
                           : "Output voltage (V)"}
                         <Input
+                          disabled={P.readOnly}
                           type="number"
-                          min={selPart.type.startsWith("resistor-") ? 0.01 : 0.1}
-                          max={selPart.type === "xl4015" ? 32 : undefined}
+                          min={selPart.type.startsWith("resistor-") ? 0 : selPart.type === "ldr-bare" ? 0.01 : 0.1}
+                          max={(selPart.type.startsWith("resistor-") || selPart.type === "ldr-bare") ? undefined : ELECTRICAL_LAB_POLICY.maxEducationalDcVoltage}
+                          aria-invalid={selPart.type === "power-source" && (selPart.voltage ?? 5) > ELECTRICAL_LAB_POLICY.maxEducationalDcVoltage}
                           step="any"
                           value={
-                            selPart.type.startsWith("resistor-")
+                            (selPart.type.startsWith("resistor-") || selPart.type === "ldr-bare")
                               ? (selPart.resistance ??
-                                (selPart.type === "resistor-10k" ? 10000 : 220))
+                                (selPart.type === "ldr-bare" ? "" : selPart.type === "resistor-10k" ? 10000 : 220))
                               : (selPart.voltage ?? (selPart.type === "xl4015" ? 12 : 5))
                           }
                           onChange={(e) => {
+                            if(selPart.type === "ldr-bare" && !e.target.value.trim()) {
+                              P.edit(data=>({...data,parts:data.parts.map(part=>{if(part.id!==selPart.id)return part;const {resistance:_measurement,...unmeasured}=part;return unmeasured;})}));
+                              return;
+                            }
                             const value = Number(e.target.value);
                             if (
                               !Number.isFinite(value) ||
-                              value <= 0 ||
+                              (value < 0 || value === 0 && !selPart.type.startsWith("resistor-")) ||
                               (selPart.type === "xl4015" && value > 32)
                             )
                               return;
@@ -1000,7 +1079,7 @@ export function HardwareLab({
                                 part.id === selPart.id
                                   ? {
                                       ...part,
-                                      ...(selPart.type.startsWith("resistor-")
+                                      ...((selPart.type.startsWith("resistor-") || selPart.type === "ldr-bare")
                                         ? { resistance: value }
                                         : { voltage: value }),
                                     }
@@ -1009,9 +1088,10 @@ export function HardwareLab({
                             }));
                           }}
                         />
+                        {selPart.type === "power-source" && (selPart.voltage ?? 5) > ELECTRICAL_LAB_POLICY.maxEducationalDcVoltage && <span className="lab-voltage-error" role="alert">{selPart.voltage}V خارج نطاق المختبر. لا توصل التغذية؛ راجع جهد كل طرف موصول. حد {ELECTRICAL_LAB_POLICY.maxEducationalDcVoltage}V هو نطاق الفحص، وليس جهدًا مناسبًا لكل قطعة.</span>}
                       </label>
                     )}
-                    {selPart.type === "power-switch" && (
+                    {["power-switch","relay","relay-2","relay-8","s-60-12"].includes(selPart.type) && (
                       <Button
                         variant="secondary"
                         onClick={() =>
@@ -1019,18 +1099,20 @@ export function HardwareLab({
                             ...data,
                             parts: data.parts.map((part) =>
                               part.id === selPart.id
-                                ? { ...part, enabled: part.enabled === false }
+                                ? { ...part, enabled: part.enabled === undefined ? true : !part.enabled }
                                 : part,
                             ),
                           }))
                         }
                       >
-                        {selPart.enabled === false ? "Switch OFF" : "Switch ON"}
+                        {selPart.type === "s-60-12" ? (selPart.enabled === true ? "Virtual DC output: 12V ON" : "Enable virtual 12V DC output only") : selPart.type === "power-switch" ? (selPart.enabled === false ? "Switch OFF" : "Switch ON") : (selPart.enabled === undefined ? "Set virtual contacts: COM → NO" : selPart.enabled ? "Virtual contacts: COM → NO" : "Virtual contacts: COM → NC")}
                       </Button>
                     )}
                     <div className="flex flex-wrap gap-1">
+                      {def.pins.length>60&&<label className="w-full text-xs">{liveLanguage==='en'?'Find a pin (up to 60 matches shown)':'ابحث عن طرف (نعرض حتى 60 نتيجة)'}<input aria-label="Find component pin" value={pinSearch.partId===selPart.id?pinSearch.query:''} onChange={e=>setPinSearch({partId:selPart.id,query:e.target.value})} className="w-full rounded border p-2" /></label>}
                       {def.pins
-                        .slice()
+                        .filter(p=>pinSearch.partId!==selPart.id||!pinSearch.query||p.name.toLowerCase().includes(pinSearch.query.toLowerCase()))
+                        .slice(0,def.pins.length>60?60:undefined)
                         .sort(
                           (a, b) =>
                             (a.physicalNumber ??
@@ -1039,7 +1121,12 @@ export function HardwareLab({
                               (b.headerRow ?? 0) * 2 + (b.headerSide === "right" ? 1 : 0)),
                         )
                         .map((p, i) => (
-                          <span
+                          <button
+                            type="button"
+                            disabled={P.readOnly}
+                            aria-label={`Connect ${selPart.id}:${p.name}`}
+                            aria-pressed={pinStart?.partId===selPart.id&&pinStart.pin===def.pins.findIndex(x=>x.name===p.name)}
+                            onClick={()=>choosePin({partId:selPart.id,pin:def.pins.findIndex(x=>x.name===p.name)})}
                             key={i}
                             title={p.functions}
                             className="flex items-center gap-1 rounded border px-1.5 py-0.5 font-mono text-[10px]"
@@ -1051,7 +1138,7 @@ export function HardwareLab({
                             {p.physicalNumber
                               ? `${p.physicalNumber}: ${p.name}`
                               : (p.label ?? p.name)}
-                          </span>
+                          </button>
                         ))}
                     </div>
                   </div>
@@ -1066,24 +1153,7 @@ export function HardwareLab({
                 </div>
                 <div>
                   <div className="mb-2 text-xs font-semibold">Selected wire</div>
-                  <WireOptions
-                    type={selWire.type}
-                    gauge={selWire.gauge ?? 22}
-                    color={selWire.color}
-                    onType={(type) => changeWireType(selWire.id, type)}
-                    onGauge={(gauge) =>
-                      P.edit((data) => ({
-                        ...data,
-                        wires: data.wires.map((w) => (w.id === selWire.id ? { ...w, gauge } : w)),
-                      }))
-                    }
-                    onColor={(color) =>
-                      P.edit((data) => ({
-                        ...data,
-                        wires: data.wires.map((w) => (w.id === selWire.id ? { ...w, color } : w)),
-                      }))
-                    }
-                  />
+                  <WireOptions color={selWire.color} onColor={color=>P.edit(data=>({...data,wires:data.wires.map(w=>w.id===selWire.id?{...w,color}:w)}))} />
                 </div>
                 <p className="text-[11px] text-muted-foreground">
                   Drag the teal handle on the wire to reshape its path.
@@ -1118,76 +1188,14 @@ export function HardwareLab({
             ) : (
               <div className="space-y-2">
                 <p className="text-xs text-muted-foreground">
-                  Select a part or wire to inspect it. New connections use the wire setup above.
+                  Select a component or a connection from the list above. · اختَر قطعة أو سلكًا من قائمة التوصيلات.
                 </p>
               </div>
             )}
           </section>
 
-          <section className="flex min-h-0 flex-1 flex-col">
-            <div className="flex items-center justify-between p-3 pb-2">
-              <h2 className="text-sm font-semibold">Wiring Validation</h2>
-              {result && (
-                <button className="text-[11px] text-primary hover:underline" onClick={runValidate}>
-                  Re-run
-                </button>
-              )}
-            </div>
-            {!result ? (
-              <div className="m-3 mt-0 rounded-lg border border-dashed p-5 text-center">
-                <ShieldCheck className="mx-auto size-6 text-muted-foreground" />
-                <p className="mt-2 text-xs text-muted-foreground">
-                  Run <b>Validate Wiring</b> to check power, ground, pin types, voltage, current and
-                  shorts.
-                </p>
-              </div>
-            ) : (
-              <>
-                <div className="grid grid-cols-3 gap-2 px-3">
-                  <Stat label="Correct" value={result.okWires} tone="text-success" />
-                  <Stat label="Faulty" value={result.badWires} tone="text-destructive" />
-                  <Stat
-                    label="Warnings"
-                    value={result.issues.filter((i) => i.severity === "warning").length}
-                    tone="text-warning"
-                  />
-                </div>
-                {result.unconfirmedWires > 0 && (
-                  <p className="mt-2 px-3 text-xs text-muted-foreground">
-                    {result.unconfirmedWires} wire{result.unconfirmedWires === 1 ? "" : "s"} cannot
-                    be confirmed: a connected terminal has no documented function.
-                  </p>
-                )}
-                <div className="mt-3 flex-1 space-y-1.5 overflow-y-auto px-3 pb-3">
-                  {!result.issues.length && (
-                    <div className="flex items-center gap-2 rounded-md bg-accent p-3 text-sm text-accent-foreground">
-                      <CheckCircle2 className="size-4" />
-                      No problems found.
-                    </div>
-                  )}
-                  {result.issues.map((iss, i) => (
-                    <button
-                      key={i}
-                      onClick={() => showIssue(iss)}
-                      className="flex w-full gap-2 rounded-md border bg-card p-2 text-left hover:border-primary"
-                    >
-                      {iss.severity === "error" ? (
-                        <XCircle className="mt-0.5 size-4 shrink-0 text-destructive" />
-                      ) : (
-                        <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" />
-                      )}
-                      <div className="min-w-0">
-                        <div className="text-xs font-semibold">{iss.type}</div>
-                        <div className="text-[11px] leading-snug text-muted-foreground">
-                          {iss.message}
-                        </div>
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
-          </section>
+
+          </LabSidebarSection>
         </aside>
       </div>
 
@@ -1217,7 +1225,7 @@ export function HardwareLab({
             <Button variant="ghost" onClick={() => setDialog(null)}>
               Cancel
             </Button>
-            <Button onClick={submitText}>{dialog === "new" ? "Create" : "Save"}</Button>
+            <Button disabled={P.busy} onClick={submitText}>{dialog === "new" ? "Create" : "Save"}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -1245,10 +1253,14 @@ export function HardwareLab({
                 <Button
                   size="sm"
                   variant="secondary"
+                  disabled={P.readOnly || P.dirty || P.busy}
                   onClick={() => {
-                    P.restoreVersion(v.id);
-                    setDialog(null);
-                    toast.success(`Restored "${v.label}"`);
+                    void Promise.resolve(P.restoreVersion(v.id)).then((ok) => {
+                      if (ok !== false) {
+                        setDialog(null);
+                        toast.success(`Restored "${v.label}"`);
+                      }
+                    });
                   }}
                 >
                   Restore
@@ -1273,123 +1285,7 @@ function Stat({ label, value, tone }: { label: string; value: number; tone: stri
     </div>
   );
 }
-function ColorRow({ value, onChange }: { value: string; onChange: (c: string) => void }) {
-  return (
-    <div className="flex gap-1.5">
-      {WIRE_COLORS.map((c) => (
-        <button
-          key={c}
-          onClick={() => onChange(c)}
-          aria-label={`Wire color ${c}`}
-          className={`size-6 rounded-full border-2 ${value === c ? "border-primary ring-2 ring-primary/30" : "border-border"}`}
-          style={{ background: c }}
-        />
-      ))}
-    </div>
-  );
-}
 
-function WireOptions({
-  type,
-  gauge,
-  color,
-  onType,
-  onGauge,
-  onColor,
-}: {
-  type: WireType | undefined;
-  gauge: PowerGauge;
-  color: string;
-  onType: (value: WireType) => void;
-  onGauge: (value: PowerGauge) => void;
-  onColor: (value: string) => void;
-}) {
-  return (
-    <div className="lab-wire-options">
-      <label>
-        Wire type
-        <select
-          aria-label="Wire type"
-          value={type ?? "legacy"}
-          onChange={(event) => onType(event.target.value as WireType)}
-        >
-          {!type && (
-            <option value="legacy" disabled>
-              Existing wire · type unspecified
-            </option>
-          )}
-          {WIRE_TYPES.map((item) => (
-            <option key={item.value} value={item.value}>
-              {item.label}
-            </option>
-          ))}
-        </select>
-      </label>
-      <div
-        className={`lab-wire-sample ${type === "power" ? "wire-sample-power" : ""}`}
-        style={{ "--wire-color": color } as React.CSSProperties}
-      >
-        <span
-          className={
-            type === "jumper-ff" || type === "jumper-fm" ? "wire-end-female" : "wire-end-male"
-          }
-        />
-        <i />
-        <span
-          className={
-            type === "jumper-mf" || type === "jumper-ff" || type === "jumper-fm"
-              ? "wire-end-female"
-              : "wire-end-male"
-          }
-        />
-        <small>
-          {type === "power"
-            ? `${gauge} AWG · DC power`
-            : type === "jumper-mm"
-              ? "M → M"
-              : type === "jumper-mf"
-                ? "M → F"
-                : type === "jumper-ff"
-                  ? "F → F"
-                  : type === "jumper-fm"
-                    ? "F → M"
-                    : "Jumper"}
-        </small>
-      </div>
-      {type === "power" && (
-        <>
-          <label>
-            Wire gauge
-            <select
-              aria-label="Power wire gauge"
-              value={gauge}
-              onChange={(event) => onGauge(Number(event.target.value) as PowerGauge)}
-            >
-              {([22, 20, 18] as const).map((value) => (
-                <option key={value} value={value}>
-                  {value} AWG{value === 18 ? " · thicker" : ""}
-                </option>
-              ))}
-            </select>
-          </label>
-          <div className="lab-power-presets">
-            <button type="button" onClick={() => onColor("#e5484d")}>
-              <i style={{ background: "#e5484d" }} />
-              DC + · red
-            </button>
-            <button type="button" onClick={() => onColor("#2b2f33")}>
-              <i style={{ background: "#2b2f33" }} />
-              GND · black
-            </button>
-          </div>
-          <small>Gauge changes visual thickness. Current capacity is not calculated.</small>
-        </>
-      )}
-      <div>
-        <p className="mb-2 text-[10px] text-muted-foreground">Wire color</p>
-        <ColorRow value={color} onChange={onColor} />
-      </div>
-      {type === "jumper-mf" && <small>Male at the first pin → female at the second pin.</small>}
-    </div>
-  );
+function WireOptions({color,onColor}:{color:string;onColor:(value:string)=>void}) {
+  return <div className="lab-wire-options"><WireColorPicker value={color} onChange={onColor}/><p className="text-xs text-muted-foreground">اسحب من طرف إلى طرف. نفس أداة السلك لكل التوصيلات؛ اللون للتنظيم فقط.</p></div>;
 }

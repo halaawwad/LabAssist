@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as ActivateRouteImport } from './routes/activate'
 import { Route as CatalogRouteImport } from './routes/catalog'
 import { Route as CatalogPreviewRouteImport } from './routes/catalog-preview'
+import { Route as CircuitsRouteImport } from './routes/circuits'
 import { Route as InventoryRouteImport } from './routes/inventory'
 import { Route as LabRouteImport } from './routes/lab'
 import { Route as LabPreviewRouteImport } from './routes/lab-preview'
@@ -45,6 +46,11 @@ const CatalogRoute = CatalogRouteImport.update({
 const CatalogPreviewRoute = CatalogPreviewRouteImport.update({
   id: '/catalog-preview',
   path: '/catalog-preview',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CircuitsRoute = CircuitsRouteImport.update({
+  id: '/circuits',
+  path: '/circuits',
   getParentRoute: () => rootRouteImport,
 } as any)
 const InventoryRoute = InventoryRouteImport.update({
@@ -118,6 +124,7 @@ export interface FileRoutesByFullPath {
   '/activate': typeof ActivateRoute
   '/catalog': typeof CatalogRoute
   '/catalog-preview': typeof CatalogPreviewRoute
+  '/circuits': typeof CircuitsRoute
   '/inventory': typeof InventoryRoute
   '/lab': typeof LabRoute
   '/lab-preview': typeof LabPreviewRoute
@@ -137,6 +144,7 @@ export interface FileRoutesByTo {
   '/activate': typeof ActivateRoute
   '/catalog': typeof CatalogRoute
   '/catalog-preview': typeof CatalogPreviewRoute
+  '/circuits': typeof CircuitsRoute
   '/inventory': typeof InventoryRoute
   '/lab': typeof LabRoute
   '/lab-preview': typeof LabPreviewRoute
@@ -157,6 +165,7 @@ export interface FileRoutesById {
   '/activate': typeof ActivateRoute
   '/catalog': typeof CatalogRoute
   '/catalog-preview': typeof CatalogPreviewRoute
+  '/circuits': typeof CircuitsRoute
   '/inventory': typeof InventoryRoute
   '/lab': typeof LabRoute
   '/lab-preview': typeof LabPreviewRoute
@@ -178,6 +187,7 @@ export interface FileRouteTypes {
     | '/activate'
     | '/catalog'
     | '/catalog-preview'
+    | '/circuits'
     | '/inventory'
     | '/lab'
     | '/lab-preview'
@@ -197,6 +207,7 @@ export interface FileRouteTypes {
     | '/activate'
     | '/catalog'
     | '/catalog-preview'
+    | '/circuits'
     | '/inventory'
     | '/lab'
     | '/lab-preview'
@@ -216,6 +227,7 @@ export interface FileRouteTypes {
     | '/activate'
     | '/catalog'
     | '/catalog-preview'
+    | '/circuits'
     | '/inventory'
     | '/lab'
     | '/lab-preview'
@@ -236,6 +248,7 @@ export interface RootRouteChildren {
   ActivateRoute: typeof ActivateRoute
   CatalogRoute: typeof CatalogRoute
   CatalogPreviewRoute: typeof CatalogPreviewRoute
+  CircuitsRoute: typeof CircuitsRoute
   InventoryRoute: typeof InventoryRoute
   LabRoute: typeof LabRoute
   LabPreviewRoute: typeof LabPreviewRoute
@@ -279,6 +292,13 @@ declare module '@tanstack/react-router' {
       path: '/catalog-preview'
       fullPath: '/catalog-preview'
       preLoaderRoute: typeof CatalogPreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/circuits': {
+      id: '/circuits'
+      path: '/circuits'
+      fullPath: '/circuits'
+      preLoaderRoute: typeof CircuitsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/inventory': {
@@ -380,6 +400,7 @@ const rootRouteChildren: RootRouteChildren = {
   ActivateRoute: ActivateRoute,
   CatalogRoute: CatalogRoute,
   CatalogPreviewRoute: CatalogPreviewRoute,
+  CircuitsRoute: CircuitsRoute,
   InventoryRoute: InventoryRoute,
   LabRoute: LabRoute,
   LabPreviewRoute: LabPreviewRoute,

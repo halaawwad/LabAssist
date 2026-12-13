@@ -1,0 +1,37 @@
+{
+  "id": "soyo-sy42sth38-1684a",
+  "name": "SOYO SY42STH38-1684A Bipolar Stepper",
+  "category": "Actuators",
+  "w": 2.115,
+  "d": 2.115,
+  "h": 3.1,
+  "color": "#252a2d",
+  "vMax": 0,
+  "draw": 0,
+  "pins": [
+    {
+      "name": "A_PLUS",
+      "kind": "motor",
+      "dir": "io",
+      "label": "black lead; logical phase endpoint,not header number"
+    },
+    {
+      "name": "A_MINUS",
+      "kind": "motor",
+      "dir": "io",
+      "label": "green lead; logical phase endpoint,not header number"
+    },
+    {
+      "name": "B_PLUS",
+      "kind": "motor",
+      "dir": "io",
+      "label": "red lead; logical phase endpoint,not header number"
+    },
+    {
+      "name": "B_MINUS",
+      "kind": "motor",
+      "dir": "io",
+      "label": "blue lead; logical phase endpoint,not header number"
+    }
+  ]
+}

@@ -1,0 +1,714 @@
+{
+  "version": "wiring-module-models-2026-12-12-v24-r1",
+  "classification": "reviewed-source-backed-virtual-module-topologies",
+  "parent": "wiring-runtime-2026-12-12-v23-r1",
+  "review": {
+    "decision": "approve_for_virtual_model_implementation",
+    "scope": "No physical execution; no coil current inferred from module-input current; no undocumented absolute limits"
+  },
+  "profiles": [
+    {
+      "id": "handsontec-mdu1037-canonical",
+      "model": "relay-2",
+      "modelVersion": 1,
+      "automaticVirtualDefault": true,
+      "commonPins": [],
+      "channels": [
+        "IN1",
+        "IN2"
+      ],
+      "evidenceIds": [
+        "v24-handsontec-mdu1037-canonical"
+      ],
+      "limitations": [
+        "Guide15–20mA driver-current prose contradicts1kohm series-input schematic at5V; neither is approved as coil current.",
+        "3.3V actuation is explicitly unreliable in guide; do not certify it.",
+        "Firmware state, coil current and inductive-load contact derating remain unspecified."
+      ],
+      "powerInputs": [
+        "VCC",
+        "JD_VCC"
+      ],
+      "groundPin": "GND",
+      "moduleTopology": "opto-relay",
+      "defaultModuleSettings": {
+        "relaySupplyJumper": true
+      },
+      "inputIsolation": true,
+      "contactIsolation": true,
+      "inputSeriesResistanceOhm": 1000,
+      "nominalCoilVoltageV": 5
+    },
+    {
+      "id": "handsontec-8ch-canonical",
+      "model": "relay-8",
+      "modelVersion": 1,
+      "automaticVirtualDefault": true,
+      "commonPins": [],
+      "channels": [
+        "IN1",
+        "IN2",
+        "IN3",
+        "IN4",
+        "IN5",
+        "IN6",
+        "IN7",
+        "IN8"
+      ],
+      "evidenceIds": [
+        "v24-handsontec-8ch-canonical"
+      ],
+      "limitations": [
+        "Input-driver current is not coil current; ambiguous15–20mA statement is not activated as a numeric load.",
+        "Example sketch conflicts with active-LOW prose/schematic; firmware behavior not inferred.",
+        "Coil current, simultaneous states and inductive contact derating remain unspecified."
+      ],
+      "powerInputs": [
+        "VCC",
+        "JD_VCC"
+      ],
+      "groundPin": "GND",
+      "moduleTopology": "opto-relay",
+      "defaultModuleSettings": {
+        "relaySupplyJumper": true
+      },
+      "inputIsolation": true,
+      "contactIsolation": true,
+      "nominalCoilVoltageV": 5
+    },
+    {
+      "id": "sunfounder-l298n-module",
+      "model": "l298n",
+      "modelVersion": 1,
+      "automaticVirtualDefault": true,
+      "commonPins": [],
+      "channels": [
+        "IN1",
+        "IN2",
+        "IN3",
+        "IN4",
+        "ENA",
+        "ENB"
+      ],
+      "evidenceIds": [
+        "v24-sunfounder-l298n-module"
+      ],
+      "limitations": [
+        "Guide5V/46V/35V statements are not interchangeable operating/absolute limits;46V is not activated as a module operating rating.",
+        "Enabled regulator represents nominal5V conditional output only; load regulation, dropout, current and thermal budget remain unresolved.",
+        "Motor demand and bridge saturation depend on the exact motor and operating conditions."
+      ],
+      "powerInputs": [
+        "VS",
+        "5V_LOGIC"
+      ],
+      "groundPin": "GND",
+      "moduleTopology": "l298n-regulator",
+      "defaultModuleSettings": {
+        "regulatorEnabled": true
+      },
+      "nominalLogicVoltageV": 5,
+      "regulatorInputMaxV": 12
+    },
+    {
+      "id": "elegoo-28byj48-5v",
+      "model": "stepper",
+      "modelVersion": 1,
+      "automaticVirtualDefault": true,
+      "commonPins": [],
+      "channels": [
+        "COIL_A1",
+        "COIL_A2",
+        "COIL_B1",
+        "COIL_B2"
+      ],
+      "evidenceIds": [
+        "v24-elegoo-28byj48-5v"
+      ],
+      "limitations": [
+        "Canonical phase labels are a documented virtual four-winding preset, not an attestation of arbitrary physical wire colours or winding modifications.",
+        "Sequence and motion cannot be determined from wiring alone.",
+        "Only steady-state resistive demand under explicit energized paths is modeled; inductance and mechanical transients are not simulated."
+      ],
+      "powerInputs": [
+        "VCC"
+      ],
+      "moduleTopology": "unipolar-four-phase",
+      "nominalCoilVoltageV": 5,
+      "phaseResistanceOhm": {
+        "min": 46.5,
+        "max": 53.5,
+        "nominal": 50,
+        "temperatureC": 25
+      }
+    },
+    {
+      "id": "virtual-ti-uln2003a-four-channel-v24",
+      "model": "uln2003",
+      "modelVersion": 1,
+      "automaticVirtualDefault": true,
+      "commonPins": [],
+      "channels": [
+        "IN1",
+        "IN2",
+        "IN3",
+        "IN4"
+      ],
+      "evidenceIds": [
+        "v24-uln2003-uln2003-chip",
+        "v24-elegoo-28byj48-5v"
+      ],
+      "limitations": [
+        "Reviewed virtual composition of four TI ULN2003A channels, clamp COM at VCC, and motor common at MOTOR_VCC; not a current or thermal certification of an unnamed commercial PCB.",
+        "Clamp return must reach the same positive motor supply; chip clamp does not replace proper source and thermal design.",
+        "No high-side source capability; LOW is conditional on input-drive and collector-load conditions."
+      ],
+      "powerInputs": [
+        "VCC"
+      ],
+      "groundPin": "GND",
+      "moduleTopology": "uln2003-low-side",
+      "internalPowerAliases": [
+        [
+          "VCC",
+          "MOTOR_VCC"
+        ]
+      ],
+      "clampCommonPin": "VCC",
+      "outputPins": [
+        "OUT1",
+        "OUT2",
+        "OUT3",
+        "OUT4"
+      ]
+    },
+    {
+      "id": "nimh-hc05-regulated-reference",
+      "model": "hc05",
+      "modelVersion": 1,
+      "automaticVirtualDefault": true,
+      "commonPins": [],
+      "channels": [
+        "TXD",
+        "RXD",
+        "KEY",
+        "STATE"
+      ],
+      "evidenceIds": [
+        "v24-nimh-hc05-regulated-reference"
+      ],
+      "limitations": [
+        "Represents the regulated breakout in the cited NIMH reference, not every HC-05 board or bare chip.",
+        "3.3V is a logic-domain value, not an invented absolute maximum.",
+        "KEY/STATE, baud and power-up mode remain firmware/revision-dependent."
+      ],
+      "powerInputs": [
+        "VCC"
+      ],
+      "groundPin": "GND",
+      "moduleTopology": "regulated-uart-module",
+      "nominalLogicVoltageV": 3.3,
+      "nominalSupplyVoltageV": 5
+    },
+    {
+      "id": "sunfounder-umsk-mq2-module",
+      "model": "mq2",
+      "modelVersion": 1,
+      "automaticVirtualDefault": true,
+      "commonPins": [],
+      "channels": [
+        "AO",
+        "DO"
+      ],
+      "evidenceIds": [
+        "v24-sunfounder-umsk-mq2-module"
+      ],
+      "limitations": [
+        "5V four-pin module with heater; source supplies no verified heater/board-current bound or internal heater power schematic.",
+        "Winsen bare-sensor heater values cannot establish a complete module current without the board path.",
+        "Gas concentration, warm-up state and calibration are not static electrical simulation."
+      ],
+      "powerInputs": [
+        "VCC"
+      ],
+      "groundPin": "GND",
+      "moduleTopology": "heater-gas-module",
+      "nominalSupplyVoltageV": 5,
+      "heaterDriven": true
+    },
+    {
+      "id": "mabuchi-fa130ra18100",
+      "model": "dc-motor",
+      "modelVersion": 1,
+      "automaticVirtualDefault": false,
+      "newPartDefault": true,
+      "commonPins": [],
+      "channels": [
+        "M1",
+        "M2"
+      ],
+      "powerInputs": [],
+      "moduleTopology": "brushed-two-terminal-motor",
+      "evidenceIds": [
+        "v24-mabuchi-fa130ra18100"
+      ],
+      "operatingSupplyV": {
+        "min": 1.5,
+        "max": 3
+      },
+      "nominalSupplyVoltageV": 3,
+      "performanceAt3V": {
+        "noLoadCurrentA": 0.15,
+        "maximumEfficiencyCurrentA": 0.56,
+        "stallCurrentA": 2.1
+      },
+      "limitations": [
+        "Opt-in stable virtual preset for new generic-can motor instances; legacy unspecified circuits are not silently assigned this3V winding.",
+        "Performance-table currents are operating points, not guaranteed minimum/maximum ratings or a measured startup waveform.",
+        "Actual motion, load, drive duty, source peak capability and motor temperature remain separate."
+      ]
+    }
+  ],
+  "facts": [
+    {
+      "model": "relay-2",
+      "modelVersion": 1,
+      "variant": "handsontec-mdu1037-canonical",
+      "evidenceIds": [
+        "v24-handsontec-mdu1037-canonical"
+      ],
+      "verificationStatus": "source_reviewed_virtual_model",
+      "conditions": [
+        "Named virtual composition only; source operating conditions and limitations apply"
+      ],
+      "sourceReferences": [
+        {
+          "evidenceId": "v24-handsontec-mdu1037-canonical",
+          "documentRevision": "Unversioned MDU1037 guide",
+          "pages": [
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      ],
+      "id": "v24-relay-2-nominal-supply",
+      "pins": [
+        "VCC",
+        "JD_VCC"
+      ],
+      "quantity": "rated_supply_voltage",
+      "unit": "V",
+      "value": 5,
+      "ratingKind": "nominal"
+    },
+    {
+      "model": "relay-8",
+      "modelVersion": 1,
+      "variant": "handsontec-8ch-canonical",
+      "evidenceIds": [
+        "v24-handsontec-8ch-canonical"
+      ],
+      "verificationStatus": "source_reviewed_virtual_model",
+      "conditions": [
+        "Named virtual composition only; source operating conditions and limitations apply"
+      ],
+      "sourceReferences": [
+        {
+          "evidenceId": "v24-handsontec-8ch-canonical",
+          "documentRevision": "Unversioned8-channel guide",
+          "pages": [
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      ],
+      "id": "v24-relay-8-nominal-supply",
+      "pins": [
+        "VCC",
+        "JD_VCC"
+      ],
+      "quantity": "rated_supply_voltage",
+      "unit": "V",
+      "value": 5,
+      "ratingKind": "nominal"
+    },
+    {
+      "model": "l298n",
+      "modelVersion": 1,
+      "variant": "sunfounder-l298n-module",
+      "evidenceIds": [
+        "v24-sunfounder-l298n-module"
+      ],
+      "verificationStatus": "source_reviewed_virtual_model",
+      "conditions": [
+        "Named virtual composition only; source operating conditions and limitations apply"
+      ],
+      "sourceReferences": [
+        {
+          "evidenceId": "v24-sunfounder-l298n-module",
+          "documentRevision": "Unversioned module guide; checksum-bound",
+          "pages": []
+        }
+      ],
+      "id": "v24-l298n-logic-domain",
+      "pins": [
+        "5V_LOGIC"
+      ],
+      "quantity": "logic_nominal_voltage",
+      "unit": "V",
+      "value": 5,
+      "ratingKind": "nominal"
+    },
+    {
+      "model": "stepper",
+      "modelVersion": 1,
+      "variant": "elegoo-28byj48-5v",
+      "evidenceIds": [
+        "v24-elegoo-28byj48-5v"
+      ],
+      "verificationStatus": "source_reviewed_virtual_model",
+      "conditions": [
+        "Named virtual composition only; source operating conditions and limitations apply"
+      ],
+      "sourceReferences": [
+        {
+          "evidenceId": "v24-elegoo-28byj48-5v",
+          "documentRevision": "unversioned_snapshot",
+          "pages": []
+        }
+      ],
+      "id": "v24-stepper-nominal-supply",
+      "pins": [
+        "VCC"
+      ],
+      "quantity": "rated_supply_voltage",
+      "unit": "V",
+      "value": 5,
+      "ratingKind": "nominal"
+    },
+    {
+      "model": "stepper",
+      "modelVersion": 1,
+      "variant": "elegoo-28byj48-5v",
+      "evidenceIds": [
+        "v24-elegoo-28byj48-5v"
+      ],
+      "verificationStatus": "source_reviewed_virtual_model",
+      "conditions": [
+        "ELEGOO28BYJ-48 5V winding,50ohm±7% at25C; unmodified unipolar virtual preset"
+      ],
+      "sourceReferences": [
+        {
+          "evidenceId": "v24-elegoo-28byj48-5v",
+          "documentRevision": "unversioned_snapshot",
+          "pages": []
+        }
+      ],
+      "id": "v24-stepper-winding-resistance",
+      "pins": [
+        "COIL_A1",
+        "COIL_A2",
+        "COIL_B1",
+        "COIL_B2"
+      ],
+      "quantity": "phase_resistance",
+      "unit": "ohm",
+      "min": 46.5,
+      "max": 53.5,
+      "value": 50,
+      "ratingKind": "nominal_tolerance"
+    },
+    {
+      "model": "hc05",
+      "modelVersion": 1,
+      "variant": "nimh-hc05-regulated-reference",
+      "evidenceIds": [
+        "v24-nimh-hc05-regulated-reference"
+      ],
+      "verificationStatus": "source_reviewed_virtual_model",
+      "conditions": [
+        "Named virtual composition only; source operating conditions and limitations apply"
+      ],
+      "sourceReferences": [
+        {
+          "evidenceId": "v24-nimh-hc05-regulated-reference",
+          "documentRevision": "unversioned_snapshot",
+          "pages": []
+        }
+      ],
+      "id": "v24-hc05-nominal-supply",
+      "pins": [
+        "VCC"
+      ],
+      "quantity": "rated_supply_voltage",
+      "unit": "V",
+      "value": 5,
+      "ratingKind": "nominal"
+    },
+    {
+      "model": "hc05",
+      "modelVersion": 1,
+      "variant": "nimh-hc05-regulated-reference",
+      "evidenceIds": [
+        "v24-nimh-hc05-regulated-reference"
+      ],
+      "verificationStatus": "source_reviewed_virtual_model",
+      "conditions": [
+        "Named virtual composition only; source operating conditions and limitations apply"
+      ],
+      "sourceReferences": [
+        {
+          "evidenceId": "v24-nimh-hc05-regulated-reference",
+          "documentRevision": "unversioned_snapshot",
+          "pages": []
+        }
+      ],
+      "id": "v24-hc05-logic-domain",
+      "pins": [
+        "RXD",
+        "TXD"
+      ],
+      "quantity": "logic_nominal_voltage",
+      "unit": "V",
+      "value": 3.3,
+      "ratingKind": "nominal"
+    },
+    {
+      "model": "mq2",
+      "modelVersion": 1,
+      "variant": "sunfounder-umsk-mq2-module",
+      "evidenceIds": [
+        "v24-sunfounder-umsk-mq2-module"
+      ],
+      "verificationStatus": "source_reviewed_virtual_model",
+      "conditions": [
+        "Named virtual composition only; source operating conditions and limitations apply"
+      ],
+      "sourceReferences": [
+        {
+          "evidenceId": "v24-sunfounder-umsk-mq2-module",
+          "documentRevision": "Unversioned guide",
+          "pages": []
+        }
+      ],
+      "id": "v24-mq2-nominal-supply",
+      "pins": [
+        "VCC"
+      ],
+      "quantity": "rated_supply_voltage",
+      "unit": "V",
+      "value": 5,
+      "ratingKind": "nominal"
+    },
+    {
+      "model": "dc-motor",
+      "modelVersion": 1,
+      "variant": "mabuchi-fa130ra18100",
+      "pins": [
+        "M1",
+        "M2"
+      ],
+      "evidenceIds": [
+        "v24-mabuchi-fa130ra18100"
+      ],
+      "verificationStatus": "source_reviewed_virtual_model",
+      "conditions": [
+        "Mabuchi FA130RA18100 winding; performance currents specified at nominal3V"
+      ],
+      "sourceReferences": [
+        {
+          "evidenceId": "v24-mabuchi-fa130ra18100",
+          "documentRevision": "unversioned_snapshot",
+          "pages": []
+        }
+      ],
+      "id": "v24-fa130-operating-supply",
+      "quantity": "operating_supply_voltage",
+      "unit": "V",
+      "min": 1.5,
+      "max": 3,
+      "ratingKind": "recommended"
+    },
+    {
+      "model": "dc-motor",
+      "modelVersion": 1,
+      "variant": "mabuchi-fa130ra18100",
+      "pins": [
+        "M1",
+        "M2"
+      ],
+      "evidenceIds": [
+        "v24-mabuchi-fa130ra18100"
+      ],
+      "verificationStatus": "source_reviewed_virtual_model",
+      "conditions": [
+        "Mabuchi FA130RA18100 winding; performance currents specified at nominal3V"
+      ],
+      "sourceReferences": [
+        {
+          "evidenceId": "v24-mabuchi-fa130ra18100",
+          "documentRevision": "unversioned_snapshot",
+          "pages": []
+        }
+      ],
+      "id": "v24-fa130-no_load_current",
+      "quantity": "no_load_current",
+      "unit": "A",
+      "value": 0.15,
+      "ratingKind": "typical_performance_point",
+      "applicableVoltageV": 3
+    },
+    {
+      "model": "dc-motor",
+      "modelVersion": 1,
+      "variant": "mabuchi-fa130ra18100",
+      "pins": [
+        "M1",
+        "M2"
+      ],
+      "evidenceIds": [
+        "v24-mabuchi-fa130ra18100"
+      ],
+      "verificationStatus": "source_reviewed_virtual_model",
+      "conditions": [
+        "Mabuchi FA130RA18100 winding; performance currents specified at nominal3V"
+      ],
+      "sourceReferences": [
+        {
+          "evidenceId": "v24-mabuchi-fa130ra18100",
+          "documentRevision": "unversioned_snapshot",
+          "pages": []
+        }
+      ],
+      "id": "v24-fa130-maximum_efficiency_current",
+      "quantity": "maximum_efficiency_current",
+      "unit": "A",
+      "value": 0.56,
+      "ratingKind": "typical_performance_point",
+      "applicableVoltageV": 3
+    },
+    {
+      "model": "dc-motor",
+      "modelVersion": 1,
+      "variant": "mabuchi-fa130ra18100",
+      "pins": [
+        "M1",
+        "M2"
+      ],
+      "evidenceIds": [
+        "v24-mabuchi-fa130ra18100"
+      ],
+      "verificationStatus": "source_reviewed_virtual_model",
+      "conditions": [
+        "Mabuchi FA130RA18100 winding; performance currents specified at nominal3V"
+      ],
+      "sourceReferences": [
+        {
+          "evidenceId": "v24-mabuchi-fa130ra18100",
+          "documentRevision": "unversioned_snapshot",
+          "pages": []
+        }
+      ],
+      "id": "v24-fa130-stall_current",
+      "quantity": "stall_current",
+      "unit": "A",
+      "value": 2.1,
+      "ratingKind": "typical_performance_point",
+      "applicableVoltageV": 3
+    }
+  ],
+  "evidence": [
+    {
+      "id": "v24-handsontec-mdu1037-canonical",
+      "title": "handsontec-mdu1037-canonical",
+      "url": "https://handsontec.com/dataspecs/module/2Ch-relay.pdf",
+      "documentRevision": "Unversioned MDU1037 guide",
+      "scope": "relay-2",
+      "section": "Guide pages1–4; schematic page2; prose and example-code conflict retained",
+      "sourceSha256": "4f16cc963c4f7e16d44f8b38f7fd270a7ea667b0e4e3f0ab382b8b5e4789fdc9",
+      "verificationStatus": "technical_source_review_not_physical_testing",
+      "text": "Only explicit documented characteristics apply to the named virtual preset; manufacturer current, temperature and firmware limits not established by appearance."
+    },
+    {
+      "id": "v24-handsontec-8ch-canonical",
+      "title": "handsontec-8ch-canonical",
+      "url": "https://handsontec.com/dataspecs/module/8Ch-relay.pdf",
+      "documentRevision": "Unversioned8-channel guide",
+      "scope": "relay-8",
+      "section": "Guide pages1–4; schematic page2; prose and example-code conflict retained",
+      "sourceSha256": "02f5d0a032a89c0a3f42dd3ded7287bab736d6b35cb090ea6dca92a63ec2197e",
+      "verificationStatus": "technical_source_review_not_physical_testing",
+      "text": "Only explicit documented characteristics apply to the named virtual preset; manufacturer current, temperature and firmware limits not established by appearance."
+    },
+    {
+      "id": "v24-sunfounder-l298n-module",
+      "title": "sunfounder-l298n-module",
+      "url": "https://docs.sunfounder.com/projects/sf-components/en/latest/component_l298n_module.html",
+      "documentRevision": "Unversioned module guide; checksum-bound",
+      "scope": "l298n",
+      "section": "Electrical specifications and documented module topology",
+      "sourceSha256": "3d73ea0e2a18ff586fcca8844352e59138572175099e5f2e31cc382070759b28",
+      "verificationStatus": "technical_source_review_not_physical_testing",
+      "text": "Only explicit documented characteristics apply to the named virtual preset; manufacturer current, temperature and firmware limits not established by appearance."
+    },
+    {
+      "id": "v24-elegoo-28byj48-5v",
+      "title": "ELEGOO 28BYJ-48 5V stepper motor",
+      "url": "https://wiki.elegoo.com/en/oshw-parts-%26-accessories/Stepper-Motor",
+      "documentRevision": "unversioned_snapshot",
+      "scope": "stepper",
+      "section": "Motor technical parameters, interfacing circuits and wiring diagram",
+      "sourceSha256": "8ad7e9f8b64dda9e3d4f6003c1a2099824d562fbdd7fd2216aa36c2c8743f38c",
+      "verificationStatus": "technical_source_review_not_physical_testing",
+      "text": "Only explicit documented characteristics apply to the named virtual preset; manufacturer current, temperature and firmware limits not established by appearance."
+    },
+    {
+      "id": "v24-nimh-hc05-regulated-reference",
+      "title": "NIMH HC05 regulated breakout reference",
+      "url": "https://monkeylogic.nimh.nih.gov/docs_BluetoothRewardTrigger_HC05.html",
+      "documentRevision": "unversioned_snapshot",
+      "scope": "hc05",
+      "section": "Electrical specifications and documented module topology",
+      "sourceSha256": "7ca457e39730e2d3ebe929c8d1ab972f37da41fc524f60cf76bf2a08f1ac338c",
+      "verificationStatus": "technical_source_review_not_physical_testing",
+      "text": "Only explicit documented characteristics apply to the named virtual preset; manufacturer current, temperature and firmware limits not established by appearance."
+    },
+    {
+      "id": "v24-sunfounder-umsk-mq2-module",
+      "title": "sunfounder-umsk-mq2-module",
+      "url": "https://docs.sunfounder.com/projects/umsk/en/latest/01_components_basic/04-component_gas.html",
+      "documentRevision": "Unversioned guide",
+      "scope": "mq2",
+      "section": "Electrical specifications and documented module topology",
+      "sourceSha256": "04620e55a507bcb97107af1928f9fd26cc5efb022ea41e4d993224cb01329734",
+      "verificationStatus": "technical_source_review_not_physical_testing",
+      "text": "Only explicit documented characteristics apply to the named virtual preset; manufacturer current, temperature and firmware limits not established by appearance."
+    },
+    {
+      "id": "v24-uln2003-uln2003-chip",
+      "title": "TI ULN200x SLRS027T",
+      "url": "https://www.ti.com/lit/ds/symlink/uln2003a.pdf",
+      "documentRevision": "T / 2025-03",
+      "scope": "uln2003",
+      "section": "Electrical specifications and documented module topology",
+      "sourceSha256": "8f0c479bc39155f5dde441af7dcd6d21898a1e85276f74530b168b667ca1874f",
+      "verificationStatus": "technical_source_review_not_physical_testing",
+      "text": "Only explicit documented characteristics apply to the named virtual preset; manufacturer current, temperature and firmware limits not established by appearance."
+    },
+    {
+      "id": "v24-mabuchi-fa130ra18100",
+      "title": "Mabuchi FA130RA18100",
+      "url": "https://product.mabuchi-motor.co.jp/detail.html?id=10",
+      "documentRevision": "unversioned_snapshot",
+      "scope": "dc-motor:mabuchi-fa130ra18100",
+      "section": "Performance table; FA130RA18100 winding; nominal3V",
+      "sourceSha256": "8c5ef6fb8491cf06b845c07adc46962674fd8dcef5b8b807ad145f2e67042290",
+      "verificationStatus": "independent_performance_table_row_column_review",
+      "text": "Specific brushed motor operating range and nominal-voltage performance points; not all generic12V motors."
+    }
+  ]
+}

@@ -1,0 +1,279 @@
+{
+  "method": "Actual normal AppModule and authenticated student UI; isolated labassist_mentor_v32_test only. Backend restarted with RAG_OFFLINE1 and no provider/index configuration. No mock wire,save or mentor endpoints.",
+  "steps": [
+    {
+      "name": "Fresh normal application session loads the persisted reviewed timing fact with external providers disabled; actual selected SCL connection shows conditional evidence",
+      "passed": true
+    },
+    {
+      "name": "Original Mentor answers the same current unsaved circuit with its actual SCL and reviewed2.5us evidence; no separate paid path",
+      "passed": true
+    },
+    {
+      "name": "An actual additional source-short wire automatically becomes red and is attached to its root-cause diagnostic",
+      "passed": true
+    },
+    {
+      "name": "After a new electrical edit,the earlier Mentor answer remains attached to its old immutable snapshot",
+      "passed": true
+    },
+    {
+      "name": "Restoring a saved version and separately deleting a new faulty wire both clear the resolved diagnostic automatically; the faulty historical version stays preserved",
+      "passed": true
+    },
+    {
+      "name": "Actual server-backed save,named versions,restore and reload preserve the exact5-wire head and distinct5-/6-wire immutable versions",
+      "passed": true
+    },
+    {
+      "name": "A different disposable student cannot see or mutate the saved private circuit; anonymous knowledge access is rejected",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "documentId": "567f8329-fb8c-4cc9-8526-5668255fbc37",
+  "headWires": 5,
+  "namedVersions": [
+    {
+      "id": "7f9c0aed-0c0d-4de5-ab53-0bde5a549236",
+      "label": "Saved version",
+      "wires": 5
+    },
+    {
+      "id": "4720b1dd-5d53-4263-be42-ea19174c861e",
+      "label": "Restored saved version",
+      "wires": 5
+    },
+    {
+      "id": "b70290af-e5ea-4540-aa4f-e0907ace816e",
+      "label": "V32 incorrect source-short attempt",
+      "wires": 6
+    },
+    {
+      "id": "550c0acc-77fb-4842-ae78-29213dee7afc",
+      "label": "Saved version",
+      "wires": 6
+    },
+    {
+      "id": "b19f6288-9946-428b-af46-a18745a6dc87",
+      "label": "V32 documented initial wiring",
+      "wires": 5
+    },
+    {
+      "id": "c5bc9b6e-9565-4326-9abd-a85e9c001d53",
+      "label": "Saved version",
+      "wires": 5
+    },
+    {
+      "id": "fc1e0dd5-40bf-4662-9611-598f8667ec94",
+      "label": "Initial",
+      "wires": 0
+    }
+  ],
+  "privateDocumentUnchangedByUnauthorizedRequest": true,
+  "runtime": {
+    "version": "wiring-runtime-2026-12-13-v32-r1",
+    "baseVersion": "wiring-knowledge-2026-12-09-v6",
+    "releases": [
+      {
+        "file": "wiring-knowledge.v6.json",
+        "version": "wiring-knowledge-2026-12-09-v6",
+        "checksum": "ec5268998fdbf78181db14f0a4638f6cf2eeb45aaf2bbf5d53dfac3f425055ab",
+        "classification": "approved-base"
+      },
+      {
+        "file": "wiring-component-knowledge.v7.json",
+        "version": "wiring-knowledge-2026-12-09-v7-component-foundation-r2",
+        "checksum": "30d153c9ce5cb26566ed493f75dae888dbe3bdd8a7031aa7182d5827d0d82688",
+        "classification": "component-contracts"
+      },
+      {
+        "file": "wiring-functional-knowledge.v8.json",
+        "version": "wiring-knowledge-2026-12-10-v8-functional-r1",
+        "checksum": "c7cac5a01b57e860fe14ae48d11c51038ebd5303af3f4ef3054272dbc0e55064",
+        "classification": "conditional-guides"
+      },
+      {
+        "file": "wiring-virtual-profiles.v9.json",
+        "version": "wiring-knowledge-2026-12-10-v9-virtual-dc-r1",
+        "checksum": "be4014bf84fc21d1f1da1c66be784d8d416d9b67f497f49c3c35c567b59be60a",
+        "classification": "educational-virtual-profiles"
+      },
+      {
+        "file": "wiring-dc-composite.v10.json",
+        "version": "wiring-knowledge-2026-12-10-v10-composite-dc-r1",
+        "checksum": "08edfb455610c2d8dec43a241e85894861cf1e01ea612c9d54996b8e8d237697",
+        "classification": "educational-virtual-profiles"
+      },
+      {
+        "file": "wiring-component-functional.v11.json",
+        "version": "wiring-knowledge-2026-12-10-v11-component-functional-r1",
+        "checksum": "0b3d5c4e3d8dbd3dd1f2b9d213f45d17a8d89f6c869fa3a6471df93fc92bde0a",
+        "classification": "conditional_virtual_function_contracts"
+      },
+      {
+        "file": "wiring-component-audit.v12.json",
+        "version": "wiring-knowledge-2026-12-10-v12-component-audit-r1",
+        "checksum": "d4f8ea8f90518304c9ca2b61a3fef9e031031ef916466771379ccb09a86cd7d8",
+        "classification": "conditional-validation-extension"
+      },
+      {
+        "file": "wiring-connections.v13.json",
+        "version": "wiring-knowledge-2026-12-10-v13-connections-r1",
+        "checksum": "564176cbbd708e007f2e3ce6ff9ca58b9ab2f8e24a459df5bad19876c9b1b6bc",
+        "classification": "source-backed-connection-role-and-diagnostic-extension"
+      },
+      {
+        "file": "wiring-controller-capabilities.v14.json",
+        "version": "wiring-knowledge-2026-12-10-v14-controllers-r1",
+        "checksum": "7deff1fe424b069496284c35d2eb6b739b070ff6675fb37c6ffc3301c2f541b9",
+        "classification": "source-scoped-virtual-controller-capabilities"
+      },
+      {
+        "file": "wiring-atlas-profiles.v15.json",
+        "version": "wiring-knowledge-2026-12-10-v15-atlas-remediation-r1",
+        "checksum": "61b6907bfcbfa7eb0887e7dae88c086ef49c0e9e86ead49eb01322bdce6cdd99",
+        "classification": "educational-virtual-contracts-not-physical-ratings"
+      },
+      {
+        "file": "wiring-atlas-models.v16.json",
+        "version": "wiring-knowledge-2026-12-10-v16-static-models-r1",
+        "checksum": "5b2708a22ecb4f3b8730c520a00e64c39f294f10ef7458e79389f88e5faf8e03",
+        "classification": "conditional-educational-static-models"
+      },
+      {
+        "file": "wiring-inference.v17.json",
+        "version": "wiring-knowledge-2026-12-10-v17-inference-r1",
+        "checksum": "08f729bbf75f758f1de08cc787496b183f776fad16e4243fa03e3e1165b579c5",
+        "classification": "source-backed-hardware-straps-and-conditional-adc-inference"
+      },
+      {
+        "file": "wiring-operating-models.v18.json",
+        "version": "wiring-knowledge-2026-12-11-v18-operating-models-r1",
+        "checksum": "c093edf8156856677cc9f11fa81b4c8579f9cdfa848a51f4a513e66584b27f45",
+        "classification": "conditional-operating-models-not-physical-simulation"
+      },
+      {
+        "file": "wiring-verified-virtual-models.v19.json",
+        "version": "wiring-knowledge-2026-12-11-v19-verified-virtual-r1",
+        "checksum": "a4bb145c06116b59e0489b226ab4c3b1685ee00733dbb42221e1e271aa52632a",
+        "classification": "source-reviewed-virtual-representatives"
+      },
+      {
+        "file": "wiring-source-models.v20.json",
+        "version": "wiring-knowledge-2026-12-11-v20-source-models-r1",
+        "checksum": "0ffecfd43002a7d106455333c0df4b0d8d02662ea13160d85eac762c073c0e78",
+        "classification": "source-reviewed-virtual-representatives"
+      },
+      {
+        "file": "wiring-local-reuse.v21.json",
+        "version": "wiring-knowledge-2026-12-11-v21-local-reuse-r1",
+        "checksum": "c4286484cf73ce4dc339d0ffca5fd8ddf49046561107b68441213e89ac8e1348",
+        "classification": "source-reviewed-virtual-representatives"
+      },
+      {
+        "file": "wiring-learned-lm35.v21.json",
+        "version": "wiring-learned-d7a49d6edc3f3e6b5a70",
+        "checksum": "7d873b9b890a8f3266f44c1bdfc85938601c7afdf9ce92d50fb863b9dbf5ffe9",
+        "classification": "reviewed-rag-electrical-facts-v1"
+      },
+      {
+        "file": "wiring-activated-models.v22.json",
+        "version": "wiring-knowledge-2026-12-11-v22-mg995-r1",
+        "checksum": "cd4330f4905eae32e052582d4bea3a114516fa60b8bc0ecdccc1cc433a3e5781",
+        "classification": "source-reviewed-virtual-representatives"
+      },
+      {
+        "file": "wiring-integration.v23.json",
+        "version": "wiring-integration-2026-12-12-v23-r1",
+        "checksum": "8e4165ccee607ed04187f5707cc74a8954f9b57e934c94e91bb063cff492a442",
+        "classification": "hybrid-runtime-integration-policy"
+      },
+      {
+        "file": "wiring-module-models.v24.json",
+        "version": "wiring-module-models-2026-12-12-v24-r1",
+        "checksum": "65153160847557409a87e0599cb5ed37e0fafadaca00e83ed1a1929a5c21136a",
+        "classification": "reviewed-source-backed-virtual-module-topologies"
+      },
+      {
+        "file": "wiring-learned-green.v23.json",
+        "version": "wiring-learned-b5f8544bbb544a702aec",
+        "checksum": "debde456d20dc07c3a4e9eb19d00c007a768e56c8391193e6a8b3070c05cf1da",
+        "classification": "reviewed-rag-electrical-facts-v1"
+      },
+      {
+        "file": "wiring-esp01s-model.v25.json",
+        "version": "wiring-esp01s-model-2026-12-12-v25-r1",
+        "checksum": "df2649a32b225e82d56819afac4d28795cabc48b554a4a682832a105b49a4e05",
+        "classification": "reviewed-source-backed-virtual-module-topologies"
+      },
+      {
+        "file": "wiring-led-binding.v25.json",
+        "version": "wiring-led-identity-binding-2026-12-12-v25-r1",
+        "checksum": "bafe1ee5d554052f7434d8e7fa5696a7feead5f5b822900ee8d313a21574ec19",
+        "classification": "reviewed-existing-fact-identity-and-condition-binding"
+      },
+      {
+        "file": "wiring-port-current.v26.json",
+        "version": "wiring-port-current-2026-12-12-v26-r1",
+        "checksum": "7362700869e605f23b319fe1c4b78ec06c1b41bbeada1e02899e9275ed32e312",
+        "classification": "reviewed-conditional-port-current-constraints"
+      },
+      {
+        "file": "wiring-learned-nrf.v27.json",
+        "version": "wiring-learned-nrf24l01-2026-12-12-v27-r1",
+        "checksum": "ff6e1c5b87c63822dd68adcb9920ac2ac5480f842a5ae717140951fe6d392c6d",
+        "classification": "reviewed-rag-electrical-facts-v1"
+      },
+      {
+        "file": "wiring-nrf-profile.v27.json",
+        "version": "wiring-nrf-profile-2026-12-12-v27-r1",
+        "checksum": "4a5556fbfb7a7f8ef3985dcdd51e896ab1a0b690f50ad0b1a04c37dce7a3f0f7",
+        "classification": "reviewed-reference-circuit-virtual-carrier"
+      },
+      {
+        "file": "wiring-identity-buzzer.v28.json",
+        "version": "wiring-identity-and-buzzer-2026-12-13-v28-r1",
+        "checksum": "3b00915966ced19201cf86f49bdb2fd057a6a6cf1e9f8271343e3852ad979806",
+        "classification": "reviewed-variant-specific-virtual-models"
+      },
+      {
+        "file": "wiring-bipolar-motor.v29.json",
+        "version": "wiring-bipolar-motor-2026-12-13-v29-r1",
+        "checksum": "b9b182d42a9ca8d6fe2750049d768c53da55519af63539aa91389141e1343b69",
+        "classification": "approved-new-catalog-winding-model"
+      },
+      {
+        "file": "wiring-driver-module.v30.json",
+        "version": "wiring-driver-module-2026-12-13-v30-r1",
+        "checksum": "eccf33ae4215e14a84801c554a643e2c7eb0944f025b9e7981f479471bd8be19",
+        "classification": "reviewed-exact-driver-module"
+      },
+      {
+        "file": "wiring-runtime.v30.json",
+        "version": "wiring-runtime-2026-12-13-v30-r1",
+        "checksum": "6331dd7127810cdb4f6efa2c41db165a83b2a6bceca47f3e8f3030bed0acb552",
+        "classification": "preserved-historical-runtime"
+      },
+      {
+        "file": "wiring-ssd1306-interface.v32.json",
+        "version": "wiring-ssd1306-interface-2026-12-13-v32-r1",
+        "checksum": "8b8f72fe020da12f35063fecce12f65278be4b528d92dee74d23a4245b3c1785",
+        "classification": "reviewed-controller-interface-identity-not-module-power"
+      },
+      {
+        "file": "wiring-learned-ssd1306.v32.json",
+        "version": "wiring-learned-ssd1306-interface-2026-12-13-v32-r1",
+        "checksum": "9017c9b33d57ef61f68b3e9e56c7a4b3270df38350e5e8e2028b55718b3d84da",
+        "classification": "reviewed-rag-electrical-facts-v1"
+      }
+    ],
+    "policy": "Cumulative immutable releases. Conditional guides and educational presets are not promoted to manufacturer ratings.",
+    "parent": "wiring-runtime-2026-12-13-v30-r1",
+    "engineVersion": "net-evidence-v27",
+    "changeScope": "Targeted closure only: conditional current envelopes,relay states,UART,interface-safe retrieval,reviewed timing fact and circuit-aware Mentor; prior datasets preserved",
+    "databaseVerified": true
+  },
+  "engineVersion": "net-evidence-v27",
+  "apiCalls": 0
+}

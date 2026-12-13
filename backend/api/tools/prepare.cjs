@@ -22,5 +22,6 @@ const {Client}=require('pg'),fs=require('node:fs'),path=require('node:path'),cry
   const cli=path.join(base,'node_modules/prisma/build/index.js');
   if(adopted)cp.execFileSync(process.execPath,[cli,'migrate','resolve','--applied','00000000000000_baseline'],{cwd:base,stdio:'inherit'});
   cp.execFileSync(process.execPath,[cli,'migrate','deploy'],{cwd:base,stdio:'inherit'});
+  console.log(JSON.stringify(await require('./wiring-knowledge-seed.cjs').apply(c)));
  }finally{await c.end();}
 })().catch(e=>{console.error(e.message);process.exitCode=1;});

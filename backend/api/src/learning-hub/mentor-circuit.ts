@@ -1,0 +1,16 @@
+import type {ArchiveData} from '../../../../shared/contracts/circuits';
+import type {WiringReview} from '../../../../shared/contracts/circuit-advisory';
+import type {LearningSource,MentorCircuitSnapshot} from '../../../../shared/contracts/learning-hub';
+import type {MentorAnswer} from './mentor-rules';
+export function circuitMentorAnswer(review:WiringReview,revisionKey:string,arabic:boolean,data?:ArchiveData,missingInputs:string[]=[],question:string=''):{answer:MentorAnswer;sources:LearningSource[];snapshot:MentorCircuitSnapshot}{
+ const relevance=(f:WiringReview['findings'][number])=>/clock|timing|i2c|توقيت|تردد/i.test(question)&&/TIMING|I2C/.test(f.code)?4:/clock|timing|i2c|توقيت|تردد/i.test(question)&&/clock|timing|i2c/i.test(f.reason)?3:/ground|أرض|ارضي|gnd/i.test(question)&&/GROUND/.test(f.code)?3:0;
+ const selected=review.findings.filter(f=>!['PROFILE_SCOPE','VIRTUAL_PROFILE'].includes(f.code)).sort((a,b)=>({error:0,warning:1,information:2}[a.severity]-{error:0,warning:1,information:2}[b.severity]||relevance(b)-relevance(a))).slice(0,10);
+ const category=(code:string)=>/VOLTAGE|SUPPLY_RANGE/.test(code)?'VOLTAGE':/POLARITY/.test(code)?'POLARITY':/CURRENT|BUDGET|GPIO_POWER/.test(code)?'CURRENT':/FIRMWARE|TIMING|UART_BAUD/.test(code)?'FIRMWARE':/MODEL|PROFILE/.test(code)?'COMPONENT':'WIRING';
+ const pinNames=(pins:string[])=>pins.map(value=>{const separator=value.indexOf(':'),id=value.slice(0,separator),part=data?.parts.find(p=>p.id===id);if(!part)return value;const ordinal=data!.parts.filter(p=>p.type===part.type).findIndex(p=>p.id===id)+1;return part.type+' '+ordinal+' · '+value.slice(separator+1);}).join(' ↔ ');
+ const unresolved=review.status==='needs_information';
+ const sources:LearningSource[]=review.evidence.filter(e=>selected.some(f=>f.evidenceIds.includes(e.id))).map(e=>({id:e.id,type:'wiring',title:e.title,url:e.url}));
+ const prefix=arabic?'راجعتُ التوصيلات الفعلية المرفقة بمحرك التشبيك المحلي.':'I checked the attached actual wiring with the local electrical engine.';
+ const scope=arabic?'هذا فحص كهربائي ساكن، وليس محاكاة أو إثبات تشغيل البرنامج. لم تتغير أي توصيلة.':'This is static electrical validation, not simulation or firmware execution. No wire was changed.';
+ const reply=[prefix,...selected.slice(0,3).map(f=>'**'+f.title+'**\n'+pinNames(f.pins)+'\n'+f.reason+' '+f.effect+'\n'+f.action),unresolved?(arabic?'بقيت شروط غير محسومة؛ غياب خطأ أحمر لا يثبت جاهزية الدارة.':'Unresolved conditions remain; no red error does not certify operational readiness.'):'',scope].filter(Boolean).join('\n\n');
+ return{sources,snapshot:{revisionKey,graphHash:review.graphHash,engineVersion:review.engineVersion,knowledgeVersion:review.runtime?.version??review.knowledge?.version??'unknown',status:review.status,parts:review.coverage.parts,wires:review.coverage.wires},answer:{reply,sourceRefs:sources.map(s=>s.id),analysis:{outOfScope:false,needsClarification:unresolved,questions:unresolved?[...new Set([...missingInputs,...selected.filter(f=>f.severity==='information').map(f=>f.reason)])].slice(0,3):[],findings:selected.map(f=>({category:category(f.code),issue:f.title,evidence:pinNames(f.pins)+' · '+f.reason+' '+f.effect,correction:f.action,confidence:f.severity==='error'?'HIGH':f.severity==='warning'?'MEDIUM':'LOW',sourceRefs:f.evidenceIds.filter(id=>sources.some(s=>s.id===id))})),diagrams:[],checklist:[]}}};
+}

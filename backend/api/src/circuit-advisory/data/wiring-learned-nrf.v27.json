@@ -1,0 +1,87 @@
+{
+  "version": "wiring-learned-nrf24l01-2026-12-12-v27-r1",
+  "classification": "reviewed-rag-electrical-facts-v1",
+  "parent": "wiring-runtime-2026-12-12-v26-r1",
+  "review": {
+    "candidateId": "b387eb525e8d493908fd4c40608216a25453c2d28eeeb19a34d0d45dc2dd4949",
+    "reviewer": "Codex authorized technical source review, not physical testing",
+    "sourceDocumentRevision": "2.0",
+    "reviewedConditions": [
+      "VDD   Supply voltage   1.9   3.0   3.6   V",
+      "VDD   Supply voltage if input signals >3.6V   2.7   3.0   3.3   V"
+    ],
+    "decision": "approve_for_release",
+    "reviewNotes": "Visually reviewed original Nordic Rev2.0 pages11 and13. VDD is IC supply; canonical carrier VCC is explicit semantic binding,not a guessed header pin number. Page13 table3 gives1.9–3.6V,restricted to2.7–3.3V when inputs>3.6V. Preserve raw failed extraction and its call ID; CE timing candidate remains rejected."
+  },
+  "extraction": {
+    "callId": "49a6fba0-2e64-4e12-b8db-2de3c33867a6",
+    "candidateId": "b387eb525e8d493908fd4c40608216a25453c2d28eeeb19a34d0d45dc2dd4949",
+    "rawExtractionRetained": true,
+    "technicalRevisionFields": [
+      "pins",
+      "chunkId",
+      "sourcePage",
+      "quotation",
+      "conditions",
+      "limitations"
+    ],
+    "additionalOpenAICalls": 0
+  },
+  "evidence": [
+    {
+      "id": "v27-nordic-nrf24l01-v2",
+      "title": "Nordic nRF24L01 Product Specification2.0",
+      "url": "https://cdn.sparkfun.com/datasheets/Wireless/Nordic/nRF24L01_Product_Specification_v2_0.pdf",
+      "documentRevision": "2.0",
+      "sourceSha256": "1ee8acf07afd2d7d23541a953e75359a0075c0845edeb02d94702ec4363c3b8e",
+      "scope": "nrf24l01:nordic-nrf24l01-nonplus-v2",
+      "section": "Page11 pin functions; page13 Table3 operating conditions",
+      "pages": [
+        11,
+        13
+      ],
+      "documentVariant": "nordic-nrf24l01-nonplus-v2",
+      "verificationStatus": "technical_visual_source_review_not_physical_testing",
+      "text": "Non-plus reference-circuit virtual carrier VCC maps to VDD supply; input-high-voltage condition restricts supply interval."
+    }
+  ],
+  "facts": [
+    {
+      "id": "v27-nrf24l01-operating-supply",
+      "model": "nrf24l01",
+      "modelVersion": 1,
+      "variant": "nordic-nrf24l01-nonplus-v2",
+      "pins": [
+        "VCC"
+      ],
+      "quantity": "operating_supply_voltage",
+      "unit": "V",
+      "min": 1.9,
+      "max": 3.6,
+      "ratingKind": "recommended",
+      "conditions": [
+        "VDD   Supply voltage   1.9   3.0   3.6   V",
+        "VDD   Supply voltage if input signals >3.6V   2.7   3.0   3.3   V"
+      ],
+      "limitations": [
+        "Technical revision of real extraction: canonical virtual-carrier VCC maps to IC VDD; original raw VDD candidate remains rejected.",
+        "Non-plus Nordic reference-circuit virtual carrier without PA/LNA or regulator; no arbitrary commercial-module claim.",
+        "If input signals exceed3.6V,supply must satisfy2.7–3.3V. Operating range is not an absolute stress rating."
+      ],
+      "evidenceIds": [
+        "v27-nordic-nrf24l01-v2"
+      ],
+      "verificationStatus": "evidence_reviewed_rag_release",
+      "sourceReferences": [
+        {
+          "evidenceId": "v27-nordic-nrf24l01-v2",
+          "documentRevision": "2.0",
+          "pages": [
+            11,
+            13
+          ]
+        }
+      ]
+    }
+  ]
+}

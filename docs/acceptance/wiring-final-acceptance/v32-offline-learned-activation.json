@@ -1,0 +1,306 @@
+{
+  "actualDatabaseLoaded": true,
+  "offlineEnvironment": true,
+  "openAIConfigured": false,
+  "ragConfigured": false,
+  "knowledgeChecksum": "b91ce8db65c1a290ae29baea1f916942dd5d1568de40a5ee0df3de7f7024172a",
+  "factId": "v32-ssd1306-clock-period-minimum",
+  "factsBefore": 130,
+  "factsAfter": 131,
+  "sourceRelease": "wiring-learned-ssd1306-interface-2026-12-13-v32-r1",
+  "independentCircuitVariations": [
+    {
+      "board": "arduino-uno",
+      "data": {
+        "parts": [
+          {
+            "id": "u",
+            "type": "arduino-uno",
+            "x": 0,
+            "z": 0,
+            "rot": 0
+          },
+          {
+            "id": "screen",
+            "type": "oled",
+            "x": 3,
+            "z": 0,
+            "rot": 0
+          }
+        ],
+        "wires": [
+          {
+            "id": "sda",
+            "from": {
+              "partId": "u",
+              "pin": 18
+            },
+            "to": {
+              "partId": "screen",
+              "pin": 2
+            },
+            "color": "#8765aa"
+          },
+          {
+            "id": "scl",
+            "from": {
+              "partId": "u",
+              "pin": 19
+            },
+            "to": {
+              "partId": "screen",
+              "pin": 3
+            },
+            "color": "#8765aa"
+          }
+        ]
+      },
+      "conditions": {
+        "virtualProfiles": true,
+        "busFrequencyHz": 500000,
+        "timingOperatingPoints": {
+          "screen": {
+            "controllerSupplyV": 3.3,
+            "temperatureC": 25,
+            "reference": "Explicit virtual acceptance operating point"
+          }
+        }
+      },
+      "beforeCodes": [
+        "CONNECTOR",
+        "CONNECTOR",
+        "GROUND",
+        "PROFILE_SCOPE",
+        "I2C_PULLUP",
+        "I2C_ADDRESS",
+        "FIRMWARE_CONDITION",
+        "I2C_ADDRESS",
+        "FIRMWARE_CONDITION",
+        "I2C_PULLUP",
+        "VIRTUAL_PROFILE"
+      ],
+      "after": [
+        {
+          "id": "1b65d85974196b9430ba",
+          "code": "LEARNED_TIMING_LIMIT",
+          "severity": "error",
+          "partIds": [
+            "screen"
+          ],
+          "wireIds": [
+            "scl"
+          ],
+          "pins": [
+            "screen:SCL"
+          ],
+          "evidenceIds": [
+            "v32-reviewed-ssd1306-clock-source"
+          ],
+          "title": "Declared clock exceeds reviewed interface timing",
+          "reason": "The check uses an approved fact tied to a specific source revision. Reviewed source minimum clock cycle 2.5us implies at most 400000Hz under source conditions only. Module VCC is not assumed to equal controller VDD. Declared operating point matches the source condition envelope. Declared clock is 500000Hz. No execution,achieved waveform,module power approval or complete circuit safety is inferred.",
+          "effect": "An absolute maximum is not a recommended operating point or a safety guarantee.",
+          "action": "Inspect the evidence and reduce output loading or use a suitable interface, then revalidate.",
+          "corrections": [],
+          "rootCause": "interface-timing:[\"u\",19]"
+        }
+      ],
+      "compatible": [
+        {
+          "id": "158ecd3cf327a9021f6b",
+          "code": "LEARNED_TIMING_CONDITION",
+          "severity": "information",
+          "partIds": [
+            "screen"
+          ],
+          "wireIds": [
+            "scl"
+          ],
+          "pins": [
+            "screen:SCL"
+          ],
+          "evidenceIds": [
+            "v32-reviewed-ssd1306-clock-source"
+          ],
+          "title": "Reviewed interface timing with operating conditions",
+          "reason": "The check uses an approved fact tied to a specific source revision. Reviewed source minimum clock cycle 2.5us implies at most 400000Hz under source conditions only. Module VCC is not assumed to equal controller VDD. Declared operating point matches the source condition envelope. Declared clock is 250000Hz. No execution,achieved waveform,module power approval or complete circuit safety is inferred.",
+          "effect": "An absolute maximum is not a recommended operating point or a safety guarantee.",
+          "action": "Inspect the evidence and reduce output loading or use a suitable interface, then revalidate.",
+          "corrections": [],
+          "rootCause": "LEARNED_TIMING_CONDITION:screen:screen:SCL:[\"u\",19]"
+        }
+      ],
+      "unknown": [
+        {
+          "id": "158ecd3cf327a9021f6b",
+          "code": "LEARNED_TIMING_CONDITION",
+          "severity": "information",
+          "partIds": [
+            "screen"
+          ],
+          "wireIds": [
+            "scl"
+          ],
+          "pins": [
+            "screen:SCL"
+          ],
+          "evidenceIds": [
+            "v32-reviewed-ssd1306-clock-source"
+          ],
+          "title": "Reviewed interface timing with operating conditions",
+          "reason": "The check uses an approved fact tied to a specific source revision. Reviewed source minimum clock cycle 2.5us implies at most 400000Hz under source conditions only. Module VCC is not assumed to equal controller VDD. Actual controller supply/temperature matching the source conditions is unknown. Declared clock is 500000Hz. No execution,achieved waveform,module power approval or complete circuit safety is inferred.",
+          "effect": "An absolute maximum is not a recommended operating point or a safety guarantee.",
+          "action": "Inspect the evidence and reduce output loading or use a suitable interface, then revalidate.",
+          "corrections": [],
+          "rootCause": "LEARNED_TIMING_CONDITION:screen:screen:SCL:[\"u\",19]"
+        }
+      ]
+    },
+    {
+      "board": "esp32",
+      "data": {
+        "parts": [
+          {
+            "id": "u",
+            "type": "esp32",
+            "x": 0,
+            "z": 0,
+            "rot": 0
+          },
+          {
+            "id": "screen",
+            "type": "oled",
+            "x": 3,
+            "z": 0,
+            "rot": 0
+          }
+        ],
+        "wires": [
+          {
+            "id": "sda",
+            "from": {
+              "partId": "u",
+              "pin": 3
+            },
+            "to": {
+              "partId": "screen",
+              "pin": 2
+            },
+            "color": "#8765aa"
+          },
+          {
+            "id": "scl",
+            "from": {
+              "partId": "u",
+              "pin": 4
+            },
+            "to": {
+              "partId": "screen",
+              "pin": 3
+            },
+            "color": "#8765aa"
+          }
+        ]
+      },
+      "conditions": {
+        "virtualProfiles": true,
+        "busFrequencyHz": 500000,
+        "timingOperatingPoints": {
+          "screen": {
+            "controllerSupplyV": 3.3,
+            "temperatureC": 25,
+            "reference": "Explicit virtual acceptance operating point"
+          }
+        }
+      },
+      "beforeCodes": [
+        "CONNECTOR",
+        "CONNECTOR",
+        "GROUND",
+        "PROFILE_SCOPE",
+        "PROFILE_SCOPE",
+        "I2C_ADDRESS",
+        "FIRMWARE_CONDITION",
+        "I2C_ADDRESS",
+        "I2C_PULLUP",
+        "VIRTUAL_PROFILE",
+        "FIRMWARE_CONDITION",
+        "I2C_PULLUP"
+      ],
+      "after": [
+        {
+          "id": "1b65d85974196b9430ba",
+          "code": "LEARNED_TIMING_LIMIT",
+          "severity": "error",
+          "partIds": [
+            "screen"
+          ],
+          "wireIds": [
+            "scl"
+          ],
+          "pins": [
+            "screen:SCL"
+          ],
+          "evidenceIds": [
+            "v32-reviewed-ssd1306-clock-source"
+          ],
+          "title": "Declared clock exceeds reviewed interface timing",
+          "reason": "The check uses an approved fact tied to a specific source revision. Reviewed source minimum clock cycle 2.5us implies at most 400000Hz under source conditions only. Module VCC is not assumed to equal controller VDD. Declared operating point matches the source condition envelope. Declared clock is 500000Hz. No execution,achieved waveform,module power approval or complete circuit safety is inferred.",
+          "effect": "An absolute maximum is not a recommended operating point or a safety guarantee.",
+          "action": "Inspect the evidence and reduce output loading or use a suitable interface, then revalidate.",
+          "corrections": [],
+          "rootCause": "interface-timing:[\"u\",4]"
+        }
+      ],
+      "compatible": [
+        {
+          "id": "158ecd3cf327a9021f6b",
+          "code": "LEARNED_TIMING_CONDITION",
+          "severity": "information",
+          "partIds": [
+            "screen"
+          ],
+          "wireIds": [
+            "scl"
+          ],
+          "pins": [
+            "screen:SCL"
+          ],
+          "evidenceIds": [
+            "v32-reviewed-ssd1306-clock-source"
+          ],
+          "title": "Reviewed interface timing with operating conditions",
+          "reason": "The check uses an approved fact tied to a specific source revision. Reviewed source minimum clock cycle 2.5us implies at most 400000Hz under source conditions only. Module VCC is not assumed to equal controller VDD. Declared operating point matches the source condition envelope. Declared clock is 250000Hz. No execution,achieved waveform,module power approval or complete circuit safety is inferred.",
+          "effect": "An absolute maximum is not a recommended operating point or a safety guarantee.",
+          "action": "Inspect the evidence and reduce output loading or use a suitable interface, then revalidate.",
+          "corrections": [],
+          "rootCause": "LEARNED_TIMING_CONDITION:screen:screen:SCL:[\"u\",4]"
+        }
+      ],
+      "unknown": [
+        {
+          "id": "158ecd3cf327a9021f6b",
+          "code": "LEARNED_TIMING_CONDITION",
+          "severity": "information",
+          "partIds": [
+            "screen"
+          ],
+          "wireIds": [
+            "scl"
+          ],
+          "pins": [
+            "screen:SCL"
+          ],
+          "evidenceIds": [
+            "v32-reviewed-ssd1306-clock-source"
+          ],
+          "title": "Reviewed interface timing with operating conditions",
+          "reason": "The check uses an approved fact tied to a specific source revision. Reviewed source minimum clock cycle 2.5us implies at most 400000Hz under source conditions only. Module VCC is not assumed to equal controller VDD. Actual controller supply/temperature matching the source conditions is unknown. Declared clock is 500000Hz. No execution,achieved waveform,module power approval or complete circuit safety is inferred.",
+          "effect": "An absolute maximum is not a recommended operating point or a safety guarantee.",
+          "action": "Inspect the evidence and reduce output loading or use a suitable interface, then revalidate.",
+          "corrections": [],
+          "rootCause": "LEARNED_TIMING_CONDITION:screen:screen:SCL:[\"u\",4]"
+        }
+      ]
+    }
+  ]
+}

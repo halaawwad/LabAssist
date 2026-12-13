@@ -1,0 +1,53 @@
+{
+  "steps": [
+    {
+      "name": "Ordinary student wiring automatically retrieves and revalidates the retained real fourth OpenAI selection; no new API call,no automatic approval",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "component": "oled",
+  "variant": "solomon-ssd1306-rev11-interface",
+  "originCallId": "7464c946-966e-4528-b1ca-09686b38a07e",
+  "apiCallsThisRun": 0,
+  "candidateCount": 1,
+  "sources": [
+    {
+      "id": "49dc2e02710a2bccffac01c5a348454fbc366375c906b0c15ffb41b6295c9a2c",
+      "url": "https://cdn-shop.adafruit.com/datasheets/SSD1306.pdf",
+      "page": 54,
+      "revision": "Rev1.1 / April2008"
+    },
+    {
+      "id": "c96a14095ac4a0fa6171843971e215364161629ac5082193fa359e530d339a96",
+      "url": "https://cdn-shop.adafruit.com/datasheets/SSD1306.pdf",
+      "page": 14,
+      "revision": "Rev1.1 / April2008"
+    }
+  ],
+  "findings": [
+    {
+      "id": "c2be99fa55866dff5bdf",
+      "code": "HYBRID_EVIDENCE",
+      "severity": "information",
+      "partIds": [
+        "dcv2g3qm"
+      ],
+      "wireIds": [
+        "uedd5k25"
+      ],
+      "pins": [
+        "dcv2g3qm:SCL"
+      ],
+      "evidenceIds": [
+        "retrieved:49dc2e02710a2bccffac01c5a348454fbc366375c906b0c15ffb41b6295c9a2c",
+        "retrieved:c96a14095ac4a0fa6171843971e215364161629ac5082193fa359e530d339a96"
+      ],
+      "corrections": [],
+      "title": "Electrical evidence follow-up",
+      "reason": "Source-grounded candidate information awaits technical review; it has not become an approved limit. clock_cycle_period",
+      "effect": "Local validation remains authoritative; unknown information is not proof of compatibility.",
+      "action": "Inspect evidence and conditions. Knowledge approval is a technical-review task; circuit changes are never automatic."
+    }
+  ]
+}

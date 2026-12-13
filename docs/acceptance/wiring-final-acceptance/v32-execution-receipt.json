@@ -1,0 +1,57 @@
+{
+  "classification": "executed-static-validation-and-ui-evidence-not-physical-simulation",
+  "engine": "net-evidence-v26",
+  "knowledge": "wiring-runtime-2026-12-13-v30-r1",
+  "historicalAtlas": {
+    "automatic": {
+      "PASS": 205,
+      "FAIL": 13,
+      "BLOCKED": 38
+    },
+    "explicit": {
+      "PASS": 218,
+      "BLOCKED": 38
+    }
+  },
+  "historicalExpectationsUnchanged": true,
+  "conditionalAutomaticOracles": {
+    "cases": 13,
+    "classification": "additional-conditional-acceptance-not-relabelled-historical-passes"
+  },
+  "reviewedRemainingCases": 30,
+  "unitRegression": {
+    "suites": 106,
+    "passed": 2278,
+    "failed": 0,
+    "method": "Initial complete run plus rerun of all three failed suites after installing the exact declared KiCad dependency and updating assertions to inspect preserved grouped consequences; required/forbidden codes unchanged."
+  },
+  "mentorIntegration": 15,
+  "frontendRegression": 47,
+  "atlasAndIndependentRegression": 20,
+  "actualBrowser": {
+    "method": "Actual integrated Lab + original LearningMentor with dedicated labassist_mentor_v32_test; no mocks,no saved wiring; Normal authenticated disposable account on real AppModule and approved local DB. Actual New Circuit/library/add/pin/delete interaction,no fixtures. New isolated empty document only; no existing student circuit/version writes. Server started with RAG_OFFLINE1.",
+    "steps": [
+      {
+        "name": "Actual Lab pins produce GPIO power error; original Sprint8 Mentor receives real circuit,server revalidates it and explains D8 with a current-snapshot badge",
+        "passed": true
+      },
+      {
+        "name": "Correcting the wire clears the local fault; reopening original Mentor history explicitly labels old replies as earlier circuit snapshots",
+        "passed": true
+      },
+      {
+        "name": "A second actual question attaches the corrected circuit with a new revision; unknown servo timing/current remains explicit rather than a false safety certificate",
+        "passed": true
+      }
+    ],
+    "errors": []
+  },
+  "paidCallsThisBatch": 0,
+  "productionDatabaseWrites": false,
+  "pushedToGithub": false,
+  "limitations": [
+    "The original automatic suite still has13 historical expectation misses,not13 approved safety decisions. Unknown firmware is conditional in the separately verified oracles.",
+    "Historical blockReason flags remain38; eight previously reviewed scoped cases do not rewrite those flags. The remaining30 exact gaps are separately documented.",
+    "No motion simulation,firmware execution,physical testing or new paid acquisition was claimed."
+  ]
+}

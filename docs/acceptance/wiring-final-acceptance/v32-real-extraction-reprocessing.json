@@ -1,0 +1,73 @@
+{
+  "originCallId": "7464c946-966e-4528-b1ca-09686b38a07e",
+  "originalSelection": {
+    "max": null,
+    "min": 2.5,
+    "pins": [
+      "SCL"
+    ],
+    "unit": "us",
+    "value": null,
+    "chunkId": "49dc2e02710a2bccffac01c5a348454fbc366375c906b0c15ffb41b6295c9a2c",
+    "variant": "solomon-ssd1306-rev11-interface",
+    "quantity": "clock_cycle_period",
+    "component": "oled",
+    "sourcePage": 54,
+    "limitations": [
+      "TA = 25 ° C",
+      "VDD - VSS = 1.65V to 3.3V"
+    ],
+    "ratingClass": "characteristic",
+    "sourceEndLine": 6,
+    "conditionLines": [
+      2,
+      3
+    ],
+    "sourceRevision": "Rev1.1 / April2008",
+    "sourceStartLine": 4,
+    "sourceDocumentId": "0e6b249e304917d4bf806478c2d6c1c204c67bdea7828cf6fdd92774505cc708"
+  },
+  "policy": "bounded-characteristic-condition-union-v1",
+  "originalRange": [
+    4,
+    6
+  ],
+  "normalizedRange": [
+    2,
+    6
+  ],
+  "noNewApiCall": true,
+  "documentSha256": "d55f875357de96d8c0e92153a389acc57e8bab4db7a0687f2e0bd3362f0036f6",
+  "source": {
+    "url": "https://cdn-shop.adafruit.com/datasheets/SSD1306.pdf",
+    "page": 54,
+    "revision": "Rev1.1 / April2008",
+    "documentId": "0e6b249e304917d4bf806478c2d6c1c204c67bdea7828cf6fdd92774505cc708"
+  },
+  "candidateId": "c1bf3e270b788962fe2a20e6244900761dad8d9d72d0f5a50640722dc6454ee2",
+  "fact": {
+    "min": 2.5,
+    "pins": [
+      "SCL"
+    ],
+    "unit": "us",
+    "chunkId": "49dc2e02710a2bccffac01c5a348454fbc366375c906b0c15ffb41b6295c9a2c",
+    "variant": "solomon-ssd1306-rev11-interface",
+    "quantity": "clock_cycle_period",
+    "component": "oled",
+    "sourcePage": 54,
+    "limitations": [
+      "TA = 25 ° C",
+      "VDD - VSS = 1.65V to 3.3V"
+    ],
+    "ratingClass": "characteristic",
+    "sourceRevision": "Rev1.1 / April2008",
+    "sourceDocumentId": "0e6b249e304917d4bf806478c2d6c1c204c67bdea7828cf6fdd92774505cc708",
+    "quotation": "VDD - VSS = VDD - VSS = 1.65V to 3.3V\nTA = 25 ° C \nTable 13-6 :I 2 C Interface Timing Characteristics \nSymbol   Parameter   Min   Typ   Max   Unit \ntcycle   Clock Cycle Time   2.5   -   -   us",
+    "conditions": [
+      "VDD - VSS = VDD - VSS = 1.65V to 3.3V",
+      "TA = 25 ° C "
+    ]
+  },
+  "notYetApproved": true
+}

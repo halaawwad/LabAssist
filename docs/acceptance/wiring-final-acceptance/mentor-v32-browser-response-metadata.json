@@ -1,0 +1,33 @@
+[
+  [
+    {
+      "parts": 3,
+      "wires": 5,
+      "status": "issues_found",
+      "graphHash": "22a8878c55bcee5747f9b24299faca9a68e442b88a313634ed85834bd0b2d238",
+      "revisionKey": "9eb82a82659578db3f121db6cf4a8a326100951c3958f654a8d2ed4886383758",
+      "engineVersion": "net-evidence-v26",
+      "knowledgeVersion": "wiring-runtime-2026-12-13-v30-r1"
+    }
+  ],
+  [
+    {
+      "parts": 3,
+      "wires": 5,
+      "status": "issues_found",
+      "graphHash": "22a8878c55bcee5747f9b24299faca9a68e442b88a313634ed85834bd0b2d238",
+      "revisionKey": "9eb82a82659578db3f121db6cf4a8a326100951c3958f654a8d2ed4886383758",
+      "engineVersion": "net-evidence-v26",
+      "knowledgeVersion": "wiring-runtime-2026-12-13-v30-r1"
+    },
+    {
+      "parts": 3,
+      "wires": 5,
+      "status": "needs_information",
+      "graphHash": "42b83d00f5131d012487892f2c15e03c44b7d71bc9617fbde3bf988a7cbcd958",
+      "revisionKey": "8b0834ea3d182879f569e9a2c9e887c99530225d1a4b9a00811f143b64f2fe7d",
+      "engineVersion": "net-evidence-v26",
+      "knowledgeVersion": "wiring-runtime-2026-12-13-v30-r1"
+    }
+  ]
+]

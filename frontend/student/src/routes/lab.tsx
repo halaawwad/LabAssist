@@ -46,7 +46,11 @@ function reconcileSavedWires() {
 import { useMarketClient } from "@/lib/market/session";
 
 export const Route = createFileRoute("/lab")({
-  validateSearch: (search: Record<string, unknown>): { add?: string; request?: string } => ({
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { add?: string; request?: string; circuit?: string; version?: string } => ({
+    ...(typeof search["circuit"] === "string" ? { circuit: search["circuit"] } : {}),
+    ...(typeof search["version"] === "string" ? { version: search["version"] } : {}),
     ...(typeof search["add"] === "string" ? { add: search["add"] } : {}),
     ...(typeof search["request"] === "string" ? { request: search["request"] } : {}),
   }),

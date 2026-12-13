@@ -1,0 +1,11 @@
+{
+  "database": "labassist_wiring_knowledge_test",
+  "runtimeVersion": "wiring-runtime-2026-12-13-v30-r1",
+  "baseVersion": "wiring-knowledge-2026-12-09-v6",
+  "inserted": 0,
+  "beforeReleases": 48,
+  "afterReleases": 48,
+  "oldReleasesPreserved": true,
+  "knowledgeOnlyInsert": true,
+  "manifestChecksum": "6331dd7127810cdb4f6efa2c41db165a83b2a6bceca47f3e8f3030bed0acb552"
+}

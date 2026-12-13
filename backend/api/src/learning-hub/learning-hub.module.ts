@@ -1,3 +1,4 @@
+import {ProjectWorkModule} from '../project-work/project-work.module';
 import { BadRequestException, Body, Controller, Get, Module, Param, ParseUUIDPipe, Patch, PipeTransform, Post, Put, Query, Req, Res, UseGuards } from "@nestjs/common";
 import { LEARNING_AI_PROVIDER, LearningAiGateway, createLearningAiProvider } from "./learning-ai";
 import { LearningPlanService } from "./learning-plan.service";
@@ -236,7 +237,7 @@ export class LearningReviewController {
 }
 
 @Module({
-  imports: [AuthModule],
+  imports: [AuthModule,ProjectWorkModule],
   controllers: [SemesterSettingsController, LearningHubController, LearningPlanController, LearningLessonController, LearningSupervisionController, LearningMentorController, LearningReviewController],
   providers: [
     LearningHubService,

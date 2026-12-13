@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "version": "wiring-knowledge-2026-12-10-v11-component-functional-r1",
+  "parent": "wiring-runtime-2026-12-10-v10-r1",
+  "classification": "conditional_virtual_function_contracts",
+  "rules": [
+    "Named AO/WIPER/LDR divider or selected SIG analog intent requires a controller ADC",
+    "Named SPI MOSI/MISO/SCK and chip-select roles must match across the full net",
+    "Declared sensor output must not conflict with controller output",
+    "Driver/relay control input must not be driven by a declared controller input",
+    "Stepper coil on GPIO requires driver and inductive protection evidence",
+    "RGB/7-segment channel directly on GPIO requires current limiting evidence"
+  ],
+  "limits": [
+    "Generic module identity is not manufacturer verified",
+    "No new voltage/current limits or physical tests claimed",
+    "ADC signal selection does not attest sensor transfer function",
+    "Unknown physical ratings remain needs_information"
+  ],
+  "evidenceIds": [
+    "arduino-analog",
+    "catalog-connectors",
+    "uno-io",
+    "uln2003-chip",
+    "led-series"
+  ],
+  "automatedCaseSet": {
+    "models": 54,
+    "functionalAdditionalCases": 27,
+    "browserObservations": 243,
+    "physicallyTested": 0
+  }
+}

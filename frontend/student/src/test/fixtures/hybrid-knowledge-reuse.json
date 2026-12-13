@@ -1,0 +1,99 @@
+{
+  "id": "LEARNED-LM35-OUTPUT",
+  "title": "Independent measured output loading and knowledge reuse",
+  "data": {
+    "parts": [
+      {
+        "id": "u",
+        "type": "arduino-uno",
+        "x": -3,
+        "z": 0,
+        "rot": 0
+      },
+      {
+        "id": "sensor",
+        "type": "lm35",
+        "x": 1,
+        "z": 0,
+        "rot": 0
+      },
+      {
+        "id": "r",
+        "type": "resistor-variable",
+        "x": 3,
+        "z": 0,
+        "rot": 0,
+        "resistance": 100
+      }
+    ],
+    "wires": [
+      {
+        "id": "learned-w1",
+        "from": {
+          "partId": "u",
+          "pin": 20
+        },
+        "to": {
+          "partId": "sensor",
+          "pin": 0
+        },
+        "color": "#12a594",
+        "type": "power",
+        "gauge": 22
+      },
+      {
+        "id": "learned-w2",
+        "from": {
+          "partId": "u",
+          "pin": 22
+        },
+        "to": {
+          "partId": "sensor",
+          "pin": 2
+        },
+        "color": "#12a594",
+        "type": "power",
+        "gauge": 22
+      },
+      {
+        "id": "learned-w3",
+        "from": {
+          "partId": "sensor",
+          "pin": 1
+        },
+        "to": {
+          "partId": "r",
+          "pin": 0
+        },
+        "color": "#12a594",
+        "type": "power",
+        "gauge": 22
+      },
+      {
+        "id": "learned-w4",
+        "from": {
+          "partId": "r",
+          "pin": 1
+        },
+        "to": {
+          "partId": "u",
+          "pin": 22
+        },
+        "color": "#12a594",
+        "type": "power",
+        "gauge": 22
+      }
+    ]
+  },
+  "conditions": {
+    "virtualProfiles": true,
+    "componentVariants": {
+      "sensor": "ti-lm35-basic"
+    },
+    "measuredPinVoltagesV": {
+      "sensor": {
+        "OUT": 1.5
+      }
+    }
+  }
+}

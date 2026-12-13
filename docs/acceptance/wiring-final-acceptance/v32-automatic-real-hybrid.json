@@ -1,0 +1,67 @@
+{
+  "steps": [
+    {
+      "name": "Ordinary authenticated student pin interactions automatically trigger local analysis,real hybrid retrieval and a real budgeted OpenAI extraction; no Ask AI or Mentor initiation",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "component": "oled",
+  "variant": "solomon-ssd1306-rev11-interface",
+  "callId": "4980348e-51d3-41b3-9eb3-99961aaf46a5",
+  "usage": {
+    "prompt_tokens": 2019,
+    "completion_tokens": 209,
+    "total_tokens": 2228,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "candidateCount": 1,
+  "sources": [
+    {
+      "id": "49dc2e02710a2bccffac01c5a348454fbc366375c906b0c15ffb41b6295c9a2c",
+      "url": "https://cdn-shop.adafruit.com/datasheets/SSD1306.pdf",
+      "page": 54,
+      "revision": "Rev1.1 / April2008"
+    },
+    {
+      "id": "c96a14095ac4a0fa6171843971e215364161629ac5082193fa359e530d339a96",
+      "url": "https://cdn-shop.adafruit.com/datasheets/SSD1306.pdf",
+      "page": 14,
+      "revision": "Rev1.1 / April2008"
+    }
+  ],
+  "findings": [
+    {
+      "id": "a519128ca4d42594d7ff",
+      "code": "HYBRID_EVIDENCE",
+      "severity": "information",
+      "partIds": [
+        "6nqstl0w"
+      ],
+      "wireIds": [
+        "btigmd9y"
+      ],
+      "pins": [
+        "6nqstl0w:SCL"
+      ],
+      "evidenceIds": [
+        "retrieved:49dc2e02710a2bccffac01c5a348454fbc366375c906b0c15ffb41b6295c9a2c",
+        "retrieved:c96a14095ac4a0fa6171843971e215364161629ac5082193fa359e530d339a96"
+      ],
+      "corrections": [],
+      "title": "Electrical evidence follow-up",
+      "reason": "Source-grounded candidate information awaits technical review; it has not become an approved limit. clock_cycle_period",
+      "effect": "Local validation remains authoritative; unknown information is not proof of compatibility.",
+      "action": "Inspect evidence and conditions. Knowledge approval is a technical-review task; circuit changes are never automatic."
+    }
+  ]
+}

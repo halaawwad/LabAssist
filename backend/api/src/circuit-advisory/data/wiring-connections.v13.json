@@ -1,0 +1,69 @@
+{
+  "rules": [
+    {
+      "id": "gpio-load-supply-role",
+      "evidenceIds": [
+        "gpio-power-role",
+        "uno-io"
+      ],
+      "descriptionAr": "تمييز GPIO عن طرف تغذية الحمل بدون تخمين تيار الحمل",
+      "implementationCode": "GPIO_POWER"
+    },
+    {
+      "id": "servo-pulse-readiness",
+      "evidenceIds": [
+        "arduino-servo-avr-1.2.2"
+      ],
+      "descriptionAr": "قدرة توليد إشارة السيرفو لا تساوي جاهزية التشغيل ولا تشترط Hardware PWM",
+      "implementationCode": "SERVO_TIMING"
+    },
+    {
+      "id": "uno-direct-rail-conditions",
+      "evidenceIds": [
+        "uno-5v-rail"
+      ],
+      "descriptionAr": "توافق 5V الاسمي منفصل عن شروط تغذية السكة مباشرة",
+      "implementationCode": "DIRECT_RAIL"
+    }
+  ],
+  "parent": "wiring-knowledge-2026-12-10-v12-component-audit-r1",
+  "version": "wiring-knowledge-2026-12-10-v13-connections-r1",
+  "evidence": [
+    {
+      "id": "uno-5v-rail",
+      "url": "https://docs.arduino.cc/resources/datasheets/A000066-datasheet.pdf",
+      "text": "JANALOG identifies +5V as the +5 V power rail and VIN as a separate voltage input. Power-tree topology matters when externally feeding this rail. The 5 V nominal domain is not an absolute-maximum rating; VIN's recommended range must not be applied to +5V.",
+      "pages": [
+        7,
+        10
+      ],
+      "scope": "arduino-uno",
+      "title": "Arduino UNO R3 A000066: 5 V rail and power tree",
+      "section": "5.1 JANALOG, page 10; 3.3 Power Tree, page 7",
+      "verifiedOn": "2026-12-10",
+      "documentRevision": "Modified 10/12/2026",
+      "verificationStatus": "source_checked_nominal_domain_not_absolute_maximum"
+    },
+    {
+      "id": "gpio-power-role",
+      "url": "https://towerpro.com.tw/product/sg90-analog/",
+      "text": "TowerPro specifies an external adapter for the genuine SG90 Analog. Its control input and load-supply terminal have different roles. This page does not document startup/stall current or a generic clone's supply range. GPIO suitability is checked against the exact controller profile; no motor-current value is inferred.",
+      "pages": [],
+      "scope": "sg90",
+      "title": "GPIO versus actuator supply: source-scoped wiring role",
+      "section": "Specifications: operating voltage; Power Supply",
+      "verifiedOn": "2026-12-10",
+      "documentRevision": "Live manufacturer page accessed 2026-12-10",
+      "verificationStatus": "source_checked_qualitative_only"
+    }
+  ],
+  "limitations": [
+    "No new absolute maximum, load-current or thermal specifications are asserted.",
+    "Generic module identities remain conditional; unknown is not safe.",
+    "Connection roles do not establish physical operational readiness."
+  ],
+  "physicalTests": 0,
+  "classification": "source-backed-connection-role-and-diagnostic-extension",
+  "simulationTests": 0,
+  "numericElectricalFactsAdded": 0
+}

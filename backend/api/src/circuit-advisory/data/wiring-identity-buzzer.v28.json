@@ -1,0 +1,352 @@
+{
+  "version": "wiring-identity-and-buzzer-2026-12-13-v28-r1",
+  "classification": "reviewed-variant-specific-virtual-models",
+  "parent": "wiring-runtime-2026-12-12-v27-r1",
+  "review": {
+    "decision": "approve_for_virtual_model_implementation",
+    "reviewer": "Codex authorized technical review; source pages visually compared,not physical testing",
+    "notes": "nRF plus and non-plus kept distinct. The prior non-plus release remains stored and selectable,with automatic binding superseded by independently sourced plus. New buzzer instances explicitly persist5V identity; legacy3V defaults are preserved."
+  },
+  "profiles": [
+    {
+      "id": "nordic-nrf24l01-plus-v1",
+      "model": "nrf24l01",
+      "modelVersion": 1,
+      "automaticVirtualDefault": true,
+      "commonPins": [],
+      "channels": [
+        "CE",
+        "CSN",
+        "SCK",
+        "MOSI",
+        "MISO",
+        "IRQ"
+      ],
+      "powerInputs": [
+        "VCC"
+      ],
+      "groundPin": "GND",
+      "evidenceIds": [
+        "v28-nordic-nrf24l01-plus-v1"
+      ],
+      "limitations": [
+        "Reference-circuit carrier,not an arbitrary PA/LNA or regulator module.",
+        "VCC↔VDD and GND↔VSS are semantic power-net bindings; no header-number mapping.",
+        "Supply range narrows when inputs exceed3.6V. Typical current does not bound source demand."
+      ]
+    },
+    {
+      "id": "samesky-cmi1295-0585t-v103",
+      "model": "buzzer",
+      "modelVersion": 1,
+      "automaticVirtualDefault": false,
+      "commonPins": [],
+      "channels": [],
+      "powerInputs": [
+        "PLUS"
+      ],
+      "groundPin": "MINUS",
+      "evidenceIds": [
+        "v28-samesky-cmi1295-0585t"
+      ],
+      "limitations": [
+        "Maximum30mA is specified at5V only under source conditions; no minimum or transient guarantee.",
+        "Internally driven magnetic indicator,not a passive piezo requiring an external audio waveform.",
+        "Existing legacy3V representative and saved explicit variants remain unchanged."
+      ],
+      "newPartDefault": true,
+      "moduleTopology": "buzzer-dc-indicator",
+      "nominalSupplyVoltageV": 5
+    }
+  ],
+  "facts": [
+    {
+      "id": "v28-nordic-nrf24l01-plus-v1-operating_supply_voltage",
+      "model": "nrf24l01",
+      "modelVersion": 1,
+      "variant": "nordic-nrf24l01-plus-v1",
+      "pins": [
+        "VCC"
+      ],
+      "quantity": "operating_supply_voltage",
+      "unit": "V",
+      "min": 1.9,
+      "max": 3.6,
+      "ratingKind": "recommended",
+      "evidenceIds": [
+        "v28-nordic-nrf24l01-plus-v1"
+      ],
+      "verificationStatus": "source_reviewed_virtual_model",
+      "conditions": [
+        "Page13 Table3 Operating conditions.",
+        "If input signals exceed3.6V,VDD must instead remain2.7–3.3V."
+      ],
+      "sourceReferences": [
+        {
+          "evidenceId": "v28-nordic-nrf24l01-plus-v1",
+          "documentRevision": "1.0",
+          "pages": [
+            11,
+            13
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v28-nordic-nrf24l01-plus-v1-operating_supply_with_high_inputs",
+      "model": "nrf24l01",
+      "modelVersion": 1,
+      "variant": "nordic-nrf24l01-plus-v1",
+      "pins": [
+        "VCC"
+      ],
+      "quantity": "operating_supply_with_high_inputs",
+      "unit": "V",
+      "min": 2.7,
+      "max": 3.3,
+      "ratingKind": "recommended",
+      "evidenceIds": [
+        "v28-nordic-nrf24l01-plus-v1"
+      ],
+      "verificationStatus": "source_reviewed_virtual_model",
+      "conditions": [
+        "Input signals>3.6V; page13 Table3."
+      ],
+      "sourceReferences": [
+        {
+          "evidenceId": "v28-nordic-nrf24l01-plus-v1",
+          "documentRevision": "1.0",
+          "pages": [
+            13
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v28-nordic-nrf24l01-plus-v1-transmit_current",
+      "model": "nrf24l01",
+      "modelVersion": 1,
+      "variant": "nordic-nrf24l01-plus-v1",
+      "pins": [
+        "VCC"
+      ],
+      "quantity": "transmit_current",
+      "unit": "mA",
+      "value": 11.3,
+      "ratingKind": "typical",
+      "applicableVoltageV": 3,
+      "evidenceIds": [
+        "v28-nordic-nrf24l01-plus-v1"
+      ],
+      "verificationStatus": "source_reviewed_virtual_model",
+      "conditions": [
+        "VDD3V,VSS0V,TA−40..85C,TX0dBm. No minimum or maximum current specified by this typical point."
+      ],
+      "sourceReferences": [
+        {
+          "evidenceId": "v28-nordic-nrf24l01-plus-v1",
+          "documentRevision": "1.0",
+          "pages": [
+            14
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v28-nordic-nrf24l01-plus-v1-receive_current",
+      "model": "nrf24l01",
+      "modelVersion": 1,
+      "variant": "nordic-nrf24l01-plus-v1",
+      "pins": [
+        "VCC"
+      ],
+      "quantity": "receive_current",
+      "unit": "mA",
+      "value": 13.5,
+      "ratingKind": "typical",
+      "applicableVoltageV": 3,
+      "evidenceIds": [
+        "v28-nordic-nrf24l01-plus-v1"
+      ],
+      "verificationStatus": "source_reviewed_virtual_model",
+      "conditions": [
+        "VDD3V,VSS0V,TA−40..85C,RX2Mbps. Non-plus12.3mA is not substituted."
+      ],
+      "sourceReferences": [
+        {
+          "evidenceId": "v28-nordic-nrf24l01-plus-v1",
+          "documentRevision": "1.0",
+          "pages": [
+            14
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v28-samesky-cmi1295-0585t-v103-operating_supply_voltage",
+      "model": "buzzer",
+      "modelVersion": 1,
+      "variant": "samesky-cmi1295-0585t-v103",
+      "pins": [
+        "PLUS"
+      ],
+      "quantity": "operating_supply_voltage",
+      "unit": "V",
+      "min": 4,
+      "max": 7,
+      "ratingKind": "recommended",
+      "evidenceIds": [
+        "v28-samesky-cmi1295-0585t"
+      ],
+      "verificationStatus": "source_reviewed_virtual_model",
+      "conditions": [
+        "TA25±3C,RH60–70%,pressure86–106kPa,unless otherwise noted."
+      ],
+      "sourceReferences": [
+        {
+          "evidenceId": "v28-samesky-cmi1295-0585t",
+          "documentRevision": "1.03 /2024-09-11",
+          "pages": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v28-samesky-cmi1295-0585t-v103-rated_supply_voltage",
+      "model": "buzzer",
+      "modelVersion": 1,
+      "variant": "samesky-cmi1295-0585t-v103",
+      "pins": [
+        "PLUS"
+      ],
+      "quantity": "rated_supply_voltage",
+      "unit": "V",
+      "value": 5,
+      "ratingKind": "nominal",
+      "evidenceIds": [
+        "v28-samesky-cmi1295-0585t"
+      ],
+      "verificationStatus": "source_reviewed_virtual_model",
+      "conditions": [
+        "Rated supply,not an absolute maximum."
+      ],
+      "sourceReferences": [
+        {
+          "evidenceId": "v28-samesky-cmi1295-0585t",
+          "documentRevision": "1.03 /2024-09-11",
+          "pages": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v28-samesky-cmi1295-0585t-v103-supply_current",
+      "model": "buzzer",
+      "modelVersion": 1,
+      "variant": "samesky-cmi1295-0585t-v103",
+      "pins": [
+        "PLUS"
+      ],
+      "quantity": "supply_current",
+      "unit": "mA",
+      "max": 30,
+      "ratingKind": "maximum_characteristic",
+      "applicableVoltageV": 5,
+      "evidenceIds": [
+        "v28-samesky-cmi1295-0585t"
+      ],
+      "verificationStatus": "source_reviewed_virtual_model",
+      "conditions": [
+        "At rated5V,TA25±3C,RH60–70%,pressure86–106kPa. Not a guaranteed minimum,present draw,or startup waveform."
+      ],
+      "sourceReferences": [
+        {
+          "evidenceId": "v28-samesky-cmi1295-0585t",
+          "documentRevision": "1.03 /2024-09-11",
+          "pages": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v28-samesky-cmi1295-0585t-v103-rated_frequency",
+      "model": "buzzer",
+      "modelVersion": 1,
+      "variant": "samesky-cmi1295-0585t-v103",
+      "pins": [
+        "PLUS"
+      ],
+      "quantity": "rated_frequency",
+      "unit": "Hz",
+      "min": 2000,
+      "value": 2300,
+      "max": 2600,
+      "ratingKind": "characteristic",
+      "evidenceIds": [
+        "v28-samesky-cmi1295-0585t"
+      ],
+      "verificationStatus": "source_reviewed_virtual_model",
+      "conditions": [
+        "At rated5V. Internally driven indicator; frequency is acoustic output,not required GPIO PWM."
+      ],
+      "sourceReferences": [
+        {
+          "evidenceId": "v28-samesky-cmi1295-0585t",
+          "documentRevision": "1.03 /2024-09-11",
+          "pages": [
+            1
+          ]
+        }
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "v28-nordic-nrf24l01-plus-v1",
+      "title": "Nordic nRF24L01+ Product Specification1.0",
+      "url": "https://cdn.sparkfun.com/assets/learn_tutorials/2/9/0/nRF24L01P_Product_Specification_1_0.pdf",
+      "originalManufacturerUrl": "https://docs-be.nordicsemi.com/bundle/nRF24L01P_PS_v1.0/raw/resource/enus/nRF24L01P_PS_v1.0.pdf",
+      "originalFetchStatus": 403,
+      "documentRevision": "1.0",
+      "sourceSha256": "4dc3ed775dc49cd365ec95c677d1d010a43c8539614eb4b312211096ca0ddf7e",
+      "documentVariant": "nordic-nrf24l01-plus-v1",
+      "scope": "nrf24l01 plus reference-circuit virtual carrier without PA/LNA or external regulator",
+      "pages": [
+        11,
+        13,
+        14
+      ],
+      "section": "Pin functions,Operating conditions,Power consumption",
+      "verificationStatus": "technical_visual_source_review_not_physical_testing",
+      "text": "Plus operating and current tables independently reviewed. Non-plus references are not substituted; carrier VCC means VDD,not VDD_PA. Header pin numbering is not inferred."
+    },
+    {
+      "id": "v28-samesky-cmi1295-0585t",
+      "title": "Same Sky CMI-1295-0585T magnetic buzzer indicator",
+      "url": "https://jp.sameskydevices.com/product/resource/cmi-1295-0585t.pdf",
+      "documentRevision": "1.03 /2024-09-11",
+      "sourceSha256": "9f60a918013204e3947c684228250f27553cfd3ed2bcc05ebb8623c086f7a102",
+      "documentVariant": "samesky-cmi1295-0585t-v103",
+      "scope": "buzzer virtual two-terminal internally driven5V representative, new parts only",
+      "pages": [
+        1,
+        2,
+        4
+      ],
+      "section": "Specifications,polarity drawing,revision history",
+      "verificationStatus": "technical_visual_source_review_not_physical_testing",
+      "text": "Rated5V; operating4–7V; maximum30mA only at rated5V and specified laboratory conditions. No minimum,startup waveform or5V extrapolation from an older3V variant."
+    }
+  ],
+  "defaultBindingRevisions": [
+    {
+      "model": "nrf24l01",
+      "previousAutomaticVariant": "nordic-nrf24l01-nonplus-v2",
+      "automaticVariant": "nordic-nrf24l01-plus-v1",
+      "reason": "Independently sourced plus documentation matches the catalog label; no electrical facts or historical releases overwritten."
+    }
+  ]
+}

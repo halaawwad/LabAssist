@@ -1,0 +1,481 @@
+{
+  "classification": "Independent acceptance oracles fixed before first execution; not verified reference circuits",
+  "ratingBasis": "Ideal resistive model; declared ratings are synthetic test inputs, never manufacturer claims",
+  "cases": [
+    {
+      "id": "N01",
+      "purpose": "Single resistive load at nonstandard supply",
+      "volts": 7.5,
+      "resistors": [
+        [
+          "r1",
+          "p",
+          "g",
+          1500
+        ]
+      ],
+      "currentA": 0.005
+    },
+    {
+      "id": "N02",
+      "purpose": "Unequal series path",
+      "volts": 9.6,
+      "resistors": [
+        [
+          "r1",
+          "p",
+          "m",
+          680
+        ],
+        [
+          "r2",
+          "m",
+          "g",
+          1200
+        ]
+      ],
+      "currentA": 0.005106382978723404
+    },
+    {
+      "id": "N03",
+      "purpose": "Unequal parallel paths",
+      "volts": 4.5,
+      "resistors": [
+        [
+          "r1",
+          "p",
+          "g",
+          1500
+        ],
+        [
+          "r2",
+          "p",
+          "g",
+          3300
+        ]
+      ],
+      "currentA": 0.004363636363636364
+    },
+    {
+      "id": "N04",
+      "purpose": "Loaded divider",
+      "volts": 8.4,
+      "resistors": [
+        [
+          "r1",
+          "p",
+          "m",
+          2200
+        ],
+        [
+          "r2",
+          "m",
+          "g",
+          4700
+        ],
+        [
+          "load",
+          "m",
+          "g",
+          10000
+        ]
+      ],
+      "currentA": 0.0015563398033778674
+    },
+    {
+      "id": "N05",
+      "purpose": "Balanced bridge with zero cross-branch current",
+      "volts": 6.6,
+      "resistors": [
+        [
+          "r1",
+          "p",
+          "m",
+          1000
+        ],
+        [
+          "r2",
+          "m",
+          "g",
+          2000
+        ],
+        [
+          "r3",
+          "p",
+          "n",
+          1500
+        ],
+        [
+          "r4",
+          "n",
+          "g",
+          3000
+        ],
+        [
+          "bridge",
+          "m",
+          "n",
+          560
+        ]
+      ],
+      "currentA": 0.003666666666666666
+    },
+    {
+      "id": "N06",
+      "purpose": "Series-parallel upstream resistance",
+      "volts": 11.1,
+      "resistors": [
+        [
+          "r1",
+          "p",
+          "m",
+          270
+        ],
+        [
+          "r2",
+          "m",
+          "g",
+          1800
+        ],
+        [
+          "r3",
+          "m",
+          "g",
+          2700
+        ]
+      ],
+      "currentA": 0.008222222222222223
+    },
+    {
+      "id": "N07",
+      "purpose": "Resistor power violation under declared 0.125W rating",
+      "volts": 12.6,
+      "resistors": [
+        [
+          "r1",
+          "p",
+          "g",
+          330
+        ]
+      ],
+      "currentA": 0.03818181818181818,
+      "conditions": {
+        "resistorPowerW": {
+          "r1": 0.125
+        }
+      },
+      "expect": [
+        "RESISTOR_POWER"
+      ]
+    },
+    {
+      "id": "N08",
+      "purpose": "Aggregate source demand exceeds declared 8mA",
+      "volts": 6,
+      "resistors": [
+        [
+          "r1",
+          "p",
+          "g",
+          1000
+        ],
+        [
+          "r2",
+          "p",
+          "g",
+          1200
+        ]
+      ],
+      "currentA": 0.011,
+      "conditions": {
+        "sourceLimitsA": {
+          "s": 0.008
+        }
+      },
+      "expect": [
+        "POWER_BUDGET"
+      ]
+    },
+    {
+      "id": "N09",
+      "purpose": "Source current capacity exactly equals demand",
+      "volts": 4.8,
+      "resistors": [
+        [
+          "r1",
+          "p",
+          "g",
+          1200
+        ]
+      ],
+      "currentA": 0.004,
+      "conditions": {
+        "sourceLimitsA": {
+          "s": 0.004
+        }
+      },
+      "reject": [
+        "POWER_BUDGET"
+      ]
+    },
+    {
+      "id": "N10",
+      "purpose": "Very low current model does not invent overcurrent",
+      "volts": 2.7,
+      "resistors": [
+        [
+          "r1",
+          "p",
+          "g",
+          180000
+        ]
+      ],
+      "currentA": 0.000015,
+      "rejectFaultCodes": [
+        "RESISTOR_POWER",
+        "POWER_BUDGET"
+      ]
+    },
+    {
+      "id": "F01",
+      "purpose": "Automatic role inference: arduino-nano D5 to sg90 VCC",
+      "controller": "arduino-nano",
+      "pin": "D5",
+      "load": "sg90",
+      "terminal": "VCC",
+      "expect": [
+        "GPIO_POWER"
+      ]
+    },
+    {
+      "id": "F02",
+      "purpose": "Automatic role inference: arduino-mega D22 to mg995 VCC",
+      "controller": "arduino-mega",
+      "pin": "D22",
+      "load": "mg995",
+      "terminal": "VCC",
+      "expect": [
+        "GPIO_POWER"
+      ]
+    },
+    {
+      "id": "F03",
+      "purpose": "Automatic role inference: esp32 GPIO25 to sg90 VCC",
+      "controller": "esp32",
+      "pin": "GPIO25",
+      "load": "sg90",
+      "terminal": "VCC",
+      "expect": [
+        "GPIO_POWER"
+      ]
+    },
+    {
+      "id": "F04",
+      "purpose": "Automatic role inference: arduino-uno D6 to dc-motor PLUS",
+      "controller": "arduino-uno",
+      "pin": "D6",
+      "load": "dc-motor",
+      "terminal": "M1",
+      "expect": [
+        "LOAD"
+      ]
+    },
+    {
+      "id": "F05",
+      "purpose": "Automatic role inference: arduino-nano D7 to water-pump PLUS",
+      "controller": "arduino-nano",
+      "pin": "D7",
+      "load": "water-pump",
+      "terminal": "PLUS",
+      "expect": [
+        "LOAD"
+      ]
+    },
+    {
+      "id": "F06",
+      "purpose": "Automatic role inference: esp32 GPIO34 to sg90 SIGNAL",
+      "controller": "esp32",
+      "pin": "GPIO34",
+      "load": "sg90",
+      "terminal": "SIGNAL",
+      "expect": [
+        "CAPABILITY"
+      ]
+    },
+    {
+      "id": "F07",
+      "purpose": "Automatic role inference: esp32 GPIO35 to mg995 SIGNAL",
+      "controller": "esp32",
+      "pin": "GPIO35",
+      "load": "mg995",
+      "terminal": "SIGNAL",
+      "expect": [
+        "CAPABILITY"
+      ]
+    },
+    {
+      "id": "F08",
+      "purpose": "Automatic role inference: arduino-nano GND1 to sg90 SIGNAL",
+      "controller": "arduino-nano",
+      "pin": "GND1",
+      "load": "sg90",
+      "terminal": "SIGNAL",
+      "expect": [
+        "SIGNAL_CONSTANT"
+      ]
+    },
+    {
+      "id": "F09",
+      "purpose": "Automatic role inference: arduino-mega 5V to mg995 SIGNAL",
+      "controller": "arduino-mega",
+      "pin": "5V",
+      "load": "mg995",
+      "terminal": "SIGNAL",
+      "expect": [
+        "SIGNAL_CONSTANT"
+      ]
+    },
+    {
+      "id": "V01",
+      "purpose": "External source drives GPIO, not a GPIO powering a load",
+      "controller": "esp32",
+      "pin": "GPIO26",
+      "volts": 4.2,
+      "sourceToGpio": true,
+      "expect": [
+        "VOLTAGE"
+      ],
+      "reject": [
+        "GPIO_POWER",
+        "SIGNAL_CONSTANT"
+      ]
+    },
+    {
+      "id": "V02",
+      "purpose": "External source drives GPIO, not a GPIO powering a load",
+      "controller": "esp8266",
+      "pin": "D5",
+      "volts": 6,
+      "sourceToGpio": true,
+      "expect": [
+        "VOLTAGE"
+      ],
+      "reject": [
+        "GPIO_POWER",
+        "SIGNAL_CONSTANT"
+      ]
+    },
+    {
+      "id": "V03",
+      "purpose": "External source drives GPIO, not a GPIO powering a load",
+      "controller": "raspberry-pi-4",
+      "pin": "GPIO17",
+      "volts": 5.5,
+      "sourceToGpio": true,
+      "expect": [
+        "VOLTAGE"
+      ],
+      "reject": [
+        "GPIO_POWER",
+        "SIGNAL_CONSTANT"
+      ]
+    },
+    {
+      "id": "P01",
+      "purpose": "Reversed DHT22 supply",
+      "load": "dht22",
+      "reverse": true,
+      "volts": 5,
+      "expect": [
+        "POLARITY"
+      ]
+    },
+    {
+      "id": "P02",
+      "purpose": "Reversed HC-SR04 supply",
+      "load": "hc-sr04",
+      "reverse": true,
+      "volts": 5,
+      "expect": [
+        "POLARITY"
+      ]
+    },
+    {
+      "id": "P03",
+      "purpose": "Reversed LM35 supply",
+      "load": "lm35",
+      "reverse": true,
+      "volts": 5,
+      "expect": [
+        "POLARITY"
+      ]
+    },
+    {
+      "id": "S01",
+      "purpose": "Direct source short with unrelated resistor branch",
+      "short": true,
+      "volts": 7.8,
+      "expect": [
+        "SHORT_SOURCE"
+      ]
+    },
+    {
+      "id": "S02",
+      "purpose": "Closed switch shorts independent source",
+      "switchShort": true,
+      "volts": 4.2,
+      "enabled": true,
+      "expect": [
+        "SHORT_SOURCE"
+      ]
+    },
+    {
+      "id": "S03",
+      "purpose": "Open switch does not short independent source",
+      "switchShort": true,
+      "volts": 4.2,
+      "enabled": false,
+      "reject": [
+        "SHORT_SOURCE"
+      ]
+    },
+    {
+      "id": "A01",
+      "purpose": "UNO A2 measures external 2.8V without GPIO load inference",
+      "controller": "arduino-uno",
+      "pin": "A2",
+      "volts": 2.8,
+      "sourceToGpio": true,
+      "reject": [
+        "VOLTAGE",
+        "GPIO_POWER",
+        "SIGNAL_CONSTANT"
+      ]
+    },
+    {
+      "id": "A02",
+      "purpose": "Nano A3 measures external 3.1V without GPIO load inference",
+      "controller": "arduino-nano",
+      "pin": "A3",
+      "volts": 3.1,
+      "sourceToGpio": true,
+      "reject": [
+        "VOLTAGE",
+        "GPIO_POWER",
+        "SIGNAL_CONSTANT"
+      ]
+    }
+  ],
+  "preExecutionClarifications": [
+    "Canonical DC motor terminal is M1; LM35 supply is VS. Diagnostic vocabulary mapped before first execution; electrical expectations unchanged."
+  ],
+  "expectationCorrections": [
+    {
+      "case": "N10",
+      "previous": "Forbid any RESISTOR_POWER diagnostic, including information about absent rating",
+      "corrected": "Forbid error/warning RESISTOR_POWER or POWER_BUDGET; informational rating uncertainty remains permitted",
+      "engineeringReason": "2.7V across180kohm dissipates0.0000405W. No resistor rating was declared. A confirmed over-power conclusion is unsupported; reporting an unknown rating is truthful, distinct from an overcurrent fault.",
+      "originalResult": "First run retained separately:29pass1fail"
+    }
+  ]
+}

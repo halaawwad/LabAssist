@@ -1,0 +1,81 @@
+{
+  "version": "wiring-learned-ssd1306-interface-2026-12-13-v32-r1",
+  "classification": "reviewed-rag-electrical-facts-v1",
+  "parent": "wiring-runtime-2026-12-13-v30-r1",
+  "review": {
+    "candidateId": "c1bf3e270b788962fe2a20e6244900761dad8d9d72d0f5a50640722dc6454ee2",
+    "reviewer": "Codex technical source review authorized by V32 targeted-remediation request",
+    "sourceDocumentRevision": "Rev1.1 / April2008",
+    "reviewedConditions": [
+      "VDD - VSS = VDD - VSS = 1.65V to 3.3V",
+      "TA = 25 ° C "
+    ],
+    "decision": "approve_for_release",
+    "reviewNotes": "Original Solomon Systech SSD1306 Rev1.1,April2008,PDF page54 Table13-6: the tcycle row places2.5us in Min with Typ/Max blank. Verified source checksum and exact same-chunk condition lines. VDD1.65–3.3V andTA25C constrain this controller-interface fact; no module VCC/current/board identity is inferred. Retained real OpenAI line selections were deterministically reconstructed; no numeric values were repaired or invented. No physical or simulation test."
+  },
+  "extraction": {
+    "originCallId": "7464c946-966e-4528-b1ca-09686b38a07e",
+    "candidateId": "c1bf3e270b788962fe2a20e6244900761dad8d9d72d0f5a50640722dc6454ee2",
+    "sourceReprocessingPolicy": "bounded-characteristic-condition-union-v1",
+    "numericalValuesChanged": false
+  },
+  "facts": [
+    {
+      "id": "v32-ssd1306-clock-period-minimum",
+      "model": "oled",
+      "modelVersion": 1,
+      "variant": "solomon-ssd1306-rev11-interface",
+      "quantity": "clock_cycle_period",
+      "unit": "us",
+      "min": 2.5,
+      "pins": [
+        "SCL"
+      ],
+      "ratingKind": "minimum_characteristic",
+      "verificationStatus": "evidence_reviewed_rag_release",
+      "binding": "minimum_i2c_clock_period",
+      "controllerSupplyRangeV": {
+        "min": 1.65,
+        "max": 3.3
+      },
+      "temperatureC": 25,
+      "conditions": [
+        "VDD - VSS = VDD - VSS = 1.65V to 3.3V",
+        "TA = 25 ° C "
+      ],
+      "limitations": [
+        "Timing requirement of the SSD1306 controller in I2C mode,not a complete breakout electrical specification.",
+        "Unknown actual bus rate,controller VDD or temperature remains unresolved.",
+        "1/minimum_period is an analytical frequency boundary,not an achieved waveform or physical simulation."
+      ],
+      "evidenceIds": [
+        "v32-reviewed-ssd1306-clock-source"
+      ],
+      "sourceReferences": [
+        {
+          "evidenceId": "v32-reviewed-ssd1306-clock-source",
+          "documentRevision": "Rev1.1 / April2008",
+          "pages": [
+            54
+          ]
+        }
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "v32-reviewed-ssd1306-clock-source",
+      "title": "Solomon Systech SSD1306 Rev1.1 Table13-6,I2C timing",
+      "url": "https://cdn-shop.adafruit.com/datasheets/SSD1306.pdf",
+      "scope": "SSD1306 controller I2C timing only; not module supply/current",
+      "section": "PDF page54,Table13-6,tcycle Min column and operating conditions",
+      "documentRevision": "Rev1.1 / April2008",
+      "pages": [
+        54
+      ],
+      "sourceSha256": "d55f875357de96d8c0e92153a389acc57e8bab4db7a0687f2e0bd3362f0036f6",
+      "verificationStatus": "independent_original_table_column_and_condition_review",
+      "text": "Minimum cycle period with explicit controller supply/temperature conditions; no physical-operation claim."
+    }
+  ]
+}

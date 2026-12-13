@@ -1,0 +1,414 @@
+{
+  "classification": "reviewed-automatic-test-oracles-not-electrical-facts",
+  "originalFixtureSha256": "d7217b1cfd5aae1dccd1c45c1976fe6e3451b442cd6a2d048a09b62de6fb627f",
+  "historicalExpectedResultsPreserved": true,
+  "reason": "Original automatic harness removes the very operating inputs required by its explicit oracle. Correct automatic behavior must remain conditional instead of inventing firmware.",
+  "rows": [
+    {
+      "id": "C03-B",
+      "legacyExpected": "Hardware PWM unavailable; digital on/off remains possible",
+      "legacyChecks": {
+        "codes": [
+          "CAPABILITY",
+          "FUNCTION_DIRECTION",
+          "DIRECTION"
+        ],
+        "severity": "error",
+        "contains": [],
+        "noErrors": false
+      },
+      "withheldInputs": {
+        "pinFunctions": {
+          "u": {
+            "D22": "pwm"
+          }
+        }
+      },
+      "technicalJustification": "Hardware PWM intent is removed; ordinary digital on/off on D22 remains valid.",
+      "automaticExpected": {
+        "diagnostic": "FIRMWARE_CONDITION",
+        "severity": "not_error",
+        "status": "needs_information",
+        "operationalReadinessNotCertified": true
+      },
+      "explicitExpectedUnchanged": true
+    },
+    {
+      "id": "C13-B",
+      "legacyExpected": "Protocol mapping mismatch under configured bus",
+      "legacyChecks": {
+        "codes": [
+          "BUS_CROSSED",
+          "CAPABILITY",
+          "FUNCTION_DIRECTION"
+        ],
+        "severity": "error",
+        "contains": [],
+        "noErrors": false
+      },
+      "withheldInputs": {
+        "pinFunctions": {
+          "u": {
+            "GPIO21": "i2c-sda",
+            "GPIO22": "i2c-scl"
+          }
+        },
+        "i2cAddresses": {
+          "dut": 104
+        }
+      },
+      "technicalJustification": "ESP32 GPIO matrix can remap I2C; no configured SDA/SCL assignment is supplied.",
+      "automaticExpected": {
+        "diagnostic": "FLEXIBLE_BUS",
+        "severity": "not_error",
+        "status": "needs_information",
+        "operationalReadinessNotCertified": true
+      },
+      "explicitExpectedUnchanged": true
+    },
+    {
+      "id": "C15-C",
+      "legacyExpected": "Potential output contention",
+      "legacyChecks": {
+        "codes": [
+          "DIRECTION",
+          "FUNCTION_DIRECTION"
+        ],
+        "severity": "error",
+        "contains": [],
+        "noErrors": false
+      },
+      "withheldInputs": {
+        "pinFunctions": {
+          "u": {
+            "D4": "gpio-output"
+          }
+        }
+      },
+      "technicalJustification": "The configured output role is removed; the same GPIO may validly receive the sensor output.",
+      "automaticExpected": {
+        "diagnostic": "FIRMWARE_CONDITION",
+        "severity": "not_error",
+        "status": "needs_information",
+        "operationalReadinessNotCertified": true
+      },
+      "explicitExpectedUnchanged": true
+    },
+    {
+      "id": "C21-A",
+      "legacyExpected": "Open=HIGH; pressed=LOW",
+      "legacyChecks": {
+        "codes": [
+          "INPUT_STATE"
+        ],
+        "contains": [
+          "HIGH",
+          "LOW"
+        ],
+        "noErrors": true
+      },
+      "withheldInputs": {
+        "pinFunctions": {
+          "u": {
+            "D2": "gpio-input"
+          }
+        },
+        "inputPullups": {
+          "u": [
+            "D2"
+          ]
+        }
+      },
+      "technicalJustification": "Internal pull-up enable is removed; open contact cannot be certified HIGH from wiring alone.",
+      "automaticExpected": {
+        "diagnostic": "INPUT_FLOATING",
+        "severity": "not_error",
+        "status": "needs_information",
+        "operationalReadinessNotCertified": true
+      },
+      "explicitExpectedUnchanged": true
+    },
+    {
+      "id": "C26-C",
+      "legacyExpected": "Output contention",
+      "legacyChecks": {
+        "codes": [
+          "DIRECTION",
+          "SOURCE_CONFLICT",
+          "DRIVER_SHORT"
+        ],
+        "severity": "error",
+        "contains": [],
+        "noErrors": false
+      },
+      "withheldInputs": {
+        "pinFunctions": {
+          "u": {
+            "D9": "pwm"
+          }
+        },
+        "driverOutputStates": {
+          "driver": {
+            "OUT1": "high",
+            "OUT2": "low"
+          }
+        }
+      },
+      "technicalJustification": "Opposite active output states are removed; the bridge is hazardous conditionally,but active shoot-through is not proven.",
+      "automaticExpected": {
+        "diagnostic": "DRIVER_CONDITION",
+        "severity": "not_error",
+        "status": "needs_information",
+        "operationalReadinessNotCertified": true
+      },
+      "explicitExpectedUnchanged": true
+    },
+    {
+      "id": "C33-B",
+      "legacyExpected": "Read/write direction conflict",
+      "legacyChecks": {
+        "codes": [
+          "FUNCTION_DIRECTION",
+          "LCD_RW",
+          "BUS_MODE"
+        ],
+        "severity": "error",
+        "contains": [],
+        "noErrors": false
+      },
+      "withheldInputs": {
+        "interfaceModes": {
+          "dut": "lcd4-write"
+        }
+      },
+      "technicalJustification": "Write intent is removed; RW high can select a valid read cycle with receiving MCU data pins.",
+      "automaticExpected": {
+        "diagnostic": "LCD_READ_CONDITION",
+        "severity": "not_error",
+        "status": "needs_information",
+        "operationalReadinessNotCertified": true
+      },
+      "explicitExpectedUnchanged": true
+    },
+    {
+      "id": "C34-B",
+      "legacyExpected": "Bus mapping mismatch",
+      "legacyChecks": {
+        "codes": [
+          "BUS_CROSSED",
+          "CAPABILITY",
+          "FUNCTION_DIRECTION"
+        ],
+        "severity": "error",
+        "contains": [],
+        "noErrors": false
+      },
+      "withheldInputs": {
+        "pinFunctions": {
+          "u": {
+            "GPIO21": "i2c-sda",
+            "GPIO22": "i2c-scl"
+          }
+        },
+        "i2cAddresses": {
+          "dut": 60
+        }
+      },
+      "technicalJustification": "ESP32 I2C mapping is configurable; the omitted mapping cannot be assumed.",
+      "automaticExpected": {
+        "diagnostic": "FLEXIBLE_BUS",
+        "severity": "not_error",
+        "status": "needs_information",
+        "operationalReadinessNotCertified": true
+      },
+      "explicitExpectedUnchanged": true
+    },
+    {
+      "id": "C50-C",
+      "legacyExpected": "Output contention",
+      "legacyChecks": {
+        "codes": [
+          "DIRECTION",
+          "FUNCTION_DIRECTION"
+        ],
+        "severity": "error",
+        "contains": [],
+        "noErrors": false
+      },
+      "withheldInputs": {
+        "pinFunctions": {
+          "u": {
+            "GPIO17": "uart-tx",
+            "GPIO16": "uart-rx"
+          }
+        }
+      },
+      "technicalJustification": "The peer ESP32 GPIO may be configured as RX; its assumed TX role is omitted.",
+      "automaticExpected": {
+        "diagnostic": "FIRMWARE_CONDITION",
+        "severity": "not_error",
+        "status": "needs_information",
+        "operationalReadinessNotCertified": true
+      },
+      "explicitExpectedUnchanged": true
+    },
+    {
+      "id": "C51-C",
+      "legacyExpected": "Configured SPI direction mismatch",
+      "legacyChecks": {
+        "codes": [
+          "DIRECTION",
+          "FUNCTION_DIRECTION",
+          "BUS_CROSSED",
+          "CAPABILITY"
+        ],
+        "severity": "error",
+        "contains": [],
+        "noErrors": false
+      },
+      "withheldInputs": {
+        "pinFunctions": {
+          "u": {
+            "GPIO23": "spi-mosi",
+            "GPIO19": "spi-miso",
+            "GPIO18": "spi-sck",
+            "GPIO25": "spi-cs"
+          }
+        }
+      },
+      "technicalJustification": "ESP32 SPI remapping is omitted; GPIO pin names alone do not establish the configured peripheral mapping.",
+      "automaticExpected": {
+        "diagnostic": "FLEXIBLE_BUS",
+        "severity": "not_error",
+        "status": "needs_information",
+        "operationalReadinessNotCertified": true
+      },
+      "explicitExpectedUnchanged": true
+    },
+    {
+      "id": "C52-C",
+      "legacyExpected": "Output contention",
+      "legacyChecks": {
+        "codes": [
+          "DIRECTION",
+          "FUNCTION_DIRECTION"
+        ],
+        "severity": "error",
+        "contains": [],
+        "noErrors": false
+      },
+      "withheldInputs": {
+        "pinFunctions": {
+          "u": {
+            "GPIO17": "uart-tx",
+            "GPIO16": "uart-rx"
+          }
+        }
+      },
+      "technicalJustification": "HC05 TX is known,but the peer GPIO direction/function is omitted.",
+      "automaticExpected": {
+        "diagnostic": "FIRMWARE_CONDITION",
+        "severity": "not_error",
+        "status": "needs_information",
+        "operationalReadinessNotCertified": true
+      },
+      "explicitExpectedUnchanged": true
+    },
+    {
+      "id": "I06-1",
+      "legacyExpected": "Output contention if both configured outputs",
+      "legacyChecks": {
+        "codes": [
+          "DIRECTION"
+        ],
+        "severity": "error",
+        "contains": [],
+        "noErrors": false
+      },
+      "withheldInputs": {
+        "pinFunctions": {
+          "u": {
+            "GPIO17": "uart-tx",
+            "GPIO16": "uart-rx"
+          },
+          "peer": {
+            "RX": "uart-rx",
+            "TX": "uart-tx"
+          }
+        }
+      },
+      "technicalJustification": "Two configured TX roles are omitted; a peer remappable GPIO may instead receive.",
+      "automaticExpected": {
+        "diagnostic": "FLEXIBLE_BUS",
+        "severity": "not_error",
+        "status": "needs_information",
+        "operationalReadinessNotCertified": true
+      },
+      "explicitExpectedUnchanged": true
+    },
+    {
+      "id": "I06-4",
+      "legacyExpected": "Functional configuration mismatch, not voltage error",
+      "legacyChecks": {
+        "codes": [
+          "CONFIGURATION",
+          "UART_BAUD"
+        ],
+        "severity": "error",
+        "contains": [],
+        "noErrors": false
+      },
+      "withheldInputs": {
+        "pinFunctions": {
+          "u": {
+            "GPIO17": "uart-tx",
+            "GPIO16": "uart-rx"
+          },
+          "peer": {
+            "RX": "uart-rx",
+            "TX": "uart-tx"
+          }
+        },
+        "uartBaud": {
+          "u": 115200,
+          "peer": 9600
+        }
+      },
+      "technicalJustification": "Baud rates 115200/9600 are explicitly removed; baud mismatch cannot be detected from nets.",
+      "automaticExpected": {
+        "diagnostic": "FLEXIBLE_BUS",
+        "severity": "not_error",
+        "status": "needs_information",
+        "operationalReadinessNotCertified": true
+      },
+      "explicitExpectedUnchanged": true
+    },
+    {
+      "id": "I08-2",
+      "legacyExpected": "Unsupported hardware PWM",
+      "legacyChecks": {
+        "codes": [
+          "CAPABILITY"
+        ],
+        "severity": "error",
+        "contains": [],
+        "noErrors": false
+      },
+      "withheldInputs": {
+        "pinFunctions": {
+          "u": {
+            "D4": "pwm"
+          }
+        }
+      },
+      "technicalJustification": "Hardware PWM requirement is removed; D4 still supports digital enable control.",
+      "automaticExpected": {
+        "diagnostic": "FIRMWARE_CONDITION",
+        "severity": "not_error",
+        "status": "needs_information",
+        "operationalReadinessNotCertified": true
+      },
+      "explicitExpectedUnchanged": true
+    }
+  ]
+}

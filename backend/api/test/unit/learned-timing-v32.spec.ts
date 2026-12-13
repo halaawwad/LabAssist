@@ -1,0 +1,11 @@
+import {analyzeCircuit} from '../../src/circuit-advisory/engine';
+import {DEFAULT_KNOWLEDGE} from '../../src/circuit-advisory/knowledge-data';
+import release from '../../src/circuit-advisory/data/wiring-learned-ssd1306.v32.json';
+import {part,wire,models} from './advisory-fixtures';
+const learned={...DEFAULT_KNOWLEDGE,facts:[...DEFAULT_KNOWLEDGE.facts,...release.facts],evidence:[...DEFAULT_KNOWLEDGE.evidence,...release.evidence]} as any;
+const parts=[part('u','arduino-uno'),part('screen','oled')],data={parts,wires:[wire(parts,'u','A4','screen','SDA'),wire(parts,'u','A5','screen','SCL')]};
+const run=(busFrequencyHz:number,point?:any,k=learned)=>analyzeCircuit(data,models,'en',{},'',false,k,{virtualProfiles:true,busFrequencyHz,...(point?{timingOperatingPoints:{screen:point}}:{})});
+const point={controllerSupplyV:3.3,temperatureC:25,reference:'Declared virtual controller point,not a physical breakout measurement'};
+it('the actual approved fact adds a new check absent from the previous knowledge',()=>{expect(run(500000,point,DEFAULT_KNOWLEDGE).findings.some(f=>f.code==='LEARNED_TIMING_LIMIT')).toBe(false);const r=run(500000,point);expect(r.findings.some(f=>f.code==='LEARNED_TIMING_LIMIT'&&f.severity==='error'&&f.wireIds.includes(data.wires[1]!.id)&&f.evidenceIds.includes(release.evidence[0]!.id))).toBe(true);});
+it.each([100000,250000,400000])('within the known timing boundary:%sHz',rate=>{const r=run(rate,point);expect(r.findings.some(f=>f.code==='LEARNED_TIMING_LIMIT')).toBe(false);expect(r.findings.some(f=>f.code==='LEARNED_TIMING_CONDITION')).toBe(true);expect(r.status).not.toBe('no_detected_issue');});
+it.each([undefined,{...point,temperatureC:50},{...point,controllerSupplyV:5}])('does not borrow timing conditions from the module VCC:%j',p=>{const r=run(1000000,p);expect(r.findings.some(f=>f.code==='LEARNED_TIMING_LIMIT')).toBe(false);expect(r.findings.some(f=>f.code==='LEARNED_TIMING_CONDITION')).toBe(true);});

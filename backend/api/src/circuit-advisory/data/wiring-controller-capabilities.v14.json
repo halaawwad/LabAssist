@@ -1,0 +1,383 @@
+{
+  "version": "wiring-knowledge-2026-12-10-v14-controllers-r1",
+  "parent": "wiring-knowledge-2026-12-10-v13-connections-r1",
+  "classification": "source-scoped-virtual-controller-capabilities",
+  "physicalTests": 0,
+  "simulationTests": 0,
+  "evidence": [
+    {
+      "id": "esp32-devkitc-v4-header",
+      "title": "Espressif ESP32-DevKitC V4 header and restrictions",
+      "url": "https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp32-devkitc/user_guide.html",
+      "scope": "esp32",
+      "section": "Header Block; notes on flash and input-only GPIO",
+      "text": "Classic ESP32 DevKitC V4 header labels distinguish GPIO, input-only pins and flash-associated terminals. This virtual profile applies only to classic ESP32/WROOM-style naming, not ESP32-S2/S3/C3 or an unidentified physical board. No source-current or board regulator rating is inferred.",
+      "documentRevision": "Online user guide accessed 2026-12-10",
+      "pages": [],
+      "verificationStatus": "source_checked_conditional_virtual_pin_profile"
+    },
+    {
+      "id": "esp32-ledc",
+      "title": "Espressif ESP-IDF ESP32 LEDC",
+      "url": "https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/ledc.html",
+      "scope": "esp32",
+      "section": "Channel Configuration; Timer Configuration",
+      "text": "LEDC assigns a timer/channel and output GPIO. Availability of an output-capable GPIO alone does not prove firmware frequency, resolution, timer allocation or runtime operation.",
+      "documentRevision": "ESP-IDF v6.1.1 accessed 2026-12-10",
+      "pages": [],
+      "verificationStatus": "source_checked_conditional_peripheral_mapping"
+    },
+    {
+      "id": "nodemcu-core-3.1.2",
+      "title": "ESP8266 Arduino core 3.1.2 NodeMCU pin aliases",
+      "url": "https://raw.githubusercontent.com/esp8266/Arduino/3.1.2/variants/nodemcu/pins_arduino.h",
+      "scope": "esp8266",
+      "section": "NodeMCU aliases D0-D8; Wire defaults",
+      "text": "NodeMCU D0-D8 correspond to GPIO16,5,4,0,2,14,12,13,15. Wire defaults SDA=GPIO4 and SCL=GPIO5. These software pin aliases do not document a LoLin V3 regulator, ADC input divider or physical module revision.",
+      "documentRevision": "Git tag 3.1.2",
+      "license": "LGPL-2.1-or-later; factual mappings paraphrased",
+      "pages": [],
+      "verificationStatus": "source_checked_software_aliases"
+    },
+    {
+      "id": "nodemcu-core-common-3.1.2",
+      "title": "ESP8266 Arduino core 3.1.2 common peripheral aliases",
+      "url": "https://raw.githubusercontent.com/esp8266/Arduino/3.1.2/variants/generic/common.h",
+      "scope": "esp8266",
+      "section": "NUM_ANALOG_INPUTS; isFlashInterfacePin; SPI aliases",
+      "text": "The selected core identifies one analog input and the flash interface GPIO6-11; default SPI SS/MOSI/MISO/SCK are GPIO15/13/12/14. Arduino analogWrite software PWM must not be confused with a hardware PWM peripheral.",
+      "documentRevision": "Git tag 3.1.2",
+      "license": "LGPL-2.1-or-later; factual mappings paraphrased",
+      "pages": [],
+      "verificationStatus": "source_checked_software_aliases"
+    },
+    {
+      "id": "pi-common-40pin",
+      "title": "Raspberry Pi common 40-pin GPIO header",
+      "url": "https://www.raspberrypi.com/documentation/computers/raspberry-pi.html",
+      "scope": "raspberry-pi-4",
+      "section": "40-pin GPIO header: Pin types; Pin functions",
+      "text": "Common 40-pin digital GPIO uses a 3.3 V domain and is not 5 V tolerant. GPIO0/1 are reserved for HAT identification. GPIO headers expose digital interfaces, not an onboard general analog input. The catalog ID says Pi4 while its display says Pi3 B+; this profile is limited to shared header capabilities and does not resolve board identity.",
+      "documentRevision": "Online document accessed 2026-12-10",
+      "pages": [],
+      "verificationStatus": "source_checked_common_header_only"
+    },
+    {
+      "id": "esp32-core-3.0.7-pinmap",
+      "title": "Espressif Arduino ESP32 core 3.0.7 default pin aliases",
+      "url": "https://raw.githubusercontent.com/espressif/arduino-esp32/3.0.7/variants/esp32/pins_arduino.h",
+      "scope": "esp32",
+      "section": "TX/RX, SDA/SCL, SPI and analog aliases",
+      "text": "For the classic ESP32 virtual preset, the selected core maps UART TX/RX to 1/3, I2C SDA/SCL to 21/22 and SPI SS/MOSI/MISO/SCK to 5/23/19/18. Firmware can use documented alternate routing; these defaults are not immutable electrical pin functions.",
+      "documentRevision": "Git tag 3.0.7",
+      "pages": [],
+      "verificationStatus": "source_checked_software_mapping"
+    },
+    {
+      "id": "esp32-gpio-matrix",
+      "title": "Espressif ESP32 GPIO and RTC GPIO restrictions",
+      "url": "https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/gpio.html",
+      "scope": "esp32",
+      "section": "GPIO Summary; GPIO Matrix; ADC2 and input-only restrictions",
+      "text": "Peripheral routing can use the GPIO matrix. GPIO34-39 are input-only. Flash/PSRAM wiring and strapping restrict pin use; ADC2 acquisition conflicts with active Wi-Fi. The profile is classic WROOM, not arbitrary ESP variants or WROVER/PSRAM allocation.",
+      "documentRevision": "ESP-IDF v6.1.1 accessed 2026-12-10",
+      "pages": [],
+      "verificationStatus": "source_checked_conditional_capabilities"
+    },
+    {
+      "id": "esp8266-wire-3.1.2",
+      "title": "ESP8266 Arduino core 3.1.2 Wire pin configuration",
+      "url": "https://arduino-esp8266.readthedocs.io/en/3.1.2/libraries.html",
+      "scope": "esp8266",
+      "section": "I2C (Wire library)",
+      "text": "Wire.begin(sda,scl) permits explicitly selected software I2C pin routing; GPIO4/5 are defaults. Alternate wiring is conditional on matching firmware routing and electrical pull-up/level requirements.",
+      "documentRevision": "Core documentation 3.1.2",
+      "pages": [],
+      "verificationStatus": "source_checked_software_routing"
+    }
+  ],
+  "virtualControllerProfiles": [
+    {
+      "model": "esp32",
+      "variant": "virtual-classic-ESP32-WROOM-DevKitC-V4-header",
+      "evidenceIds": [
+        "esp32-devkitc-v4-header",
+        "esp32-io",
+        "esp32-ledc",
+        "esp32-core-3.0.7-pinmap",
+        "esp32-gpio-matrix"
+      ],
+      "reservedPins": [
+        "GPIO6",
+        "GPIO7",
+        "GPIO8",
+        "GPIO9",
+        "GPIO10",
+        "GPIO11"
+      ],
+      "strapPins": [
+        "GPIO0",
+        "GPIO2",
+        "GPIO5",
+        "GPIO12",
+        "GPIO15"
+      ],
+      "flexibleI2c": true,
+      "capabilities": {
+        "evidence": "esp32-gpio-matrix",
+        "gpio": [
+          "GPIO0",
+          "GPIO1",
+          "GPIO2",
+          "GPIO3",
+          "GPIO4",
+          "GPIO5",
+          "GPIO12",
+          "GPIO13",
+          "GPIO14",
+          "GPIO15",
+          "GPIO16",
+          "GPIO17",
+          "GPIO18",
+          "GPIO19",
+          "GPIO21",
+          "GPIO22",
+          "GPIO23",
+          "GPIO25",
+          "GPIO26",
+          "GPIO27",
+          "GPIO32",
+          "GPIO33",
+          "GPIO34",
+          "GPIO35",
+          "GPIO36",
+          "GPIO39"
+        ],
+        "adc": [
+          "GPIO0",
+          "GPIO2",
+          "GPIO4",
+          "GPIO12",
+          "GPIO13",
+          "GPIO14",
+          "GPIO15",
+          "GPIO25",
+          "GPIO26",
+          "GPIO27",
+          "GPIO32",
+          "GPIO33",
+          "GPIO34",
+          "GPIO35",
+          "GPIO36",
+          "GPIO39"
+        ],
+        "pwm": [
+          "GPIO0",
+          "GPIO1",
+          "GPIO2",
+          "GPIO3",
+          "GPIO4",
+          "GPIO5",
+          "GPIO12",
+          "GPIO13",
+          "GPIO14",
+          "GPIO15",
+          "GPIO16",
+          "GPIO17",
+          "GPIO18",
+          "GPIO19",
+          "GPIO21",
+          "GPIO22",
+          "GPIO23",
+          "GPIO25",
+          "GPIO26",
+          "GPIO27",
+          "GPIO32",
+          "GPIO33"
+        ],
+        "inputOnly": [
+          "GPIO34",
+          "GPIO35",
+          "GPIO36",
+          "GPIO39"
+        ],
+        "i2c": {
+          "GPIO21": "sda",
+          "GPIO22": "scl"
+        },
+        "spi": {
+          "GPIO23": "mosi",
+          "GPIO19": "miso",
+          "GPIO18": "sck",
+          "GPIO5": "cs"
+        },
+        "uart": {
+          "GPIO1": "tx",
+          "GPIO3": "rx"
+        }
+      }
+    },
+    {
+      "model": "esp8266",
+      "variant": "virtual-NodeMCU-core-3.1.2-pin-aliases",
+      "evidenceIds": [
+        "nodemcu-core-3.1.2",
+        "nodemcu-core-common-3.1.2",
+        "esp8266ex",
+        "esp8266-wire-3.1.2"
+      ],
+      "reservedPins": [
+        "GPIO6",
+        "GPIO7",
+        "GPIO8",
+        "GPIO9",
+        "GPIO10",
+        "GPIO11"
+      ],
+      "strapPins": [
+        "D3",
+        "D4",
+        "D8"
+      ],
+      "flexibleI2c": true,
+      "capabilities": {
+        "evidence": "nodemcu-core-3.1.2",
+        "gpio": [
+          "D0",
+          "D1",
+          "D2",
+          "D3",
+          "D4",
+          "D5",
+          "D6",
+          "D7",
+          "D8",
+          "RX",
+          "TX"
+        ],
+        "adc": [
+          "A0"
+        ],
+        "pwm": [],
+        "inputOnly": [],
+        "i2c": {
+          "D2": "sda",
+          "D1": "scl"
+        },
+        "spi": {
+          "D7": "mosi",
+          "D6": "miso",
+          "D5": "sck",
+          "D8": "cs"
+        },
+        "uart": {
+          "TX": "tx",
+          "RX": "rx"
+        }
+      }
+    },
+    {
+      "model": "raspberry-pi-4",
+      "variant": "virtual-common-Pi-3Bplus-4B-40pin-header-only",
+      "evidenceIds": [
+        "pi-common-40pin"
+      ],
+      "reservedPins": [
+        "GPIO0_ID_SD",
+        "GPIO1_ID_SC"
+      ],
+      "strapPins": [],
+      "flexibleI2c": false,
+      "capabilities": {
+        "evidence": "pi-common-40pin",
+        "gpio": [
+          "GPIO2_SDA",
+          "GPIO3_SCL",
+          "GPIO4",
+          "GPIO5",
+          "GPIO6",
+          "GPIO7_CE1",
+          "GPIO8_CE0",
+          "GPIO9_MISO",
+          "GPIO10_MOSI",
+          "GPIO11_SCLK",
+          "GPIO12",
+          "GPIO13",
+          "GPIO14_TX",
+          "GPIO15_RX",
+          "GPIO16",
+          "GPIO17",
+          "GPIO18",
+          "GPIO19",
+          "GPIO20",
+          "GPIO21",
+          "GPIO22",
+          "GPIO23",
+          "GPIO24",
+          "GPIO25",
+          "GPIO26",
+          "GPIO27"
+        ],
+        "adc": [],
+        "pwm": [
+          "GPIO12",
+          "GPIO13",
+          "GPIO18",
+          "GPIO19"
+        ],
+        "inputOnly": [],
+        "i2c": {
+          "GPIO2_SDA": "sda",
+          "GPIO3_SCL": "scl"
+        },
+        "spi": {
+          "GPIO10_MOSI": "mosi",
+          "GPIO9_MISO": "miso",
+          "GPIO11_SCLK": "sck",
+          "GPIO8_CE0": "cs",
+          "GPIO7_CE1": "cs"
+        },
+        "uart": {
+          "GPIO14_TX": "tx",
+          "GPIO15_RX": "rx"
+        }
+      }
+    }
+  ],
+  "limitations": [
+    "No new absolute maximum, load-current or thermal specifications are asserted.",
+    "Generic module identities remain conditional; unknown is not safe.",
+    "Connection roles do not establish physical operational readiness.",
+    "The three virtual controller profiles establish documented pin capabilities only; physical board identity, ADC range, source capacity and firmware readiness are not promoted to verified hardware specifications."
+  ],
+  "numericElectricalFactsAdded": 0,
+  "rules": [
+    {
+      "id": "virtual-controller-capabilities",
+      "implementationCode": "GPIO_POWER",
+      "evidenceIds": [
+        "esp32-gpio-matrix",
+        "nodemcu-core-3.1.2",
+        "pi-common-40pin"
+      ],
+      "descriptionAr": "فحص دور GPIO ضمن خرائط افتراضية مشروطة للمتحكمات الستة"
+    },
+    {
+      "id": "flexible-peripheral-routing",
+      "implementationCode": "FLEXIBLE_BUS",
+      "evidenceIds": [
+        "esp32-gpio-matrix",
+        "esp8266-wire-3.1.2"
+      ],
+      "descriptionAr": "الخرائط الافتراضية ليست حصرًا للأطراف البديلة الموثقة"
+    },
+    {
+      "id": "esp32-adc2-wireless-condition",
+      "implementationCode": "ADC2_CONDITION",
+      "evidenceIds": [
+        "esp32-gpio-matrix"
+      ],
+      "descriptionAr": "ADC2 يتطلب عدم تعارض استعمال Wi-Fi"
+    }
+  ]
+}

@@ -1,0 +1,891 @@
+{
+  "classification": "unresolved-inputs-and-source-gaps-not-approved-electrical-facts",
+  "historicalCasesPreserved": true,
+  "rows": [
+    {
+      "id": "C17-A",
+      "components": [
+        "arduino-uno",
+        "mq2"
+      ],
+      "classification": "missing_source_quantity",
+      "exactMissingInformation": [
+        "Exact MQ-2 module and Winsen document revision",
+        "Evidence that VCC directly supplies the heater",
+        "Measured or bounded additional board current",
+        "Supply capacity at the intended warm-up condition"
+      ],
+      "missingQuantities": [
+        "heater_voltage",
+        "heater_resistance",
+        "heater_power",
+        "board_quiescent_current",
+        "heater_supply_topology"
+      ],
+      "reasonAr": "توثيق الموديول فعّال: التغذية الاسمية والسخان وAO/DO والإحماء. لا يوجد مخطط مُثبت يربط تسخين الشريحة بهذا الموديول مع حدود تيار اللوحة الكاملة؛ لا تُنقل مواصفة MQ-2 العارية إلى اللوحة.",
+      "duplicateInputGroup": [
+        "C17-A",
+        "C17-C"
+      ],
+      "originalExpected": "Heater load included in source budget; warm-up needed",
+      "sourceEvidenceCanResolve": true,
+      "notAssumedSafe": true
+    },
+    {
+      "id": "C17-C",
+      "components": [
+        "arduino-uno",
+        "mq2"
+      ],
+      "classification": "missing_load_lower_bound",
+      "exactMissingInformation": [
+        "Same heater/module identity and topology as C17-A",
+        "A documented lower bound on demand and explicit source-current limit; a maximum alone cannot prove overload"
+      ],
+      "missingQuantities": [
+        "heater_voltage",
+        "heater_resistance",
+        "heater_power",
+        "board_quiescent_current",
+        "heater_supply_topology"
+      ],
+      "reasonAr": "سقف المصدر وحده لا يثبت الحمل الزائد؛ يلزم تيار حمل أدنى/معلوم وحالة تشغيل السخان، لا حد استهلاك أقصى أو قيمة نموذجية.",
+      "duplicateInputGroup": [
+        "C17-A",
+        "C17-C"
+      ],
+      "originalExpected": "Confirmed source overload",
+      "sourceEvidenceCanResolve": true,
+      "notAssumedSafe": true
+    },
+    {
+      "id": "C25-A",
+      "components": [
+        "arduino-uno",
+        "power-source",
+        "mg995"
+      ],
+      "classification": "missing_exact_load_envelope",
+      "exactMissingInformation": [
+        "Exact MG995 manufacturer/revision",
+        "Operating supply range",
+        "Startup/stall demand at specified voltage and mechanical load",
+        "Supply peak capacity"
+      ],
+      "missingQuantities": [
+        "supply_voltage",
+        "idle_current",
+        "running_current",
+        "stall_current",
+        "control_pulse_width",
+        "signal_voltage"
+      ],
+      "reasonAr": "مجال جهد MG995 الموثق متاح؛ تيار البدء/التوقف والتحميل للنسخة الدقيقة غير مثبتين. لا تُستعار أرقام نسخة تجارية أخرى.",
+      "duplicateInputGroup": [],
+      "originalExpected": "Supply voltage and stall current profile required",
+      "sourceEvidenceCanResolve": true,
+      "notAssumedSafe": true
+    },
+    {
+      "id": "C26-A",
+      "components": [
+        "arduino-uno",
+        "power-source",
+        "l298n",
+        "dc-motor"
+      ],
+      "classification": "legacy_variant_identity",
+      "exactMissingInformation": [
+        "Motor rated voltage and stall/startup current",
+        "Exact L298N module regulator/jumper arrangement",
+        "Load duty and cooling conditions"
+      ],
+      "missingQuantities": [
+        "logic_supply_voltage",
+        "motor_supply_voltage",
+        "saturation_drop",
+        "regulator_jumper_topology",
+        "flyback_diodes",
+        "rated_voltage",
+        "winding_resistance",
+        "stall_current",
+        "startup_current"
+      ],
+      "reasonAr": "المثال القديم لمحرك عام9V لا يحدد مصنعًا أو ملفًا كهربائيًا. نموذج FA-130 الجديد1.5–3V ونقاط3V متاحان للأجزاء الجديدة فقط؛ لا يُعاد تفسير المحرك القديم به.",
+      "duplicateInputGroup": [],
+      "originalExpected": "Driver path, stall current and voltage checked",
+      "sourceEvidenceCanResolve": true,
+      "notAssumedSafe": true
+    },
+    {
+      "id": "C26-D",
+      "components": [
+        "arduino-uno",
+        "power-source",
+        "l298n",
+        "dc-motor"
+      ],
+      "classification": "outside_static_motion_scope",
+      "exactMissingInformation": [
+        "Documented brushed bidirectional motor variant",
+        "Applied bridge states and reference orientation",
+        "Actual motion is outside static validation; swapping leads alone does not execute a motor"
+      ],
+      "missingQuantities": [
+        "logic_supply_voltage",
+        "motor_supply_voltage",
+        "saturation_drop",
+        "regulator_jumper_topology",
+        "flyback_diodes",
+        "rated_voltage",
+        "winding_resistance",
+        "stall_current",
+        "startup_current"
+      ],
+      "reasonAr": "تبديل أطراف المحرك قابل للتحليل كهربائيًا؛ اتجاه الدوران الفعلي يحتاج حالة خرج الدرايفر وتسلسل التشغيل/الحمل. لا يُدّعى تنفيذ حركة.",
+      "duplicateInputGroup": [],
+      "originalExpected": "Valid reversed direction",
+      "sourceEvidenceCanResolve": false,
+      "notAssumedSafe": true
+    },
+    {
+      "id": "C27-D",
+      "components": [
+        "arduino-uno",
+        "power-source",
+        "stepper",
+        "uln2003"
+      ],
+      "classification": "outside_static_motion_scope",
+      "exactMissingInformation": [
+        "Actual coil mapping and step sequence",
+        "Requested sequence reversal; static wires do not execute steps"
+      ],
+      "missingQuantities": [
+        "winding_voltage",
+        "winding_resistance",
+        "coil_map",
+        "coil_current",
+        "clamp_com_topology",
+        "collector_current",
+        "saturation_voltage"
+      ],
+      "reasonAr": "انعكاس دوران28BYJ يحتاج تسلسل أطوار وحالة محرك فعلية؛ الفحص الساكن يراجع المسارات والجهد/الملفات ولا ينفذ دورانًا.",
+      "duplicateInputGroup": [
+        "C27-A",
+        "C27-D"
+      ],
+      "originalExpected": "Valid reverse rotation if phase mapping correct",
+      "sourceEvidenceCanResolve": false,
+      "notAssumedSafe": true
+    },
+    {
+      "id": "C28-A",
+      "components": [
+        "arduino-uno",
+        "power-source",
+        "buzzer",
+        "relay"
+      ],
+      "classification": "legacy_voltage_specific_current",
+      "exactMissingInformation": [
+        "Active buzzer rated voltage/current",
+        "Relay contact rating at the load type",
+        "Explicit contact state and module identity"
+      ],
+      "missingQuantities": [
+        "supply_voltage",
+        "minimum_operating_current",
+        "rated_current",
+        "drive_topology",
+        "coil_current",
+        "logic_threshold",
+        "flyback_protection",
+        "contact_dc_inductive_rating"
+      ],
+      "reasonAr": "المثال بلا هوية محفوظة يبقى على ممثل3V القديم؛ حد30mA خاص بجهده الاسمي3V ولا يُنقل إلى5V. نموذج5V الجديد يحفظ هويته صراحة ولا يغيّر المثال أو تصنيف تلامسات الريليه.",
+      "duplicateInputGroup": [
+        "C28-A",
+        "C28-D"
+      ],
+      "originalExpected": "Supply and relay contact rating checked",
+      "sourceEvidenceCanResolve": true,
+      "notAssumedSafe": true
+    },
+    {
+      "id": "C28-C",
+      "components": [
+        "arduino-uno",
+        "power-source",
+        "buzzer",
+        "relay"
+      ],
+      "classification": "missing_actual_gpio_load",
+      "exactMissingInformation": [
+        "Documented minimum buzzer demand above the documented GPIO limit",
+        "Exact source/sink mode; no current is inferred from appearance"
+      ],
+      "missingQuantities": [
+        "supply_voltage",
+        "minimum_operating_current",
+        "rated_current",
+        "drive_topology",
+        "coil_current",
+        "logic_threshold",
+        "flyback_protection",
+        "contact_dc_inductive_rating"
+      ],
+      "reasonAr": "المثال لا يحدد تيارًا أدنى/معلومًا عند جهد GPIO ولا حالة HIGH. الحد الأقصى وحده لا يثبت تجاوزًا فعليًا. التنبيه المشروط موجود؛ لا يصنع المحرك حملًا زائدًا مؤكدًا.",
+      "duplicateInputGroup": [],
+      "originalExpected": "GPIO overload",
+      "sourceEvidenceCanResolve": true,
+      "notAssumedSafe": true
+    },
+    {
+      "id": "C28-D",
+      "components": [
+        "arduino-uno",
+        "power-source",
+        "buzzer",
+        "relay"
+      ],
+      "classification": "unidentified_low_current_variant",
+      "exactMissingInformation": [
+        "A documented low-current buzzer profile suitable for direct GPIO drive",
+        "Required bias/protection; generic active buzzer does not prove these"
+      ],
+      "missingQuantities": [
+        "supply_voltage",
+        "minimum_operating_current",
+        "rated_current",
+        "drive_topology",
+        "coil_current",
+        "logic_threshold",
+        "flyback_protection",
+        "contact_dc_inductive_rating"
+      ],
+      "reasonAr": "المثال يطلب ممثلًا منخفض التيار لكنه لا يحدد ممثلًا موثقًا أو تياره. ممثلا3V و5V موثقان ولا يعني ذلك ضمان تشغيل GPIO بتيار أقل من حدود لم توثق.",
+      "duplicateInputGroup": [
+        "C28-A",
+        "C28-D"
+      ],
+      "originalExpected": "Conditional direct drive if documented",
+      "sourceEvidenceCanResolve": true,
+      "notAssumedSafe": true
+    },
+    {
+      "id": "C30-A",
+      "components": [
+        "arduino-uno",
+        "power-source",
+        "relay-2",
+        "resistor-variable",
+        "led-red"
+      ],
+      "classification": "coil_demand_and_legacy_jumper",
+      "exactMissingInformation": [
+        "Exact JD_VCC/VCC jumper and optocoupler topology",
+        "Per-coil current and simultaneous active-channel count",
+        "Supply capacity"
+      ],
+      "missingQuantities": [
+        "coil_current",
+        "jd_vcc_topology",
+        "input_current",
+        "isolation"
+      ],
+      "reasonAr": "مسار العزل وفرق تيار دخل العازل عن الملف موثقان؛ وضع الجمپر القديم وحمل الملفات/حدودها غير مثبتين. اختيار وضع الأجزاء الجديدة لا يكتب فوق النسخ القديمة.",
+      "duplicateInputGroup": [],
+      "originalExpected": "Independent channels; current budget and jumper conditions",
+      "sourceEvidenceCanResolve": true,
+      "notAssumedSafe": true
+    },
+    {
+      "id": "C31-A",
+      "components": [
+        "arduino-uno",
+        "power-source",
+        "relay-8",
+        "resistor-variable",
+        "led-red"
+      ],
+      "classification": "coil_demand_and_active_channels",
+      "exactMissingInformation": [
+        "Exact eight-channel module topology",
+        "Coil demand per channel and all-active operating condition",
+        "Source capacity and control drive restrictions"
+      ],
+      "missingQuantities": [
+        "coil_current",
+        "active_channels",
+        "jd_vcc_topology",
+        "input_current"
+      ],
+      "reasonAr": "تركيب8قنوات موثق، لكن تيار الملفات الفعلي وحالات القنوات المفعلة وقدرة المصدر لا تُستنتج من وصف تيار التحكم.",
+      "duplicateInputGroup": [
+        "C31-A",
+        "C31-B"
+      ],
+      "originalExpected": "Eight-channel aggregate coil and supply budget",
+      "sourceEvidenceCanResolve": true,
+      "notAssumedSafe": true
+    },
+    {
+      "id": "C31-B",
+      "components": [
+        "arduino-uno",
+        "power-source",
+        "relay-8",
+        "resistor-variable",
+        "led-red"
+      ],
+      "classification": "unknown_energized_states",
+      "exactMissingInformation": [
+        "All-eight active coil demand with documented lower bound",
+        "Explicit source current limit"
+      ],
+      "missingQuantities": [
+        "coil_current",
+        "active_channels",
+        "jd_vcc_topology",
+        "input_current"
+      ],
+      "reasonAr": "لم يحدد المثال جميع حالات energized أو حدًا أدنى موثقًا للملفات الثمانية. لا يثبت عدد الأسلاك وحده استهلاكها المتزامن أو الحمل الزائد.",
+      "duplicateInputGroup": [
+        "C31-A",
+        "C31-B"
+      ],
+      "originalExpected": "Overload when all energized",
+      "sourceEvidenceCanResolve": false,
+      "notAssumedSafe": true
+    },
+    {
+      "id": "C33-A",
+      "components": [
+        "arduino-uno",
+        "lcd-1602",
+        "potentiometer",
+        "resistor-variable"
+      ],
+      "classification": "backlight_and_operating_conditions",
+      "exactMissingInformation": [
+        "Potentiometer position now supported but not specified by this baseline",
+        "Backlight identity/current-limiter arrangement",
+        "Actual LCD initialization and timing"
+      ],
+      "missingQuantities": [
+        "backlight_current",
+        "backlight_forward_voltage",
+        "internal_current_limiter",
+        "contrast_voltage"
+      ],
+      "reasonAr": "توصيل4bit والكتابة والقطبية موجود. لا تكفي قيم Vf للباكلايت لتحديد مقاومة آمنة أو تياره؛ يلزم محدد تيار/تصنيف موثق وحالة تشغيل فعلية.",
+      "duplicateInputGroup": [],
+      "originalExpected": "4-bit mode; contrast and backlight checked",
+      "sourceEvidenceCanResolve": true,
+      "notAssumedSafe": true
+    },
+    {
+      "id": "C47-A",
+      "components": [
+        "arduino-uno",
+        "power-source",
+        "l298n",
+        "dc-motor"
+      ],
+      "classification": "module_current_thermal_and_legacy_state",
+      "exactMissingInformation": [
+        "Same motor and L298N module ratings as C26-A",
+        "Supply capacity, thermal conditions and protective parts"
+      ],
+      "missingQuantities": [
+        "logic_supply_voltage",
+        "motor_supply_voltage",
+        "saturation_drop",
+        "regulator_jumper_topology",
+        "flyback_diodes",
+        "rated_voltage",
+        "winding_resistance",
+        "stall_current",
+        "startup_current"
+      ],
+      "reasonAr": "منظم L298N وجمپر5V ومساراته مفعّلة. حمل المحرك وحدود حرارة اللوحة وحالة الجمپر القديمة غير مثبتة؛ لا يُستخدم أقصى تيار الشريحة كميزانية موديول.",
+      "duplicateInputGroup": [
+        "C47-A",
+        "C47-C"
+      ],
+      "originalExpected": "H-bridge and shared reference; current/thermal limits",
+      "sourceEvidenceCanResolve": false,
+      "notAssumedSafe": true
+    },
+    {
+      "id": "C47-C",
+      "components": [
+        "arduino-uno",
+        "power-source",
+        "l298n",
+        "dc-motor"
+      ],
+      "classification": "unknown_legacy_jumper",
+      "exactMissingInformation": [
+        "Exact onboard regulator and jumper topology",
+        "Explicit regulator-enabled state and external 5V source route; IC datasheet alone does not prove a module conflict"
+      ],
+      "missingQuantities": [
+        "logic_supply_voltage",
+        "motor_supply_voltage",
+        "saturation_drop",
+        "regulator_jumper_topology",
+        "flyback_diodes",
+        "rated_voltage",
+        "winding_resistance",
+        "stall_current",
+        "startup_current"
+      ],
+      "reasonAr": "تعارض التغذيتين مثبت عند تفعيل المنظم وتغذية خرج5V خارجيًا؛ المثال القديم لا يحدد الجمپر. الحالات الصريحة والجديدة اختُبرت وتُظهر الخطأ ثم تزيله بعد التصحيح.",
+      "duplicateInputGroup": [
+        "C47-A",
+        "C47-C"
+      ],
+      "originalExpected": "Supply conflict conditional on jumper",
+      "sourceEvidenceCanResolve": true,
+      "notAssumedSafe": true
+    },
+    {
+      "id": "C48-A",
+      "components": [
+        "arduino-uno",
+        "power-source",
+        "tb6600"
+      ],
+      "classification": "driver_setting_and_supply_envelope",
+      "exactMissingInformation": [
+        "Verified compatible bipolar stepper model",
+        "A+/A- and B+/B- coil mapping",
+        "Phase current/resistance and TB6600 current-limit/input wiring"
+      ],
+      "missingQuantities": [
+        "phase_current_limit",
+        "motor_coil_map",
+        "opto_input_current",
+        "logic_threshold"
+      ],
+      "reasonAr": "هوية المحرك وأزواج الملفات وحدود جهد موديول الدرايفر أصبحت موثقة. وضع DIP ومعنى peak/RMS غير معرّفين في الحالة/الدليل، وقدرة المصدر وظروف التشغيل غير محددة؛ التوصيل الصحيح مدعوم بشروط وليس تشغيلًا مضمونًا.",
+      "duplicateInputGroup": [
+        "C48-A",
+        "C48-B"
+      ],
+      "originalExpected": "Driver input current and motor phase rating verified; no compatible bipolar motor assumed in catalog",
+      "sourceEvidenceCanResolve": false,
+      "notAssumedSafe": true
+    },
+    {
+      "id": "C48-B",
+      "components": [
+        "arduino-uno",
+        "power-source",
+        "tb6600"
+      ],
+      "classification": "historical_fixture_omits_requested_winding",
+      "exactMissingInformation": [
+        "Same bipolar motor identity as C48-A",
+        "An actual coil-to-input mutation; current catalog unipolar 28BYJ-48 is not silently substituted"
+      ],
+      "missingQuantities": [
+        "phase_current_limit",
+        "motor_coil_map",
+        "opto_input_current",
+        "logic_threshold"
+      ],
+      "reasonAr": "المحرك الموافق عليه متاح الآن. لكن بيانات الحالة الأصلية لا تحتوي محركًا ولا سلك ملف إلى PUL؛ لا يمكن كشف خطأ غير موجود. نُفذت حالة إضافية فعلية بالتوصيل الخاطئ، ظهر الخطأ الأحمر وزال بعد التصحيح.",
+      "duplicateInputGroup": [
+        "C48-A",
+        "C48-B"
+      ],
+      "originalExpected": "Wrong interface",
+      "sourceEvidenceCanResolve": false,
+      "notAssumedSafe": true
+    },
+    {
+      "id": "C48-C",
+      "components": [
+        "arduino-uno",
+        "power-source",
+        "tb6600"
+      ],
+      "classification": "missing_energized_bridge_state_in_historical_fixture",
+      "exactMissingInformation": [
+        "Compatible motor and driver-output state",
+        "Active phase supply/current limit; no fault-current number is guessed"
+      ],
+      "missingQuantities": [
+        "phase_current_limit",
+        "motor_coil_map",
+        "opto_input_current",
+        "logic_threshold"
+      ],
+      "reasonAr": "المحرك أصبح متاحًا. قصر مخرجي الجسر يظهر خطرًا مشروطًا إذا لم تُذكر حالتهما؛ عند التصريح بخروج HIGH/LOW المتعاكسين في الحالة الإضافية يكشف المحرك خطأً مؤكدًا. لا نخترع حالة energized من الأسلاك.",
+      "duplicateInputGroup": [],
+      "originalExpected": "Output fault",
+      "sourceEvidenceCanResolve": false,
+      "notAssumedSafe": true
+    },
+    {
+      "id": "C49-D",
+      "components": [
+        "arduino-uno",
+        "power-source",
+        "stepper",
+        "uln2003"
+      ],
+      "classification": "unbounded_load_and_output_state",
+      "exactMissingInformation": [
+        "A specified single-channel low-side DC load and rated current",
+        "Protection/clamp route and driven input state",
+        "A coil sequence fixture is not proof of a different DC-load application"
+      ],
+      "missingQuantities": [
+        "winding_voltage",
+        "winding_resistance",
+        "coil_map",
+        "coil_current",
+        "clamp_com_topology",
+        "collector_current",
+        "saturation_voltage"
+      ],
+      "reasonAr": "مخارج ULN2003 للسحب الأرضي ومسار دايودات الحماية موثقة. حمل المحرك وحالة التفعيل وميزانية التيار/الحرارة للتركيب الكامل ما زالت مشروطة.",
+      "duplicateInputGroup": [
+        "C49-A",
+        "C49-D"
+      ],
+      "originalExpected": "Conditional valid low-side drive",
+      "sourceEvidenceCanResolve": false,
+      "notAssumedSafe": true
+    },
+    {
+      "id": "C50-A",
+      "components": [
+        "esp32",
+        "power-source",
+        "esp8266-module"
+      ],
+      "classification": "boot_and_peak_load_conditions",
+      "exactMissingInformation": [
+        "Exact ESP-01 revision and boot/reset straps",
+        "3.3V supply peak capability",
+        "Actual reset event and firmware UART mapping"
+      ],
+      "missingQuantities": [
+        "supply_voltage",
+        "peak_supply_current",
+        "boot_straps",
+        "reset_event"
+      ],
+      "reasonAr": "ممثل ESP-01S الدقيق مفعل3.0–3.6V، وتوصية مصدر>300mA تُراجع تلقائيًا. قمة300mA نموذجية وليست حدًا مضمونًا؛ حالة الإقلاع والرجوع/CH_EN لا تثبتها الأسلاك وحدها.",
+      "duplicateInputGroup": [
+        "C50-A",
+        "C50-D"
+      ],
+      "originalExpected": "3.3V UART; supply peak current and boot states checked",
+      "sourceEvidenceCanResolve": true,
+      "notAssumedSafe": true
+    },
+    {
+      "id": "C50-D",
+      "components": [
+        "esp32",
+        "power-source",
+        "esp8266-module"
+      ],
+      "classification": "reset_time_state",
+      "exactMissingInformation": [
+        "GPIO0 level at a defined reset event",
+        "Exact module boot-strapping requirements; static wiring cannot execute a reset"
+      ],
+      "missingQuantities": [
+        "supply_voltage",
+        "peak_supply_current",
+        "boot_straps",
+        "reset_event"
+      ],
+      "reasonAr": "GPIO0 المنخفض له شرط عند reset؛ لا يثبت السلك توقيت إعادة الضبط أو حالة البرنامج الحالية. لا يُدّعى تشغيل Firmware.",
+      "duplicateInputGroup": [
+        "C50-A",
+        "C50-D"
+      ],
+      "originalExpected": "Programming mode, not normal boot",
+      "sourceEvidenceCanResolve": false,
+      "notAssumedSafe": true
+    },
+    {
+      "id": "C52-B",
+      "components": [
+        "esp32",
+        "power-source",
+        "hc05",
+        "arduino-uno"
+      ],
+      "classification": "undocumented_absolute_or_operating_tolerance",
+      "exactMissingInformation": [
+        "Documented RXD maximum for the selected HC-05 breakout",
+        "Actual input divider/level shifter circuit; bare-chip limits are not copied into an unidentified board"
+      ],
+      "missingQuantities": [
+        "module_supply_voltage",
+        "rxd_voltage_limit",
+        "input_divider",
+        "key_state",
+        "uart_mode"
+      ],
+      "reasonAr": "تفصل المراجعة VCC5V عن UART3.3V وتعرض شرط/خطر الإشارة. لا يوجد حد مطلق موثق للوحة الكاملة يسمح بتحويل القيمة الاسمية إلى حكم تلف أو تجاوز مطلق.",
+      "duplicateInputGroup": [],
+      "originalExpected": "Logic overvoltage",
+      "sourceEvidenceCanResolve": true,
+      "notAssumedSafe": true
+    },
+    {
+      "id": "C52-D",
+      "components": [
+        "esp32",
+        "power-source",
+        "hc05"
+      ],
+      "classification": "unknown_firmware_mode",
+      "exactMissingInformation": [
+        "Exact KEY/STATE/default-mode behavior",
+        "Firmware and power-up state; unconnected optional pins are not automatically a fault"
+      ],
+      "missingQuantities": [
+        "module_supply_voltage",
+        "rxd_voltage_limit",
+        "input_divider",
+        "key_state",
+        "uart_mode"
+      ],
+      "reasonAr": "ترك KEY/STATE بلا أسلاك لا يثبت نمط البيانات أو baud الحالي. اقتراح الاتصال مشروط بمطابقة إعداد التشغيل.",
+      "duplicateInputGroup": [
+        "C52-A",
+        "C52-D"
+      ],
+      "originalExpected": "Valid if module profile supports default mode",
+      "sourceEvidenceCanResolve": false,
+      "notAssumedSafe": true
+    },
+    {
+      "id": "C53-C",
+      "components": [
+        "esp32",
+        "power-source",
+        "nrf24l01"
+      ],
+      "classification": "unknown_device_firmware_pin_binding",
+      "exactMissingInformation": [
+        "Original CE and CSN firmware bindings",
+        "Connection change with genuinely unchanged firmware; both pins are GPIO-controlled so their semantic roles cannot be deduced from generic GPIO labels"
+      ],
+      "missingQuantities": [
+        "gpio_ce_binding",
+        "gpio_csn_binding"
+      ],
+      "reasonAr": "تبديل CE/CSN مع unchanged firmware يحتاج ربطًا معروفًا لأطراف هذا الجهاز داخل البرنامج، وليس قدرات GPIO العامة فقط. نسختا plus/non-plus مفصولتان؛ لا يُخترع ربط البرنامج.",
+      "duplicateInputGroup": [],
+      "originalExpected": "Functional mismatch",
+      "sourceEvidenceCanResolve": false,
+      "notAssumedSafe": true
+    },
+    {
+      "id": "C54-A",
+      "components": [
+        "arduino-uno",
+        "power-source",
+        "water-pump",
+        "relay"
+      ],
+      "classification": "unidentified_pump_current",
+      "exactMissingInformation": [
+        "Pump rated voltage and startup/stall current",
+        "Relay DC inductive-load contact rating",
+        "Documented suppression topology and source capacity"
+      ],
+      "missingQuantities": [
+        "rated_voltage",
+        "startup_current",
+        "stall_current",
+        "suppression",
+        "relay_contact_dc_inductive_rating",
+        "coil_current",
+        "logic_threshold",
+        "flyback_protection",
+        "contact_dc_inductive_rating"
+      ],
+      "reasonAr": "اسم R3856–12V التجاري لا يحدد مصنعًا/ملفًا موثقًا للتيار والبدء/التوقف وحمل التلامسات. لا يُنقل تيار مضخة أو محرك مشابه.",
+      "duplicateInputGroup": [
+        "C54-A",
+        "C54-C"
+      ],
+      "originalExpected": "Load current, startup and contact rating verified",
+      "sourceEvidenceCanResolve": true,
+      "notAssumedSafe": true
+    },
+    {
+      "id": "C54-C",
+      "components": [
+        "arduino-uno",
+        "power-source",
+        "water-pump",
+        "relay"
+      ],
+      "classification": "missing_pump_demand_lower_bound",
+      "exactMissingInformation": [
+        "Pump startup demand lower bound and duration",
+        "Source peak capability at that duration"
+      ],
+      "missingQuantities": [
+        "rated_voltage",
+        "startup_current",
+        "stall_current",
+        "suppression",
+        "relay_contact_dc_inductive_rating",
+        "coil_current",
+        "logic_threshold",
+        "flyback_protection",
+        "contact_dc_inductive_rating"
+      ],
+      "reasonAr": "حد المصدر المعلن لا يثبت التجاوز دون تيار مضخة معلوم/أدنى وحالة الحمل. يبقى مسار الحماية/القيادة قابلًا للفحص دون تخمين الاستهلاك.",
+      "duplicateInputGroup": [
+        "C54-A",
+        "C54-C"
+      ],
+      "originalExpected": "Supply overload",
+      "sourceEvidenceCanResolve": true,
+      "notAssumedSafe": true
+    },
+    {
+      "id": "I01-A",
+      "components": [
+        "arduino-uno",
+        "soil",
+        "dht22",
+        "resistor-10k",
+        "lcd-i2c",
+        "relay",
+        "power-source",
+        "water-pump"
+      ],
+      "classification": "unbounded_mixed_project_loads",
+      "exactMissingInformation": [
+        "Pump/relay ratings and suppression as C54-A",
+        "Exact DHT module pull-up and LCD I2C variant/address",
+        "Common-ground/isolation conditions for the chosen modules"
+      ],
+      "missingQuantities": [
+        "coil_current",
+        "logic_threshold",
+        "flyback_protection",
+        "contact_dc_inductive_rating",
+        "rated_voltage",
+        "startup_current",
+        "stall_current",
+        "suppression",
+        "relay_contact_dc_inductive_rating"
+      ],
+      "reasonAr": "مسارات Analog/Digital/I2C والريليه منفصلة وتُفحص. ميزانية المشروع الكامل تعتمد على مضخة R385 والملفات غير المحددة، فلا يُنسب تيارها إلى GPIO أو يُختلق.",
+      "duplicateInputGroup": [],
+      "originalExpected": "Analog, digital, I2C and relay power paths coexist; pump current not charged to GPIO.",
+      "sourceEvidenceCanResolve": true,
+      "notAssumedSafe": true
+    },
+    {
+      "id": "I02-A",
+      "components": [
+        "arduino-uno",
+        "power-source",
+        "sg90",
+        "mg995"
+      ],
+      "classification": "missing_servo_aggregate_envelope",
+      "exactMissingInformation": [
+        "Verified MG995 supply range at 5V",
+        "Both servos simultaneous peak/stall demand",
+        "Source peak rating and explicit USB isolation"
+      ],
+      "missingQuantities": [
+        "supply_voltage",
+        "stall_current",
+        "control_pulse_width",
+        "idle_current",
+        "running_current",
+        "signal_voltage"
+      ],
+      "reasonAr": "الجهد والأرضي والإشارات تفحص؛ ربط سيرفوهات متعددة لا يعطي تياراتها المتزامنة/التوقف وحدود مصدرها الحقيقية.",
+      "duplicateInputGroup": [
+        "I02-A",
+        "I02-1"
+      ],
+      "originalExpected": "Direct rail feed conditional; common reference and independent signal channels.",
+      "sourceEvidenceCanResolve": true,
+      "notAssumedSafe": true
+    },
+    {
+      "id": "I02-1",
+      "components": [
+        "arduino-uno",
+        "power-source",
+        "sg90",
+        "mg995"
+      ],
+      "classification": "missing_servo_load_lower_bound",
+      "exactMissingInformation": [
+        "Documented simultaneous peak-current lower bound for both servos",
+        "Explicit source-current limit; no fabricated servo stall current"
+      ],
+      "missingQuantities": [
+        "supply_voltage",
+        "stall_current",
+        "control_pulse_width",
+        "idle_current",
+        "running_current",
+        "signal_voltage"
+      ],
+      "reasonAr": "لا يمكن تأكيد overload للمصدر من عدد السيرفوهات وحده دون تيار أدنى/حالة تشغيل معروفة. يظل نقص القدرة معلومة ناقصة لا خطأ مؤكدًا.",
+      "duplicateInputGroup": [
+        "I02-A",
+        "I02-1"
+      ],
+      "originalExpected": "Aggregate supply overload",
+      "sourceEvidenceCanResolve": true,
+      "notAssumedSafe": true
+    },
+    {
+      "id": "I08-A",
+      "components": [
+        "arduino-uno",
+        "power-source",
+        "l298n",
+        "dc-motor"
+      ],
+      "classification": "legacy_motor_and_thermal_model",
+      "exactMissingInformation": [
+        "Motor and L298N module variant/rating",
+        "Independent logic/motor power topology",
+        "Stall current, source limit and thermal/protection conditions"
+      ],
+      "missingQuantities": [
+        "logic_supply_voltage",
+        "motor_supply_voltage",
+        "saturation_drop",
+        "regulator_jumper_topology",
+        "flyback_diodes",
+        "rated_voltage",
+        "winding_resistance",
+        "stall_current",
+        "startup_current"
+      ],
+      "reasonAr": "أدوار التحكم والحمل والدرايفر تفحص. هوية المحرك العام وحدود تياره وحالته والتبريد غير معروفة؛ لا تُنقل مواصفات FA-1303V إلى مثال قديم بجهد آخر.",
+      "duplicateInputGroup": [],
+      "originalExpected": "Control and load domains separate; driver voltage/current and thermal profile required.",
+      "sourceEvidenceCanResolve": true,
+      "notAssumedSafe": true
+    }
+  ]
+}

@@ -221,7 +221,8 @@ describe("pin identity, transforms and persistence", () => {
     }
   });
 
-  it("saves and restores generated wiring with colours and pin ids", () => {
+  it("saves and restores generated wiring with colours and pin ids", async () => {
+    vi.stubEnv('VITE_AUTH_MODE','demo');
     localStorage.clear();
     const { result, unmount } = renderHook(() => useProject());
     const wire: Wire = {
@@ -238,7 +239,7 @@ describe("pin identity, transforms and persistence", () => {
         wires: data.wires.map((w) => ({ ...w, color: "#8e4ec6" })),
       })),
     );
-    act(() => result.current.save());
+    await act(async () => { await result.current.save(); });
     unmount();
     const restored = renderHook(() => useProject()).result.current.active.data;
     expect(restored.wires).toEqual([{ ...wire, color: "#8e4ec6" }]);

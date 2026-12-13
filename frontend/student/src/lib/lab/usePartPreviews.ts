@@ -22,7 +22,7 @@ export async function renderPartPreviews(
     renderer.setSize(192, 144);
     renderer.setClearColor(0x000000, 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMapping = THREE.NeutralToneMapping;
     const scene = new THREE.Scene();
     const pmrem = new THREE.PMREMGenerator(renderer);
     const room = new RoomEnvironment();
@@ -32,7 +32,7 @@ export async function renderPartPreviews(
     room.dispose();
     pmrem.dispose();
     scene.add(new THREE.HemisphereLight(0xffffff, 0x64748b, 1.4));
-    const light = new THREE.DirectionalLight(0xffffff, 2.2);
+    const light = new THREE.DirectionalLight("#fff5e5", 2.9);
     light.position.set(-3, 6, 4);
     scene.add(light);
     const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 100);
