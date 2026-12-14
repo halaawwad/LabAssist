@@ -1,3 +1,4 @@
+import { CircuitPublishButton } from "./CircuitPublishButton";
 import { learningRevisionKey } from "../../../../../shared/circuits/learning-revision";
 import "./lab-electrical.css";
 import { LabLearningMentor } from "./LabLearningMentor";
@@ -41,7 +42,6 @@ import {
   Redo2,
   RotateCw,
   Save,
-  Upload,
   Search,
   ShieldCheck,
   Trash2,
@@ -811,51 +811,7 @@ export function HardwareLab({
           <Save className="size-4" />
           Save
         </button>
-        {P.remote && (
-          <button
-            type="button"
-            className="tool-btn"
-            disabled={
-              P.busy ||
-              P.dirty ||
-              P.readOnly ||
-              !P.record ||
-              P.record.ownerId !== P.workspace?.actorId
-            }
-            title={
-              P.dirty
-                ? "Save your edits before publishing · احفظ التعديلات قبل النشر"
-                : "Publish a saved, view-only version · نشر نسخة محفوظة للعرض فقط. Copy permissions remain in My Circuits."
-            }
-            onClick={async () => {
-              const record = P.record;
-              if (
-                !record ||
-                P.dirty ||
-                P.busy ||
-                P.readOnly ||
-                record.ownerId !== P.workspace?.actorId
-              )
-                return;
-              const ok = await P.command({
-                action: "publish",
-                id: record.id,
-                versionId: record.headVersion,
-                name: record.name,
-                mode: "VIEW",
-              });
-              if (ok)
-                toast.success(
-                  liveLanguage === "en"
-                    ? "Published for viewing. Your saved versions remain unchanged."
-                    : "تم نشر نسخة للعرض؛ النسخ المحفوظة بقيت كما هي.",
-                );
-            }}
-          >
-            <Upload className="size-4" />
-            Publish
-          </button>
-        )}
+        <CircuitPublishButton project={P} />
         <Link
           className="tool-btn"
           to="/circuits"

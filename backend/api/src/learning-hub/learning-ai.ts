@@ -22,7 +22,8 @@ const num = (value: string | undefined, fallback: number) => {
   return value?.trim() && Number.isFinite(parsed) ? parsed : fallback;
 };
 export function learningAiConfig(env: NodeJS.ProcessEnv = process.env): LearningAiConfig {
-  const provider = (env.LEARNING_AI_PROVIDER?.trim().toLowerCase() || "disabled") as LearningAiConfig["provider"];
+  const provider = (env.LEARNING_AI_PROVIDER?.trim().toLowerCase() ||
+    "disabled") as LearningAiConfig["provider"];
   const known = ["gemini", "openai", "disabled"].includes(provider) ? provider : "disabled";
   return {
     provider: known,
@@ -78,7 +79,14 @@ export class LearningAiError extends Error {
     super(code);
   }
 }
-const uncharged = new Set(["invalid-key", "permission", "rate-limit", "bad-request", "model-not-found", "network"]);
+const uncharged = new Set([
+  "invalid-key",
+  "permission",
+  "rate-limit",
+  "bad-request",
+  "model-not-found",
+  "network",
+]);
 
 /** Gemini through the existing structured-call helper (timeout, no retries, key redaction, call log). */
 export class GeminiLearningProvider implements LearningAiProvider {
@@ -91,12 +99,27 @@ export class GeminiLearningProvider implements LearningAiProvider {
     let usage: LearningAiUsage | null = null;
     try {
       const value = await generateStructured<T>(
-        { client: createAiClient(this.apiKey), model: this.model, timeoutMs: request.timeoutMs, apiKey: this.apiKey },
+        {
+          client: createAiClient(this.apiKey),
+          model: this.model,
+          timeoutMs: request.timeoutMs,
+          apiKey: this.apiKey,
+        },
         {
           feature: "learning-" + request.schemaName,
           system: request.system,
           contents: request.images?.length
-            ? [{ role: "user", parts: [{ text: request.input }, ...request.images.map((i) => ({ inlineData: { mimeType: i.mimeType, data: i.data } }))] }]
+            ? [
+                {
+                  role: "user",
+                  parts: [
+                    { text: request.input },
+                    ...request.images.map((i) => ({
+                      inlineData: { mimeType: i.mimeType, data: i.data },
+                    })),
+                  ],
+                },
+              ]
             : request.input,
           schema: request.schema,
           maxOutputTokens: request.maxOutputTokens,
@@ -137,11 +160,29 @@ export class OpenAiLearningProvider implements LearningAiProvider {
           model: this.model,
           instructions: request.system,
           input: request.images?.length
-            ? [{ role: "user", content: [{ type: "input_text", text: request.input }, ...request.images.map((i) => ({ type: "input_image", image_url: `data:${i.mimeType};base64,${i.data}` }))] }]
+            ? [
+                {
+                  role: "user",
+                  content: [
+                    { type: "input_text", text: request.input },
+                    ...request.images.map((i) => ({
+                      type: "input_image",
+                      image_url: `data:${i.mimeType};base64,${i.data}`,
+                    })),
+                  ],
+                },
+              ]
             : request.input,
           max_output_tokens: request.maxOutputTokens,
           store: false,
-          text: { format: { type: "json_schema", name: request.schemaName, schema: request.schema, strict: true } },
+          text: {
+            format: {
+              type: "json_schema",
+              name: request.schemaName,
+              schema: request.schema,
+              strict: true,
+            },
+          },
         }),
         signal: AbortSignal.timeout(request.timeoutMs),
       });
@@ -151,7 +192,18 @@ export class OpenAiLearningProvider implements LearningAiProvider {
     }
     if (!response.ok) {
       const s = response.status;
-      const code = s === 401 ? "invalid-key" : s === 403 ? "permission" : s === 429 ? "rate-limit" : s === 404 ? "model-not-found" : s >= 500 ? "server-error" : "bad-request";
+      const code =
+        s === 401
+          ? "invalid-key"
+          : s === 403
+            ? "permission"
+            : s === 429
+              ? "rate-limit"
+              : s === 404
+                ? "model-not-found"
+                : s >= 500
+                  ? "server-error"
+                  : "bad-request";
       throw new LearningAiError(code, s >= 500);
     }
     const data = (await response.json().catch(() => null)) as {
@@ -159,11 +211,16 @@ export class OpenAiLearningProvider implements LearningAiProvider {
       output?: { type?: string; content?: { type?: string; text?: string }[] }[];
       usage?: { input_tokens?: number; output_tokens?: number };
     } | null;
-    const usage = data?.usage ? { inputTokens: data.usage.input_tokens ?? 0, outputTokens: data.usage.output_tokens ?? 0 } : null;
-    const parts = data?.output?.flatMap((item) => (item.type === "message" ? (item.content ?? []) : [])) ?? [];
-    if (parts.some((part) => part.type === "refusal")) throw new LearningAiError("blocked", true, usage);
+    const usage = data?.usage
+      ? { inputTokens: data.usage.input_tokens ?? 0, outputTokens: data.usage.output_tokens ?? 0 }
+      : null;
+    const parts =
+      data?.output?.flatMap((item) => (item.type === "message" ? (item.content ?? []) : [])) ?? [];
+    if (parts.some((part) => part.type === "refusal"))
+      throw new LearningAiError("blocked", true, usage);
     const text = parts.find((part) => part.type === "output_text")?.text;
-    if (data?.status !== "completed" || !text) throw new LearningAiError("bad-response", true, usage);
+    if (data?.status !== "completed" || !text)
+      throw new LearningAiError("bad-response", true, usage);
     let parsed: unknown;
     try {
       parsed = JSON.parse(text);
@@ -176,13 +233,26 @@ export class OpenAiLearningProvider implements LearningAiProvider {
   }
 }
 
-export function createLearningAiProvider(config = learningAiConfig(), env: NodeJS.ProcessEnv = process.env): LearningAiProvider | null {
-  if (config.provider === "gemini" && env.GEMINI_API_KEY?.trim()) return new GeminiLearningProvider(env.GEMINI_API_KEY.trim(), config.model);
-  if (config.provider === "openai" && env.OPENAI_API_KEY?.trim()) return new OpenAiLearningProvider(env.OPENAI_API_KEY.trim(), config.model);
+export function createLearningAiProvider(
+  config = learningAiConfig(),
+  env: NodeJS.ProcessEnv = process.env,
+): LearningAiProvider | null {
+  if (config.provider === "gemini" && env.GEMINI_API_KEY?.trim())
+    return new GeminiLearningProvider(env.GEMINI_API_KEY.trim(), config.model);
+  if (config.provider === "openai" && env.OPENAI_API_KEY?.trim())
+    return new OpenAiLearningProvider(env.OPENAI_API_KEY.trim(), config.model);
   return null;
 }
 
-export type LearningAiPurpose = "PLAN_GENERATE" | "PLAN_DISCUSS" | "PLAN_RESCHEDULE" | "LESSON_GENERATE" | "MENTOR_CHAT" | "MENTOR_TROUBLESHOOT" | "REPORT_REVIEW" | "PRESENTATION_REVIEW";
+export type LearningAiPurpose =
+  | "PLAN_GENERATE"
+  | "PLAN_DISCUSS"
+  | "PLAN_RESCHEDULE"
+  | "LESSON_GENERATE"
+  | "MENTOR_CHAT"
+  | "MENTOR_TROUBLESHOOT"
+  | "REPORT_REVIEW"
+  | "PRESENTATION_REVIEW";
 const AI_MESSAGES: Record<string, string> = {
   disabled: "AI planning is not configured.",
   "paid-requests-disabled": "AI planning is turned off until paid requests are approved.",
@@ -192,7 +262,16 @@ const AI_MESSAGES: Record<string, string> = {
   "daily-limit": "This workspace reached today's AI request limit.",
 };
 const aiError = (status: HttpStatus, code: string) =>
-  new HttpException({ statusCode: status, code, message: AI_MESSAGES[code] ?? "The AI planner could not complete the request. Nothing was changed; try again." }, status);
+  new HttpException(
+    {
+      statusCode: status,
+      code,
+      message:
+        AI_MESSAGES[code] ??
+        "The AI planner could not complete the request. Nothing was changed; try again.",
+    },
+    status,
+  );
 
 /** Conservative per-image input estimate used only for budget reservations. */
 const IMAGE_TOKENS = 2000;
@@ -208,7 +287,12 @@ export class LearningAiGateway {
   status() {
     const config = learningAiConfig();
     const blocker = learningAiBlocker(config, this.provider);
-    return { available: !blocker, reason: blocker, provider: this.provider?.name ?? config.provider, model: this.provider?.model ?? config.model };
+    return {
+      available: !blocker,
+      reason: blocker,
+      provider: this.provider?.name ?? config.provider,
+      model: this.provider?.model ?? config.model,
+    };
   }
 
   /** Throws the same error `run` would when AI is unavailable, without reserving anything. */
@@ -218,36 +302,95 @@ export class LearningAiGateway {
   }
 
   private cost(config: LearningAiConfig, usage: LearningAiUsage) {
-    return (usage.inputTokens * config.inputUsdPerMTok + usage.outputTokens * config.outputUsdPerMTok) / 1_000_000;
+    return (
+      (usage.inputTokens * config.inputUsdPerMTok + usage.outputTokens * config.outputUsdPerMTok) /
+      1_000_000
+    );
   }
 
   /** `projectId` scopes the daily limit to the official project (used when no Learning Hub workspace is required). */
-  async run<T>(context: { workspaceId: string | null; projectId?: string; accountId: string; purpose: LearningAiPurpose }, request: Omit<LearningAiRequest<T>, "maxOutputTokens" | "timeoutMs">): Promise<T> {
+  async run<T>(
+    context: {
+      workspaceId: string | null;
+      projectId?: string;
+      accountId: string;
+      purpose: LearningAiPurpose;
+    },
+    request: Omit<LearningAiRequest<T>, "maxOutputTokens" | "timeoutMs">,
+  ): Promise<T> {
     const config = learningAiConfig();
     const blocker = learningAiBlocker(config, this.provider);
-    if (blocker || !this.provider) throw aiError(HttpStatus.SERVICE_UNAVAILABLE, blocker ?? "disabled");
+    if (blocker || !this.provider)
+      throw aiError(HttpStatus.SERVICE_UNAVAILABLE, blocker ?? "disabled");
     const provider = this.provider;
-    const reserve = this.cost(config, { inputTokens: Math.ceil((request.system.length + request.input.length) / 3) + (request.images?.length ?? 0) * IMAGE_TOKENS, outputTokens: config.maxOutputTokens });
+    const requestedInput =
+      Math.ceil((request.system.length + request.input.length) / 3) +
+      (request.images?.length ?? 0) * IMAGE_TOKENS;
+    const inputLimit = process.env.LEARNING_AI_MAX_INPUT_TOKENS;
+    if (
+      inputLimit !== undefined &&
+      (!Number.isSafeInteger(Number(inputLimit)) ||
+        Number(inputLimit) < 1 ||
+        requestedInput > Number(inputLimit))
+    )
+      throw aiError(HttpStatus.TOO_MANY_REQUESTS, "input-limit");
+    const requestLimit = process.env.LEARNING_AI_MONTHLY_REQUEST_LIMIT;
+    if (
+      requestLimit !== undefined &&
+      (!Number.isSafeInteger(Number(requestLimit)) || Number(requestLimit) < 0)
+    )
+      throw aiError(HttpStatus.SERVICE_UNAVAILABLE, "invalid-request-limit");
+    const reserve = this.cost(config, {
+      inputTokens:
+        Math.ceil((request.system.length + request.input.length) / 3) +
+        (request.images?.length ?? 0) * IMAGE_TOKENS,
+      outputTokens: config.maxOutputTokens,
+    });
     const usageId = await this.db.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('learning-ai-budget'))`;
-      const [state] = await tx.$queryRaw<{ spent: Prisma.Decimal | null; today: number }[]>`
+      const [state] = await tx.$queryRaw<
+        { spent: Prisma.Decimal | null; today: number; monthly: number }[]
+      >`
         SELECT (SELECT SUM(CASE WHEN status='RESERVED' THEN reserved_usd ELSE cost_usd END) FROM labassist_student.learning_ai_usage WHERE created_at>=date_trunc('month',now())) AS spent,
+               (SELECT count(*)::int FROM labassist_student.learning_ai_usage WHERE created_at>=date_trunc('month',now())) AS monthly,
                (SELECT count(*)::int FROM labassist_student.learning_ai_usage WHERE created_at>now()-interval '1 day'
                  AND CASE WHEN ${context.projectId ?? null}::uuid IS NOT NULL THEN project_id=${context.projectId ?? null}::uuid ELSE workspace_id=${context.workspaceId}::uuid END) AS today`;
-      if (config.dailyLimitEnabled && state.today >= config.workspaceDailyLimit) throw aiError(HttpStatus.TOO_MANY_REQUESTS, "daily-limit");
-      if (Number(state.spent ?? 0) + reserve > config.monthlyBudgetUsd) throw aiError(HttpStatus.TOO_MANY_REQUESTS, "budget-exhausted");
-      const [row] = await tx.$queryRaw<{ id: string }[]>`INSERT INTO labassist_student.learning_ai_usage(workspace_id,project_id,account_id,purpose,provider,model,reserved_usd)
+      if (requestLimit !== undefined && state.monthly >= Number(requestLimit))
+        throw aiError(HttpStatus.TOO_MANY_REQUESTS, "request-limit");
+      if (config.dailyLimitEnabled && state.today >= config.workspaceDailyLimit)
+        throw aiError(HttpStatus.TOO_MANY_REQUESTS, "daily-limit");
+      if (Number(state.spent ?? 0) + reserve > config.monthlyBudgetUsd)
+        throw aiError(HttpStatus.TOO_MANY_REQUESTS, "budget-exhausted");
+      const [row] = await tx.$queryRaw<
+        { id: string }[]
+      >`INSERT INTO labassist_student.learning_ai_usage(workspace_id,project_id,account_id,purpose,provider,model,reserved_usd)
         VALUES(${context.workspaceId}::uuid,${context.projectId ?? null}::uuid,${context.accountId}::uuid,${context.purpose},${provider.name},${provider.model},${reserve}) RETURNING id`;
       return row.id;
     });
-    const settle = (status: "SUCCEEDED" | "FAILED", cost: number, usage: LearningAiUsage | null, code: string | null) =>
-      this.db.$executeRaw`UPDATE labassist_student.learning_ai_usage SET status=${status},cost_usd=${cost},input_tokens=${usage?.inputTokens ?? null},output_tokens=${usage?.outputTokens ?? null},error_code=${code},settled_at=now() WHERE id=${usageId}::uuid`;
+    const settle = (
+      status: "SUCCEEDED" | "FAILED",
+      cost: number,
+      usage: LearningAiUsage | null,
+      code: string | null,
+    ) =>
+      this.db
+        .$executeRaw`UPDATE labassist_student.learning_ai_usage SET status=${status},cost_usd=${cost},input_tokens=${usage?.inputTokens ?? null},output_tokens=${usage?.outputTokens ?? null},error_code=${code},settled_at=now() WHERE id=${usageId}::uuid`;
     try {
-      const result = await provider.generate({ ...request, maxOutputTokens: config.maxOutputTokens, timeoutMs: config.timeoutMs });
-      await settle("SUCCEEDED", result.usage ? this.cost(config, result.usage) : reserve, result.usage, null);
+      const result = await provider.generate({
+        ...request,
+        maxOutputTokens: config.maxOutputTokens,
+        timeoutMs: config.timeoutMs,
+      });
+      await settle(
+        "SUCCEEDED",
+        result.usage ? this.cost(config, result.usage) : reserve,
+        result.usage,
+        null,
+      );
       return result.value;
     } catch (error) {
-      const failure = error instanceof LearningAiError ? error : new LearningAiError("bad-response", true);
+      const failure =
+        error instanceof LearningAiError ? error : new LearningAiError("bad-response", true);
       const cost = failure.usage ? this.cost(config, failure.usage) : failure.charged ? reserve : 0;
       await settle("FAILED", cost, failure.usage, failure.code);
       throw aiError(HttpStatus.SERVICE_UNAVAILABLE, "ai-" + failure.code);

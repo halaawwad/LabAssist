@@ -1,3 +1,4 @@
+import { CircuitPublishButton, circuitPublications } from "./CircuitPublishButton";
 import "./lab-electrical.css";
 import { CircuitSharing } from "./CircuitSharing";
 import type { ArchiveCircuit } from "../../../../../shared/circuits/archive";
@@ -52,6 +53,16 @@ export function MyCircuits({
       }),
     [P.project.circuits],
   );
+  const publishState = (id: string) => {
+    const record = P.workspace?.circuits.find((r) => r.id === id);
+    return {
+      record,
+      students:
+        !!record &&
+        circuitPublications(record, P.workspace?.publications ?? []).some((p) => p.active),
+      team: !!record?.teamShared,
+    };
+  };
   const shown = folders.filter(
     (c) =>
       c.name.toLowerCase().includes(query.toLowerCase()) &&
@@ -60,9 +71,11 @@ export function MyCircuits({
           term) &&
       (!P.workspace ||
         scope === "all" ||
-        (scope === "personal"
-          ? P.workspace.circuits.find((r) => r.id === c.id)?.ownerId === P.workspace.actorId
-          : P.workspace.circuits.find((r) => r.id === c.id)?.teamShared)),
+        (scope === "published"
+          ? publishState(c.id).students
+          : scope === "unpublished"
+            ? !publishState(c.id).students && !publishState(c.id).team
+            : publishState(c.id).team)),
   );
 
   const entries = useMemo(
@@ -183,14 +196,21 @@ export function MyCircuits({
         {P.remote && (
           <>
             <div className="circuit-scope">
-              {["all", "personal", "team"].map((id) => (
+              {["all", "unpublished", "team", "published"].map((id) => (
                 <button
                   key={id}
                   className="tool-btn"
                   aria-pressed={scope === id}
                   onClick={() => setScope(id)}
                 >
-                  {id}
+                  {
+                    {
+                      all: "الكل · All",
+                      published: "مع الطلاب · Published",
+                      unpublished: "شخصي · Personal",
+                      team: "مع الفريق · Team",
+                    }[id]
+                  }
                 </button>
               ))}
             </div>
@@ -207,10 +227,16 @@ export function MyCircuits({
         <section className="circuit-folder-grid" aria-label="Circuit folders">
           {shown.map((c) => {
             const isOpen = expanded === c.id;
+            const publication = publishState(c.id);
             const start = pages[c.id] ?? Math.max(0, c.versions.length - 3);
             const cards = c.versions.slice(start, start + 3);
             return (
-              <article key={c.id} className={`circuit-folder-item ${isOpen ? "is-open" : ""}`}>
+              <article
+                key={c.id}
+                data-students-published={publication.students}
+                data-team-shared={publication.team}
+                className={`circuit-folder-item ${isOpen ? "is-open" : ""}`}
+              >
                 <div
                   className="circuit-folder-art"
                   role="group"
@@ -306,6 +332,13 @@ export function MyCircuits({
                   >
                     <Pencil size={16} />
                   </button>
+                </div>
+                <div className="circuit-folder-sharing-state">
+                  {publication.students && <span className="students-state">منشور للطلاب</span>}
+                  {publication.team && <span className="team-state">مع الفريق</span>}
+                  {publication.record && (
+                    <CircuitPublishButton project={P} record={publication.record} compact />
+                  )}
                 </div>
                 <p className="circuit-folder-meta">
                   <span>

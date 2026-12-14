@@ -87,7 +87,12 @@ export function WorkspaceSidebar({
               onClose();
               if (label === "Workshop Map")
                 window.dispatchEvent(new Event("labassist:workshop-map"));
+              else if (label === "Dashboard") navigate({ to: "/" });
+              else if (label === "My Project") navigate({ to: "/project" });
+              else if (label === "3D Lab") navigate({ to: "/lab" });
+              else if (label === "Component Catalog") navigate({ to: "/catalog" });
               else if (label === "Settings") navigate({ to: "/settings" });
+              else if (label === "My Circuits") navigate({ to: "/circuits" });
               else if (label === "Inventory") navigate({ to: "/inventory" });
               else if (label === "Meetings") navigate({ to: "/meetings" });
               else if (label === "Reports") navigate({ to: "/reports" });

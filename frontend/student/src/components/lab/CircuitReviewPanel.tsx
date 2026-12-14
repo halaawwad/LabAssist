@@ -31,10 +31,10 @@ export function CircuitReviewPanel({
   readOnly: boolean;
   onHighlight: (finding: WiringFinding) => void;
   onApply: (fix: WiringCorrection) => void;
-  onVariant?: (partId:string,variant:string)=>void;
-  componentVariants?: Record<string,string>;
+  onVariant?: (partId: string, variant: string) => void;
+  componentVariants?: Record<string, string>;
   analysisConditions?: ElectricalAnalysisConditions;
-  localReview?: WiringReview|undefined;
+  localReview?: WiringReview | undefined;
 }) {
   const [language, setLanguage] = useState<WiringLanguage>("mixed"),
     [question, setQuestion] = useState(""),
@@ -46,7 +46,13 @@ export function CircuitReviewPanel({
     [baseline, setBaseline] = useState(""),
     [resultLanguage, setResultLanguage] = useState<WiringLanguage>(language);
   const [pendingFix, setPendingFix] = useState<WiringCorrection>();
-  useEffect(()=>{if(localReview){setReview(localReview);setBaseline(dataKey);setResultLanguage(language);}},[localReview,dataKey,language]);
+  useEffect(() => {
+    if (localReview) {
+      setReview(localReview);
+      setBaseline(dataKey);
+      setResultLanguage(language);
+    }
+  }, [localReview, dataKey, language]);
   const epoch = useRef(0);
   const current = useRef({ dataKey, language, roles, question, allowAi, readOnly });
   useLayoutEffect(() => {
@@ -68,7 +74,12 @@ export function CircuitReviewPanel({
       active = false;
     };
   }, []);
-  const providerLabel = configuration.provider === "gemini" ? "Gemini" : "Groq";
+  const providerLabel =
+    configuration.provider === "gemini"
+      ? "Gemini"
+      : configuration.provider === "groq"
+        ? "Groq"
+        : "AI";
   const t = (ar: string, en: string, mixed = ar) =>
     language === "ar" ? ar : language === "en" ? en : mixed;
   const fresh = baseline === dataKey && resultLanguage === language;
@@ -127,7 +138,7 @@ export function CircuitReviewPanel({
           allowAi,
           provider: configuration.provider ?? undefined,
           pinRoles: roles,
-          analysisConditions: {...analysisConditions,componentVariants},
+          analysisConditions: { ...analysisConditions, componentVariants },
         },
       );
       if (
@@ -159,7 +170,10 @@ export function CircuitReviewPanel({
   }
   async function confirmCorrection() {
     if (!pendingFix || readOnly || busy || !fresh) return;
-    const fix = pendingFix, key = dataKey, lang = language, selectedRoles = roles;
+    const fix = pendingFix,
+      key = dataKey,
+      lang = language,
+      selectedRoles = roles;
     const snapshot = getData();
     setBusy(true);
     setError("");
@@ -167,18 +181,52 @@ export function CircuitReviewPanel({
       // The backend regenerates corrections and validates their candidate graph.
       // Never send an external AI request when confirming a wiring change.
       const checked = await webClient(import.meta.env).authorizedRequest<WiringReview>(
-        "/circuits/advisory", "POST", {data:snapshot, language:lang, pinRoles:selectedRoles, analysisConditions:{...analysisConditions,componentVariants}, allowAi:false},
+        "/circuits/advisory",
+        "POST",
+        {
+          data: snapshot,
+          language: lang,
+          pinRoles: selectedRoles,
+          analysisConditions: { ...analysisConditions, componentVariants },
+          allowAi: false,
+        },
       );
-      if (current.current.readOnly || current.current.dataKey !== key || current.current.language !== lang ||
-          current.current.roles !== selectedRoles || JSON.stringify(getData()) !== JSON.stringify(snapshot)) {
-        setError(t("تغيرت الدارة؛ أعد الفحص قبل التصحيح.", "Circuit changed; review again before applying."));
+      if (
+        current.current.readOnly ||
+        current.current.dataKey !== key ||
+        current.current.language !== lang ||
+        current.current.roles !== selectedRoles ||
+        JSON.stringify(getData()) !== JSON.stringify(snapshot)
+      ) {
+        setError(
+          t(
+            "تغيرت الدارة؛ أعد الفحص قبل التصحيح.",
+            "Circuit changed; review again before applying.",
+          ),
+        );
         return;
       }
-      const valid = checked.graphHash === review?.graphHash && checked.findings.some(f =>
-        f.corrections.some(c => c.id === fix.id && c.kind === fix.kind && c.wireId === fix.wireId &&
-          c.end === fix.end && c.partId === fix.partId && c.pinName === fix.pinName && c.pin === fix.pin));
+      const valid =
+        checked.graphHash === review?.graphHash &&
+        checked.findings.some((f) =>
+          f.corrections.some(
+            (c) =>
+              c.id === fix.id &&
+              c.kind === fix.kind &&
+              c.wireId === fix.wireId &&
+              c.end === fix.end &&
+              c.partId === fix.partId &&
+              c.pinName === fix.pinName &&
+              c.pin === fix.pin,
+          ),
+        );
       if (!valid) {
-        setError(t("لم يؤكد الفحص الحالي صلاحية التصحيح؛ لم تتغير الدارة.", "Current validation did not confirm this correction; wiring is unchanged."));
+        setError(
+          t(
+            "لم يؤكد الفحص الحالي صلاحية التصحيح؛ لم تتغير الدارة.",
+            "Current validation did not confirm this correction; wiring is unchanged.",
+          ),
+        );
         setBaseline("");
         return;
       }
@@ -186,8 +234,15 @@ export function CircuitReviewPanel({
       setPendingFix(undefined);
       setBaseline("");
     } catch {
-      setError(t("تعذر إعادة التحقق؛ لم يُطبّق التصحيح.", "Revalidation failed; correction was not applied."));
-    } finally { setBusy(false); }
+      setError(
+        t(
+          "تعذر إعادة التحقق؛ لم يُطبّق التصحيح.",
+          "Revalidation failed; correction was not applied.",
+        ),
+      );
+    } finally {
+      setBusy(false);
+    }
   }
   return (
     <section
@@ -272,24 +327,36 @@ export function CircuitReviewPanel({
           )}
         />
       </label>
-      <label className="circuit-advisory-consent">
-        <input
-          type="checkbox"
-          aria-label="AI focus consent"
-          disabled={!configuration.available}
-          checked={allowAi}
-          onChange={(e) => {
-            setAllowAi(e.target.checked);
-            setBaseline("");
-          }}
+      <details className="lab-optional-explanation">
+        <summary>{t("شرح إضافي اختياري", "Optional additional explanation")}</summary>{" "}
+        <label className="circuit-advisory-consent">
+          <input
+            type="checkbox"
+            aria-label="AI focus consent"
+            disabled={!configuration.available}
+            checked={allowAi}
+            onChange={(e) => {
+              setAllowAi(e.target.checked);
+              setBaseline("");
+            }}
+          />
+          {t(
+            `استخدم النموذج لتركيز الإجابة على سؤالي؛ أوافق على إرسال السؤال والنتائج والأدلة المختارة إلى ${providerLabel}.`,
+            `Use the model to focus on my question; send my question, findings and selected evidence to ${providerLabel}.`,
+            `خلي AI يركز على سؤالي؛ أوافق إرسال السؤال والنتائج والأدلة المختارة لـ${providerLabel}.`,
+          )}
+        </label>
+      </details>
+      {data && (
+        <RagEvidencePanel
+          getData={getData}
+          dataKey={dataKey}
+          models={models}
+          language={language}
+          onVariant={onVariant}
+          componentVariants={componentVariants}
         />
-        {t(
-          `استخدم النموذج لتركيز الإجابة على سؤالي؛ أوافق على إرسال السؤال والنتائج والأدلة المختارة إلى ${providerLabel}.`,
-          `Use the model to focus on my question; send my question, findings and selected evidence to ${providerLabel}.`,
-          `خلي AI يركز على سؤالي؛ أوافق إرسال السؤال والنتائج والأدلة المختارة لـ${providerLabel}.`,
-        )}
-      </label>
-      {data&&<RagEvidencePanel getData={getData} dataKey={dataKey} models={models} language={language} onVariant={onVariant} componentVariants={componentVariants}/> }
+      )}
       <button className="circuit-primary" disabled={busy || !data} onClick={() => void analyze()}>
         {busy
           ? t("جارٍ الفحص…", "Checking…", "جارٍ فحص الـcircuit…")
@@ -411,15 +478,25 @@ export function CircuitReviewPanel({
               </li>
             ))}
           </ol>
-          {pendingFix && <section className="circuit-correction-preview" aria-label="Correction preview">
-            <h3>{t("معاينة التصحيح — لم يُطبّق بعد", "Correction preview — not applied")}</h3>
-            <p dir="ltr">{pendingFix.wireId} · {pendingFix.end} → {pendingFix.partId} · {pendingFix.pinName}</p>
-            <p>{pendingFix.label}</p>
-            <button className="tool-btn" disabled={busy || readOnly} onClick={() => void confirmCorrection()}>
-              {t("تأكيد التصحيح وإعادة التحقق", "Confirm correction and revalidate")}
-            </button>
-            <button className="tool-btn" disabled={busy} onClick={() => setPendingFix(undefined)}>{t("إلغاء", "Cancel")}</button>
-          </section>}
+          {pendingFix && (
+            <section className="circuit-correction-preview" aria-label="Correction preview">
+              <h3>{t("معاينة التصحيح — لم يُطبّق بعد", "Correction preview — not applied")}</h3>
+              <p dir="ltr">
+                {pendingFix.wireId} · {pendingFix.end} → {pendingFix.partId} · {pendingFix.pinName}
+              </p>
+              <p>{pendingFix.label}</p>
+              <button
+                className="tool-btn"
+                disabled={busy || readOnly}
+                onClick={() => void confirmCorrection()}
+              >
+                {t("تأكيد التصحيح وإعادة التحقق", "Confirm correction and revalidate")}
+              </button>
+              <button className="tool-btn" disabled={busy} onClick={() => setPendingFix(undefined)}>
+                {t("إلغاء", "Cancel")}
+              </button>
+            </section>
+          )}
           <details>
             <summary>
               {t("المراجع وحدود التحقق", "Sources and verification scope", "Sources وحدود الفحص")}
