@@ -61,11 +61,13 @@ model accounts {
   catalog_part_variants                                                              catalog_part_variants[]
   chat_message_stars                                                                 chat_message_stars[]
   chat_messages                                                                      chat_messages[]
+  circuit_advisory_cache                                                             circuit_advisory_cache[]
   circuit_copy_requests_circuit_copy_requests_decided_byToaccounts                   circuit_copy_requests[]                       @relation("circuit_copy_requests_decided_byToaccounts")
   circuit_copy_requests_circuit_copy_requests_student_idToaccounts                   circuit_copy_requests[]                       @relation("circuit_copy_requests_student_idToaccounts")
   circuit_documents_circuit_documents_owner_idToaccounts                             circuit_documents[]                           @relation("circuit_documents_owner_idToaccounts")
   circuit_documents_circuit_documents_updated_byToaccounts                           circuit_documents[]                           @relation("circuit_documents_updated_byToaccounts")
   circuit_forks                                                                      circuit_forks[]
+  circuit_mutation_receipts                                                          circuit_mutation_receipts[]
   circuit_publications                                                               circuit_publications[]
   circuit_versions                                                                   circuit_versions[]
   communication_events                                                               communication_events[]
@@ -560,6 +562,7 @@ model circuit_documents {
   revision                                                                         Int                @default(0)
   created_at                                                                       DateTime           @default(now()) @db.Timestamptz(6)
   updated_at                                                                       DateTime           @default(now()) @db.Timestamptz(6)
+  retired_at                                                                       DateTime?          @db.Timestamptz(6)
   circuit_versions_circuit_documents_head_version_idTocircuit_versions             circuit_versions?  @relation("circuit_documents_head_version_idTocircuit_versions", fields: [head_version, id], references: [id, circuit_id], onDelete: NoAction, onUpdate: NoAction)
   circuit_versions_circuit_documents_origin_versionTocircuit_versions              circuit_versions?  @relation("circuit_documents_origin_versionTocircuit_versions", fields: [origin_version], references: [id], onDelete: NoAction, onUpdate: NoAction)
   accounts_circuit_documents_owner_idToaccounts                                    accounts           @relation("circuit_documents_owner_idToaccounts", fields: [owner_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
@@ -574,7 +577,6 @@ model circuit_documents {
   @@unique([id, owner_id])
   @@unique([owner_id, request_key])
   @@unique([share_checkpoint_version, id])
-  retired_at DateTime? @db.Timestamptz(6)
 }
 
 model circuit_forks {
@@ -2693,25 +2695,26 @@ model learning_mentor_conversations {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model learning_mentor_messages {
-  id                            String                        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  conversation_id               String                        @db.Uuid
-  role                          String
-  author_id                     String?                       @db.Uuid
-  reply_to                      String?                       @unique(map: "learning_mentor_one_reply") @db.Uuid
-  mode                          String                        @default("CHAT")
-  body                          String
-  code                          String                        @default("")
-  serial_log                    String                        @default("")
-  analysis                      Json?
-  sources                       Json                          @default("[]")
-  client_key                    String?
-  created_at                    DateTime                      @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
-  learning_mentor_attachments   learning_mentor_attachments[]
-  accounts                      accounts?                     @relation(fields: [author_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  learning_mentor_conversations learning_mentor_conversations @relation(fields: [conversation_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  reply                         learning_mentor_messages?     @relation("learning_mentor_messagesTolearning_mentor_messages", fields: [reply_to], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  replied_by                    learning_mentor_messages?     @relation("learning_mentor_messagesTolearning_mentor_messages")
-  learning_notes                learning_notes[]
+  id                               String                            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  conversation_id                  String                            @db.Uuid
+  role                             String
+  author_id                        String?                           @db.Uuid
+  reply_to                         String?                           @unique(map: "learning_mentor_one_reply") @db.Uuid
+  mode                             String                            @default("CHAT")
+  body                             String
+  code                             String                            @default("")
+  serial_log                       String                            @default("")
+  analysis                         Json?
+  sources                          Json                              @default("[]")
+  client_key                       String?
+  created_at                       DateTime                          @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  learning_mentor_attachments      learning_mentor_attachments[]
+  learning_mentor_circuit_contexts learning_mentor_circuit_contexts?
+  accounts                         accounts?                         @relation(fields: [author_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  learning_mentor_conversations    learning_mentor_conversations     @relation(fields: [conversation_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  reply                            learning_mentor_messages?         @relation("learning_mentor_messagesTolearning_mentor_messages", fields: [reply_to], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  replied_by                       learning_mentor_messages?         @relation("learning_mentor_messagesTolearning_mentor_messages")
+  learning_notes                   learning_notes[]
 
   @@unique([conversation_id, client_key], map: "learning_mentor_client_unique")
   @@index([conversation_id, created_at], map: "learning_mentor_messages_conv_idx")
@@ -2863,12 +2866,50 @@ model learning_document_reviews {
   @@index([document_id, created_at(sort: Desc)], map: "learning_document_reviews_document_idx")
 }
 
-
-
 /// Immutable reviewed wiring knowledge. Checks and mutation guard are defined in SQL migration.
 model wiring_knowledge_releases {
-  version String @id
-  checksum String
-  payload Json
+  version    String   @id
+  checksum   String
+  payload    Json
   created_at DateTime @default(now()) @db.Timestamptz(6)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model circuit_advisory_cache {
+  actor_id     String   @db.Uuid
+  cache_key    String
+  lease_id     String   @db.Uuid
+  leased_until DateTime @db.Timestamptz(6)
+  result       Json?
+  expires_at   DateTime @db.Timestamptz(6)
+  updated_at   DateTime @default(now()) @db.Timestamptz(6)
+  accounts     accounts @relation(fields: [actor_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([actor_id, cache_key])
+  @@index([expires_at], map: "circuit_advisory_cache_expiry")
+}
+
+model circuit_mutation_receipts {
+  actor_id     String   @db.Uuid
+  request_key  String   @db.Uuid
+  command_hash String
+  result       Json
+  created_at   DateTime @default(now()) @db.Timestamptz(6)
+  accounts     accounts @relation(fields: [actor_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([actor_id, request_key])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model learning_mentor_circuit_contexts {
+  message_id               String                   @id @db.Uuid
+  revision_key             String
+  input_data               Json
+  input_conditions         Json                     @default("{}")
+  input_checksum           String
+  review                   Json
+  snapshot                 Json
+  created_at               DateTime                 @default(now()) @db.Timestamptz(6)
+  learning_mentor_messages learning_mentor_messages @relation(fields: [message_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
 }

@@ -149,7 +149,9 @@ it('generates from the student catalog and opens the approved model in the lab',
     await page.waitForTimeout(250);
     expect((await page.evaluate(()=>(globalThis as any).__labAcceptance.wireGaps())).flat().every((n:number)=>n<0.0001)).toBe(true);
     {const [savedResponse]=await Promise.all([page.waitForResponse(response=>response.url()===`${api}/v1/circuits/commands`&&response.request().method()==='POST'&&response.request().postDataJSON()?.action==='save'),page.getByRole('button',{name:'Save',exact:true}).click()]);expect(savedResponse.ok()).toBe(true);await page.waitForFunction(()=>!document.querySelector('[title="Unsaved changes"]'));}
-    await page.goto(`${origin}/lab`);
+    const savedCircuitId=new URL(page.url()).searchParams.get("circuit");
+    expect(savedCircuitId).toBeTruthy();
+    await page.goto(`${origin}/lab?circuit=${savedCircuitId}`);
     try { await page.waitForFunction(count=>(globalThis as any).__labAcceptance?.data().wires.length===count+1,initial.wires.length,{timeout:30000}); }
     catch { const state=await page.evaluate(()=>{const p=JSON.parse((globalThis as any).localStorage.getItem('hardwaremate.lab.project.v1')||'null');return {saved:p?.circuits?.map((c:any)=>({parts:c.data.parts.length,wires:c.data.wires.length})),current:(globalThis as any).__labAcceptance?.data()};}); throw new Error(`Reopen failed: ${JSON.stringify(state)}; ${(await page.locator('body').innerText()).slice(-1200)}`); }
     expect((await page.evaluate(()=>(globalThis as any).__labAcceptance.wireGaps())).flat().every((n:number)=>n<0.0001)).toBe(true);

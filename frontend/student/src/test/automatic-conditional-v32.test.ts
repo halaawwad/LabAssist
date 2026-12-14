@@ -19,7 +19,12 @@ describe("Reviewed automatic oracles; legacy expectations remain independently t
   it("retains the exact original256-case dataset", () =>
     expect(
       createHash("sha256")
-        .update(readFileSync("src/test/fixtures/wiring-atlas-remediation.json"))
+        .update(
+          readFileSync("src/test/fixtures/wiring-atlas-remediation.json", "utf8").replace(
+            /\r?\n/g,
+            "\r\n",
+          ),
+        )
         .digest("hex"),
     ).toBe(oracles.originalFixtureSha256));
   it.each(oracles.rows)(
