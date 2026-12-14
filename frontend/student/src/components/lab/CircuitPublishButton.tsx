@@ -41,7 +41,9 @@ export function CircuitPublishButton({
     if (open && record) {
       setStudents(published);
       setTeam(record.teamShared);
-      setProjectId(record.projectId ?? "");
+      const teams =
+        workspace?.projects.filter((p) => !["COMPLETED", "ARCHIVED"].includes(p.status)) ?? [];
+      setProjectId(record.projectId ?? (teams.length === 1 ? teams[0]!.id : ""));
       setError("");
     }
   }, [open, record?.id]);
@@ -187,12 +189,26 @@ export function CircuitPublishButton({
               </select>
             </label>
           )}
-          {P.dirty && <p role="status">احفظ تعديلاتك قبل تغيير النشر.</p>}
+          {P.dirty && (
+            <div role="status">
+              <p>في تعديلات غير محفوظة. احفظها أولًا، وبعدها احفظ إعدادات النشر.</p>
+              <button
+                type="button"
+                className="tool-btn"
+                disabled={busy || P.busy}
+                onClick={async () => {
+                  if (await P.save()) setError("");
+                }}
+              >
+                حفظ تعديلات الدارة · Save circuit
+              </button>
+            </div>
+          )}
           {error && <p role="alert">{error}</p>}
           <button
             type="button"
             className="circuit-primary"
-            disabled={busy || P.busy || P.dirty || (team && !projectId)}
+            disabled={busy || P.busy}
             onClick={() => void apply()}
           >
             {busy ? "جارٍ الحفظ…" : "حفظ إعدادات النشر"}
