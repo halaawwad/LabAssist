@@ -2,9 +2,12 @@ import { MailQueue } from "../../src/mail/services/mail-queue.service";
 
 describe("authentication mail queue recovery", () => {
   const originalKey = process.env.MAIL_ENCRYPTION_KEY;
+  const originalEnabled = process.env.MAIL_QUEUE_ENABLED;
   afterEach(() => {
     if (originalKey === undefined) delete process.env.MAIL_ENCRYPTION_KEY;
     else process.env.MAIL_ENCRYPTION_KEY = originalKey;
+    if (originalEnabled === undefined) delete process.env.MAIL_QUEUE_ENABLED;
+    else process.env.MAIL_QUEUE_ENABLED = originalEnabled;
     jest.useRealTimers();
   });
   function setup() {
@@ -86,6 +89,7 @@ describe("authentication mail queue recovery", () => {
     expect(repository.transaction).toHaveBeenCalledTimes(3);
   });
   it("starts and stops background retries cleanly", async () => {
+    process.env.MAIL_QUEUE_ENABLED = "true";
     jest.useFakeTimers();
     const { queue } = setup();
     const flush = jest.spyOn(queue, "flush").mockResolvedValue(undefined);
@@ -97,4 +101,14 @@ describe("authentication mail queue recovery", () => {
     await jest.advanceTimersByTimeAsync(10000);
     expect(flush).toHaveBeenCalledTimes(1);
   });
-});
+  it("does not start background transactions when the queue is explicitly disabled", async () => {
+    process.env.MAIL_QUEUE_ENABLED = "false";
+    jest.useFakeTimers();
+    const { queue, repository } = setup();
+    const flush = jest.spyOn(queue, "flush");
+    queue.onApplicationBootstrap();
+    await jest.advanceTimersByTimeAsync(15000);
+    expect(flush).not.toHaveBeenCalled();
+    expect(repository.transaction).not.toHaveBeenCalled();
+    queue.onModuleDestroy();
+  });});

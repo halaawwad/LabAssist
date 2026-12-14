@@ -1,4 +1,4 @@
-﻿import { Injectable, OnModuleDestroy, OnApplicationBootstrap } from "@nestjs/common";
+import { Injectable, OnModuleDestroy, OnApplicationBootstrap } from "@nestjs/common";
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 import { Prisma } from "@prisma/client";
 import { Mailer } from "./mailer.service";
@@ -25,6 +25,7 @@ export class MailQueue implements OnApplicationBootstrap, OnModuleDestroy {
     await this.repository.enqueue(id, payload, tx);
   }
   onApplicationBootstrap() {
+    if (process.env.MAIL_QUEUE_ENABLED === "false") return;
     this.timer = setInterval(() => void this.flush(), 5000);
     this.timer.unref();
   }
