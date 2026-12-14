@@ -40,6 +40,7 @@ export type CircuitRecord = {
   name: string;
   ownerId: string;
   ownerName?: string;
+  origin?: { versionId: string; title: string; ownerName: string } | null;
   termId?: string | null;
   projectId: string | null;
   projectName: string;

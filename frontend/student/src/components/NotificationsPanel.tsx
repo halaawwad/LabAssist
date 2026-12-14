@@ -56,7 +56,7 @@ export function NotificationsPanel() {
   const openItem = (item: WorkspaceNotification) => {
     state.markRead(item.id);
     state.setOpen(false);
-    if (item.target === "workshopMap") window.dispatchEvent(new Event("labassist:workshop-map"));
+    if (item.target === "workshopMap") navigate({ to: "/project" });
     else if (item.target === "announcement") return;
     else if (item.target === "messages")
       navigate({ to: "/messages", search: item.chat ? { chat: item.chat } : {} });

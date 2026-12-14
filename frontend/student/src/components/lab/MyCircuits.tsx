@@ -1,3 +1,4 @@
+import { StudentCircuitLibrary } from "./StudentCircuitLibrary";
 import { CircuitPublishButton, circuitPublications } from "./CircuitPublishButton";
 import "./lab-electrical.css";
 import { CircuitSharing } from "./CircuitSharing";
@@ -71,11 +72,13 @@ export function MyCircuits({
           term) &&
       (!P.workspace ||
         scope === "all" ||
-        (scope === "published"
-          ? publishState(c.id).students
-          : scope === "unpublished"
-            ? !publishState(c.id).students && !publishState(c.id).team
-            : publishState(c.id).team)),
+        (scope === "copies"
+          ? !!P.workspace.circuits.find((r) => r.id === c.id)?.origin
+          : scope === "published"
+            ? publishState(c.id).students
+            : scope === "unpublished"
+              ? !publishState(c.id).students && !publishState(c.id).team
+              : publishState(c.id).team)),
   );
 
   const entries = useMemo(
@@ -196,16 +199,18 @@ export function MyCircuits({
         {P.remote && (
           <>
             <div className="circuit-scope">
-              {["all", "unpublished", "team", "published"].map((id) => (
+              {["all", "unpublished", "team", "published", "students", "copies"].map((id) => (
                 <button
                   key={id}
-                  className="tool-btn"
+                  className={`tool-btn scope-${id}`}
                   aria-pressed={scope === id}
                   onClick={() => setScope(id)}
                 >
                   {
                     {
                       all: "الكل · All",
+                      students: "دارات الطلاب · Student circuits",
+                      copies: "نسخي · Copies",
                       published: "مع الطلاب · Published",
                       unpublished: "شخصي · Personal",
                       team: "مع الفريق · Team",
@@ -224,169 +229,181 @@ export function MyCircuits({
             Selected circuit is read only. You can still create a separate personal circuit.
           </p>
         )}
-        <section className="circuit-folder-grid" aria-label="Circuit folders">
-          {shown.map((c) => {
-            const isOpen = expanded === c.id;
-            const publication = publishState(c.id);
-            const start = pages[c.id] ?? Math.max(0, c.versions.length - 3);
-            const cards = c.versions.slice(start, start + 3);
-            return (
-              <article
-                key={c.id}
-                data-students-published={publication.students}
-                data-team-shared={publication.team}
-                className={`circuit-folder-item ${isOpen ? "is-open" : ""}`}
-              >
-                <div
-                  className="circuit-folder-art"
-                  role="group"
-                  aria-label={`${c.name} version cards`}
-                  onMouseEnter={() => setExpanded(c.id)}
-                  onMouseLeave={() => setExpanded(null)}
-                  onFocusCapture={() => setExpanded(c.id)}
-                  onBlurCapture={(e) => {
-                    if (!e.currentTarget.contains(e.relatedTarget as Node)) setExpanded(null);
-                  }}
+        {scope === "students" ? (
+          <StudentCircuitLibrary project={P} />
+        ) : (
+          <section className="circuit-folder-grid" aria-label="Circuit folders">
+            {shown.map((c) => {
+              const isOpen = expanded === c.id;
+              const publication = publishState(c.id);
+              const start = pages[c.id] ?? Math.max(0, c.versions.length - 3);
+              const cards = c.versions.slice(start, start + 3);
+              return (
+                <article
+                  key={c.id}
+                  data-students-published={publication.students}
+                  data-imported-copy={!!publication.record?.origin}
+                  data-team-shared={publication.team}
+                  className={`circuit-folder-item ${isOpen ? "is-open" : ""}`}
                 >
-                  <span className="circuit-folder-back" />
-                  {cards.map((v, i) => (
-                    <a
-                      key={v.id}
-                      className="circuit-folder-paper"
-                      data-circuit-picture={`${c.id}:${v.id}`}
-                      style={{ "--paper": i, "--papers": cards.length } as React.CSSProperties}
-                      aria-label={`Open ${c.name}, version ${v.number}: ${v.label}`}
-                      title={`V${v.number} · ${v.label}`}
-                      href={`/lab?circuit=${encodeURIComponent(c.id)}${v.id === "current" ? "" : `&version=${encodeURIComponent(v.id)}`}`}
-                      onClick={(event) => {
-                        if (
-                          event.button !== 0 ||
-                          event.metaKey ||
-                          event.ctrlKey ||
-                          event.shiftKey ||
-                          event.altKey
-                        )
-                          return;
-                        event.preventDefault();
-                        if (
-                          P.openSavedCircuit(c.id, v.id === "current" ? undefined : v.id) === false
-                        )
-                          return;
-                        void navigate({
-                          to: "/lab",
-                          search: {
-                            circuit: c.id,
-                            ...(v.id === "current" ? {} : { version: v.id }),
-                          },
-                        });
-                      }}
-                    >
-                      <span className="circuit-paper-label">
-                        <b>V{v.number}</b>
-                        {v.label}
-                      </span>
-                      {pictures[`${c.id}:${v.id}`] ? (
-                        <img src={pictures[`${c.id}:${v.id}`]} alt="" />
-                      ) : (
-                        <CircuitBoard size={48} />
-                      )}
-                      <span className="circuit-card-open">
-                        <ArrowUpRight size={14} /> Open version {v.number}
-                      </span>
-                    </a>
-                  ))}
-                  <button
-                    className="circuit-folder-front"
-                    aria-label={`Browse ${c.name} version cards`}
-                    aria-expanded={isOpen}
-                    onClick={() => setExpanded(isOpen ? null : c.id)}
-                  >
-                    <CircuitBoard />
-                    <span>{isOpen ? "Choose a card to open" : c.name}</span>
-                    <Layers size={20} />
-                  </button>
-                </div>
-                <div className="circuit-folder-caption">
-                  <h2 title={c.name}>{c.name}</h2>
-                  {P.workspace && (
-                    <small>
-                      {P.workspace.circuits.find((r) => r.id === c.id)?.projectName} ·{" "}
-                      {P.workspace.circuits.find((r) => r.id === c.id)?.termName ??
-                        "Personal circuits"}
-                    </small>
-                  )}
-                  <button
-                    disabled={
-                      P.remote
-                        ? P.busy ||
-                          !!P.workspace?.circuits.find((r) => r.id === c.id)?.readOnly ||
-                          P.workspace?.circuits.find((r) => r.id === c.id)?.ownerId !==
-                            P.workspace?.actorId
-                        : P.readOnly
-                    }
-                    aria-label={`Rename ${c.name}`}
-                    onClick={() => {
-                      setName(c.name);
-                      setDialog({ kind: "rename", id: c.id });
+                  <div
+                    className="circuit-folder-art"
+                    role="group"
+                    aria-label={`${c.name} version cards`}
+                    onMouseEnter={() => setExpanded(c.id)}
+                    onMouseLeave={() => setExpanded(null)}
+                    onFocusCapture={() => setExpanded(c.id)}
+                    onBlurCapture={(e) => {
+                      if (!e.currentTarget.contains(e.relatedTarget as Node)) setExpanded(null);
                     }}
                   >
-                    <Pencil size={16} />
-                  </button>
-                </div>
-                <div className="circuit-folder-sharing-state">
-                  {publication.students && <span className="students-state">منشور للطلاب</span>}
-                  {publication.team && <span className="team-state">مع الفريق</span>}
-                  {publication.record && (
-                    <CircuitPublishButton project={P} record={publication.record} compact />
-                  )}
-                </div>
-                <p className="circuit-folder-meta">
-                  <span>
-                    <Layers size={15} />
-                    {c.versions.length} {c.versions.length === 1 ? "version" : "versions"}
-                  </span>
-                  <span>
-                    <Clock3 size={15} />
-                    {new Date(c.updated).toLocaleDateString(undefined, {
-                      month: "short",
-                      day: "numeric",
-                    })}
-                  </span>
-                </p>
-                {c.versions.length > 3 && (
-                  <div className="circuit-card-paging">
+                    <span className="circuit-folder-back" />
+                    {cards.map((v, i) => (
+                      <a
+                        key={v.id}
+                        className="circuit-folder-paper"
+                        data-circuit-picture={`${c.id}:${v.id}`}
+                        style={{ "--paper": i, "--papers": cards.length } as React.CSSProperties}
+                        aria-label={`Open ${c.name}, version ${v.number}: ${v.label}`}
+                        title={`V${v.number} · ${v.label}`}
+                        href={`/lab?circuit=${encodeURIComponent(c.id)}${v.id === "current" ? "" : `&version=${encodeURIComponent(v.id)}`}`}
+                        onClick={(event) => {
+                          if (
+                            event.button !== 0 ||
+                            event.metaKey ||
+                            event.ctrlKey ||
+                            event.shiftKey ||
+                            event.altKey
+                          )
+                            return;
+                          event.preventDefault();
+                          if (
+                            P.openSavedCircuit(c.id, v.id === "current" ? undefined : v.id) ===
+                            false
+                          )
+                            return;
+                          void navigate({
+                            to: "/lab",
+                            search: {
+                              circuit: c.id,
+                              ...(v.id === "current" ? {} : { version: v.id }),
+                            },
+                          });
+                        }}
+                      >
+                        <span className="circuit-paper-label">
+                          <b>V{v.number}</b>
+                          {v.label}
+                        </span>
+                        {pictures[`${c.id}:${v.id}`] ? (
+                          <img src={pictures[`${c.id}:${v.id}`]} alt="" />
+                        ) : (
+                          <CircuitBoard size={48} />
+                        )}
+                        <span className="circuit-card-open">
+                          <ArrowUpRight size={14} /> Open version {v.number}
+                        </span>
+                      </a>
+                    ))}
                     <button
-                      aria-label={`Previous versions of ${c.name}`}
-                      disabled={start === 0}
-                      onClick={() => {
-                        setPages((p) => ({ ...p, [c.id]: Math.max(0, start - 3) }));
-                        setExpanded(c.id);
-                      }}
+                      className="circuit-folder-front"
+                      aria-label={`Browse ${c.name} version cards`}
+                      aria-expanded={isOpen}
+                      onClick={() => setExpanded(isOpen ? null : c.id)}
                     >
-                      <ChevronLeft size={16} />
-                    </button>
-                    <span>
-                      V{start + 1}–V{Math.min(start + 3, c.versions.length)}
-                    </span>
-                    <button
-                      aria-label={`Next versions of ${c.name}`}
-                      disabled={start + 3 >= c.versions.length}
-                      onClick={() => {
-                        setPages((p) => ({
-                          ...p,
-                          [c.id]: Math.min(c.versions.length - 1, start + 3),
-                        }));
-                        setExpanded(c.id);
-                      }}
-                    >
-                      <ChevronRight size={16} />
+                      <CircuitBoard />
+                      <span>{isOpen ? "Choose a card to open" : c.name}</span>
+                      <Layers size={20} />
                     </button>
                   </div>
-                )}
-              </article>
-            );
-          })}
-        </section>
+                  <div className="circuit-folder-caption">
+                    <h2 title={c.name}>{c.name}</h2>
+                    {P.workspace && (
+                      <small>
+                        {P.workspace.circuits.find((r) => r.id === c.id)?.projectName} ·{" "}
+                        {P.workspace.circuits.find((r) => r.id === c.id)?.termName ??
+                          "Personal circuits"}
+                      </small>
+                    )}
+                    <button
+                      disabled={
+                        P.remote
+                          ? P.busy ||
+                            !!P.workspace?.circuits.find((r) => r.id === c.id)?.readOnly ||
+                            P.workspace?.circuits.find((r) => r.id === c.id)?.ownerId !==
+                              P.workspace?.actorId
+                          : P.readOnly
+                      }
+                      aria-label={`Rename ${c.name}`}
+                      onClick={() => {
+                        setName(c.name);
+                        setDialog({ kind: "rename", id: c.id });
+                      }}
+                    >
+                      <Pencil size={16} />
+                    </button>
+                  </div>
+                  <div className="circuit-folder-sharing-state">
+                    {publication.record?.origin && (
+                      <span className="copy-state">
+                        نسخة من {publication.record.origin.ownerName} ·{" "}
+                        {publication.record.origin.title}
+                      </span>
+                    )}
+                    {publication.students && <span className="students-state">منشور للطلاب</span>}
+                    {publication.team && <span className="team-state">مع الفريق</span>}
+                    {publication.record && (
+                      <CircuitPublishButton project={P} record={publication.record} compact />
+                    )}
+                  </div>
+                  <p className="circuit-folder-meta">
+                    <span>
+                      <Layers size={15} />
+                      {c.versions.length} {c.versions.length === 1 ? "version" : "versions"}
+                    </span>
+                    <span>
+                      <Clock3 size={15} />
+                      {new Date(c.updated).toLocaleDateString(undefined, {
+                        month: "short",
+                        day: "numeric",
+                      })}
+                    </span>
+                  </p>
+                  {c.versions.length > 3 && (
+                    <div className="circuit-card-paging">
+                      <button
+                        aria-label={`Previous versions of ${c.name}`}
+                        disabled={start === 0}
+                        onClick={() => {
+                          setPages((p) => ({ ...p, [c.id]: Math.max(0, start - 3) }));
+                          setExpanded(c.id);
+                        }}
+                      >
+                        <ChevronLeft size={16} />
+                      </button>
+                      <span>
+                        V{start + 1}–V{Math.min(start + 3, c.versions.length)}
+                      </span>
+                      <button
+                        aria-label={`Next versions of ${c.name}`}
+                        disabled={start + 3 >= c.versions.length}
+                        onClick={() => {
+                          setPages((p) => ({
+                            ...p,
+                            [c.id]: Math.min(c.versions.length - 1, start + 3),
+                          }));
+                          setExpanded(c.id);
+                        }}
+                      >
+                        <ChevronRight size={16} />
+                      </button>
+                    </div>
+                  )}
+                </article>
+              );
+            })}
+          </section>
+        )}
         {!shown.length && (
           <div className="circuit-library-empty">
             <FolderOpen size={44} />
