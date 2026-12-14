@@ -155,7 +155,9 @@ export class ProjectWorkService {
   createAnalysis(actor: Actor, id: string, input: CreateAnalysisDto) {
     const title = input.description.trim().split(/\s+/u).slice(0, 10).join(" ").slice(0, 100) || "Project analysis";
     return this.finance.member(actor, id, true, async tx => {
-      const [row] = await tx.$queryRaw<any[]>`INSERT INTO labassist_student.project_ai_analyses(project_id, created_by, title, original_description, original_snapshot, snapshot) VALUES (${id}::uuid, ${actor.id}::uuid, ${title}, ${input.description}, ${JSON.stringify(input.snapshot)}::jsonb, ${JSON.stringify(input.snapshot)}::jsonb) ON CONFLICT (project_id) WHERE active DO UPDATE SET title=EXCLUDED.title, original_description=EXCLUDED.original_description, original_snapshot=EXCLUDED.original_snapshot, snapshot=EXCLUDED.snapshot, updated_at=now() RETURNING id, title, original_description AS description, snapshot, created_at AS "createdAt"`;
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${'project-analysis:' + id},0))`;
+      await tx.$executeRaw`UPDATE labassist_student.project_ai_analyses SET active=false WHERE project_id=${id}::uuid AND active`;
+      const [row] = await tx.$queryRaw<any[]>`INSERT INTO labassist_student.project_ai_analyses(project_id, created_by, title, original_description, original_snapshot, snapshot) VALUES (${id}::uuid, ${actor.id}::uuid, ${title}, ${input.description}, ${JSON.stringify(input.snapshot)}::jsonb, ${JSON.stringify(input.snapshot)}::jsonb) RETURNING id, title, original_description AS description, snapshot, created_at AS "createdAt"`;
       return row;
     });
   }

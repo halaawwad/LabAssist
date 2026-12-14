@@ -143,6 +143,23 @@ describe("Sprint 2A project workspace", () => {
     if (app) await app.close();
   });
 
+  it("saves both analysis formats while retaining original snapshots and replaced history", async () => {
+    const path = `/${projectId}/analyses`;
+    const legacy = { parts: [{ key: "fan", quantity: 1, extra: "keep" }], missing: [], summary: "legacy", extension: { preserved: true } };
+    const first = await call("post", path, "member").send({ description: "Original idea", snapshot: legacy }).expect(201);
+    const edited = { ...legacy, parts: [{ ...legacy.parts[0], quantity: 3 }] };
+    await call("patch", `${path}/${first.body.id}`, "member").send({ description: "Original idea", snapshot: edited }).expect(200);
+    await call("patch", `${path}/${first.body.id}`, "outsider").send({ description: "Original idea", snapshot: legacy }).expect(404);
+    expect((await call("get", path, "member").expect(200)).body[0].snapshot).toEqual(edited);
+    const current = { result: { parts: [], missing: [], summary: "current", extension: "keep" }, data: {}, estimates: {}, metadata: "keep" };
+    const second = await call("post", path, "member").send({ description: "New idea", snapshot: current }).expect(201);
+    expect(second.body.id).not.toBe(first.body.id);
+    const rows = await app.get(Database).$queryRaw<any[]>`SELECT id,active,original_snapshot,snapshot FROM labassist_student.project_ai_analyses WHERE project_id=${projectId}::uuid ORDER BY created_at`;
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toMatchObject({ id: first.body.id, active: false, original_snapshot: legacy, snapshot: edited });
+    expect(rows[1]).toMatchObject({ id: second.body.id, active: true, original_snapshot: current, snapshot: current });
+  });
+
   it("manages semester membership without deleting accounts or historical enrollment", async () => {
     const route=groupPath+'/terms/'+termId+'/people/'+spareId;
     const head=()=>({Authorization:'Bearer '+tokens.head});
