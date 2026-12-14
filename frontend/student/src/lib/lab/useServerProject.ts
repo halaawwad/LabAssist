@@ -61,7 +61,7 @@ function reduceEditor(state: Editor, action: EditAction): Editor {
 export function useServerProject(enabled: boolean) {
   const [workspace, setWorkspace] = useState<CircuitWorkspace>(),
     [models, setModels] = useState<CircuitModel[]>([]);
-  const catalogReady=useRef(false);
+  const catalogReady = useRef(false);
   const modelRef = useRef<CircuitModel[]>([]),
     intents = useRef(new CircuitIntents()),
     lock = useRef(false);
@@ -127,7 +127,15 @@ export function useServerProject(enabled: boolean) {
     },
     [],
   );
-  const ensureCatalog=useCallback(async()=>{if(catalogReady.current)return;const verified=await webClient(import.meta.env).authorizedRequest<CircuitModel[]>("/circuits/catalog");modelRef.current=verified;setModels(verified);catalogReady.current=true;},[]);
+  const ensureCatalog = useCallback(async () => {
+    if (catalogReady.current) return;
+    const verified = await webClient(import.meta.env).authorizedRequest<CircuitModel[]>(
+      "/circuits/catalog",
+    );
+    modelRef.current = verified;
+    setModels(verified);
+    catalogReady.current = true;
+  }, []);
   const reloadWorkspace = useCallback(
     async (selected?: string) => {
       await ensureCatalog();
@@ -136,7 +144,7 @@ export function useServerProject(enabled: boolean) {
       );
       install(w, selected);
     },
-    [install,ensureCatalog],
+    [install, ensureCatalog],
   );
   useEffect(() => {
     if (!enabled) return;
@@ -156,7 +164,7 @@ export function useServerProject(enabled: boolean) {
       .then(([w, m, p]) => {
         if (!current) return;
         modelRef.current = m;
-        catalogReady.current=true;
+        catalogReady.current = true;
         setModels(m);
         install(w, q.get("circuit") ?? undefined, q.get("version") ?? undefined, p);
       })

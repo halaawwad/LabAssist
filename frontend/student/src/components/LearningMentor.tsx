@@ -89,7 +89,11 @@ export function LearningMentor({
   initial,
   circuit,
 }: {
-  circuit?:{revisionKey?:string|undefined;getSnapshot:()=>import('../../../../shared/contracts/learning-hub').MentorCircuitInput|undefined};
+  circuit?: {
+    revisionKey?: string | undefined;
+    getSnapshot: () =>
+      import("../../../../shared/contracts/learning-hub").MentorCircuitInput | undefined;
+  };
   workspaceId: string;
   archived: boolean;
   ar: boolean;
@@ -112,8 +116,10 @@ export function LearningMentor({
   const [log, setLog] = useState("");
   const [images, setImages] = useState<MentorImageInput[]>([]);
   const [clientKey, setClientKey] = useState(newClientKey);
-  const [attachCircuit,setAttachCircuit]=useState(!!circuit);
-  useEffect(()=>{if(circuit)setClientKey(newClientKey());},[circuit?.revisionKey]);
+  const [attachCircuit, setAttachCircuit] = useState(!!circuit);
+  useEffect(() => {
+    if (circuit) setClientKey(newClientKey());
+  }, [circuit?.revisionKey]);
   const [sharing, setSharing] = useState(false);
   const [understood, setUnderstood] = useState(false);
   const [noteFor, setNoteFor] = useState<{ id: string; text: string; shared: boolean } | null>(
@@ -154,11 +160,14 @@ export function LearningMentor({
   };
   const send = async () => {
     if (!current || !body.trim()) return;
-    const attached=attachCircuit?circuit?.getSnapshot():undefined;
-    if(attachCircuit&&!attached){setError(t('Wait for current local circuit analysis.','انتظر اكتمال فحص الدارة الحالية.'));return;}
+    const attached = attachCircuit ? circuit?.getSnapshot() : undefined;
+    if (attachCircuit && !attached) {
+      setError(t("Wait for current local circuit analysis.", "انتظر اكتمال فحص الدارة الحالية."));
+      return;
+    }
     const ok = await run(() =>
       api.send(current.id, {
-        ...(attached?{circuit:attached}:{}),
+        ...(attached ? { circuit: attached } : {}),
         clientKey,
         body,
         mode,
@@ -419,8 +428,23 @@ export function LearningMentor({
                   </label>
                 </>
               )}
-              {circuit&&<label className="text-xs"><input type="checkbox" checked={attachCircuit} onChange={e=>setAttachCircuit(e.target.checked)}/>{t('Attach current wiring snapshot. It follows conversation sharing permissions.','إرفاق لقطة التشبيك الحالية؛ تتبع صلاحيات مشاركة المحادثة.')}</label>}
-              <Button disabled={busy || !body.trim() || (attachCircuit&&!circuit?.revisionKey)} onClick={() => void send()}>
+              {circuit && (
+                <label className="text-xs">
+                  <input
+                    type="checkbox"
+                    checked={attachCircuit}
+                    onChange={(e) => setAttachCircuit(e.target.checked)}
+                  />
+                  {t(
+                    "Attach current wiring snapshot. It follows conversation sharing permissions.",
+                    "إرفاق لقطة التشبيك الحالية؛ تتبع صلاحيات مشاركة المحادثة.",
+                  )}
+                </label>
+              )}
+              <Button
+                disabled={busy || !body.trim() || (attachCircuit && !circuit?.revisionKey)}
+                onClick={() => void send()}
+              >
                 <Send size={14} /> {busy ? t("Thinking…", "جارٍ التفكير…") : t("Send", "إرسال")}
               </Button>
             </div>
@@ -484,7 +508,7 @@ function MessageView({
   onRetry,
   onSave,
 }: {
-  currentCircuitRevision?:string|undefined;
+  currentCircuitRevision?: string | undefined;
   message: MentorMessage;
   ar: boolean;
   api: ReturnType<typeof mentorApi>;
@@ -501,7 +525,20 @@ function MessageView({
       className={`glass-inset space-y-1 rounded-2xl p-3.5 ${mentor ? "" : "ms-6"}`}
       aria-label={mentor ? t("Mentor reply", "رد المرشد") : message.author?.fullName}
     >
-      {message.circuitContext&&<p data-testid="mentor-circuit-snapshot" className="text-xs text-muted-foreground">{message.circuitContext.revisionKey===currentCircuitRevision?t('Current circuit snapshot','لقطة الدارة الحالية'):t('Earlier circuit snapshot; recheck current wiring','لقطة سابقة؛ افحص التشبيك الحالي')}{' · '}{message.circuitContext.parts} / {message.circuitContext.wires}{' · '}{message.circuitContext.status}</p>}
+      {message.circuitContext && (
+        <p data-testid="mentor-circuit-snapshot" className="text-xs text-muted-foreground">
+          {message.circuitContext.revisionKey === currentCircuitRevision
+            ? t("Current circuit snapshot", "لقطة الدارة الحالية")
+            : t(
+                "Earlier circuit snapshot; recheck current wiring",
+                "لقطة سابقة؛ افحص التشبيك الحالي",
+              )}
+          {" · "}
+          {message.circuitContext.parts} / {message.circuitContext.wires}
+          {" · "}
+          {message.circuitContext.status}
+        </p>
+      )}
       <p className="text-xs text-muted-foreground">
         {mentor ? t("AI Mentor", "المرشد الذكي") : message.author?.fullName} ·{" "}
         {message.createdAt.slice(0, 16).replace("T", " ")}

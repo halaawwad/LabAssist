@@ -179,4 +179,26 @@ it("a canceled new circuit retains edits and makes no mutation", async () => {
   confirm.mockRestore();
 });
 
-it('retries unavailable catalog before creating and never mutates while pin mappings are unavailable',async()=>{let ready=false;const known=[{id:'led-red',version:1,pins:[]}];mocks.request.mockImplementation((path:string)=>path==='/circuits/catalog'?(ready?Promise.resolve(known):Promise.reject(new Error('Catalog offline'))):path==='/circuits/workspace'?Promise.resolve(workspace):Promise.resolve([{id:'one'}]));const{result}=renderHook(()=>useServerProject(true));await waitFor(()=>expect(result.current.archiveLoading).toBe(false));expect(result.current.models).toHaveLength(0);await act(async()=>expect(await result.current.createCircuit('Not yet')).toBe(false));expect(mocks.request.mock.calls.filter(c=>c[0]==='/circuits/commands')).toHaveLength(0);ready=true;await act(async()=>expect(await result.current.createCircuit('Ready')).toBe(true));expect(result.current.models).toEqual(known);expect(mocks.request.mock.calls.filter(c=>c[0]==='/circuits/commands')).toHaveLength(1);expect(result.current.active.data).toEqual(data);});
+it("retries unavailable catalog before creating and never mutates while pin mappings are unavailable", async () => {
+  let ready = false;
+  const known = [{ id: "led-red", version: 1, pins: [] }];
+  mocks.request.mockImplementation((path: string) =>
+    path === "/circuits/catalog"
+      ? ready
+        ? Promise.resolve(known)
+        : Promise.reject(new Error("Catalog offline"))
+      : path === "/circuits/workspace"
+        ? Promise.resolve(workspace)
+        : Promise.resolve([{ id: "one" }]),
+  );
+  const { result } = renderHook(() => useServerProject(true));
+  await waitFor(() => expect(result.current.archiveLoading).toBe(false));
+  expect(result.current.models).toHaveLength(0);
+  await act(async () => expect(await result.current.createCircuit("Not yet")).toBe(false));
+  expect(mocks.request.mock.calls.filter((c) => c[0] === "/circuits/commands")).toHaveLength(0);
+  ready = true;
+  await act(async () => expect(await result.current.createCircuit("Ready")).toBe(true));
+  expect(result.current.models).toEqual(known);
+  expect(mocks.request.mock.calls.filter((c) => c[0] === "/circuits/commands")).toHaveLength(1);
+  expect(result.current.active.data).toEqual(data);
+});

@@ -1,6 +1,6 @@
-export * from './generated-models';
-import {buildModel as buildGeneratedCatalogModel} from './generated-models';
-import {buildSoyoBipolar} from './soyo-bipolar';
+export * from "./generated-models";
+import { buildModel as buildGeneratedCatalogModel } from "./generated-models";
+import { buildSoyoBipolar } from "./soyo-bipolar";
 // Procedural, realistic-looking 3D models for each catalog part (vanilla Three.js).
 // Origin = part center on the ground (y = 0). Pins are added separately by the engine
 // at pinLocal() positions, so models keep their pin rows near the top edges.
@@ -2615,8 +2615,8 @@ function batchStaticMeshes(root: THREE.Group) {
 }
 
 export function buildModel(def: PartDef): THREE.Group {
-  if(def.id.startsWith('generated-')) return buildGeneratedCatalogModel(def);
-  if(def.id==='soyo-sy42sth38-1684a')return buildSoyoBipolar();
+  if (def.id.startsWith("generated-")) return buildGeneratedCatalogModel(def);
+  if (def.id === "soyo-sy42sth38-1684a") return buildSoyoBipolar();
   const b = new B();
   switch (def.category) {
     case "Microcontrollers":

@@ -27,8 +27,11 @@ fi
 # modules; its tests replay the backend fixtures and curated component models.
 if [ "$role" = student ]; then
   mkdir -p "$target/backend/api/src" "$target/backend/api/test" "$target/backend/api/assets"
-  cp -a backend/api/src/{generated-catalog,suggest,component-assets} "$target/backend/api/src/"
+  cp -a backend/api/src/{generated-catalog,suggest,component-assets,circuit-advisory} "$target/backend/api/src/"
   cp -a backend/api/test/fixtures "$target/backend/api/test/"
+  cp -a backend/api/shared-data "$target/backend/api/"
+  mkdir -p "$target/docs/acceptance/wiring-hybrid-v18"
+  cp docs/acceptance/wiring-hybrid-v18/reviewed-learning-release.json "$target/docs/acceptance/wiring-hybrid-v18/"
   cp -a backend/api/assets/component-models "$target/backend/api/assets/"
 fi
 

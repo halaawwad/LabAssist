@@ -204,6 +204,31 @@ it("does not assert an unloaded divider voltage when an unknown servo power load
   ).toBe(false);
 });
 
-it('does not confuse a GPIO monitoring a real load supply with GPIO-powered load delivery',()=>{const d:ArchiveData={parts:[part('s','power-source',{voltage:5}),part('u','arduino-uno'),part('servo','sg90')],wires:[]};wire(d,'s','PLUS','servo','VCC');wire(d,'s','MINUS','servo','GND');wire(d,'u','GND1','s','MINUS');wire(d,'u','A0','servo','VCC');expect(review(d).findings.some(f=>f.code==='GPIO_POWER')).toBe(false);});
+it("does not confuse a GPIO monitoring a real load supply with GPIO-powered load delivery", () => {
+  const d: ArchiveData = {
+    parts: [
+      part("s", "power-source", { voltage: 5 }),
+      part("u", "arduino-uno"),
+      part("servo", "sg90"),
+    ],
+    wires: [],
+  };
+  wire(d, "s", "PLUS", "servo", "VCC");
+  wire(d, "s", "MINUS", "servo", "GND");
+  wire(d, "u", "GND1", "s", "MINUS");
+  wire(d, "u", "A0", "servo", "VCC");
+  expect(review(d).findings.some((f) => f.code === "GPIO_POWER")).toBe(false);
+});
 
-it('does not silently apply a virtual bare-radio supply rating to an unidentified physical module',()=>{const d:ArchiveData={parts:[part('s','power-source',{voltage:5}),part('radio','nrf24l01')],wires:[]};wire(d,'s','PLUS','radio','VCC');wire(d,'s','MINUS','radio','GND');const r=analyzeCircuit(d,models,'en',{},'',false,DEFAULT_KNOWLEDGE,{});expect(r.status).toBe('needs_information');expect(r.findings.some(f=>f.code==='VOLTAGE')).toBe(false);expect(r.findings.some(f=>f.code==='MODEL')).toBe(true);});
+it("does not silently apply a virtual bare-radio supply rating to an unidentified physical module", () => {
+  const d: ArchiveData = {
+    parts: [part("s", "power-source", { voltage: 5 }), part("radio", "nrf24l01")],
+    wires: [],
+  };
+  wire(d, "s", "PLUS", "radio", "VCC");
+  wire(d, "s", "MINUS", "radio", "GND");
+  const r = analyzeCircuit(d, models, "en", {}, "", false, DEFAULT_KNOWLEDGE, {});
+  expect(r.status).toBe("needs_information");
+  expect(r.findings.some((f) => f.code === "VOLTAGE")).toBe(false);
+  expect(r.findings.some((f) => f.code === "MODEL")).toBe(true);
+});

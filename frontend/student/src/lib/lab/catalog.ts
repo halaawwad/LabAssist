@@ -1,4 +1,4 @@
-import soyoDefinition from '../../../../../shared/catalog/soyo-sy42sth38-1684a.json';
+import soyoDefinition from "../../../../../shared/catalog/soyo-sy42sth38-1684a.json";
 // Component definitions transcribed from the uploaded Hardware_Catalog.pdf.
 import type { PlacedPart } from "./types";
 import { approximatePinPosition } from "../../../../../shared/lab/generatedComponent";

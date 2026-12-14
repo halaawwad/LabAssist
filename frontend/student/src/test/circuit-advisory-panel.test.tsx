@@ -73,7 +73,9 @@ afterEach(cleanup);
 it("submits actual circuit via POST, discloses provider, and never auto-applies a correction", async () => {
   render(<CircuitReviewPanel {...props} />);
   await waitFor(() =>
-    expect((screen.getByRole("checkbox", { name: "AI focus consent" }) as HTMLInputElement).disabled).toBe(false),
+    expect(
+      (screen.getByRole("checkbox", { name: "AI focus consent" }) as HTMLInputElement).disabled,
+    ).toBe(false),
   );
   fireEvent.change(screen.getByLabelText("Wiring review language"), { target: { value: "ar" } });
   fireEvent.change(screen.getByRole("textbox"), { target: { value: "ليش هاد الجهد غلط؟" } });
@@ -94,10 +96,14 @@ it("submits actual circuit via POST, discloses provider, and never auto-applies 
   expect(props.onApply).not.toHaveBeenCalled();
   fireEvent.click(screen.getByText("انقل إلى VIN"));
   expect(props.onApply).not.toHaveBeenCalled();
-  expect(screen.getByRole("region", {name:"Correction preview"})).toBeTruthy();
+  expect(screen.getByRole("region", { name: "Correction preview" })).toBeTruthy();
   fireEvent.click(screen.getByText("تأكيد التصحيح وإعادة التحقق"));
   await waitFor(() => expect(props.onApply).toHaveBeenCalledWith(finding.corrections[0]));
-  expect(api.request).toHaveBeenLastCalledWith("/circuits/advisory", "POST", expect.objectContaining({allowAi:false, data}));
+  expect(api.request).toHaveBeenLastCalledWith(
+    "/circuits/advisory",
+    "POST",
+    expect.objectContaining({ allowAi: false, data }),
+  );
   expect(screen.getByRole("status").textContent).toContain("تغيرت");
 });
 it("keeps correction disabled on read-only circuits but permits review and source viewing", async () => {
@@ -154,7 +160,7 @@ it("refuses a correction when fresh deterministic validation no longer offers it
   fireEvent.click(screen.getByText("افحص الـcircuit واشرح"));
   await screen.findByText("جهد غير مناسب");
   fireEvent.click(screen.getByText("انقل إلى VIN"));
-  api.request.mockResolvedValueOnce({...result, findings:[]});
+  api.request.mockResolvedValueOnce({ ...result, findings: [] });
   fireEvent.click(screen.getByText("تأكيد التصحيح وإعادة التحقق"));
   await screen.findByRole("alert");
   expect(props.onApply).not.toHaveBeenCalled();
@@ -164,8 +170,13 @@ it("refuses a late correction response after the circuit changes", async () => {
   fireEvent.click(screen.getByText("افحص الـcircuit واشرح"));
   await screen.findByText("جهد غير مناسب");
   fireEvent.click(screen.getByText("انقل إلى VIN"));
-  let finish!: (value:unknown)=>void;
-  api.request.mockImplementationOnce(()=>new Promise(resolve=>{finish=resolve;}));
+  let finish!: (value: unknown) => void;
+  api.request.mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+  );
   fireEvent.click(screen.getByText("تأكيد التصحيح وإعادة التحقق"));
   view.rerender(<CircuitReviewPanel {...props} dataKey="changed" />);
   finish(result);
@@ -178,8 +189,13 @@ it("does not apply a pending correction after edit permission is removed", async
   fireEvent.click(screen.getByText("افحص الـcircuit واشرح"));
   await screen.findByText("جهد غير مناسب");
   fireEvent.click(screen.getByText("انقل إلى VIN"));
-  let finish!: (value:unknown)=>void;
-  api.request.mockImplementationOnce(()=>new Promise(resolve=>{finish=resolve;}));
+  let finish!: (value: unknown) => void;
+  api.request.mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+  );
   fireEvent.click(screen.getByText("تأكيد التصحيح وإعادة التحقق"));
   view.rerender(<CircuitReviewPanel {...props} readOnly />);
   finish(result);
@@ -188,8 +204,14 @@ it("does not apply a pending correction after edit permission is removed", async
 });
 
 it("passes the declared component revision into deterministic review", async () => {
-  render(<CircuitReviewPanel {...props} componentVariants={{u:"arduino-uno-official"}} />);
+  render(<CircuitReviewPanel {...props} componentVariants={{ u: "arduino-uno-official" }} />);
   fireEvent.click(screen.getByText("افحص الـcircuit واشرح"));
   await screen.findByText("جهد غير مناسب");
-  expect(api.request).toHaveBeenCalledWith("/circuits/advisory","POST",expect.objectContaining({analysisConditions:{componentVariants:{u:"arduino-uno-official"}}}));
+  expect(api.request).toHaveBeenCalledWith(
+    "/circuits/advisory",
+    "POST",
+    expect.objectContaining({
+      analysisConditions: { componentVariants: { u: "arduino-uno-official" } },
+    }),
+  );
 });
