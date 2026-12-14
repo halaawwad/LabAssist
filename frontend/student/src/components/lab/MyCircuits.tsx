@@ -1,3 +1,4 @@
+import "./lab-electrical.css";
 import { CircuitSharing } from "./CircuitSharing";
 import type { ArchiveCircuit } from "../../../../../shared/circuits/archive";
 import { useEffect, useMemo, useState } from "react";
