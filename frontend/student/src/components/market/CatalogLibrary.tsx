@@ -57,7 +57,7 @@ export function CatalogLibrary({
           signal,
         )
         .then((page) => {
-          if (!cursor) setExact({ search, key: page.exactMatch ?? null });
+          if (!cursor && !signal.aborted) setExact({ search, key: page.exactMatch ?? null });
           return page;
         }),
     client,
@@ -71,6 +71,12 @@ export function CatalogLibrary({
   const generated = useGeneratedParts(client, shown);
   const exactListed =
     exact.search === search && !!exact.key && shown.some((p) => p.key === exact.key);
+  const canRequest =
+    search.length >= 2 &&
+    query.trim() === search &&
+    exact.search === search &&
+    parts.status === "ready" &&
+    !exactListed;
   const clear = () => {
     setQuery("");
     setCategory("All");
@@ -129,7 +135,7 @@ export function CatalogLibrary({
         )}
         {parts.status === "ready" && <span>{loadedLabel} components</span>}
       </div>
-      {search.length >= 2 && parts.status === "ready" && !exactListed && (
+      {canRequest && (
         <div className="glass-inset rounded-xl p-3 text-sm">
           <p>
             Request this exact component identity if it is not listed; generated information is

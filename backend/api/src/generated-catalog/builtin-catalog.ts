@@ -5,6 +5,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { compareIdentity, identityOf } from './identity-registry';
 
 export type BuiltinPart = { key: string; model: string; name_en: string; name_ar: string; category_id: string; voltage: number | null; definition: { name: string; pins: any[] } & Record<string, unknown> };
 const SOURCE = 'shared-data/20261203003000_complete_lab_catalog.json';
@@ -30,8 +31,12 @@ const sameSet = (a: Set<string>, b: Set<string>) => a.size === b.size && [...a].
  */
 export function exactBuiltinPart(request: string, parts: BuiltinPart[] = builtinParts()): BuiltinPart | null {
   const wanted = compact(request), ids = modelIds(request);
+  const requestedIdentity = identityOf(request);
   if (wanted.length < 2) return null;
   const matches = parts.filter(part => {
+    const candidate = identityOf(part.name_en);
+    if (requestedIdentity.form && candidate.form && requestedIdentity.form !== candidate.form) return false;
+    if ((requestedIdentity.package || requestedIdentity.revision) && compareIdentity(requestedIdentity, candidate) !== 'exact') return false;
     const names = [part.name_en, part.key, part.model, part.definition?.name].filter(Boolean).map(String);
     if (names.some(name => compact(name) === wanted)) return true;
     const own = new Set(names.flatMap(name => [...modelIds(name)]));

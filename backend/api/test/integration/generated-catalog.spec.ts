@@ -57,6 +57,8 @@ describe("generated catalog persistence", () => {
       throw new Error("Dedicated disposable database required");
     await db.$connect();
     await db.$executeRaw`INSERT INTO labassist_student.catalog_categories(id,name_en,name_ar,sort_order) SELECT 'sensors','Sensors','Sensors',COALESCE(MAX(sort_order),0)+1 FROM labassist_student.catalog_categories ON CONFLICT(id) DO NOTHING`;
+    // Other integration suites truncate catalog categories; the generated fixture can fall back to parts.
+    await db.$executeRaw`INSERT INTO labassist_student.catalog_categories(id,name_en,name_ar,sort_order) SELECT 'parts','Parts','Parts',COALESCE(MAX(sort_order),0)+1 FROM labassist_student.catalog_categories ON CONFLICT(id) DO NOTHING`;
     process.env.GEMINI_API_KEY = "test-only";
   });
   afterAll(async () => {

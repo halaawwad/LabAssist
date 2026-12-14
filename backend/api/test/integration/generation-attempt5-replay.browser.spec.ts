@@ -94,12 +94,13 @@ it('resumes attempt 5 from its saved checkpoint through the student Generate but
     }
     await page.getByLabel('Search components').fill(name);
     await page.getByRole('button', { name: 'Request component' }).click({ timeout: 30000, noWaitAfter: true });
-    try { await page.getByRole('button', { name: /Open .*model in 3D Lab/i }).click({ timeout: 240000 }); await page.waitForURL('**/lab**', { timeout: 30000 }); }
-    catch {
-      const jobs = await db.$queryRaw<any[]>`SELECT state, error_code, diagnostics FROM labassist_student.component_generation_jobs ORDER BY created_at DESC LIMIT 1`.catch(() => []);
+    try { await page.getByRole('button', { name: 'Add to 3D Lab', exact: true }).click({ timeout: 240000 }); await page.waitForURL('**/lab**', { timeout: 30000 }); }
+    catch (error) {
+      const jobs = await db.$queryRaw<any[]>`SELECT state FROM labassist_student.component_generation_jobs ORDER BY created_at DESC LIMIT 1`.catch(() => []);
       const attempts = await db.$queryRaw<any[]>`SELECT diagnostics->'failure' AS failure, diagnostics->'pinMapping' AS mapping, diagnostics->'electricalReadiness' AS electrical FROM labassist_student.component_generation_attempts ORDER BY started_at DESC LIMIT 1`.catch(() => []);
-      writeFileSync(resolve(out, 'failure.json'), JSON.stringify({ calls: openai.calls, jobs, attempts }, null, 1));
-      throw new Error(`Generation UI did not complete (calls ${openai.calls.join(',')}): ${JSON.stringify(attempts[0] ?? {}).slice(0, 1500)}`);
+      await page.screenshot({ path: resolve(out, 'failure.png') }).catch(() => {});
+      writeFileSync(resolve(out, 'failure.json'), JSON.stringify({ calls: openai.calls, jobs, attempts, pageError: String(error), pageText: await page.locator('body').innerText().catch(() => '') }, null, 1));
+      throw new Error(`Generation UI did not complete (calls ${openai.calls.join(',')}): ${String(error)}; ${JSON.stringify(attempts[0] ?? {}).slice(0, 1500)}`);
     }
     expect(openai.calls).toEqual(['review-2']);
     const rows = await db.$queryRaw<{ key: string; definition: any }[]>`SELECT p.key, m.definition FROM labassist_student.catalog_parts p JOIN labassist_student.catalog_models m ON m.id=p.model_id AND m.version=p.model_version WHERE p.name_en=${name}`;
