@@ -180,7 +180,7 @@ it('generates the BME280 from saved evidence through the student Generate button
     }
     await page.getByLabel('Search components').fill(name);
     await page.getByRole('button', { name: 'Request component' }).click({ timeout: 30000, noWaitAfter: true });
-    try { await page.getByRole('button', { name: /Open .*model in 3D Lab/i }).click({ timeout: 240000 }); await page.waitForURL('**/lab**', { timeout: 30000 }); }
+    try { await page.getByRole('button', { name: 'Add to 3D Lab', exact: true }).click({ timeout: 240000 }); await page.waitForURL('**/lab**', { timeout: 30000 }); }
     catch {
       const jobs = await db.$queryRaw<any[]>`SELECT state, error_code, diagnostics FROM labassist_student.component_generation_jobs ORDER BY created_at DESC LIMIT 1`.catch(() => []);
       writeFileSync(resolve(out, 'failure.json'), JSON.stringify({ calls: provider.calls, jobs }, null, 1));

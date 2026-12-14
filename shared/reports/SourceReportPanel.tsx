@@ -150,19 +150,22 @@ export function SourceReportPanel({
         })
         .catch(() => undefined);
     client
-      .authorizedRequest<Source>("/projects/" + projectId + "/report-sources/" + kind)
+      .authorizedRequest<Source | { available: false }>("/projects/" + projectId + "/report-sources/" + kind)
       .then((f) => {
         if (active && n === seq.current) {
-          setFile(f);
+          const source = "available" in f ? null : f;
+          setFile(source);
           setFileRevision(refresh);
-          onSourceChange?.(true);
+          onSourceChange?.(!!source);
         }
       })
       .catch((error) => {
         if (active && n === seq.current && error instanceof ApiError && error.status === 404)
           onSourceChange?.(false);
-        if (active && (archived || !(error instanceof ApiError) || error.status !== 404))
-          setError("Could not load the original report. Retry by refreshing.");
+        if (active)
+          setError(error instanceof ApiError && error.status === 404
+            ? "The registered original report is missing."
+            : "Could not load the original report. Retry by refreshing.");
       });
     return () => {
       active = false;
@@ -253,7 +256,7 @@ export function SourceReportPanel({
         )}
       </>
     );
-  if (mode === "document" && !file) return null;
+  if (mode === "document" && !file) return error ? <p role="alert">{error}</p> : null;
   return (
     <section
       aria-label="Original report and advisory review"

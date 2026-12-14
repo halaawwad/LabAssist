@@ -90,7 +90,7 @@ it('replays live OpenAI responses through the student Generate button, verifies,
     }
     await page.getByLabel('Search components').fill(name);
     await page.getByRole('button', { name: 'Request component' }).click({ timeout: 30000, noWaitAfter: true });
-    try { await page.getByRole('button', { name: /Open .*model in 3D Lab/i }).click({ timeout: 240000 }); await page.waitForURL('**/lab**', { timeout: 30000 }); }
+    try { await page.getByRole('button', { name: 'Add to 3D Lab', exact: true }).click({ timeout: 240000 }); await page.waitForURL('**/lab**', { timeout: 30000 }); }
     catch {
       const jobs = await db.$queryRaw<any[]>`SELECT state, error_code, diagnostics FROM labassist_student.component_generation_jobs ORDER BY created_at DESC LIMIT 1`.catch(() => []);
       const attempts = await db.$queryRaw<any[]>`SELECT diagnostics->'failure' AS failure, diagnostics->'pinMapping' AS mapping, diagnostics->'electricalReadiness' AS electrical FROM labassist_student.component_generation_attempts ORDER BY started_at DESC LIMIT 1`.catch(() => []);

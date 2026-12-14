@@ -106,7 +106,8 @@ export class SuggestService {
       const result = await this.analyze(original);
       const snapshot = JSON.stringify({result, data:{}, estimates:{}});
       const title = original.split(/\s+/u).slice(0,10).join(" ").slice(0,100);
-      const rows = await tx.$queryRaw<any[]>`INSERT INTO labassist_student.project_ai_analyses(project_id,created_by,title,original_description,original_snapshot,snapshot) VALUES(${projectId}::uuid,${actor.id}::uuid,${title},${original},${snapshot}::jsonb,${snapshot}::jsonb) ON CONFLICT (project_id) WHERE active DO UPDATE SET title=EXCLUDED.title,original_description=EXCLUDED.original_description,original_snapshot=EXCLUDED.original_snapshot,snapshot=EXCLUDED.snapshot,updated_at=now() RETURNING id,title,original_description AS description,snapshot,created_at AS "createdAt"`;
+      await tx.$executeRaw`UPDATE labassist_student.project_ai_analyses SET active=false WHERE project_id=${projectId}::uuid AND active`;
+      const rows = await tx.$queryRaw<any[]>`INSERT INTO labassist_student.project_ai_analyses(project_id,created_by,title,original_description,original_snapshot,snapshot) VALUES(${projectId}::uuid,${actor.id}::uuid,${title},${original},${snapshot}::jsonb,${snapshot}::jsonb) RETURNING id,title,original_description AS description,snapshot,created_at AS "createdAt"`;
       return {...rows[0], reused:false};
     }, {timeout:45000,maxWait:30000});
   }

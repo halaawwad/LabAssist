@@ -3,7 +3,8 @@ import { randomUUID } from 'node:crypto';
 import { Database } from '../database/database.service';
 import { Role, type Actor } from '../common/security/identity';
 import { cleanPartName } from './aipm-component';
-import { identityOf, reconcileCatalogIdentities } from './identity-registry';
+import { normalizedIdentity } from './catalog-identity';
+import { generationIdentityKey, identityOf, reconcileCatalogIdentities } from './identity-registry';
 import { GeneratedCatalogService } from './generated-catalog.service';
 
 type Job = {id:string;requestedName:string;evidenceSnapshotId:string|null;requestedBy:string;workerToken:string};
@@ -24,9 +25,9 @@ export class GenerationJobsService implements OnModuleInit, OnModuleDestroy {
     const name=cleanPartName(input).normalize('NFKC');
     if(name.length<2 || name.length>120 || /https?:\/\/|www\.|\.pdf\b/i.test(name)) throw new BadRequestException('Enter a component identity of 2–120 characters without a URL.');
     // Jobs are keyed by canonical identity, so aliases of one component share one active job.
-    const id=randomUUID(), normalized=identityOf(name).canonical;
+    const identity=identityOf(name), id=randomUUID(), normalized=generationIdentityKey(identity);
     const jobId=await this.db.$transaction(async tx=>{
-      const previous=await tx.$queryRaw<{evidence_snapshot_id:string|null;checkpoint:unknown}[]>`SELECT evidence_snapshot_id,checkpoint FROM labassist_student.component_generation_jobs WHERE identity_key=${normalized} AND state='FAILED' AND checkpoint IS NOT NULL ORDER BY updated_at DESC LIMIT 1`;
+      const previous=await tx.$queryRaw<{evidence_snapshot_id:string|null;checkpoint:unknown}[]>`SELECT evidence_snapshot_id,checkpoint FROM labassist_student.component_generation_jobs WHERE (identity_key=${normalized} OR (identity_key IN (${identity.canonical},${normalizedIdentity(name)}) AND lower(btrim(requested_name))=lower(btrim(${name})))) AND state='FAILED' AND checkpoint IS NOT NULL ORDER BY updated_at DESC LIMIT 1`;
       const resume=previous[0];
       // The interactive acceptance gate requires physical terminals. A visual
       // correction cannot add them, so re-extract instead of replaying a known

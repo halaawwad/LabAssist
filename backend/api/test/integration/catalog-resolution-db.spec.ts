@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { Database } from '../../src/database/database.service';
 import { GeneratedCatalogService } from '../../src/generated-catalog/generated-catalog.service';
-import { reconcileCatalogIdentities, resolveIdentity } from '../../src/generated-catalog/identity-registry';
+import { identityOf, reconcileCatalogIdentities, registerIdentity, resolveIdentity } from '../../src/generated-catalog/identity-registry';
 import { Role } from '../../src/common/security/identity';
 import * as ai from '../../src/suggest/aiEngine';
 import * as sources from '../../src/generated-catalog/technical-sources';
@@ -42,6 +42,29 @@ it('registers the built-ins idempotently, answers them with no AI call, reconcil
     for (const request of ['HC-SR04', 'hc sr04', 'HC-SR04 Ultrasonic Sensor']) expect(await service.resolve(actor, request)).toEqual({ key: 'hc_sr04', generated: false });
     await expect(service.resolve(actor, 'ESP8266')).rejects.toThrow('Several catalog components match');
     expect(output).not.toHaveBeenCalled(); expect(discover).not.toHaveBeenCalled();
+    // A designation shared by two different physical products must not create a supersession link.
+    const model = `ZQ${randomUUID().replace(/-/g, '')}`, chip = `chip-${randomUUID()}`, board = `board-${randomUUID()}`;
+    for (const [key, name] of [[chip, `${model} chip`], [board, `${model} module`]]) {
+      await db.$executeRaw`INSERT INTO labassist_student.catalog_models(id,version,name,definition,sealed) VALUES(${key},1,${name},'{}'::jsonb,true)`;
+      await db.$executeRaw`INSERT INTO labassist_student.catalog_parts(key,model_id,model_version,category_id,name_en,name_ar,description,active) VALUES(${key},${key},1,'parts',${name},${name},'identity fixture',true)`;
+      expect(await registerIdentity(db, key, name, 'catalog')).toBe(key);
+    }
+    expect((await resolveIdentity(db, model)).status).toBe('ambiguous');
+    expect(await resolveIdentity(db, `${model} chip`)).toEqual({ status: 'exact', key: chip });
+    expect(await resolveIdentity(db, `${model} module`)).toEqual({ status: 'exact', key: board });
+    expect(await db.$queryRaw`SELECT part_key FROM labassist_student.catalog_part_links WHERE part_key IN (${chip},${board})`).toEqual([]);
+    // A short alias held by one part is not proof that a part whose full name equals it is a duplicate.
+    const bare = `bare-${randomUUID()}`, identity = identityOf(model);
+    await db.$executeRaw`INSERT INTO labassist_student.catalog_identities(identity_key,part_key,manufacturer,model_ids,compact_name,source,kind) VALUES(${'name|'+identity.compact},${chip},NULL,${identity.ids}::text[],${identity.compact},'catalog','alias')`;
+    await db.$executeRaw`INSERT INTO labassist_student.catalog_models(id,version,name,definition,sealed) VALUES(${bare},1,${model},'{}'::jsonb,true)`;
+    await db.$executeRaw`INSERT INTO labassist_student.catalog_parts(key,model_id,model_version,category_id,name_en,name_ar,description,active) VALUES(${bare},${bare},1,'parts',${model},${model},'identity fixture',true)`;
+    expect(await registerIdentity(db, bare, model, 'catalog')).toBe(bare);
+    expect(await db.$queryRaw`SELECT part_key FROM labassist_student.catalog_part_links WHERE part_key=${bare}`).toEqual([]);
+    expect((await db.$queryRaw<any[]>`SELECT part_key FROM labassist_student.catalog_identities WHERE part_key=${bare}`)).toHaveLength(1);
+    // Preserve old links, but do not let an erroneous link hide a differently named variant.
+    await db.$executeRaw`INSERT INTO labassist_student.catalog_part_links(part_key,superseded_by,reason) VALUES(${board},${chip},'legacy shared designation fixture')`;
+    expect((await resolveIdentity(db, model)).status).toBe('ambiguous');
+    expect(await resolveIdentity(db, `${model} module`)).toEqual({ status: 'exact', key: board });
     // 4. A duplicate generated part is linked to the built-in, never deleted; it stays reachable by key.
     const duplicate = `generated-${randomUUID().replace(/-/g, '')}`;
     await db.$executeRaw`INSERT INTO labassist_student.catalog_models(id,version,name,definition,sealed) VALUES(${duplicate},1,'HC-SR04 Ultrasonic Sensor',${JSON.stringify({ id: duplicate, name: 'HC-SR04 Ultrasonic Sensor', pins: [], generated: true, verification: 'PARTIALLY_VERIFIED' })}::jsonb,true)`;
