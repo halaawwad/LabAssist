@@ -180,12 +180,19 @@ export function HardwareLab({
   }, []);
   const appliedRequest = useRef<string | null>(null);
   useEffect(() => {
-    if (!addComponent || !CATALOG_MAP[addComponent]) return;
+    if (
+      !addComponent ||
+      !CATALOG_MAP[addComponent] ||
+      P.archiveLoading ||
+      P.readOnly ||
+      !P.active.id
+    )
+      return;
     const key = addRequest ?? addComponent;
     if (appliedRequest.current === key) return;
     appliedRequest.current = key;
     addPart(addComponent, 0, 0);
-  }, [addComponent, addRequest]);
+  }, [addComponent, addRequest, P.archiveLoading, P.readOnly, P.active.id]);
   const previews = usePartPreviews();
   const { active } = P;
   const electricalDeveloper =
