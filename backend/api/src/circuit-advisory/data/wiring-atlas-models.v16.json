@@ -1,0 +1,70 @@
+{
+  "version": "wiring-knowledge-2026-12-10-v16-static-models-r1",
+  "parent": "wiring-knowledge-2026-12-10-v15-atlas-remediation-r1",
+  "classification": "conditional-educational-static-models",
+  "physicalTests": 0,
+  "simulationTests": 0,
+  "presets": {
+    "greenLed": {
+      "forwardDropV": 2.2,
+      "screeningCurrentA": 0.02,
+      "origin": "Explicit assumption in original user-supplied Wiring Test Atlas, component 37; not a physical color-derived rating"
+    },
+    "relayContacts": {
+      "selector": "PlacedPart.enabled",
+      "true": "COM to NO",
+      "false": "COM to NC",
+      "undefined": "state unknown; no contact union",
+      "multiChannelLimitation": "Single explicit selector applies to all channels; independent channel states are not inferred"
+    },
+    "preEnergizedDc": {
+      "model": "s-60-12",
+      "selector": "enabled === true",
+      "outputV": 12,
+      "currentCapacityA": null,
+      "excludedPins": [
+        "L",
+        "N",
+        "PE"
+      ],
+      "limitation": "Ideal pre-energized DC-output boundary only; no mains validation or physical capacity claim"
+    }
+  },
+  "electricalVariants": [
+    {
+      "id": "labassist-bmp280-bare-v1",
+      "model": "bmp280",
+      "modelVersion": 1,
+      "verificationStatus": "source_scoped_virtual_bare_chip_mapping",
+      "evidenceIds": [
+        "bmp280-chip"
+      ],
+      "pinMap": {
+        "VCC": "bare VDD and VDDIO tied in this virtual preset",
+        "GND": "bare ground"
+      },
+      "requiresExplicitSelection": true,
+      "physicalSpecimenVerified": false
+    }
+  ],
+  "evidence": [
+    {
+      "id": "xl4015-manufacturer",
+      "title": "XLSEMI XL4015 datasheet",
+      "url": "https://www.xlsemi.com/datasheet/XL4015-EN.pdf",
+      "documentRevision": "Rev 2.0",
+      "pages": [
+        1
+      ],
+      "section": "Features and general description",
+      "scope": "xl4015",
+      "text": "Buck step-down converter; 8 to 36V input and adjustable 1.25 to 32V output. Chip capability does not certify a module thermal/current rating.",
+      "verificationStatus": "source_checked_topology_only"
+    }
+  ],
+  "knownLimitations": [
+    "No current or thermal model for unidentified motors, relay coils, or generic modules.",
+    "Virtual test presets are not automatically promoted to physical component ratings.",
+    "Relay position and pre-energized output state must be explicitly declared; no firmware execution is simulated."
+  ]
+}

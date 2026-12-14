@@ -1,0 +1,13 @@
+import {missingOperatingInputs} from '../../src/circuit-advisory/rag/missing-inputs';
+import {electricalAcquisitionTargets} from '../../src/circuit-advisory/rag/acquisition-planner';
+import {enrichElectricalReview} from '../../src/circuit-advisory/rag/hybrid';
+const part=(id:string,type:string)=>({id,type,x:0,z:0,rotation:0}) as any;
+const finding=(id:string,code:string)=>({code,partIds:[id],severity:'information'}) as any;
+const review=(findings:any[])=>({findings,coverage:{unverifiedModels:[]}}) as any;
+it('does not ask a passive resistor for supply or firmware',()=>{const p=part('r','resistor-220');expect(electricalAcquisitionTargets(p,{parts:[p],wires:[]} as any,[finding('r','MODEL')]).quantities).toEqual([]);expect(missingOperatingInputs(p,[finding('r','FIRMWARE_CONDITION')],{})).toEqual([]);});
+it('distinguishes selected source current capacity from a datasheet specification',()=>{const p=part('s','power-source');expect(missingOperatingInputs(p,[],{})[0]).toContain('sourceLimitsA[s]');expect(missingOperatingInputs(p,[],{sourceLimitsA:{s:1}})).toEqual([]);});
+it('never infers actual servo load state from a nominal current rating',()=>expect(missingOperatingInputs(part('servo','sg90'),[finding('servo','POWER_BUDGET')],{})[0]).toContain('min,max,operatingCondition'));
+it('retains local-only missing firmware input in fully offline mode',async()=>{const p=part('u','arduino-uno'),r=await enrichElectricalReview({parts:[p],wires:[]} as any,{},review([finding('u','FIRMWARE_CONDITION')]),'local','synthetic','en');expect(r.apiCalls).toBe(0);expect(r.retrievals).toEqual([]);expect(r.knowledgeGaps[0].cannotRetrieve[0]).toContain('pinFunctions[u]');expect(r.knowledgeGaps[0].retrievableQuantities).toEqual([]);});
+it('does not attach another instance firmware to the same model',async()=>{const r=await enrichElectricalReview({parts:[part('a','arduino-uno'),part('b','arduino-uno')],wires:[]} as any,{},review([finding('a','FIRMWARE_CONDITION')]),'local','synthetic','en');expect(r.knowledgeGaps.map(g=>g.partId)).toEqual(['a']);});
+it('explicit known endpoint baud avoids requesting an invented manufacturer setting',()=>expect(missingOperatingInputs(part('bt','hc05'),[finding('bt','UART_CONDITION')],{uartBaud:{bt:9600}})).toEqual([]));
+it('the approved additional bipolar stepper has explicit winding and driver targets',()=>{const p=part('m','soyo-sy42sth38-1684a');expect(electricalAcquisitionTargets(p,{parts:[p],wires:[{from:{partId:'m'},to:{partId:'d'}}]} as any,[]).quantities).toContain('coil_map');});

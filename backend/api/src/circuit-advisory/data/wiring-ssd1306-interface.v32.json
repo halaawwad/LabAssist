@@ -1,0 +1,41 @@
+{
+  "version": "wiring-ssd1306-interface-2026-12-13-v32-r1",
+  "classification": "reviewed-controller-interface-identity-not-module-power",
+  "profiles": [
+    {
+      "id": "solomon-ssd1306-rev11-interface",
+      "model": "oled",
+      "modelVersion": 1,
+      "automaticVirtualDefault": true,
+      "commonPins": [],
+      "channels": [
+        "SDA",
+        "SCL"
+      ],
+      "evidenceIds": [
+        "ssd1306-rev11-interface-source"
+      ],
+      "limitations": [
+        "Existing virtual catalog identifies SSD1306 controller and SDA/SCL interface only.",
+        "This profile does not identify a physical breakout,its supply rail,regulator,charge pump,current consumption or board revision.",
+        "Interface functions refer to SSD1306 controller I2C mode; actual firmware and electrical timing conditions remain required."
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ssd1306-rev11-interface-source",
+      "title": "Solomon Systech SSD1306 Rev1.1 Apr2008,I2C controller interface",
+      "url": "https://cdn-shop.adafruit.com/datasheets/SSD1306.pdf",
+      "scope": "Controller interface only,not a breakout supply or current rating",
+      "section": "Sections8.1.5 and13; interface mapping and timing",
+      "documentRevision": "Rev1.1 / April2008",
+      "pages": [
+        19,
+        54
+      ],
+      "verificationStatus": "source_reviewed_interface_scope",
+      "text": "Existing SSD1306 virtual catalog exposes SDA/SCL. Unknown physical module power architecture remains unresolved."
+    }
+  ]
+}

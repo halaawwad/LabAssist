@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
-import { ArrayMaxSize, Equals, IsArray, IsBoolean, IsIn, IsInt, IsISO8601, IsNumber, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min, ValidateIf } from "class-validator";
+import { ArrayMaxSize, Equals, IsArray, IsBoolean, IsIn, IsInt, IsISO8601, IsNumber, IsObject, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min, ValidateIf } from "class-validator";
 import { CATEGORIES } from "./plan-rules";
 import type { LearningFocus, PlanTaskCategory, PlanTaskStatus, SemesterType } from "../../../../shared/contracts/learning-hub";
 
@@ -106,6 +106,7 @@ export class CreateConversationDto {
   @ApiPropertyOptional() @IsOptional() @IsUUID() taskId?: string;
 }
 export class MentorMessageDto {
+  @ApiPropertyOptional({description:"Explicit unsaved circuit attachment,validated and reanalyzed by server"}) @IsOptional() @IsObject() circuit?:import("../../../../shared/contracts/learning-hub").MentorCircuitInput;
   @ApiProperty() @IsString() @Matches(/^[A-Za-z0-9_-]{8,64}$/) clientKey!: string;
   @ApiProperty() @IsString() @Matches(/\S/u) @MaxLength(8000) body!: string;
   @ApiProperty({ enum: ["CHAT", "TROUBLESHOOT"] }) @IsIn(["CHAT", "TROUBLESHOOT"]) mode!: "CHAT" | "TROUBLESHOOT";

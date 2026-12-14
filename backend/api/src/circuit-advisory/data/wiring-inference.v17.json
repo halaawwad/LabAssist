@@ -1,0 +1,101 @@
+{
+  "version": "wiring-knowledge-2026-12-10-v17-inference-r1",
+  "parent": "wiring-knowledge-2026-12-10-v16-static-models-r1",
+  "classification": "source-backed-hardware-straps-and-conditional-adc-inference",
+  "evidence": [
+    {
+      "id": "mpu6050-address-3.4",
+      "title": "MPU-6000/MPU-6050 Product Specification",
+      "url": "https://product.tdk.com/system/files/dam/doc/product/sensor/mortion-inertial/imu/data_sheet/mpu-6000-datasheet1.pdf",
+      "documentRevision": "PS-MPU-6000A-00 Rev 3.4, 2013-08-19",
+      "pages": [
+        15,
+        33
+      ],
+      "section": "I2C address table and section 9.2",
+      "scope": "mpu6050",
+      "text": "AD0 selects the least significant address bit. Ground selects 0x68; a valid high level selects 0x69. No address is inferred from a floating or firmware-driven selector.",
+      "verificationStatus": "source_checked_conditional_strap_mapping"
+    },
+    {
+      "id": "bmp280-address-1.26",
+      "title": "Bosch BMP280 datasheet",
+      "url": "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmp280-ds001.pdf",
+      "documentRevision": "BST-BMP280-DS001-26 Rev 1.26, October 2021",
+      "pages": [
+        27,
+        28
+      ],
+      "section": "5.1 Interface selection; 5.2 I2C interface",
+      "scope": "bmp280",
+      "text": "I2C requires CSB tied high. SDO strapped to ground selects 0x76; strapped to VDDIO selects 0x77. Floating SDO leaves the address undefined.",
+      "verificationStatus": "source_checked_conditional_strap_mapping"
+    }
+  ],
+  "facts": [
+    {
+      "id": "mpu6050-hardware-address-v17",
+      "model": "mpu6050",
+      "modelVersion": 1,
+      "pins": [
+        "AD0"
+      ],
+      "quantity": "i2c_strap_address",
+      "mapping": {
+        "0": "0x68",
+        "1": "0x69"
+      },
+      "ratingKind": "functional_mapping",
+      "verificationStatus": "source_checked_conditional_virtual_terminal_mapping",
+      "evidenceIds": [
+        "mpu6050-address-3.4"
+      ],
+      "conditions": [
+        "Selector must be tied to the device ground or logic supply; floating/driven/configurable selector is not inferred."
+      ],
+      "sourceReferences": [
+        {
+          "evidenceId": "mpu6050-address-3.4",
+          "documentRevision": "PS-MPU-6000A-00 Rev 3.4",
+          "pages": [
+            15,
+            33
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bmp280-hardware-address-v17",
+      "model": "bmp280",
+      "modelVersion": 1,
+      "pins": [
+        "SDO"
+      ],
+      "quantity": "i2c_strap_address",
+      "mapping": {
+        "0": "0x76",
+        "1": "0x77"
+      },
+      "ratingKind": "functional_mapping",
+      "verificationStatus": "source_checked_conditional_virtual_terminal_mapping",
+      "evidenceIds": [
+        "bmp280-address-1.26"
+      ],
+      "conditions": [
+        "Selector must be tied to the device ground or logic supply; floating/driven/configurable selector is not inferred.",
+        "CSB must be tied to VDDIO for I2C."
+      ],
+      "sourceReferences": [
+        {
+          "evidenceId": "bmp280-address-1.26",
+          "documentRevision": "BST-BMP280-DS001-26 Rev 1.26",
+          "pages": [
+            27,
+            28
+          ]
+        }
+      ]
+    }
+  ],
+  "policy": "Virtual module terminal names map only the named strap/supply pins; physical breakout revision, supply ratings and actual firmware remain separate obligations."
+}

@@ -15,6 +15,7 @@ export type Selection = { kind: "part" | "wire"; id: string } | null;
 
 export interface EngineCallbacks {
   onSelect: (s: Selection) => void;
+  onWireStart?: (pin: PinRef | null) => void;
   onMovePart: (id: string, x: number, z: number) => void;
   onConnect: (from: PinRef, to: PinRef) => void;
   onPinInfo: (info: { ref: PinRef; x: number; y: number; compact?: boolean } | null) => void;
@@ -31,12 +32,13 @@ interface PartObj {
 
 type Mode =
   | { m: "idle" }
+  | { m: "orbit"; sx: number; sy: number; azimuth: number; polar: number; moved: boolean }
   | { m: "pan"; sx: number; sy: number; target: THREE.Vector3; moved: boolean }
   | { m: "drag"; id: string; off: THREE.Vector2; moved: boolean; sx: number; sy: number }
   | { m: "wire"; from: PinRef; start: THREE.Vector3; sx: number; sy: number; moved: boolean }
   | { m: "ctrl"; id: string; original: [number, number] | undefined };
 
-const CAM_OFFSET = new THREE.Vector3(14, 18, 14);
+const CAM_OFFSET = new THREE.Vector3(-5, 5.4, 6.8);
 const VIEW = 14;
 
 export class LabEngine {
@@ -52,11 +54,23 @@ export class LabEngine {
   private wireMeshes = new Map<string, THREE.Mesh>();
   private draftWireRadius = 0.045;
   private grid: THREE.GridHelper;
+  private floorMesh: THREE.Mesh | null = null;
+  private underside = false;
+  private azimuth = Math.atan2(CAM_OFFSET.x, CAM_OFFSET.z);
+  private polar = Math.acos(CAM_OFFSET.y / CAM_OFFSET.length());
+  private orbitOnly = false;
+  private gridEnabled = true;
   private handle: THREE.Mesh;
   private preview: THREE.Mesh | null = null;
   private data: CircuitData = { parts: [], wires: [] };
   private selection: Selection = null;
   private flagged = new Set<string>();
+  private electricalWires = new Map<string, string>();
+  private electricalParts = new Map<string, string>();
+  private electricalPins = new Map<string, string>();
+  private destinationHints = new Map<string, string>();
+  private electricalMarkers = new THREE.Group();
+  private correctionPreview = new THREE.Group();
   private snap = true;
   private mode: Mode = { m: "idle" };
   private dirty = true;
@@ -70,53 +84,60 @@ export class LabEngine {
   constructor(
     private el: HTMLElement,
     private cb: EngineCallbacks,
+    private options: { thumbnail?: boolean } = {},
   ) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.setPixelRatio(this.options.thumbnail ? 1 : Math.min(window.devicePixelRatio, 2));
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMapping = THREE.NeutralToneMapping;
     el.appendChild(this.renderer.domElement);
     this.renderer.domElement.style.display = "block";
 
     this.camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
-    const palette = getComputedStyle(el.closest(".hardware-lab") ?? el);
-    this.scene.background = new THREE.Color(palette.getPropertyValue("--background").trim());
-    const pmrem = new THREE.PMREMGenerator(this.renderer);
-    this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    this.scene.environmentIntensity = 0.6;
-    pmrem.dispose();
+    this.scene.background = new THREE.Color("#89979f");
+    if (!this.options.thumbnail) {
+      const pmrem = new THREE.PMREMGenerator(this.renderer);
+      this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+      this.scene.environmentIntensity = 0.7;
+      pmrem.dispose();
+    }
 
     // lights
-    this.scene.add(new THREE.HemisphereLight("#ffffff", "#b8c7c9", 1.4));
-    const sun = new THREE.DirectionalLight("#ffffff", 2.2);
-    sun.position.set(8, 20, 6);
+    this.scene.add(new THREE.HemisphereLight("#ffffff", "#9eaeb4", 1.4));
+    const sun = new THREE.DirectionalLight("#fff5e5", 2.9);
+    sun.position.set(-3, 7, 4);
     sun.castShadow = true;
-    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.mapSize.set(
+      this.options.thumbnail ? 512 : 2048,
+      this.options.thumbnail ? 512 : 2048,
+    );
     sun.shadow.radius = 6;
     sun.shadow.bias = -0.0005;
     const s = sun.shadow.camera;
     s.left = s.bottom = -25;
     s.right = s.top = 25;
     this.scene.add(sun);
-    const fill = new THREE.DirectionalLight("#bff3ea", 0.6);
-    fill.position.set(-10, 8, -6);
+    const fill = new THREE.DirectionalLight("#c5d8ff", 0.45);
+    fill.position.set(4, 3, -3);
     this.scene.add(fill);
 
     // ground mat
     const groundMesh = new THREE.Mesh(
       new THREE.PlaneGeometry(200, 200),
-      new THREE.MeshStandardMaterial({ color: "#f7f9f9", roughness: 0.95 }),
+      new THREE.MeshStandardMaterial({ color: "#89979f", roughness: 1 }),
     );
+    this.floorMesh = groundMesh;
     groundMesh.rotation.x = -Math.PI / 2;
+    groundMesh.position.y = -0.19;
     groundMesh.receiveShadow = true;
     this.scene.add(groundMesh);
 
-    this.grid = new THREE.GridHelper(80, 160, "#8fa7b6", "#bacbd5");
+    this.grid = new THREE.GridHelper(200, 400, "#a6b4bc", "#a0aeb7");
     (this.grid.material as THREE.Material).transparent = true;
-    (this.grid.material as THREE.Material).opacity = 0.88;
-    this.grid.position.y = 0.002;
+    (this.grid.material as THREE.Material).opacity = 0.65;
+    this.grid.position.y = -0.185;
     this.scene.add(this.grid);
     this.scene.add(this.wireGroup);
 
@@ -154,7 +175,7 @@ export class LabEngine {
         this.renderer.render(this.scene, this.camera);
       }
     };
-    loop();
+    if (!this.options.thumbnail) loop();
   }
 
   dispose() {
@@ -177,20 +198,30 @@ export class LabEngine {
     this.renderer.domElement.remove();
   }
 
+  captureThumbnail() {
+    this.renderer.render(this.scene, this.camera);
+    return this.renderer.domElement.toDataURL("image/webp", 0.82);
+  }
   // ---------- public API
   setData(data: CircuitData, selection: Selection, flagged: Set<string>) {
+    const firstScene = this.parts.size === 0;
     this.data = data;
     this.selection = selection;
     this.flagged = flagged;
     this.syncParts();
     this.syncWires();
     this.dirty = true;
+    if (firstScene && !this.options.thumbnail) {
+      if (this.parts.size) this.fitCircuit();
+      this.renderer.render(this.scene, this.camera);
+    }
   }
   setDraftWireRadius(value: number) {
     this.draftWireRadius = value;
   }
   setGrid(v: boolean) {
-    this.grid.visible = v;
+    this.gridEnabled = v;
+    this.grid.visible = v && !this.underside;
     this.dirty = true;
   }
   setSnap(v: boolean) {
@@ -201,9 +232,65 @@ export class LabEngine {
     this.camera.updateProjectionMatrix();
     this.dirty = true;
   }
+  /** Camera-only movement in screen axes, scaled to the current visible area. */
+  panView(horizontal: number, vertical: number) {
+    this.camera.updateMatrixWorld();
+    const width = (this.camera.right - this.camera.left) / this.camera.zoom;
+    const height = (this.camera.top - this.camera.bottom) / this.camera.zoom;
+    this.target
+      .addScaledVector(
+        new THREE.Vector3().setFromMatrixColumn(this.camera.matrixWorld, 0),
+        horizontal * width * 0.12,
+      )
+      .addScaledVector(
+        new THREE.Vector3().setFromMatrixColumn(this.camera.matrixWorld, 1),
+        vertical * height * 0.12,
+      );
+    this.updateCamera();
+  }
+  focusSelection() {
+    const selected =
+      this.selection?.kind === "part" ? this.parts.get(this.selection.id) : undefined;
+    if (!selected) return;
+    const bounds = new THREE.Box3().setFromObject(selected.group);
+    const sphere = bounds.getBoundingSphere(new THREE.Sphere());
+    this.target.copy(sphere.center);
+    this.camera.zoom = THREE.MathUtils.clamp(VIEW / Math.max(sphere.radius * 2.6, 0.8), 0.3, 12);
+    this.updateCamera();
+  }
+  private fitCircuit() {
+    const bounds = new THREE.Box3();
+    for (const part of this.parts.values()) bounds.expandByObject(part.group);
+    if (bounds.isEmpty()) return;
+    bounds.union(new THREE.Box3().setFromObject(this.wireGroup));
+    const sphere = bounds.getBoundingSphere(new THREE.Sphere());
+    const aspect = Math.max(0.2, this.el.clientWidth / Math.max(1, this.el.clientHeight));
+    this.target.copy(sphere.center);
+    this.camera.zoom = THREE.MathUtils.clamp(
+      (VIEW * Math.min(1, aspect)) / Math.max(sphere.radius * 2.7, 1),
+      0.3,
+      5,
+    );
+    this.updateCamera();
+  }
+  setCameraMode(rotate: boolean) {
+    this.orbitOnly = rotate;
+    this.mode = { m: "idle" };
+  }
+  viewSide(side: "top" | "bottom") {
+    this.underside = side === "bottom";
+    const top = Math.acos(CAM_OFFSET.y / CAM_OFFSET.length());
+    this.polar = this.underside ? Math.PI - top : top;
+    if (this.floorMesh) this.floorMesh.visible = !this.underside;
+    this.grid.visible = this.gridEnabled && !this.underside;
+    this.updateCamera();
+  }
   resetView() {
+    this.azimuth = Math.atan2(CAM_OFFSET.x, CAM_OFFSET.z);
+    this.viewSide("top");
     this.target.set(0, 0, 0);
     this.camera.zoom = 1;
+    if (this.parts.size) this.fitCircuit();
     this.updateCamera();
   }
 
@@ -252,11 +339,21 @@ export class LabEngine {
     body.position.y = def.h / 2;
     body.userData = { partId: id };
     group.add(body);
-    group.add(buildModel(def));
+    const visual = buildModel(def);
+    group.add(visual);
+    const pinHeights = visual.userData["pinHeights"] as number[] | undefined;
+    const pinPositions = visual.userData["pinPositions"] as [number, number, number][] | undefined;
+    const visualBounds = new THREE.Box3().setFromObject(visual);
+    const visualSize = visualBounds.getSize(new THREE.Vector3());
+    const visualCentre = visualBounds.getCenter(new THREE.Vector3());
+    body.geometry.dispose();
+    body.geometry = new THREE.BoxGeometry(visualSize.x, visualSize.y, visualSize.z);
+    body.position.copy(visualCentre);
 
     const pins: THREE.Mesh[] = [];
     const header = new THREE.BoxGeometry(0.045, 0.14, 0.045);
     const detailedHeader = [
+      "s-60-12",
       "raspberry-pi-4",
       "esp32",
       "esp8266",
@@ -311,7 +408,8 @@ export class LabEngine {
     const engineered = generated && def.geometry === "engineered";
 
     def.pins.forEach((p, i) => {
-      const [x, y, z] = pinLocal(def, i);
+      const [x, originalY, z] = pinPositions?.[i] ?? pinLocal(def, i);
+      const y = pinHeights?.[i] ?? originalY;
       const post = new THREE.Mesh(
         header,
         new THREE.MeshStandardMaterial({ color: "#c9a227", metalness: 0.8, roughness: 0.3 }),
@@ -331,7 +429,7 @@ export class LabEngine {
           emissiveIntensity: 0.15,
         }),
       );
-      head.position.set(x, detailedHeader || generated ? y : y + 0.11, z);
+      head.position.set(x, pinHeights?.[i] ?? (detailedHeader || generated ? y : y + 0.11), z);
       head.userData = { partId: id, pin: i, ...(p.id ? { pinId: p.id } : {}) };
       head.castShadow = true;
       if (uno || detailedHeader || (engineered && !p.unverified)) {
@@ -350,10 +448,12 @@ export class LabEngine {
 
     // selection outline
     const outline = new THREE.LineSegments(
-      new THREE.EdgesGeometry(new THREE.BoxGeometry(def.w + 0.12, def.h + 0.06, def.d + 0.12)),
+      new THREE.EdgesGeometry(
+        new THREE.BoxGeometry(visualSize.x + 0.12, visualSize.y + 0.06, visualSize.z + 0.12),
+      ),
       new THREE.LineBasicMaterial({ color: "#0d9488" }),
     );
-    outline.position.y = def.h / 2;
+    outline.position.copy(visualCentre);
     outline.visible = false;
     outline.name = "outline";
     outline.raycast = () => {};
@@ -371,8 +471,8 @@ export class LabEngine {
         c.geometry.dispose();
         const materials = Array.isArray(c.material) ? c.material : [c.material];
         materials.forEach((material) => {
-          const map = (material as THREE.MeshBasicMaterial).map;
-          if (map && !labelMaps.has(map)) maps.add(map);
+          for (const value of Object.values(material))
+            if (value instanceof THREE.Texture && !labelMaps.has(value)) maps.add(value);
           material.dispose();
         });
       }
@@ -403,12 +503,107 @@ export class LabEngine {
       obj.group.rotation.y = (-p.rot * Math.PI) / 2;
       const sel = this.selection?.kind === "part" && this.selection.id === p.id;
       const outline = obj.group.getObjectByName("outline") as THREE.LineSegments;
-      outline.visible = sel || this.flagged.has(p.id);
-      (outline.material as THREE.LineBasicMaterial).color.set(sel ? "#0d9488" : "#e5484d");
+      outline.visible = sel || this.flagged.has(p.id) || this.electricalParts.has(p.id);
+      (outline.material as THREE.LineBasicMaterial).color.set(
+        this.electricalParts.get(p.id) || (sel ? "#0d9488" : "#e5484d"),
+      );
+      obj.pins.forEach((pin, index) => {
+        const material = pin.material as THREE.MeshStandardMaterial;
+        if (material.emissive)
+          material.emissive.set(
+            this.electricalPins.get(p.id + ":" + CATALOG_MAP[p.type]?.pins[index]?.name) ||
+              "#000000",
+          );
+      });
       obj.group.updateMatrixWorld(true);
     }
   }
 
+  setDestinationHints(pins: Map<string, string>) {
+    this.destinationHints = pins;
+    this.refreshElectricalMarkers();
+    this.dirty = true;
+  }
+  private refreshElectricalMarkers() {
+    if (!this.electricalMarkers.parent) this.scene.add(this.electricalMarkers);
+    for (const child of [...this.electricalMarkers.children]) this.disposeObj(child);
+    this.electricalMarkers.clear();
+    const entries = new Map([...this.destinationHints, ...this.electricalPins]);
+    let count = 0;
+    for (const [key, color] of entries) {
+      if (++count > 160) break;
+      const split = key.lastIndexOf(":");
+      const id = key.slice(0, split),
+        name = key.slice(split + 1);
+      const p = this.data.parts.find((p) => p.id === id);
+      const index = p ? CATALOG_MAP[p.type]?.pins.findIndex((p) => p.name === name) : -1;
+      if (index === undefined || index < 0) continue;
+      const point = this.pinWorld({ partId: id, pin: index });
+      if (!point) continue;
+      const marker = new THREE.Mesh(
+        new THREE.SphereGeometry(0.075, 8, 6),
+        new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.85, depthTest: false }),
+      );
+      marker.position.copy(point);
+      marker.renderOrder = 20;
+      this.electricalMarkers.add(marker);
+    }
+  }
+  setElectricalHighlights(
+    wires: Map<string, string>,
+    parts: Map<string, string>,
+    pins: Map<string, string>,
+  ) {
+    this.electricalWires = wires;
+    this.electricalParts = parts;
+    this.electricalPins = pins;
+    for (const [id, mesh] of this.wireMeshes) {
+      const m = mesh.material as THREE.MeshStandardMaterial;
+      m.emissive.set(wires.get(id) || "#000000");
+    }
+    this.syncParts();
+    this.refreshElectricalMarkers();
+    this.dirty = true;
+  }
+  previewConnection(from: PinRef | null, to: PinRef | null) {
+    if (!this.correctionPreview.parent) this.scene.add(this.correctionPreview);
+    for (const child of [...this.correctionPreview.children]) this.disposeObj(child);
+    this.correctionPreview.clear();
+    const a = from ? this.pinWorld(from) : null,
+      b = to ? this.pinWorld(to) : null;
+    if (a && b) {
+      const line = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints(this.curveFor(a, b).getPoints(60)),
+        new THREE.LineDashedMaterial({
+          color: "#3980b1",
+          dashSize: 0.12,
+          gapSize: 0.08,
+          depthTest: false,
+        }),
+      );
+      line.computeLineDistances();
+      line.renderOrder = 25;
+      this.correctionPreview.add(line);
+    }
+    this.dirty = true;
+  }
+  partScreenPoint(id: string) {
+    const part = this.parts.get(id);
+    if (!part) return null;
+    const p = part.group.position.clone().project(this.camera);
+    return {
+      x: ((p.x + 1) * this.el.clientWidth) / 2,
+      y: ((1 - p.y) * this.el.clientHeight) / 2,
+      visible: Math.abs(p.x) <= 1 && Math.abs(p.y) <= 1 && p.z >= -1 && p.z <= 1,
+    };
+  }
+  namedPinScreenPoint(id: string, name: string) {
+    const part = this.data.parts.find((p) => p.id === id);
+    const index = part ? CATALOG_MAP[part.type]?.pins.findIndex((p) => p.name === name) : -1;
+    return index !== undefined && index >= 0
+      ? this.connectionScreenPoint({ partId: id, pin: index })
+      : null;
+  }
   connectionScreenPoint(ref: PinRef) {
     const point = this.pinWorld(ref);
     if (!point) return null;
@@ -483,14 +678,14 @@ export class LabEngine {
       old.geometry = geo;
       const m = old.material as THREE.MeshStandardMaterial;
       m.color.set(w.color);
-      m.emissive.set(sel ? "#14b8a6" : "#000000");
+      m.emissive.set(this.electricalWires.get(w.id) || (sel ? "#14b8a6" : "#000000"));
     } else {
       const mesh = new THREE.Mesh(
         geo,
         new THREE.MeshStandardMaterial({
           color: w.color,
           roughness: 0.45,
-          emissive: sel ? "#14b8a6" : "#000000",
+          emissive: this.electricalWires.get(w.id) || (sel ? "#14b8a6" : "#000000"),
           emissiveIntensity: 0.6,
         }),
       );
@@ -519,7 +714,19 @@ export class LabEngine {
     this.dirty = true;
   }
   private updateCamera() {
-    this.camera.position.copy(this.target).add(CAM_OFFSET);
+    const radius = CAM_OFFSET.length();
+    this.camera.position
+      .copy(this.target)
+      .add(
+        new THREE.Vector3(
+          Math.sin(this.polar) * Math.sin(this.azimuth) * radius,
+          Math.cos(this.polar) * radius,
+          Math.sin(this.polar) * Math.cos(this.azimuth) * radius,
+        ),
+      );
+    this.underside = this.polar > Math.PI / 2;
+    if (this.floorMesh) this.floorMesh.visible = !this.underside;
+    this.grid.visible = this.gridEnabled && !this.underside;
     this.camera.lookAt(this.target);
     this.camera.updateProjectionMatrix();
     this.dirty = true;
@@ -560,6 +767,17 @@ export class LabEngine {
     this.setNdc(e);
     this.cb.onPinInfo(null);
     const panBtn = e.button === 1 || e.button === 2;
+    if (!panBtn && (this.orbitOnly || e.shiftKey)) {
+      this.mode = {
+        m: "orbit",
+        sx: e.clientX,
+        sy: e.clientY,
+        azimuth: this.azimuth,
+        polar: this.polar,
+        moved: false,
+      };
+      return;
+    }
     if (!panBtn) {
       if (
         this.handle.visible &&
@@ -573,6 +791,7 @@ export class LabEngine {
       const pin = this.hitPin();
       if (pin) {
         const ref = pin.userData as PinRef;
+        this.cb.onWireStart?.({ partId: ref.partId, pin: ref.pin });
         this.mode = {
           m: "wire",
           from: { partId: ref.partId, pin: ref.pin, ...(ref.pinId ? { pinId: ref.pinId } : {}) },
@@ -585,9 +804,19 @@ export class LabEngine {
       }
       const bodies = [...this.parts.values()].map((p) => p.body);
       const bh = this.ray.intersectObjects(bodies, false)[0];
+      const wireHit = this.ray.intersectObjects([...this.wireMeshes.values()], false)[0];
+      if (wireHit && (!bh || wireHit.distance < bh.distance)) {
+        this.cb.onSelect({ kind: "wire", id: wireHit.object.userData["wireId"] });
+        this.mode = { m: "idle" };
+        return;
+      }
       if (bh) {
         const id = bh.object.userData["partId"] as string;
-        const gp = this.groundPoint(e)!;
+        const gp = this.groundPoint(e);
+        if (!gp) {
+          this.cb.onSelect({ kind: "part", id });
+          return;
+        }
         const obj = this.parts.get(id)!;
         this.mode = {
           m: "drag",
@@ -606,6 +835,17 @@ export class LabEngine {
         this.mode = { m: "idle" };
         return;
       }
+    }
+    if (!panBtn) {
+      this.mode = {
+        m: "orbit",
+        sx: e.clientX,
+        sy: e.clientY,
+        azimuth: this.azimuth,
+        polar: this.polar,
+        moved: false,
+      };
+      return;
     }
     this.mode = {
       m: "pan",
@@ -667,14 +907,29 @@ export class LabEngine {
       }
       return;
     }
+    if (md.m === "orbit") {
+      const dx = e.clientX - md.sx,
+        dy = e.clientY - md.sy;
+      md.moved = md.moved || Math.abs(dx) + Math.abs(dy) > 3;
+      this.azimuth = md.azimuth - dx * 0.008;
+      this.polar = THREE.MathUtils.clamp(md.polar - dy * 0.008, 0.06, Math.PI - 0.06);
+      this.updateCamera();
+      return;
+    }
     if (md.m === "pan") {
       const dx = e.clientX - md.sx;
       const dy = e.clientY - md.sy;
       if (Math.abs(dx) + Math.abs(dy) > 3) md.moved = true;
       const r = this.renderer.domElement.getBoundingClientRect();
       const unitsPerPx = (this.camera.right - this.camera.left) / this.camera.zoom / r.width;
-      const right = new THREE.Vector3(1, 0, -1).normalize();
-      const fwd = new THREE.Vector3(-1, 0, -1).normalize();
+      const right = new THREE.Vector3()
+        .setFromMatrixColumn(this.camera.matrixWorld, 0)
+        .setY(0)
+        .normalize();
+      const fwd = new THREE.Vector3()
+        .setFromMatrixColumn(this.camera.matrixWorld, 1)
+        .setY(0)
+        .normalize();
       this.target
         .copy(md.target)
         .addScaledVector(right, -dx * unitsPerPx)
@@ -736,8 +991,23 @@ export class LabEngine {
     }
     const md = this.mode;
     this.mode = { m: "idle" };
-    if (md.m === "pan" && !md.moved && e.target === this.renderer.domElement)
-      this.cb.onSelect(null);
+    if (
+      (md.m === "pan" || md.m === "orbit") &&
+      !md.moved &&
+      e.target === this.renderer.domElement
+    ) {
+      this.setNdc(e);
+      const body =
+        md.m === "orbit"
+          ? this.ray.intersectObjects(
+              [...this.parts.values()].map((p) => p.body),
+              false,
+            )[0]
+          : undefined;
+      this.cb.onSelect(
+        body ? { kind: "part", id: body.object.userData["partId"] as string } : null,
+      );
+    }
     if (md.m === "drag" && md.moved) {
       const g = this.parts.get(md.id)!.group.position;
       this.cb.onMovePart(md.id, g.x, g.z);
@@ -747,6 +1017,7 @@ export class LabEngine {
       if (w?.ctrl) this.cb.onWireCtrl(md.id, [...w.ctrl] as [number, number]);
     }
     if (md.m === "wire") {
+      this.cb.onWireStart?.(null);
       if (this.preview) {
         this.disposeObj(this.preview);
         this.preview = null;

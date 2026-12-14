@@ -1,3 +1,7 @@
+import {validateConditions} from '../circuit-advisory/conditions';
+import {CircuitAdvisoryService} from '../circuit-advisory/advisory.controller';
+import {normalizeCircuitInput} from '../project-work/circuit-input';
+import {circuitMentorAnswer} from './mentor-circuit';
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
 import { Prisma } from "@prisma/client";
 import { createHash, randomUUID } from "node:crypto";
@@ -47,6 +51,7 @@ export class LearningMentorService {
     private readonly hub: LearningHubService,
     private readonly retrieval: LearningRetrievalService,
     private readonly ai: LearningAiGateway,
+    private readonly wiring: CircuitAdvisoryService,
   ) {}
 
   private student(actor: Actor) {
@@ -129,7 +134,7 @@ export class LearningMentorService {
           (SELECT m.body FROM labassist_student.learning_mentor_messages m WHERE m.conversation_id=c.id ORDER BY m.created_at DESC LIMIT 1) AS last
         FROM labassist_student.learning_mentor_conversations c JOIN labassist_student.accounts o ON o.id=c.owner_id WHERE c.id=${id}::uuid`;
       const rows = await tx.$queryRaw<any[]>`
-        SELECT m.*,a.full_name AS author_name,COALESCE((SELECT jsonb_agg(jsonb_build_object('id',f.id,'name',f.original_name,'mime',f.mime_type) ORDER BY f.created_at)
+        SELECT m.*,(SELECT c.snapshot FROM labassist_student.learning_mentor_circuit_contexts c WHERE c.message_id=COALESCE(m.reply_to,m.id)) AS circuit_context,a.full_name AS author_name,COALESCE((SELECT jsonb_agg(jsonb_build_object('id',f.id,'name',f.original_name,'mime',f.mime_type) ORDER BY f.created_at)
           FROM labassist_student.learning_mentor_attachments x JOIN labassist_student.files f ON f.id=x.file_id WHERE x.message_id=m.id),'[]'::jsonb) AS images
         FROM labassist_student.learning_mentor_messages m LEFT JOIN labassist_student.accounts a ON a.id=m.author_id
         WHERE m.conversation_id=${id}::uuid ORDER BY m.created_at,m.id`;
@@ -143,6 +148,7 @@ export class LearningMentorService {
         code: m.code,
         serialLog: m.serial_log,
         analysis: m.analysis,
+        ...(m.circuit_context?{circuitContext:m.circuit_context}:{}),
         sources: m.sources,
         images: m.images,
         createdAt: m.created_at.toISOString(),
@@ -161,6 +167,16 @@ export class LearningMentorService {
   /** Stores the member message (idempotent per client key), then answers it. Photos go to the shared file store. */
   async post(actor: Actor, workspaceId: string, id: string, input: MentorMessageInput) {
     this.student(actor);
+    let circuit: {conditions:any;data:any;revisionKey:string;checksum:string;review:any;snapshot:any}|undefined;
+    if(input.circuit){
+      if(!input.circuit||typeof input.circuit.revisionKey!=='string'||!/^[a-f0-9]{64}$/.test(input.circuit.revisionKey))throw new BadRequestException('Invalid circuit revision key');
+      await this.db.$transaction(async tx=>{const w=await this.hub.workspace(tx,actor,workspaceId);if(w.status!=='ACTIVE')throw conflict('archived','Restore the workspace first.');await this.conversation(tx,actor,workspaceId,id);});
+      const data=await normalizeCircuitInput(this.db,input.circuit.data);
+      const conditions={...validateConditions(input.circuit.analysisConditions,data as any),virtualProfiles:true};
+      const review=await this.wiring.review(actor,{data:data as any,language:/\p{Script=Arabic}/u.test(input.body)?'ar':'en',allowAi:false,analysisConditions:conditions});
+      const revisionKey=input.circuit.revisionKey,checksum=createHash('sha256').update(JSON.stringify({data,conditions})).digest('hex');
+      circuit={data,conditions,revisionKey,checksum,review,snapshot:circuitMentorAnswer(review,revisionKey,false).snapshot};
+    }
     const images = (input.images ?? []).map((image) => {
       if (!image || typeof image.dataBase64 !== "string" || typeof image.name !== "string") throw new BadRequestException("Invalid photo.");
       const bytes = Buffer.from(image.dataBase64, "base64");
@@ -176,10 +192,12 @@ export class LearningMentorService {
         const w = await this.hub.workspace(tx, actor, workspaceId);
         if (w.status !== "ACTIVE") throw conflict("archived", "Restore the workspace before asking the mentor.");
         await this.conversation(tx, actor, workspaceId, id);
+        if(circuit){const [prior]=await tx.$queryRaw<{input_checksum:string;revision_key:string}[]>`SELECT c.input_checksum,c.revision_key FROM labassist_student.learning_mentor_messages m LEFT JOIN labassist_student.learning_mentor_circuit_contexts c ON c.message_id=m.id WHERE m.conversation_id=${id}::uuid AND m.client_key=${input.clientKey}`;if(prior&&(prior.input_checksum!==circuit.checksum||prior.revision_key!==circuit.revisionKey))throw conflict('circuit-message-changed','Use a new message key after changing the circuit.');}
         const [row] = await tx.$queryRaw<{ id: string }[]>`INSERT INTO labassist_student.learning_mentor_messages(conversation_id,role,author_id,mode,body,code,serial_log,client_key)
           VALUES(${id}::uuid,'MEMBER',${actor.id}::uuid,${input.mode},${input.body.trim()},${input.code ?? ""},${input.serialLog ?? ""},${input.clientKey})
           ON CONFLICT(conversation_id,client_key) DO NOTHING RETURNING id`;
         if (!row) return null; // Already received (retry or double submit).
+        if(circuit)await tx.$executeRaw`INSERT INTO labassist_student.learning_mentor_circuit_contexts(message_id,revision_key,input_data,input_conditions,input_checksum,review,snapshot) VALUES(${row.id}::uuid,${circuit.revisionKey},${JSON.stringify(circuit.data)}::jsonb,${JSON.stringify(circuit.conditions)}::jsonb,${circuit.checksum},${JSON.stringify(circuit.review)}::jsonb,${JSON.stringify(circuit.snapshot)}::jsonb)`;
         for (const image of images) {
           const fileId = randomUUID();
           const key = `learning/${workspaceId}/${fileId}`;
@@ -236,7 +254,14 @@ export class LearningMentorService {
     const arabic = /\p{Script=Arabic}/u.test(message.body);
     let answer: MentorAnswer;
     let sources: ReturnType<typeof sourceList> = [];
-    if (insufficientEvidence({ mode: message.mode, body: message.body, code: message.code, serialLog: message.serial_log, images: files.length })) {
+    const [attached]=await this.db.$queryRaw<{input_data:unknown;input_conditions:any;revision_key:string}[]>`SELECT input_data,input_conditions,revision_key FROM labassist_student.learning_mentor_circuit_contexts WHERE message_id=${messageId}::uuid`;
+    if(attached){
+      // Circuit questions share the existing electrical RAG budget; never charge the independent Sprint8 gateway.
+      let review:import('../../../../shared/contracts/circuit-advisory').WiringReview;let missingInputs:string[]=[];
+      try{const hybrid=await this.wiring.hybrid(actor,{data:attached.input_data as any,language:arabic?'ar':'en',mode:'auto',allowAi:true,analysisConditions:attached.input_conditions,question:'Electrical troubleshooting of the attached virtual circuit'});review=hybrid.review;missingInputs=hybrid.knowledgeGaps.flatMap(g=>g.cannotRetrieve);}
+      catch{review=await this.wiring.review(actor,{data:attached.input_data as any,language:arabic?'ar':'en',allowAi:false,analysisConditions:attached.input_conditions});}
+      const result=circuitMentorAnswer(review,attached.revision_key,arabic,attached.input_data as any,missingInputs,message.body);answer=result.answer;sources=result.sources;
+    } else if (insufficientEvidence({ mode: message.mode, body: message.body, code: message.code, serialLog: message.serial_log, images: files.length })) {
       answer = clarificationAnswer(arabic);
     } else {
       const question = [message.body, conversation.task_label, task?.learning_focus ?? ""].join(" ");

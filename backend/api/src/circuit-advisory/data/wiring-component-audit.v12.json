@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "version": "wiring-knowledge-2026-12-10-v12-component-audit-r1",
+  "parent": "wiring-runtime-2026-12-10-v11-r1",
+  "classification": "conditional-validation-extension",
+  "rules": [
+    {
+      "id": "gpio-load-current",
+      "requires": [
+        "Documented pinout current limit explicitly bound to controller pin",
+        "Declared bounded load current and operating condition",
+        "GPIO configured as output",
+        "Load power terminal electrically on that GPIO net"
+      ],
+      "result": "min over limit: error; only max over limit: conditional warning; no undocumented thermal calculation",
+      "evidenceIds": [
+        "uno-io",
+        "nano-pinout"
+      ]
+    },
+    {
+      "id": "component-configuration-snapshot",
+      "requires": [
+        "Analysis graph and declared operating conditions both match requested fixture"
+      ],
+      "result": "Do not accept an earlier operating-mode review for the new fixture"
+    }
+  ],
+  "modelsCovered": 54,
+  "caseSet": {
+    "count": 96,
+    "sha256": "591cf297ce64a5ec2c2b3649bf3ec98a4a9f214f509ba73f3c0445b22132eb00",
+    "classification": "generated verification fixtures, not published or physically tested reference circuits"
+  },
+  "approvedManufacturerSpecificationsAdded": 0,
+  "policy": "All older releases remain immutable. Declared test currents and resistor wattages are not promoted to physical specifications. New browser scenarios are not attested until observed."
+}

@@ -1,0 +1,529 @@
+{
+  "version": "wiring-knowledge-2026-12-11-v20-source-models-r1",
+  "parent": "wiring-runtime-2026-12-11-v19-r1",
+  "classification": "source-reviewed-virtual-representatives",
+  "review": {
+    "method": "Original manufacturer/supplier PDF table rows and terminal diagrams visually inspected; Vdc normalized toV, mA unchanged.",
+    "physicalTests": 0,
+    "simulationTests": 0
+  },
+  "profiles": [
+    {
+      "id": "samesky-cmi1295ic0385t",
+      "model": "buzzer",
+      "modelVersion": 1,
+      "automaticVirtualDefault": true,
+      "powerInputs": [
+        "PLUS"
+      ],
+      "groundPin": "MINUS",
+      "pinMap": {
+        "PLUS": "positive-long-lead",
+        "MINUS": "negative-short-lead"
+      },
+      "evidenceIds": [
+        "source-v20-samesky-cmi1295ic0385t"
+      ],
+      "limitations": [
+        "30mA is a maximum at rated3V only; no guaranteed minimum or5V current is stated.",
+        "This internally driven magnetic buzzer is not a passive piezo.",
+        "Switching-load suppression and GPIO drive adequacy must be checked independently."
+      ]
+    },
+    {
+      "id": "ocular-gdm1602k-5v",
+      "model": "lcd-1602",
+      "modelVersion": 1,
+      "automaticVirtualDefault": true,
+      "powerInputs": [
+        "VDD"
+      ],
+      "groundPin": "VSS",
+      "pinMap": {
+        "VSS": "1",
+        "VDD": "2",
+        "VEE": "3",
+        "RS": "4",
+        "RW": "5",
+        "E": "6",
+        "D0": "7",
+        "D1": "8",
+        "D2": "9",
+        "D3": "10",
+        "D4": "11",
+        "D5": "12",
+        "D6": "13",
+        "D7": "14",
+        "LEDA": "15",
+        "LEDK": "16"
+      },
+      "evidenceIds": [
+        "source-v20-ocular-gdm1602k-5v"
+      ],
+      "limitations": [
+        "Selected5V module only; optional3V/other-backlight versions are not substituted.",
+        "Backlight current limit is not specified; no fabricated backlight current or damage estimate.",
+        "Firmware initialization, contrast wiper position and bus timing are not inferred."
+      ]
+    },
+    {
+      "id": "kingbright-wp7113gd",
+      "model": "led-green",
+      "modelVersion": 1,
+      "automaticVirtualDefault": true,
+      "commonPolarity": "cathode",
+      "commonPins": [
+        "CATHODE"
+      ],
+      "channels": [
+        "ANODE"
+      ],
+      "evidenceIds": [
+        "source-v20-kingbright-wp7113gd"
+      ],
+      "limitations": [
+        "Vf characteristic at10mA25C is not a universal diode model.",
+        "25mA is absolute maximum, not recommended operating current."
+      ]
+    }
+  ],
+  "facts": [
+    {
+      "id": "v20-samesky-cmi1295ic0385t-operating_supply_voltage",
+      "model": "buzzer",
+      "modelVersion": 1,
+      "variant": "samesky-cmi1295ic0385t",
+      "quantity": "operating_supply_voltage",
+      "pins": [
+        "PLUS"
+      ],
+      "evidenceIds": [
+        "source-v20-samesky-cmi1295ic0385t"
+      ],
+      "sourceReferences": [
+        {
+          "evidenceId": "source-v20-samesky-cmi1295ic0385t",
+          "documentRevision": "1.02 / 2024-09-11",
+          "pages": [
+            1,
+            2
+          ]
+        }
+      ],
+      "verificationStatus": "source_reviewed_virtual_model",
+      "unit": "V",
+      "min": 2,
+      "max": 5,
+      "ratingKind": "recommended",
+      "conditions": [
+        "TA25±3C, RH60–70%, pressure86–106kPa."
+      ]
+    },
+    {
+      "id": "v20-samesky-cmi1295ic0385t-rated_supply_voltage",
+      "model": "buzzer",
+      "modelVersion": 1,
+      "variant": "samesky-cmi1295ic0385t",
+      "quantity": "rated_supply_voltage",
+      "pins": [
+        "PLUS"
+      ],
+      "evidenceIds": [
+        "source-v20-samesky-cmi1295ic0385t"
+      ],
+      "sourceReferences": [
+        {
+          "evidenceId": "source-v20-samesky-cmi1295ic0385t",
+          "documentRevision": "1.02 / 2024-09-11",
+          "pages": [
+            1,
+            2
+          ]
+        }
+      ],
+      "verificationStatus": "source_reviewed_virtual_model",
+      "unit": "V",
+      "value": 3,
+      "ratingKind": "nominal",
+      "conditions": [
+        "Rated voltage, not a maximum voltage."
+      ]
+    },
+    {
+      "id": "v20-samesky-cmi1295ic0385t-supply_current",
+      "model": "buzzer",
+      "modelVersion": 1,
+      "variant": "samesky-cmi1295ic0385t",
+      "quantity": "supply_current",
+      "pins": [
+        "PLUS"
+      ],
+      "evidenceIds": [
+        "source-v20-samesky-cmi1295ic0385t"
+      ],
+      "sourceReferences": [
+        {
+          "evidenceId": "source-v20-samesky-cmi1295ic0385t",
+          "documentRevision": "1.02 / 2024-09-11",
+          "pages": [
+            1,
+            2
+          ]
+        }
+      ],
+      "verificationStatus": "source_reviewed_virtual_model",
+      "unit": "mA",
+      "max": 30,
+      "ratingKind": "maximum_characteristic",
+      "conditions": [
+        "At rated voltage3V and source test conditions; do not apply at5V."
+      ],
+      "applicableVoltageV": 3
+    },
+    {
+      "id": "v20-samesky-cmi1295ic0385t-fixed_direction",
+      "model": "buzzer",
+      "modelVersion": 1,
+      "variant": "samesky-cmi1295ic0385t",
+      "quantity": "fixed_direction",
+      "pins": [
+        "PLUS"
+      ],
+      "evidenceIds": [
+        "source-v20-samesky-cmi1295ic0385t"
+      ],
+      "sourceReferences": [
+        {
+          "evidenceId": "source-v20-samesky-cmi1295ic0385t",
+          "documentRevision": "1.02 / 2024-09-11",
+          "pages": [
+            1,
+            2
+          ]
+        }
+      ],
+      "verificationStatus": "source_reviewed_virtual_model",
+      "direction": "input",
+      "capability": "dc_power_internally_driven",
+      "ratingKind": "topology"
+    },
+    {
+      "id": "v20-ocular-gdm1602k-5v-operating_supply_voltage",
+      "model": "lcd-1602",
+      "modelVersion": 1,
+      "variant": "ocular-gdm1602k-5v",
+      "quantity": "operating_supply_voltage",
+      "pins": [
+        "VDD"
+      ],
+      "evidenceIds": [
+        "source-v20-ocular-gdm1602k-5v"
+      ],
+      "sourceReferences": [
+        {
+          "evidenceId": "source-v20-ocular-gdm1602k-5v",
+          "documentRevision": "unversioned_snapshot",
+          "pages": [
+            1,
+            2,
+            3
+          ]
+        }
+      ],
+      "verificationStatus": "source_reviewed_virtual_model",
+      "unit": "V",
+      "min": 4.7,
+      "max": 5.5,
+      "ratingKind": "recommended",
+      "conditions": [
+        "Selected5V GDM1602K variant, Ta25C."
+      ]
+    },
+    {
+      "id": "v20-ocular-gdm1602k-5v-supply_voltage_absolute",
+      "model": "lcd-1602",
+      "modelVersion": 1,
+      "variant": "ocular-gdm1602k-5v",
+      "quantity": "supply_voltage_absolute",
+      "pins": [
+        "VDD"
+      ],
+      "evidenceIds": [
+        "source-v20-ocular-gdm1602k-5v"
+      ],
+      "sourceReferences": [
+        {
+          "evidenceId": "source-v20-ocular-gdm1602k-5v",
+          "documentRevision": "unversioned_snapshot",
+          "pages": [
+            1,
+            2,
+            3
+          ]
+        }
+      ],
+      "verificationStatus": "source_reviewed_virtual_model",
+      "unit": "V",
+      "min": 0,
+      "max": 7,
+      "ratingKind": "absolute_maximum",
+      "conditions": [
+        "Stress rating only; not an operating envelope."
+      ]
+    },
+    {
+      "id": "v20-ocular-gdm1602k-5v-supply_current",
+      "model": "lcd-1602",
+      "modelVersion": 1,
+      "variant": "ocular-gdm1602k-5v",
+      "quantity": "supply_current",
+      "pins": [
+        "VDD"
+      ],
+      "evidenceIds": [
+        "source-v20-ocular-gdm1602k-5v"
+      ],
+      "sourceReferences": [
+        {
+          "evidenceId": "source-v20-ocular-gdm1602k-5v",
+          "documentRevision": "unversioned_snapshot",
+          "pages": [
+            1,
+            2,
+            3
+          ]
+        }
+      ],
+      "verificationStatus": "source_reviewed_virtual_model",
+      "unit": "mA",
+      "value": 1.5,
+      "max": 2.5,
+      "ratingKind": "electrical_characteristic",
+      "valueStatistic": "typical",
+      "maxStatistic": "maximum_characteristic",
+      "conditions": [
+        "Ta25C,VDD5V; logic only, not backlight."
+      ],
+      "applicableVoltageV": 5
+    },
+    {
+      "id": "v20-ocular-gdm1602k-5v-backlight_forward_voltage",
+      "model": "lcd-1602",
+      "modelVersion": 1,
+      "variant": "ocular-gdm1602k-5v",
+      "quantity": "backlight_forward_voltage",
+      "pins": [
+        "LEDA",
+        "LEDK"
+      ],
+      "evidenceIds": [
+        "source-v20-ocular-gdm1602k-5v"
+      ],
+      "sourceReferences": [
+        {
+          "evidenceId": "source-v20-ocular-gdm1602k-5v",
+          "documentRevision": "unversioned_snapshot",
+          "pages": [
+            1,
+            2,
+            3
+          ]
+        }
+      ],
+      "verificationStatus": "source_reviewed_virtual_model",
+      "unit": "V",
+      "value": 4.2,
+      "max": 4.6,
+      "ratingKind": "electrical_characteristic",
+      "valueStatistic": "typical",
+      "maxStatistic": "maximum_characteristic",
+      "conditions": [
+        "Selected LED backlight only; test current is not specified."
+      ]
+    },
+    {
+      "id": "v20-ocular-gdm1602k-5v-logic_high_threshold",
+      "model": "lcd-1602",
+      "modelVersion": 1,
+      "variant": "ocular-gdm1602k-5v",
+      "quantity": "logic_high_threshold",
+      "pins": [
+        "RS",
+        "RW",
+        "E",
+        "D0",
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "D7"
+      ],
+      "evidenceIds": [
+        "source-v20-ocular-gdm1602k-5v"
+      ],
+      "sourceReferences": [
+        {
+          "evidenceId": "source-v20-ocular-gdm1602k-5v",
+          "documentRevision": "unversioned_snapshot",
+          "pages": [
+            1,
+            2,
+            3
+          ]
+        }
+      ],
+      "verificationStatus": "source_reviewed_virtual_model",
+      "unit": "V",
+      "min": 2.2,
+      "ratingKind": "recommended",
+      "conditions": [
+        "Ta25C,VDD5V; input upper boundVDD."
+      ]
+    },
+    {
+      "id": "v20-ocular-gdm1602k-5v-contrast_resistance",
+      "model": "lcd-1602",
+      "modelVersion": 1,
+      "variant": "ocular-gdm1602k-5v",
+      "quantity": "contrast_resistance",
+      "pins": [
+        "VEE"
+      ],
+      "evidenceIds": [
+        "source-v20-ocular-gdm1602k-5v"
+      ],
+      "sourceReferences": [
+        {
+          "evidenceId": "source-v20-ocular-gdm1602k-5v",
+          "documentRevision": "unversioned_snapshot",
+          "pages": [
+            1,
+            2,
+            3
+          ]
+        }
+      ],
+      "verificationStatus": "source_reviewed_virtual_model",
+      "unit": "kohm",
+      "min": 10,
+      "max": 20,
+      "ratingKind": "recommended",
+      "conditions": [
+        "Potentiometer endpoints VDD and VSS; wiper toVEE."
+      ]
+    },
+    {
+      "id": "v20-kingbright-wp7113gd-forward_voltage",
+      "model": "led-green",
+      "modelVersion": 1,
+      "variant": "kingbright-wp7113gd",
+      "quantity": "forward_voltage",
+      "pins": [
+        "ANODE"
+      ],
+      "evidenceIds": [
+        "source-v20-kingbright-wp7113gd"
+      ],
+      "sourceReferences": [
+        {
+          "evidenceId": "source-v20-kingbright-wp7113gd",
+          "documentRevision": "V.12B / 2019-04-02",
+          "pages": [
+            1,
+            2
+          ]
+        }
+      ],
+      "verificationStatus": "source_reviewed_virtual_model",
+      "unit": "V",
+      "value": 2,
+      "max": 2.4,
+      "ratingKind": "electrical_characteristic",
+      "valueStatistic": "typical",
+      "maxStatistic": "maximum_characteristic",
+      "conditions": [
+        "IF10mA,TA25C; stated forward voltage tolerance±0.1V."
+      ]
+    },
+    {
+      "id": "v20-kingbright-wp7113gd-continuous_forward_current",
+      "model": "led-green",
+      "modelVersion": 1,
+      "variant": "kingbright-wp7113gd",
+      "quantity": "continuous_forward_current",
+      "pins": [
+        "ANODE"
+      ],
+      "evidenceIds": [
+        "source-v20-kingbright-wp7113gd"
+      ],
+      "sourceReferences": [
+        {
+          "evidenceId": "source-v20-kingbright-wp7113gd",
+          "documentRevision": "V.12B / 2019-04-02",
+          "pages": [
+            1,
+            2
+          ]
+        }
+      ],
+      "verificationStatus": "source_reviewed_virtual_model",
+      "unit": "mA",
+      "max": 25,
+      "ratingKind": "absolute_maximum",
+      "conditions": [
+        "TA25C; thermal derating required."
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "source-v20-samesky-cmi1295ic0385t",
+      "title": "Same Sky CMI-1295IC-0385T",
+      "url": "https://jp.sameskydevices.com/product/resource/cmi-1295ic-0385t.pdf",
+      "scope": "buzzer",
+      "documentRevision": "1.02 / 2024-09-11",
+      "pages": [
+        1,
+        2
+      ],
+      "section": "Original PDF pages 1, 2",
+      "sourceSha256": "7c7a620ae7abb6750ebd848095210575518d8212854c5708172f27c76c9126f8",
+      "verificationStatus": "independent_visual_source_review_2026_12_11",
+      "text": "Table columns and terminal drawing reviewed. Representative virtual variant, no physical test."
+    },
+    {
+      "id": "source-v20-ocular-gdm1602k-5v",
+      "title": "Ocular GDM1602K extended datasheet",
+      "url": "https://cdn.sparkfun.com/assets/0/6/8/e/d/GDM1602K-Extended.pdf",
+      "scope": "lcd-1602",
+      "documentRevision": "unversioned_snapshot",
+      "pages": [
+        1,
+        2,
+        3
+      ],
+      "section": "Original PDF pages 1, 2, 3",
+      "sourceSha256": "f23555f07924d5bacd77556e1260e85848c972eb599bab00dfda3e9bacd15e7a",
+      "verificationStatus": "independent_visual_source_review_2026_12_11",
+      "text": "Table columns and terminal drawing reviewed. Representative virtual variant, no physical test."
+    },
+    {
+      "id": "source-v20-kingbright-wp7113gd",
+      "title": "Kingbright WP7113GD",
+      "url": "https://www.kingbrightusa.com/images/catalog/spec/wp7113gd.pdf",
+      "scope": "led-green",
+      "documentRevision": "V.12B / 2019-04-02",
+      "pages": [
+        1,
+        2
+      ],
+      "section": "Original PDF pages 1, 2",
+      "sourceSha256": "55c3ea5f4b7cc7c9f0f058b3cfa8d579993bd19b2afe08339f912df104e2ad45",
+      "verificationStatus": "independent_visual_source_review_2026_12_11",
+      "text": "Table columns and terminal drawing reviewed. Representative virtual variant, no physical test."
+    }
+  ]
+}

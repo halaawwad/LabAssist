@@ -1,0 +1,11 @@
+{
+  "database": "labassist_mentor_v32_test",
+  "runtimeVersion": "wiring-runtime-2026-12-13-v32-r1",
+  "baseVersion": "wiring-knowledge-2026-12-09-v6",
+  "inserted": 0,
+  "beforeReleases": 40,
+  "afterReleases": 40,
+  "oldReleasesPreserved": true,
+  "knowledgeOnlyInsert": true,
+  "manifestChecksum": "11101756be126e6879d98f110daba3ff96eabb15bdfd2a4d95c5d0aff7a1ebed"
+}

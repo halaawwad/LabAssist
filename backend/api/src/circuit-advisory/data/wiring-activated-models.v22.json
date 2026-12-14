@@ -1,0 +1,79 @@
+{
+  "version": "wiring-knowledge-2026-12-11-v22-mg995-r1",
+  "parent": "wiring-runtime-2026-12-11-v21-r1",
+  "classification": "source-reviewed-virtual-representatives",
+  "review": {
+    "method": "Original Soldered PN109042 PDF page1 text and rendered page independently reviewed. Supply interval only; no current or pulse-timing value inferred.",
+    "physicalTests": 0,
+    "simulationTests": 0
+  },
+  "profiles": [
+    {
+      "id": "soldered109042-mg995",
+      "model": "mg995",
+      "modelVersion": 1,
+      "automaticVirtualDefault": true,
+      "powerInputs": [
+        "VCC"
+      ],
+      "groundPin": "GND",
+      "evidenceIds": [
+        "source-v22-soldered109042"
+      ],
+      "limitations": [
+        "Virtual labeled VCC/GND/SIGNAL interface; physical cable orientation and cloning are not certified.",
+        "Source lists conflicting55g and66g weights; neither used electrically.",
+        "No documented startup/stall current, guaranteed logic thresholds or control-pulse interval; these remain unknown."
+      ]
+    }
+  ],
+  "facts": [
+    {
+      "id": "v22-soldered109042-operating_supply_voltage",
+      "model": "mg995",
+      "modelVersion": 1,
+      "variant": "soldered109042-mg995",
+      "quantity": "operating_supply_voltage",
+      "pins": [
+        "VCC"
+      ],
+      "unit": "V",
+      "min": 4.8,
+      "max": 6.6,
+      "ratingKind": "recommended",
+      "conditions": [
+        "Soldered PN109042 supplier-specific MG995180degree representative only.",
+        "Voltage specification does not guarantee stall-current capacity or physical behavior."
+      ],
+      "evidenceIds": [
+        "source-v22-soldered109042"
+      ],
+      "verificationStatus": "source_reviewed_virtual_model",
+      "sourceReferences": [
+        {
+          "evidenceId": "source-v22-soldered109042",
+          "documentRevision": "Unversioned PN109042 datasheet",
+          "pages": [
+            1
+          ]
+        }
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "source-v22-soldered109042",
+      "title": "Soldered PN109042 MG995 datasheet, distributor copy",
+      "url": "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/8913/109042.pdf",
+      "scope": "mg995",
+      "documentRevision": "Unversioned PN109042 datasheet",
+      "pages": [
+        1
+      ],
+      "section": "Description and Features: Voltage4.8V–6.6V",
+      "sourceSha256": "0df7dff6738e66d98d5414beffe3e02259b301038c1e9b7e5feb436c45ee229b",
+      "verificationStatus": "original_source_review_2026_12_11",
+      "text": "Supplier-specific operating voltage only. No stall current or absolute maximum claimed."
+    }
+  ]
+}

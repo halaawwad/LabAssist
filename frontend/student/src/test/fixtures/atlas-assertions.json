@@ -1,0 +1,83 @@
+{
+  "requiredPins": {
+    "C05-C": [
+      "u:D1"
+    ],
+    "C06-B": [
+      "u:GPIO27"
+    ],
+    "C07-B": [
+      "dut:ECHO"
+    ],
+    "C07-C": [
+      "dut:GND"
+    ],
+    "C09-B": [
+      "dut:DATA"
+    ],
+    "C10-C": [
+      "u:A0"
+    ],
+    "C11-B": [
+      "dut:OUT"
+    ],
+    "C14-B": [
+      "dut:CSB"
+    ],
+    "C14-C": [
+      "dut:VCC"
+    ],
+    "C16-C": [
+      "dut:GND"
+    ],
+    "C17-B": [
+      "dut:VCC"
+    ],
+    "C19-C": [
+      "dut:GND"
+    ],
+    "C20-C": [
+      "dut:DO"
+    ],
+    "C27-C": [
+      "dut:VCC"
+    ],
+    "C33-B": [
+      "dut:RW"
+    ],
+    "C34-C": [
+      "dut:SDA"
+    ],
+    "C37-B": [
+      "dut:ANODE"
+    ],
+    "C37-C": [
+      "dut:ANODE"
+    ],
+    "C43-C": [
+      "dut:VIN-"
+    ],
+    "C50-B": [
+      "dut:VCC"
+    ],
+    "C51-B": [
+      "dut:MOSI"
+    ],
+    "C51-C": [
+      "dut:MOSI"
+    ],
+    "C53-B": [
+      "dut:VCC"
+    ],
+    "I07-1": [
+      "u:A0"
+    ],
+    "I07-2": [
+      "u:A0"
+    ],
+    "I07-3": [
+      "u:A0"
+    ]
+  },
+  "policy": "Expected diagnostics must concern the tested terminal, not an unrelated fault elsewhere in the graph."
+}

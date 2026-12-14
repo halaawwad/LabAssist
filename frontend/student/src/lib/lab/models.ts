@@ -1,28 +1,20 @@
-import { headerContactPositions } from "../../../../../backend/api/src/generated-catalog/assembly-transforms";
-import { buildPlanRenderErrors } from "../../../../../backend/api/src/generated-catalog/render-constraints";
+export * from "./generated-models";
+import { buildModel as buildGeneratedCatalogModel } from "./generated-models";
+import { buildSoyoBipolar } from "./soyo-bipolar";
 // Procedural, realistic-looking 3D models for each catalog part (vanilla Three.js).
 // Origin = part center on the ground (y = 0). Pins are added separately by the engine
 // at pinLocal() positions, so models keep their pin rows near the top edges.
 import * as THREE from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { detailPackage, type DetailKind } from "./uno-detail/packages.js";
+import { buildPi3Detail } from "./uno-detail/pi3.js";
+import { buildNanoDetail } from "./uno-detail/nano.js";
+import { buildMegaDetail } from "./uno-detail/mega.js";
+import { buildEsp32Detail } from "./uno-detail/esp32.js";
+import { buildNodeDetail } from "./uno-detail/nodemcu.js";
+import { buildUnoDetail } from "./uno-detail/uno.js";
 import { pinLocal, type PartDef } from "./catalog";
-import { createCatalogDemo } from "./catalogDemo";
-import { buildEngineeredModel, buildImportedModel, buildPlannedBody } from "./engineeredModel";
-import { assetOf, componentAsset } from "../../../../../shared/lab/componentAsset";
-import { validateBuildPlan } from "../../../../../shared/lab/buildPlan";
-import { anchorPosition, pointOnBoard } from "./planPlacement";
-import { buildParametricTemplate } from "./parametricTemplates";
-import {
-  LEGACY_MM_PER_SCENE_UNIT,
-  MM_PER_SCENE_UNIT,
-  engineeringOf,
-  normalizeGeneratedDefinition,
-  type Engineering,
-  type BodyPart,
-  type Feature,
-  type Terminal,
-} from "../../../../../shared/lab/generatedComponent";
-
-export { normalizeGeneratedDefinition };
 
 const std = (color: string, o: Partial<THREE.MeshStandardMaterialParameters> = {}) =>
   new THREE.MeshStandardMaterial({ color, roughness: 0.55, metalness: 0.05, ...o });
@@ -43,6 +35,25 @@ type V3 = [number, number, number];
 
 class B {
   g = new THREE.Group();
+  boards: { w: number; d: number; holes: readonly (readonly [number, number])[] }[] = [];
+  chips: { x: number; z: number; w: number; d: number }[] = [];
+  package(
+    kind: DetailKind,
+    w: number,
+    h: number,
+    d: number,
+    x = 0,
+    y = PCB_T,
+    z = 0,
+    rot = 0,
+    options: Record<string, unknown> = {},
+  ) {
+    const group = detailPackage(kind, w, h, d, options);
+    group.position.set(x, y, z);
+    group.rotation.y = rot;
+    this.g.add(group);
+    return group;
+  }
   add(geo: THREE.BufferGeometry, mat: THREE.Material, pos: V3, rot: V3 = [0, 0, 0]) {
     const m = new THREE.Mesh(geo, mat);
     m.position.set(...pos);
@@ -53,7 +64,12 @@ class B {
     return m;
   }
   box(w: number, h: number, d: number, mat: THREE.Material, x = 0, y = 0, z = 0, rot?: V3) {
-    return this.add(new THREE.BoxGeometry(w, h, d), mat, [x, y + h / 2, z], rot);
+    const r = Math.min(w, h, d) * 0.08;
+    const geo =
+      Math.min(w, h, d) > 0.055
+        ? new RoundedBoxGeometry(w, h, d, 1, Math.min(r, 0.02))
+        : new THREE.BoxGeometry(w, h, d);
+    return this.add(geo, mat, [x, y + h / 2, z], rot);
   }
   cyl(r: number, h: number, mat: THREE.Material, x = 0, y = 0, z = 0, seg = 24, rTop = r) {
     return this.add(new THREE.CylinderGeometry(rTop, r, h, seg), mat, [x, y + h / 2, z]);
@@ -100,7 +116,9 @@ function printSurface(
   draw(ctx);
   const map = new THREE.CanvasTexture(canvas);
   map.colorSpace = THREE.SRGBColorSpace;
-  const material = new THREE.MeshBasicMaterial({
+  const material = new THREE.MeshStandardMaterial({
+    roughness: 0.75,
+    alphaTest: 0.04,
     map,
     transparent: true,
     depthWrite: false,
@@ -127,6 +145,35 @@ function marking(
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(text, 256, 128, 490);
+  });
+}
+
+function meshScreenMaterial(): THREE.MeshStandardMaterial {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 256;
+  const ctx = canvas.getContext("2d")!;
+  ctx.clearRect(0, 0, 256, 256);
+  ctx.strokeStyle = "#c4cbcd";
+  ctx.lineWidth = 3;
+  for (let p = 0; p <= 256; p += 12) {
+    ctx.beginPath();
+    ctx.moveTo(p, 0);
+    ctx.lineTo(p, 256);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, p);
+    ctx.lineTo(256, p);
+    ctx.stroke();
+  }
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  return new THREE.MeshStandardMaterial({
+    map,
+    metalness: 0.8,
+    roughness: 0.38,
+    transparent: true,
+    alphaTest: 0.4,
+    side: THREE.DoubleSide,
   });
 }
 
@@ -163,9 +210,6 @@ function pcb(
   color: string,
   holes = true,
   mountingPositions?: readonly (readonly [number, number])[],
-  thickness = PCB_T,
-  cornerRadius?: number,
-  exactHoles?: readonly { x: number; z: number; radius: number }[],
 ) {
   const mounts =
     mountingPositions ??
@@ -175,8 +219,9 @@ function pcb(
       [-w / 2 + 0.12, d / 2 - 0.12],
       [w / 2 - 0.12, d / 2 - 0.12],
     ] as const);
+  b.boards.push({ w, d, holes: holes ? mounts : [] });
   const shape = new THREE.Shape();
-  const r = Math.max(0, Math.min(cornerRadius ?? Math.min(w, d) * 0.045, w / 2, d / 2));
+  const r = Math.min(w, d) * 0.045;
   shape.moveTo(-w / 2 + r, -d / 2);
   shape.lineTo(w / 2 - r, -d / 2);
   shape.quadraticCurveTo(w / 2, -d / 2, w / 2, -d / 2 + r);
@@ -186,30 +231,26 @@ function pcb(
   shape.quadraticCurveTo(-w / 2, d / 2, -w / 2, d / 2 - r);
   shape.lineTo(-w / 2, -d / 2 + r);
   shape.quadraticCurveTo(-w / 2, -d / 2, -w / 2 + r, -d / 2);
-  if (holes && (exactHoles || (w > 0.9 && d > 0.7))) {
-    const cutouts =
-      exactHoles ?? mounts.map(([x, z]) => ({ x, z, radius: mountingPositions ? 0.065 : 0.045 }));
-    for (const { x, z, radius } of cutouts) {
+  if (holes && w > 0.9 && d > 0.7) {
+    for (const [x, z] of mounts) {
       const hole = new THREE.Path();
-      hole.absarc(x, -z, radius, 0, Math.PI * 2, true);
+      hole.absarc(x, -z, mountingPositions ? 0.065 : 0.045, 0, Math.PI * 2, true);
       shape.holes.push(hole);
     }
   }
   b.add(
-    new THREE.ExtrudeGeometry(shape, { depth: thickness, bevelEnabled: false, curveSegments: 10 }),
+    new THREE.ExtrudeGeometry(shape, { depth: PCB_T, bevelEnabled: false, curveSegments: 10 }),
     std(color, { roughness: 0.65 }),
     [0, 0, 0],
     [-Math.PI / 2, 0, 0],
   );
-  if (holes && (exactHoles || (w > 0.9 && d > 0.7))) {
+  if (holes && w > 0.9 && d > 0.7) {
     const ring = metal("#d4b45a");
-    const rings =
-      exactHoles ?? mounts.map(([x, z]) => ({ x, z, radius: mountingPositions ? 0.065 : 0.045 }));
-    for (const { x, z, radius } of rings) {
+    for (const [x, z] of mounts) {
       b.add(
-        new THREE.TorusGeometry(radius * 1.3, Math.min(radius * 0.23, 0.02), 6, 24),
+        new THREE.TorusGeometry(mountingPositions ? 0.085 : 0.06, 0.02, 6, 24),
         ring,
-        [x, thickness + 0.005, z],
+        [x, PCB_T + 0.005, z],
         [Math.PI / 2, 0, 0],
       );
     }
@@ -217,47 +258,7 @@ function pcb(
 }
 
 /** Black female/male header strips under every pin row. */
-function headers(
-  b: B,
-  def: PartDef | null,
-  _top?: number,
-  geometry?: {
-    width: number;
-    height: number;
-    depth: number;
-    color: string;
-    contacts: THREE.Vector3[];
-    female: boolean;
-    linked: boolean;
-    linkedContacts?: THREE.Vector3[];
-  },
-) {
-  if (geometry) {
-    const { width, height, depth, color, contacts, female, linked, linkedContacts } = geometry;
-    b.box(width, height, depth, plastic(color), 0, -height / 2, 0);
-    for (const p of contacts) {
-      if (female)
-        b.box(
-          Math.min(width, depth, 0.1),
-          0.004,
-          Math.min(width, depth, 0.1),
-          plastic("#050607"),
-          p.x,
-          height / 2,
-          p.z,
-        );
-      else if (
-        linkedContacts
-          ? !linkedContacts.some(
-              (q) => Math.abs(q.x - p.x) < 0.0001 && Math.abs(q.z - p.z) < 0.0001,
-            )
-          : !linked
-      )
-        b.box(0.064, 0.6, 0.064, metal("#c7ae66"), p.x, height / 2, p.z);
-    }
-    return;
-  }
-  if (!def) return;
+function headers(b: B, def: PartDef, _top?: number) {
   const top = 0.2;
   const rows = new Map<number, number[]>();
   def.pins.forEach((_, i) => {
@@ -277,148 +278,46 @@ function headers(
   }
 }
 
-function chip(
-  b: B,
-  w: number,
-  d: number,
-  x = 0,
-  z = 0,
-  legs = true,
-  color = "#18191b",
-  height = 0.07,
-  bottom = PCB_T,
-  markPinOne = true,
-) {
-  b.box(w, height, d, plastic(color), x, bottom, z);
-  if (markPinOne)
-    b.cyl(0.025, 0.004, std("#444"), x - w / 2 + 0.07, bottom + height, z - d / 2 + 0.07, 10);
-  if (!legs) return;
-  const n = Math.max(2, Math.round(w / 0.1));
-  const lm = metal();
-  for (let i = 0; i < n; i++) {
-    const lx = x - w / 2 + (w / (n - 1)) * i * 0.9 + w * 0.05;
-    b.box(0.03, 0.02, 0.08, lm, lx, PCB_T, z + d / 2 + 0.02);
-    b.box(0.03, 0.02, 0.08, lm, lx, PCB_T, z - d / 2 - 0.02);
-  }
-}
-
-function usbPort(b: B, x: number, z: number, w = 0.45, d = 0.5, h = 0.32, rotY = 0) {
-  const m = b.box(w, h, d, metal("#b8bec4"), x, PCB_T, z);
-  m.rotation.y = rotY;
-}
-function smd(
-  b: B,
-  x: number,
-  z: number,
-  color = "#7a5a3a",
-  width = 0.08,
-  height = 0.03,
-  depth = 0.05,
-  bottom = PCB_T,
-  endCaps = false,
-) {
-  b.box(width, height, depth, std(color), x, bottom, z);
-  if (endCaps)
-    for (const side of [-1, 1]) {
-      if (width >= depth)
-        b.box(
-          width * 0.16,
-          height * 1.02,
-          depth * 1.02,
-          metal(),
-          x + side * width * 0.42,
-          bottom,
-          z,
-        );
-      else
-        b.box(
-          width * 1.02,
-          height * 1.02,
-          depth * 0.16,
-          metal(),
-          x,
-          bottom,
-          z + side * depth * 0.42,
-        );
-    }
-}
-function terminal(
-  b: B,
-  n: number,
-  x: number,
-  z: number,
-  color = "#2f6fd6",
-  geometry?: {
-    width: number;
-    height: number;
-    depth: number;
-    contacts: THREE.Vector3[];
-    linked: boolean;
-  },
-) {
-  if (geometry) {
-    const { width: w, height: h, depth: d, contacts, linked } = geometry;
-    const profile = new THREE.Shape();
-    profile.moveTo(-w / 2, -h / 2);
-    profile.lineTo(w / 2, -h / 2);
-    profile.lineTo(w / 2, h / 2);
-    profile.lineTo(-w / 2, h / 2);
-    profile.closePath();
-    const openingWidth = Math.min(0.22, w / Math.max(contacts.length * 1.4, 1.4));
-    const openingHeight = Math.min(0.2, h * 0.6);
-    for (const p of contacts) {
-      if (Math.abs(p.x) + openingWidth / 2 >= w / 2) continue;
-      const hole = new THREE.Path();
-      hole.moveTo(p.x - openingWidth / 2, -openingHeight / 2);
-      hole.lineTo(p.x - openingWidth / 2, openingHeight / 2);
-      hole.lineTo(p.x + openingWidth / 2, openingHeight / 2);
-      hole.lineTo(p.x + openingWidth / 2, -openingHeight / 2);
-      hole.closePath();
-      profile.holes.push(hole);
-    }
-    b.add(new THREE.ExtrudeGeometry(profile, { depth: d, bevelEnabled: false }), plastic(color), [
-      0,
-      0,
-      -d / 2,
-    ]);
-    if (contacts.length)
-      b.box(
-        w * 0.98,
-        h * 0.95,
-        Math.min(d * 0.1, 0.02),
-        plastic("#08090a"),
-        0,
-        -h * 0.475,
-        d * 0.2,
-      ).name = "wire-entry-back";
-    const screwRadius = Math.min(0.13, w / Math.max(contacts.length * 3, 3), d * 0.22);
-    const screws = new THREE.InstancedMesh(
-      new THREE.CylinderGeometry(screwRadius, screwRadius, 0.04, 20),
-      metal("#b9bdc1"),
-      contacts.length,
-    );
-    const slots = new THREE.InstancedMesh(
-      new THREE.BoxGeometry(screwRadius * 1.5, 0.012, screwRadius * 0.28),
-      plastic("#2a2d30"),
-      contacts.length,
-    );
-    screws.name = "terminal-screws";
-    slots.name = "screw-slots";
-    contacts.forEach((p, i) => {
-      const y = linked ? p.y - 0.02 : h / 2 + 0.02;
-      screws.setMatrixAt(i, new THREE.Matrix4().makeTranslation(p.x, y, p.z));
-      slots.setMatrixAt(i, new THREE.Matrix4().makeTranslation(p.x, y + 0.028, p.z));
-    });
-    screws.raycast = slots.raycast = () => {};
-    b.g.add(screws, slots);
+function chip(b: B, w: number, d: number, x = 0, z = 0, legs = true, color = "#18191b") {
+  b.chips.push({ x, z, w, d });
+  if (!legs) {
+    b.box(w, 0.07, d, plastic(color), x, PCB_T, z);
+    b.cyl(0.015, 0.002, plastic("#090b0d"), x - w * 0.3, PCB_T + 0.071, z - d * 0.3, 12);
     return;
   }
+  const n = Math.max(2, Math.round(w / 0.1));
+  b.package("soic", w, 0.09, d + 0.14, x, PCB_T, z, 0, {
+    n: n * 2,
+    bodyL: w * 20,
+    bodyW: d * 20,
+    span: (d + 0.14) * 20,
+    pitch: (w * 20) / n,
+    h: 1.4,
+    text: [],
+  });
+}
+
+/** Hollow metal connector, not a solid silver box. */
+function usbPort(b: B, x: number, z: number, w = 0.45, d = 0.5, h = 0.32, rotY = 0) {
+  b.package(h > 0.3 ? "usbB" : "usbMicro", w, h, d, x, PCB_T, z, rotY);
+}
+function smd(b: B, x: number, z: number, color = "#7a5a3a") {
+  const terminalMat = metal("#d2d6d5");
+  b.box(0.095, 0.012, 0.062, terminalMat, x, PCB_T, z);
+  b.box(0.058, 0.03, 0.05, std(color), x, PCB_T + 0.006, z);
+  for (const side of [-1, 1])
+    b.box(0.021, 0.032, 0.052, terminalMat, x + side * 0.037, PCB_T + 0.004, z);
+}
+
+function terminal(b: B, n: number, x: number, z: number, color = "#2f6fd6") {
   const w = n * 0.2;
   b.box(w, 0.28, 0.32, plastic(color), x, PCB_T, z);
   for (let i = 0; i < n; i++) {
     const sx = x - w / 2 + 0.1 + i * 0.2;
     b.cyl(0.055, 0.012, metal(), sx, PCB_T + 0.28, z, 16);
     b.box(0.08, 0.003, 0.012, plastic("#28323a"), sx, PCB_T + 0.292, z);
+    b.box(0.012, 0.003, 0.08, plastic("#28323a"), sx, PCB_T + 0.292, z);
+    b.box(0.13, 0.015, 0.17, metal("#a6b1ac"), sx, PCB_T + 0.045, z + 0.06);
     b.box(0.115, 0.11, 0.009, plastic("#162a2e"), sx, PCB_T + 0.05, z + 0.165);
   }
 }
@@ -427,7 +326,7 @@ function legsDown(b: B, def: PartDef, from: number) {
   const lm = metal("#d0d4d8");
   def.pins.forEach((_, i) => {
     const [x, y, z] = pinLocal(def, i);
-    const a = new THREE.Vector3(x * 0.6, Math.max(from, 0.05), Math.min(z - 0.2, def.d / 2 - 0.05));
+    const a = new THREE.Vector3(x * 0.6, Math.max(from, 0.05), -0.03);
     const c = new THREE.Vector3(x, y, z);
     const len = a.distanceTo(c);
     const m = b.add(new THREE.CylinderGeometry(0.02, 0.02, len, 6), lm, [
@@ -503,101 +402,43 @@ function microcontroller(b: B, def: PartDef) {
   }
 }
 
-function arduinoReferenceBoard(b: B, def: PartDef) {
-  const nano = def.id === "arduino-nano";
-  const silver = metal("#c5cdd1");
-  const dark = plastic("#171e22");
-  pcb(b, def.w, def.d, "#087b97");
-  def.pins.forEach((pin, i) => {
-    const [x, y, z] = pinLocal(def, i);
-    if (nano) {
-      b.add(
-        new THREE.TorusGeometry(0.036, 0.012, 6, 16),
-        silver,
-        [x, PCB_T + 0.004, z],
-        [Math.PI / 2, 0, 0],
-      );
-      b.box(0.025, 0.14, 0.025, silver, x, PCB_T, z);
-    } else {
-      b.box(0.125, 0.17, 0.125, dark, x, PCB_T, z);
-      b.box(0.054, 0.006, 0.054, plastic("#020406"), x, y, z);
-    }
-    const bottom = !nano && z > 2;
-    marking(
-      b,
-      pin.label ?? pin.name,
-      nano ? 0.12 : 0.18,
-      0.065,
-      bottom ? x : x + (x < 0 ? 0.15 : -0.15),
-      PCB_T + 0.004,
-      bottom ? z - 0.2 : z,
-      "#edf2f4",
-      140,
-    );
+function detailedDevelopmentBoard(b: B, def: PartDef) {
+  const spec =
+    def.id === "arduino-nano"
+      ? { w: 43.18, h: 17.78, build: buildNanoDetail }
+      : def.id === "arduino-mega"
+        ? { w: 101.6, h: 53.34, build: buildMegaDetail }
+        : def.id === "esp32"
+          ? { w: 51.5, h: 28.3, build: buildEsp32Detail }
+          : { w: 48.3, h: 25.8, build: buildNodeDetail };
+  const female = def.id === "arduino-mega";
+  const anchors = def.pins.map((pin, i) => {
+    const [x, , z] = pinLocal(def, i);
+    return {
+      x: (z / def.d + 0.5) * spec.w,
+      y: (x / def.w + 0.5) * spec.h,
+      name: pin.label ?? pin.name,
+      female,
+    };
   });
-  // USB socket at the top, with its opening and plastic tongue.
-  const usbX = nano ? 0 : 0.61;
-  const usbZ = -def.d / 2 + 0.12;
-  b.box(nano ? 0.4 : 0.59, nano ? 0.25 : 0.4, nano ? 0.48 : 0.64, silver, usbX, PCB_T, usbZ);
-  b.box(nano ? 0.28 : 0.43, 0.14, 0.009, dark, usbX, PCB_T + 0.03, usbZ - (nano ? 0.245 : 0.325));
-  const mcu = b.box(
-    nano ? 0.35 : 0.88,
-    0.065,
-    nano ? 0.35 : 0.88,
-    dark,
-    0,
-    PCB_T,
-    nano ? -0.18 : -0.03,
-  );
-  if (nano) mcu.rotation.y = Math.PI / 4;
-  for (const side of [-1, 1])
-    for (let i = 0; i < (nano ? 8 : 20); i++) {
-      const span = nano ? 0.34 : 0.84;
-      const offset = -span / 2 + (i * span) / (nano ? 7 : 19);
-      b.box(
-        0.065,
-        0.025,
-        0.02,
-        silver,
-        side * (nano ? 0.23 : 0.48),
-        PCB_T,
-        offset + (nano ? -0.18 : -0.03),
-      );
-      if (!nano) b.box(0.02, 0.025, 0.065, silver, offset, PCB_T, side * 0.48 - 0.03);
-    }
-  const resetZ = nano ? 0.32 : 1.13;
-  b.box(0.26, 0.04, 0.2, silver, 0, PCB_T, resetZ);
-  b.cyl(0.064, 0.035, plastic(nano ? "#ddd7d0" : "#a52e24"), 0, PCB_T + 0.04, resetZ, 20);
-  marking(b, "RESET", 0.35, 0.07, 0, PCB_T + 0.004, resetZ - 0.15, "#edf2f4", 110);
-  for (let i = 0; i < 4; i++) {
-    const x = (i - 1.5) * (nano ? 0.16 : 0.22);
-    b.box(0.06, 0.025, 0.09, std(i ? "#ddd7bd" : "#6e944e"), x, PCB_T, nano ? 0.69 : 0.65);
-  }
-  // Six-pin ICSP connector, distinct from the external GPIO headers.
-  for (const x of [-0.13, 0, 0.13])
-    for (const z of [nano ? 0.96 : 0.88, nano ? 1.08 : 1.01]) {
-      b.box(0.1, 0.08, 0.1, dark, x + (nano ? 0 : 0.52), PCB_T, z);
-      b.box(0.025, 0.14, 0.025, silver, x + (nano ? 0 : 0.52), PCB_T + 0.08, z);
-    }
-  if (!nano) {
-    b.box(0.43, 0.4, 0.58, dark, -0.82, PCB_T, -2.21);
-    b.cylZ(0.13, 0.15, dark, -0.82, 0.28, -2.53);
-    for (const z of [-1.8, -1.4]) {
-      b.cyl(0.13, 0.24, dark, -0.73, PCB_T, z, 24);
-      b.cyl(0.118, 0.009, silver, -0.73, PCB_T + 0.24, z, 24);
-    }
-    chip(b, 0.3, 0.3, 0.4, -1.42, true);
-    b.box(0.27, 0.08, 0.11, silver, 0.48, PCB_T, -1.06);
-    marking(b, "ARDUINO", 0.78, 0.18, -0.26, PCB_T + 0.004, 0.69, "#edf2f4", 120);
-    marking(b, "MEGA 2560", 0.84, 0.15, -0.16, PCB_T + 0.004, 1.55, "#edf2f4", 120);
-  } else {
-    marking(b, "NANO", 0.35, 0.08, 0, PCB_T + 0.004, 0.5, "#edf2f4", 110);
-  }
+  const { group } = spec.build(anchors);
+  const heightScale = Math.min(def.d / spec.w, def.w / spec.h);
+  group.scale.set(def.d / spec.w, heightScale, def.w / spec.h);
+  group.rotation.y = -Math.PI / 2;
+  group.position.y = PCB_T;
+  group.traverse((o) => {
+    o.raycast = () => {};
+  });
+  b.g.add(group);
+  b.g.userData["pinHeights"] = def.pins.map(() => PCB_T + (female ? 8.5 : 1.3) * heightScale);
+}
+function arduinoReferenceBoard(b: B, def: PartDef) {
+  detailedDevelopmentBoard(b, def);
 }
 
 function humidityModule(b: B, def: PartDef) {
   const white = def.id === "dht22";
-  pcb(b, def.w, def.d, "#181c1e", false);
+  pcb(b, def.w, def.d, "#181c1e", true, [[0, def.d / 2 - 0.34]]);
   const housingW = def.w * 0.8;
   const housingD = white ? 1.1 : 0.9;
   const z = -def.d / 2 + housingD / 2 + 0.08;
@@ -615,6 +456,17 @@ function humidityModule(b: B, def: PartDef) {
   }
   for (let col = 0; col < 5; col++)
     b.box(0.04, 0.045, housingD, material, -housingW / 2 + (col * housingW) / 4, roof, z);
+  const labelStart = b.g.children.length;
+  printSurface(b, housingW * 0.82, 0.2, 0, roof + 0.047, z - housingD * 0.24, (ctx) => {
+    ctx.fillStyle = white ? "#e8e8e0" : "#47a7d2";
+    ctx.fillRect(0, 0, 512, 256);
+    ctx.fillStyle = white ? "#6f716c" : "#e5f2f1";
+    ctx.textAlign = "center";
+    ctx.font = "bold 65px Arial";
+    ctx.fillText(white ? "AM2302" : "DHT11", 256, 145);
+  });
+  for (const x of [-housingW * 0.33, housingW * 0.33])
+    smd(b, x, z + housingD / 2 + 0.17, "#b79f77");
   // Four sensor leads soldered onto the breakout, and three external contacts.
   for (let i = 0; i < 4; i++)
     b.cylZ(0.017, 0.19, metal(), (i - 1.5) * 0.14, PCB_T + 0.04, z + housingD / 2 + 0.07, 8);
@@ -625,7 +477,7 @@ function humidityModule(b: B, def: PartDef) {
     [0, PCB_T + 0.006, holeZ],
     [Math.PI / 2, 0, 0],
   );
-  b.cyl(0.072, 0.005, plastic("#080c0e"), 0, PCB_T, holeZ, 24);
+
   def.pins.forEach((pin, i) => {
     const [x, y, pinZ] = pinLocal(def, i);
     b.box(0.17, 0.09, 0.16, plastic("#111517"), x, PCB_T, def.d / 2 - 0.05);
@@ -646,295 +498,48 @@ function humidityModule(b: B, def: PartDef) {
 
 /** Reference-oriented ESP development boards: antenna up, USB down. */
 function espDevelopmentBoard(b: B, def: PartDef) {
-  const node = def.id === "esp8266";
-  const black = plastic("#101719");
-  const silver = metal("#c8cdcf");
-  pcb(
-    b,
-    def.w,
-    def.d,
-    "#101719",
-    node,
-    node
-      ? [
-          [-0.69, -1.58],
-          [0.69, -1.58],
-          [-0.69, 1.58],
-          [0.69, 1.58],
-        ]
-      : undefined,
-  );
-  // Individual soldered through-holes and square metal contacts on both edges.
-  def.pins.forEach((pin, index) => {
-    const [x, , z] = pinLocal(def, index);
-    b.add(
-      new THREE.TorusGeometry(0.036, 0.012, 6, 16),
-      node ? silver : metal("#d5b75f"),
-      [x, PCB_T + 0.006, z],
-      [Math.PI / 2, 0, 0],
-    );
-    b.box(0.034, 0.2, 0.034, silver, x, PCB_T, z);
-    marking(
-      b,
-      pin.label ?? pin.name,
-      0.18,
-      0.07,
-      x + (pin.headerSide === "left" ? 0.13 : -0.13),
-      PCB_T + 0.004,
-      z,
-      "#ecf2ef",
-      150,
-    );
-  });
-  const antennaZ = node ? -1.39 : -1.61;
-  b.box(0.99, 0.04, 0.62, plastic(node ? "#07252b" : "#202525"), 0, PCB_T, antennaZ);
-  const trace = node ? metal("#dac66b") : std("#6e7474", { roughness: 0.8 });
-  // Continuous meander trace, with alternating turns as in the supplied images.
-  const top = PCB_T + 0.041;
-  for (let i = 0; i < 7; i++) {
-    const x = -0.38 + i * 0.105;
-    b.box(0.027, 0.007, 0.31, trace, x, top, antennaZ - 0.07);
-    if (i < 6)
-      b.box(0.105, 0.007, 0.027, trace, x + 0.0525, top, antennaZ + (i % 2 ? 0.075 : -0.225));
-  }
-  b.box(0.73, 0.006, 0.024, trace, -0.015, top, antennaZ + 0.22);
-  b.box(0.024, 0.007, 0.14, trace, -0.38, top, antennaZ + 0.155);
-  const shieldZ = node ? -0.61 : -0.8;
-  const shieldD = node ? 0.91 : 1.01;
-  // Castellated module edges around the brushed metal RF shield.
-  b.box(1.0, 0.04, shieldD + 0.14, plastic("#26352e"), 0, PCB_T, shieldZ);
-  for (const side of [-1, 1])
-    for (let i = 0; i < 9; i++)
-      b.box(
-        0.065,
-        0.03,
-        0.036,
-        metal("#d5b75f"),
-        side * 0.49,
-        PCB_T + 0.03,
-        shieldZ - shieldD / 2 + (i * shieldD) / 8,
-      );
-  b.box(0.9, 0.09, shieldD, silver, 0, PCB_T + 0.04, shieldZ);
-  marking(
-    b,
-    node ? "AI-THINKER" : "ESPRESSIF",
-    0.74,
-    0.13,
-    0,
-    0.192,
-    shieldZ - 0.18,
-    "#647071",
-    120,
-  );
-  marking(
-    b,
-    node ? "ESP8266MOD" : "ESP32-WROOM",
-    0.79,
-    0.12,
-    0,
-    0.193,
-    shieldZ + 0.03,
-    "#647071",
-    120,
-  );
-  marking(b, "CE  FCC", 0.57, 0.13, 0, 0.194, shieldZ + 0.25, "#748082", 120);
-  chip(b, node ? 0.27 : 0.38, node ? 0.46 : 0.4, 0, node ? 0.52 : 0.94, true);
-  if (!node) chip(b, 0.4, 0.26, 0, 0.4, true);
-  for (let i = 0; i < 12; i++)
-    smd(b, -0.38 + (i % 4) * 0.2, 0.13 + Math.floor(i / 4) * 0.15, i % 3 ? "#9aabb0" : "#9a673d");
-  if (node) {
-    for (const [x, z] of [
-      [-0.31, 0.17],
-      [-0.08, 0.33],
-    ] as const)
-      b.box(0.12, 0.045, 0.22, std("#c77b26"), x, PCB_T, z);
-    marking(b, "LoLin", 0.56, 0.16, 0, PCB_T + 0.003, 1.27);
-  }
-  // USB opening, inner tongue, reset and flash/boot buttons near the bottom.
-  b.box(0.46, 0.2, 0.4, silver, 0, PCB_T, def.d / 2 - 0.08);
-  b.box(0.34, 0.12, 0.006, black, 0, PCB_T + 0.03, def.d / 2 + 0.123);
-  b.box(0.25, 0.025, 0.015, plastic("#b9bec0"), 0, PCB_T + 0.055, def.d / 2 + 0.13);
-  for (const side of [-1, 1]) {
-    const x = side * 0.43;
-    const z = def.d / 2 - 0.21;
-    b.box(0.2, 0.05, 0.25, silver, x, PCB_T, z);
-    b.cyl(0.065, 0.045, black, x, PCB_T + 0.05, z, 20);
-    marking(
-      b,
-      side < 0 ? (node ? "RST" : "EN") : node ? "FLASH" : "BOOT",
-      0.24,
-      0.065,
-      x,
-      PCB_T + 0.004,
-      z - 0.19,
-    );
-  }
+  detailedDevelopmentBoard(b, def);
 }
 
 /** Portrait layout of the supplied Pi 3 B+ reference; J8 is on the right. */
 function raspberryPi(b: B, def: PartDef) {
-  pcb(b, def.w, def.d, "#28794c", true, [
-    [-1.17, -1.9],
-    [1.17, -1.9],
-    [-1.17, 1.48],
-    [1.17, 1.48],
-  ]);
-  const silver = metal("#c7cfd0");
-  const dark = plastic("#222b2c");
-  // Two rows of twenty gold GPIO posts on one continuous black header.
-  b.box(0.32, 0.16, 2.69, dark, 1.125, PCB_T, -0.535);
-  def.pins.forEach((pin, index) => {
-    const [x, y, z] = pinLocal(def, index);
-    b.box(0.032, y - 0.2, 0.032, metal("#d6b75c"), x, 0.22, z);
-    if (pin.physicalNumber === 1) b.box(0.1, 0.004, 0.1, std("#eddb73"), x, 0.064, z);
+  const anchors = def.pins.map((pin, i) => {
+    const [x, , z] = pinLocal(def, i);
+    return {
+      x: (z / def.d + 0.5) * 85,
+      y: (x / def.w + 0.5) * 56,
+      name: pin.label ?? pin.name,
+      female: false,
+      maleUp: true,
+    };
   });
-  // Wireless shield at the top and square processor in the centre.
-  b.box(0.84, 0.075, 0.67, silver, -0.22, PCB_T, -1.7);
-  b.box(0.68, 0.045, 0.62, dark, 0.02, PCB_T, -0.62);
-  b.box(0.56, 0.01, 0.52, silver, 0.02, PCB_T + 0.045, -0.62);
-  marking(b, "BCM2837", 0.49, 0.1, 0.02, 0.117, -0.62, "#586567");
-  chip(b, 0.65, 0.5, 0.05, 0.31, false);
-  chip(b, 0.45, 0.39, -0.65, 1.2, false);
-  chip(b, 0.41, 0.42, 0.05, 1.4, false);
-  // Left edge: micro USB power, full-size HDMI, then the A/V jack.
-  b.box(0.39, 0.18, 0.36, silver, -1.31, PCB_T, -1.32);
-  b.box(0.009, 0.095, 0.23, dark, -1.51, 0.1, -1.32);
-  b.box(0.52, 0.25, 0.8, silver, -1.27, PCB_T, -0.49);
-  b.box(0.009, 0.14, 0.62, dark, -1.535, 0.11, -0.49);
-  b.box(0.42, 0.35, 0.43, dark, -1.22, PCB_T, 0.72);
-  b.cylX(0.12, 0.12, dark, -1.48, 0.23, 0.72, 24);
-  // The reference has two double USB stacks and an Ethernet socket below them.
-  for (const x of [-0.95, -0.15]) {
-    b.box(0.67, 0.65, 0.73, silver, x, PCB_T, 1.89);
-    for (const y of [0.18, 0.45]) {
-      b.box(0.5, 0.16, 0.009, dark, x, y, 2.26);
-      b.box(0.36, 0.04, 0.013, plastic("#b8bdba"), x, y + 0.05, 2.267);
-    }
-  }
-  b.box(0.69, 0.72, 0.99, silver, 0.72, PCB_T, 1.82);
-  b.box(0.51, 0.46, 0.009, dark, 0.72, 0.14, 2.32);
-  for (let i = 0; i < 8; i++)
-    b.box(0.023, 0.08, 0.009, metal("#ccb978"), 0.53 + i * 0.054, 0.23, 2.328);
-  // DSI and CSI ribbon connectors, including their dark locking tabs.
-  for (const [x, z] of [
-    [0.7, -1.2],
-    [-0.75, 0.42],
-  ] as const) {
-    b.box(0.19, 0.08, 0.8, plastic("#e5e4d5"), x, PCB_T, z);
-    b.box(0.04, 0.035, 0.8, dark, x + 0.08, PCB_T + 0.08, z);
-  }
-  for (let i = 0; i < 12; i++) smd(b, -0.76 + (i % 3) * 0.16, -1.1 + Math.floor(i / 3) * 0.16);
-  printSurface(b, 0.55, 0.47, -0.13, PCB_T + 0.003, -1.19, (ctx) => {
-    ctx.strokeStyle = "#e6efe6";
-    ctx.lineWidth = 8;
-    for (const [x, y] of [
-      [256, 104],
-      [193, 122],
-      [319, 122],
-      [212, 174],
-      [300, 174],
-      [256, 208],
-    ] as const) {
-      ctx.beginPath();
-      ctx.ellipse(x, y, 35, 27, 0, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-    for (const x of [220, 292]) {
-      ctx.beginPath();
-      ctx.ellipse(x, 49, 43, 19, x < 256 ? 0.5 : -0.5, 0, Math.PI * 2);
-      ctx.stroke();
-    }
+  const { group } = buildPi3Detail(anchors);
+  const heightScale = Math.min(def.d / 85, def.w / 56);
+  group.scale.set(def.d / 85, heightScale, def.w / 56);
+  group.rotation.y = -Math.PI / 2;
+  group.position.y = PCB_T;
+  group.traverse((o) => {
+    o.raycast = () => {};
   });
-  marking(b, "Raspberry Pi 3 B+", 1.1, 0.13, -0.15, PCB_T + 0.003, -1.97);
+  b.g.add(group);
+  b.g.userData["pinHeights"] = def.pins.map(() => PCB_T + 8.64 * heightScale);
 }
 
-/** Uno board: printed PCB, paired socket banks, mounting holes, USB and barrel jack. */
+/** Reference-detail Uno, scaled into our existing footprint without changing circuit anchors. */
 function arduinoUno(b: B, def: PartDef) {
-  const ink = std("#d9e9ef", { roughness: 0.9 });
-  const dark = plastic("#171d22");
-  pcb(b, def.w, def.d, "#19517d", false);
-  // Uneven end caps and four plated through mounting holes.
-  for (const [x, z] of [
-    [-1.82, -1.3],
-    [1.81, -1.3],
-    [-1.82, 1.28],
-    [1.81, 1.28],
-  ] as [number, number][]) {
-    b.add(
-      new THREE.TorusGeometry(0.076, 0.022, 8, 24),
-      metal("#d6c376"),
-      [x, 0.067, z],
-      [Math.PI / 2, 0, 0],
-    );
-    b.cyl(0.045, 0.004, dark, x, 0.064, z, 18);
-  }
-  // Realistic female connector sockets, rather than brightly coloured balls.
-  b.box(3.72, 0.17, 0.22, dark, 0.005, 0.055, -1.34);
-  b.box(1.22, 0.17, 0.22, dark, -1.02, 0.055, 1.34);
-  b.box(1.12, 0.17, 0.22, dark, 0.99, 0.055, 1.34);
-  def.pins.forEach((_, i) => {
+  const anchors = def.pins.map((pin, i) => {
     const [x, , z] = pinLocal(def, i);
-    b.box(0.16, 0.006, 0.17, plastic("#343b41"), x, 0.225, z);
-    b.box(0.075, 0.008, 0.095, plastic("#080b0e"), x, 0.232, z);
+    return { x: (x / def.w + 0.5) * 68.58, y: (0.5 - z / def.d) * 53.34, name: pin.name };
   });
-  // Board markings sit between the two header banks, as on the reference.
-  b.box(1.55, 0.004, 0.012, ink, 0.82, 0.065, -0.76);
-  b.box(1.25, 0.004, 0.012, ink, 0.96, 0.065, 0.79);
-  b.box(0.88, 0.004, 0.012, ink, -0.99, 0.065, 0.79);
-  const print = document.createElement("canvas");
-  print.width = 512;
-  print.height = 128;
-  const ctx = print.getContext("2d");
-  if (ctx) {
-    ctx.fillStyle = "#e3eff1";
-    ctx.font = "bold 60px Arial, sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("ARDUINO  UNO", 256, 64);
-    const map = new THREE.CanvasTexture(print);
-    map.colorSpace = THREE.SRGBColorSpace;
-    const legend = b.add(
-      new THREE.PlaneGeometry(1.32, 0.33),
-      new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false }),
-      [0.63, 0.068, -0.38],
-      [-Math.PI / 2, 0, 0],
-    );
-    legend.raycast = () => {};
-  }
-  // The long DIP microcontroller and its silver legs.
-  chip(b, 1.28, 0.42, 0.58, 0.46, true, "#1c2429");
-  for (const x of [0.12, 1.04]) b.cyl(0.027, 0.005, plastic("#3b434a"), x, 0.137, 0.46, 12);
-  chip(b, 0.3, 0.32, -0.83, 0.2);
-  chip(b, 0.28, 0.25, -0.25, -0.48);
-  usbPort(b, -1.86, -0.38, 0.72, 0.61, 0.38);
-  b.box(0.46, 0.19, 0.38, plastic("#282d30"), -1.92, 0.18, -0.38);
-  b.box(0.56, 0.42, 0.39, dark, -1.82, 0.06, 0.83);
-  b.cylX(0.15, 0.1, plastic("#0a0e10"), -2.12, 0.28, 0.83);
-  // Crystal, capacitors, reset switch and small surface-mounted details.
-  b.box(0.42, 0.13, 0.19, metal("#c8d1d7"), -0.92, 0.06, -0.2);
-  for (const x of [-1.42, -1.07]) {
-    b.cyl(0.105, 0.2, plastic("#292e31"), x, 0.06, 0.95, 20);
-    b.cyl(0.094, 0.008, metal("#b8c0c3"), x, 0.26, 0.95, 20);
-  }
-  b.box(0.28, 0.12, 0.25, plastic("#dce4e5"), -1.47, 0.06, -0.98);
-  b.cyl(0.075, 0.05, plastic("#ae412b"), -1.47, 0.18, -0.98, 16);
-  for (let i = 0; i < 9; i++) smd(b, -0.72 + (i % 3) * 0.14, -0.8 + Math.floor(i / 3) * 0.15);
-  for (const [x, z] of [
-    [1.62, -0.43],
-    [1.78, -0.43],
-    [1.62, -0.23],
-  ])
-    b.cyl(
-      0.036,
-      0.02,
-      std("#a9c767", { emissive: "#557a2d", emissiveIntensity: 0.15 }),
-      x,
-      0.065,
-      z,
-      12,
-    );
-  // Two fine traces beneath the screen printing break up the large flat PCB.
-  b.box(0.52, 0.002, 0.01, ink, 1.35, 0.066, -0.63);
+  const { group } = buildUnoDetail(anchors);
+  group.scale.set(def.w / 68.58, def.w / 68.58, def.d / 53.34);
+  group.position.y = PCB_T;
+  group.traverse((obj) => {
+    obj.raycast = () => {};
+  });
+  b.g.add(group);
+  // Saved wires reference pin indices; only their visible socket height changes.
+  b.g.userData["pinHeights"] = def.pins.map(() => PCB_T + (8.5 * def.w) / 68.58);
 }
 
 function power(b: B, def: PartDef) {
@@ -1070,6 +675,15 @@ function referenceSensor(b: B, def: PartDef) {
       std("#f2f3ed", { flatShading: true, roughness: 0.68 }),
       [0, 0.13, -0.08],
     );
+    for (let band = 1; band < 7; band++) {
+      const angle = (band * Math.PI) / 14;
+      b.add(
+        new THREE.TorusGeometry(Math.sin(angle) * 0.47, 0.0035, 4, 48),
+        plastic("#dce0d9"),
+        [0, 0.13 + Math.cos(angle) * 0.47, -0.08],
+        [Math.PI / 2, 0, 0],
+      );
+    }
     for (const x of [-0.28, 0.28]) {
       b.box(0.22, 0.14, 0.22, plastic("#e99026"), x, PCB_T, 0.43);
       b.cyl(0.075, 0.014, metal(), x, 0.2, 0.43, 16);
@@ -1080,7 +694,19 @@ function referenceSensor(b: B, def: PartDef) {
     return;
   }
   if (imu || pressure) {
-    chip(b, imu ? 0.29 : 0.2, imu ? 0.29 : 0.2, 0.08, 0, false, imu ? "#22252a" : "#bfc2bd");
+    if (imu)
+      b.package("qfn", 0.32, 0.085, 0.32, 0.08, PCB_T, 0, 0, {
+        size: 4,
+        pins: 6,
+        pitch: 0.5,
+        text: ["MPU6050"],
+      });
+    else {
+      b.box(0.22, 0.075, 0.2, metal("#bfc2bd"), 0.08, PCB_T, 0);
+      for (const side of [-1, 1])
+        for (let i = 0; i < 4; i++)
+          b.box(0.036, 0.012, 0.025, metal("#c8b777"), 0.005 + i * 0.05, 0.065, side * 0.112);
+    }
     if (pressure) {
       b.cyl(0.018, 0.005, plastic("#303739"), 0.08, 0.135, -0.03, 12);
       marking(b, "BMP280", 0.54, 0.12, 0.04, 0.067, 0.29);
@@ -1179,6 +805,23 @@ function environmentSensor(b: B, def: PartDef) {
     controller.g.position.set(cx, 0, -0.25);
     b.g.add(controller.g);
     chip(b, 0.23, 0.32, cx - 0.13, -0.26, true);
+    marking(b, "LM393", 0.19, 0.1, cx - 0.13, 0.155, -0.26, "#aab3ac", 32);
+    printSurface(b, 0.7, 1.5, cx, 0.061, -0.25, (ctx) => {
+      ctx.strokeStyle = "#259e9e";
+      ctx.lineWidth = 3;
+      for (let i = 0; i < 7; i++) {
+        ctx.beginPath();
+        ctx.moveTo(42 + i * 62, 240);
+        ctx.lineTo(42 + i * 62, 190);
+        ctx.lineTo(65 + i * 60, 165);
+        ctx.lineTo(65 + i * 60, 28);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = "#dde8d9";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(140, 83, 210, 80);
+    });
+
     for (const z of [-0.89, -0.68]) for (const x of [-0.22, 0, 0.22]) smd(b, cx + x, z, "#b6b09e");
     // Separate fork board with an open gap and tapered tips.
     const fork = new THREE.Shape();
@@ -1243,7 +886,19 @@ function environmentSensor(b: B, def: PartDef) {
     );
     if (gas) {
       b.cyl(0.43, 0.08, plastic("#ece7dd"), -0.3, PCB_T, 0, 40);
-      b.cyl(0.42, 0.43, metal("#bfc6c9"), -0.3, 0.14, 0, 48);
+      b.cyl(0.365, 0.39, plastic("#494d4a"), -0.3, 0.14, 0, 40);
+      b.add(
+        new THREE.CylinderGeometry(0.42, 0.42, 0.43, 64, 1, true),
+        meshScreenMaterial(),
+        [-0.3, 0.355, 0],
+      );
+      for (const y of [0.14, 0.565])
+        b.add(
+          new THREE.TorusGeometry(0.421, 0.013, 6, 64),
+          metal("#c9cecb"),
+          [-0.3, y, 0],
+          [Math.PI / 2, 0, 0],
+        );
       meshCap(b, 0.36, -0.3, 0.57, 0);
       marking(b, "GAS SENSOR", 0.25, 0.68, 0.35, 0.068, 0);
       // The comparator and sensitivity control sit on the underside of this module.
@@ -1357,21 +1012,40 @@ function sensor(b: B, def: PartDef) {
     return;
   }
   if (id === "lm35") {
+    // A single TO-92 moulding with a flat front and rounded back.
+    const outline = new THREE.Shape();
+    outline.moveTo(-0.23, -0.07);
+    outline.lineTo(0.23, -0.07);
+    outline.absarc(0, -0.07, 0.23, 0, Math.PI, false);
+    outline.closePath();
     b.add(
-      new THREE.CylinderGeometry(0.23, 0.23, 0.42, 32, 1, false, 0, Math.PI),
+      new THREE.ExtrudeGeometry(outline, {
+        depth: 0.42,
+        bevelEnabled: true,
+        bevelSize: 0.005,
+        bevelThickness: 0.005,
+        bevelSegments: 2,
+        curveSegments: 32,
+      }),
       plastic("#1c2023"),
-      [0, 0.35, -0.05],
-      [0, Math.PI / 2, 0],
+      [0, 0.22, 0],
+      [-Math.PI / 2, 0, 0],
     );
-    b.box(0.46, 0.42, 0.025, plastic("#1c2023"), 0, 0.14, 0.06);
-    const beforeLabel = b.g.children.length;
-    marking(b, "LM35", 0.38, 0.16, 0, 0.565, -0.03);
-    if (b.g.children.length > beforeLabel) {
-      const label = b.g.children[b.g.children.length - 1]!;
-      label.rotation.set(0, 0, 0);
-      label.position.set(0, 0.35, 0.074);
-    }
-    legsDown(b, def, 0.18);
+    const labelStart = b.g.children.length;
+    marking(b, "LM35", 0.35, 0.14, 0, 0.44, 0.076, "#c5cec5", 62);
+    const label = b.g.children[labelStart];
+    if (label) label.rotation.set(0, 0, 0);
+    def.pins.forEach((_, i) => {
+      const [x, y, z] = pinLocal(def, i),
+        rootX = x * 0.6;
+      const curve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(rootX, 0.25, 0.012),
+        new THREE.Vector3(rootX, 0.17, 0.012),
+        new THREE.Vector3(x, 0.095, 0.17),
+        new THREE.Vector3(x, y, z),
+      ]);
+      b.add(new THREE.TubeGeometry(curve, 18, 0.015, 6, false), metal("#c9ceca"), [0, 0, 0]);
+    });
     return;
   }
   if (id === "ldr-bare") {
@@ -1383,7 +1057,7 @@ function sensor(b: B, def: PartDef) {
       if (i < 4) b.box(0.018, 0.005, 0.09, track, i % 2 ? -0.18 : 0.18, 0.252, -0.185 + i * 0.09);
     }
     for (const x of [-0.2, 0.2]) b.cyl(0.035, 0.004, metal("#b2b1a9"), x, 0.255, -0.05, 16);
-    legsDown(b, def, 0.14);
+    legsDown(b, def, 0.18);
     return;
   }
   if (id === "potentiometer") {
@@ -1434,12 +1108,19 @@ function sensor(b: B, def: PartDef) {
   pcb(b, w, d, boards[id] ?? "#1f4fa3");
   if (id !== "hc-sr04") headers(b, def, PCB_T + 0.1);
   switch (id) {
-    case "hc-sr04":
+    case "hc-sr04": {
       for (const sx of [-1, 1]) {
         b.cyl(0.4, 0.38, metal("#d7dadd"), sx * 0.57, PCB_T, -0.03, 40);
         meshCap(b, 0.34, sx * 0.57, PCB_T + 0.38, -0.03);
       }
-      b.box(0.46, 0.1, 0.17, metal(), 0, PCB_T, -0.32);
+      b.package("crystal", 0.46, 0.1, 0.17, 0, PCB_T, -0.32, 0, { text: "4.000" });
+      const back = new B();
+      chip(back, 0.38, 0.24, 0, 0, true);
+      chip(back, 0.24, 0.18, 0.54, 0, true);
+      for (let i = 0; i < 7; i++) smd(back, -0.55 + i * 0.16, 0.3, i % 2 ? "#a69471" : "#252a2c");
+      back.g.rotation.x = Math.PI;
+      back.g.position.y = -0.018;
+      b.g.add(back.g);
       chip(b, 0.25, 0.18, 0, 0.05);
       marking(b, "HC-SR04", 0.64, 0.13, 0, PCB_T + 0.006, 0.32);
       def.pins.forEach((pin, i) => {
@@ -1449,6 +1130,7 @@ function sensor(b: B, def: PartDef) {
         marking(b, pin.name, 0.18, 0.07, x, PCB_T + 0.004, d / 2 - 0.14, "#eeeeec", 135);
       });
       break;
+    }
     case "pir":
       b.add(
         new THREE.SphereGeometry(0.42, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2),
@@ -1546,7 +1228,7 @@ function leadBetween(b: B, from: V3, to: V3, color: string, radius = 0.025) {
   mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), delta.normalize());
 }
 
-function referenceActuator(b: B, def: PartDef, pinDefinition: PartDef = def) {
+function referenceActuator(b: B, def: PartDef) {
   const { id, w, d } = def;
   if (id.startsWith("relay")) {
     const count = id === "relay-8" ? 8 : id === "relay-2" ? 2 : 1;
@@ -1557,6 +1239,9 @@ function referenceActuator(b: B, def: PartDef, pinDefinition: PartDef = def) {
       marking(b, "SONGLE", 0.54, 0.14, x, 0.612, -0.18);
       marking(b, "SRD-05VDC-SL-C", 0.56, 0.14, x, 0.614, -0.02);
       marking(b, "10A 250VAC", 0.5, 0.1, x, 0.615, 0.13);
+      for (const z of [-0.355, 0.295]) b.box(0.62, 0.012, 0.008, plastic("#14528e"), x, 0.11, z);
+      for (const dx of [-0.31, 0.31])
+        b.box(0.008, 0.012, 0.62, plastic("#14528e"), x + dx, 0.11, -0.03);
       terminal(b, 3, x, -d / 2 + 0.16, "#238bc0");
       chip(b, 0.18, 0.12, x, d / 2 - 0.45, true);
       b.box(
@@ -1584,12 +1269,49 @@ function referenceActuator(b: B, def: PartDef, pinDefinition: PartDef = def) {
     const micro = id === "sg90",
       color = micro ? "#163b8e" : "#292c2f",
       height = micro ? 0.83 : 1.03;
-    b.box(w * 0.82, height, d * 0.82, plastic(color));
+    b.box(
+      w * 0.82,
+      height,
+      d * 0.82,
+      micro
+        ? new THREE.MeshPhysicalMaterial({
+            color: "#154c9c",
+            roughness: 0.24,
+            metalness: 0,
+            transmission: 0.12,
+            thickness: 0.08,
+          })
+        : plastic(color),
+    );
+    for (const x of [-w * 0.29, w * 0.29])
+      for (const z of [-d * 0.25, d * 0.25]) {
+        b.cyl(0.028, 0.008, metal("#a6aeb0"), x, -0.008, z, 14);
+      }
+    const labelStart = b.g.children.length;
+    printSurface(b, w * 0.65, height * 0.47, 0, height * 0.5, d * 0.412, (ctx) => {
+      ctx.fillStyle = micro ? "#112b4b" : "#282a2c";
+      ctx.fillRect(0, 0, 512, 256);
+      ctx.fillStyle = "#eee7c8";
+      ctx.textAlign = "center";
+      ctx.font = "bold 38px Arial";
+      ctx.fillText(micro ? "MICRO SERVO" : "METAL GEAR SERVO", 256, 65);
+      ctx.font = "bold 85px Arial";
+      ctx.fillText(micro ? "SG90" : "MG995", 256, 165);
+    });
+    const label = b.g.children[labelStart];
+    if (label) label.rotation.set(0, 0, 0);
     b.box(w * 0.86, 0.16, d * 0.86, plastic(color), 0, height, 0);
     for (const side of [-1, 1]) {
       b.box(0.22, 0.09, d * 0.64, plastic(color), side * w * 0.48, height * 0.64, 0);
       b.cyl(0.045, 0.005, metal("#303b45"), side * w * 0.49, height * 0.64 + 0.09, 0, 16);
     }
+    for (const x of [-w * 0.29, w * 0.29])
+      for (const z of [-d * 0.25, d * 0.25]) {
+        b.cyl(0.034, 0.008, metal("#b9c0c3"), x, height + 0.162, z, 16);
+        b.box(0.045, 0.002, 0.007, plastic("#333a40"), x, height + 0.171, z);
+      }
+    for (const z of [-d * 0.415, d * 0.415])
+      b.box(w * 0.8, 0.012, 0.008, plastic("#111820"), 0, height * 0.18, z);
     const shaftX = -w * 0.19;
     b.cyl(d * 0.24, 0.17, plastic(color), shaftX, height + 0.16, 0, 32);
     b.cyl(0.09, 0.1, metal(micro ? "#deded5" : "#b89541"), shaftX, height + 0.29, 0, 24);
@@ -1629,12 +1351,37 @@ function referenceActuator(b: B, def: PartDef, pinDefinition: PartDef = def) {
   if (id === "dc-motor" || id === "water-pump") {
     const pump = id === "water-pump",
       centerX = pump ? 0.45 : 0,
-      radius = pump ? 0.31 : 0.39;
+      radius = pump ? 0.4 : 0.39;
     b.cylX(radius, pump ? 1.15 : 0.95, metal("#bac0c6"), centerX, 0.43, 0, 40);
     b.cylX(radius * 0.92, 0.13, plastic("#282c2e"), pump ? 1.07 : 0.53, 0.43, 0, 32);
+    for (const end of [-1, 1])
+      b.cylX(
+        radius * 1.015,
+        0.018,
+        metal("#848c91"),
+        centerX + end * (pump ? 0.55 : 0.44),
+        0.43,
+        0,
+        40,
+      );
+    for (let i = 0; i < 6; i++) {
+      const angle = (i * Math.PI) / 3;
+      b.cylX(
+        0.031,
+        0.006,
+        plastic("#3b454b"),
+        centerX - (pump ? 0.58 : 0.48),
+        0.43 + Math.sin(angle) * radius * 0.73,
+        Math.cos(angle) * radius * 0.73,
+        12,
+      );
+    }
     b.cylX(0.065, pump ? 0.12 : 0.45, metal(), pump ? -0.19 : -0.67, 0.43, 0, 24);
     if (pump) {
       b.box(0.83, 0.69, 0.83, plastic("#e8e7d3"), -0.68, 0.08, 0);
+      b.box(0.015, 0.61, 0.77, plastic("#b9bcaa"), -0.87, 0.12, 0);
+      for (const z of [-0.415, 0.415])
+        b.box(0.71, 0.015, 0.008, plastic("#b9bcaa"), -0.68, 0.32, z);
       b.cylX(0.13, 0.45, plastic("#edecdc"), -1.26, 0.43, 0, 24);
       b.cyl(0.13, 0.4, plastic("#edecdc"), -0.68, 0.77, 0, 24);
       for (const z of [-0.37, 0.37])
@@ -1646,27 +1393,37 @@ function referenceActuator(b: B, def: PartDef, pinDefinition: PartDef = def) {
       for (const z of [-0.22, 0.22]) b.box(0.16, 0.06, 0.09, plastic("#1c2023"), 0.4, 0.56, z);
     }
     def.pins.forEach((_, i) => {
-      const [x, y, z] = pinLocal(pinDefinition, i);
+      const [x, y, z] = pinLocal(def, i);
       b.box(0.12, 0.035, 0.07, metal("#b79454"), x - 0.06, y, z);
     });
     return;
   }
   if (id === "stepper") {
-    b.cyl(0.55, 0.39, metal("#9fa5a5"), 0, 0, -0.07, 48);
-    b.cyl(0.54, 0.025, metal("#c9ccca"), 0, 0.39, -0.07, 48);
+    b.cyl(0.55, 0.65, metal("#9fa5a5"), 0, 0, -0.07, 48);
+    b.cyl(0.54, 0.025, metal("#c9ccca"), 0, 0.65, -0.07, 48);
     for (const side of [-1, 1]) {
-      b.box(0.23, 0.045, 0.27, metal("#b8c0c1"), side * 0.57, 0.37, -0.07);
+      b.box(0.23, 0.045, 0.27, metal("#b8c0c1"), side * 0.57, 0.63, -0.07);
       b.add(
         new THREE.TorusGeometry(0.071, 0.025, 8, 24),
         metal("#c8ccca"),
-        [side * 0.64, 0.414, -0.07],
+        [side * 0.64, 0.674, -0.07],
         [Math.PI / 2, 0, 0],
       );
     }
-    b.cyl(0.16, 0.065, metal(), 0, 0.415, -0.27, 28);
-    b.cyl(0.09, 0.25, metal("#b59b41"), 0, 0.48, -0.27, 24);
-    b.box(0.56, 0.31, 0.23, plastic("#1545b0"), 0, 0.05, 0.5);
-    marking(b, "28BYJ-48", 0.52, 0.14, 0, 0.419, 0.18, "#3b474b", 100);
+    b.cyl(0.16, 0.065, metal(), 0, 0.675, -0.27, 28);
+    const shaft = new THREE.Shape();
+    shaft.moveTo(0.06, -0.067);
+    shaft.absarc(0, 0, 0.09, -0.84, Math.PI * 2 - 0.84, false);
+    shaft.lineTo(0.06, -0.067);
+    shaft.closePath();
+    b.add(
+      new THREE.ExtrudeGeometry(shaft, { depth: 0.25, bevelEnabled: false }),
+      metal("#b59b41"),
+      [0, 0.74, -0.27],
+      [-Math.PI / 2, 0, 0],
+    );
+    b.box(0.56, 0.57, 0.23, plastic("#1545b0"), 0, 0.05, 0.5);
+    marking(b, "28BYJ-48", 0.52, 0.14, 0, 0.679, 0.18, "#3b474b", 100);
     const colors = ["#ec8b2f", "#e58ac2", "#e0cf32", "#3476d7", "#da3538"];
     def.pins.forEach((_, i) => {
       const [x, y, z] = pinLocal(def, i);
@@ -1675,27 +1432,33 @@ function referenceActuator(b: B, def: PartDef, pinDefinition: PartDef = def) {
     });
     return;
   }
-  // Panel buzzer with mounting ears, concentric grille and two coloured leads.
-  b.cyl(0.42, 0.22, plastic("#111416"), 0, 0.03, 0, 48);
-  b.cyl(0.38, 0.012, plastic("#080a0b"), 0, 0.25, 0, 48);
-  for (let i = 1; i < 7; i++)
+  // PCB active buzzer: moulded cylinder, recessed sound port and polarity mark.
+  const shell = plastic("#111719");
+  b.add(new THREE.CylinderGeometry(0.42, 0.43, 0.59, 48, 1, true), shell, [0, 0.345, 0]);
+  b.cyl(0.43, 0.045, shell, 0, 0.025, 0, 48);
+  const top = new THREE.Shape();
+  top.absarc(0, 0, 0.42, 0, Math.PI * 2, false);
+  const port = new THREE.Path();
+  port.absarc(0, 0, 0.062, 0, Math.PI * 2, true);
+  top.holes.push(port);
+  b.add(
+    new THREE.ExtrudeGeometry(top, { depth: 0.025, bevelEnabled: false }),
+    shell,
+    [0, 0.64, 0],
+    [-Math.PI / 2, 0, 0],
+  );
+  b.cyl(0.058, 0.08, plastic("#020304"), 0, 0.5, 0, 24);
+  marking(b, "+", 0.15, 0.15, -0.23, 0.667, -0.12, "#b0bab3", 90);
+  for (const y of [0.08, 0.62])
     b.add(
-      new THREE.TorusGeometry(0.055 + i * 0.044, 0.008, 6, 48),
-      plastic("#323638"),
-      [0, 0.266, 0],
-      [Math.PI / 2, 0, 0],
-    );
-  b.cyl(0.055, 0.009, metal("#d3d4cc"), 0, 0.265, 0, 24);
-  for (const side of [-1, 1])
-    b.add(
-      new THREE.TorusGeometry(0.075, 0.036, 8, 24),
-      plastic("#131719"),
-      [side * 0.46, 0.12, 0],
+      new THREE.TorusGeometry(0.425, 0.009, 6, 48),
+      plastic("#2a3133"),
+      [0, y, 0],
       [Math.PI / 2, 0, 0],
     );
   def.pins.forEach((_, i) => {
     const [x, y, z] = pinLocal(def, i);
-    leadBetween(b, [x, 0.12, 0.34], [x, y, z], i === 0 ? "#d93127" : "#222628", 0.025);
+    leadBetween(b, [(i - 0.5) * 0.32, 0.04, 0.03], [x, y, z], "#c4c9c6", 0.017);
   });
 }
 
@@ -1822,9 +1585,16 @@ function referenceDriver(b: B, def: PartDef) {
       }
       marking(b, "L298N", 0.53, 0.15, 0, 0.068, -0.03);
     } else {
-      chip(b, 0.29, 0.95, -0.13, -0.05, true);
-      marking(b, "ULN2003", 0.21, 0.57, -0.13, 0.138, -0.05);
-      b.box(0.27, 0.18, 0.76, plastic("#e8e8db"), 0.36, PCB_T, -0.2);
+      b.package("dip", 0.95, 0.15, 0.35, -0.13, PCB_T, -0.05, Math.PI / 2, {
+        n: 16,
+        text: ["ULN2003A"],
+      });
+      const socket = plastic("#e8e8db");
+      b.box(0.27, 0.035, 0.76, socket, 0.36, PCB_T, -0.2);
+      for (const x of [0.245, 0.475]) b.box(0.04, 0.19, 0.76, socket, x, 0.095, -0.2);
+      for (const z of [-0.56, 0.16]) b.box(0.27, 0.19, 0.04, socket, 0.36, 0.095, z);
+      for (let i = 0; i < 5; i++)
+        b.box(0.025, 0.11, 0.025, metal("#c6b368"), 0.36, 0.095, -0.48 + i * 0.14);
       for (let i = 0; i < 4; i++) {
         b.cyl(0.065, 0.04, glass("#deded0", 0.8), 0.57, PCB_T, 0.03 + i * 0.14, 16);
         smd(b, 0.18 + i * 0.12, 0.43, "#b29968");
@@ -2034,6 +1804,13 @@ function display(b: B, def: PartDef) {
   });
   if (isLcd) {
     b.box(w * 0.88, 0.25, d * 0.62, plastic("#1a1a1a"), 0, PCB_T, -0.12);
+    for (const z of [-d * 0.31 - 0.12, d * 0.31 - 0.12])
+      b.box(w * 0.87, 0.015, 0.027, metal("#4b5353"), 0, 0.304, z);
+    for (const x of [-w * 0.44, w * 0.44]) {
+      b.box(0.027, 0.015, d * 0.6, metal("#4b5353"), x, 0.304, -0.12);
+      for (const z of [-0.31, 0.22]) b.box(0.08, 0.06, 0.1, metal("#6f7675"), x, 0.1, z);
+    }
+
     b.box(
       w * 0.78,
       0.01,
@@ -2058,6 +1835,8 @@ function display(b: B, def: PartDef) {
     if (id === "lcd-i2c") {
       back.box(1.2, 0.06, 0.4, plastic("#17242c"), -0.2, 0.11, 0);
       chip(back, 0.4, 0.18, -0.2, 0, true);
+      marking(back, "PCF8574T", 0.32, 0.13, -0.2, 0.159, 0, "#aab4ac", 38);
+      for (let i = 0; i < 8; i++) smd(back, -0.75 + i * 0.18, -0.35, i % 2 ? "#b09b76" : "#272b2b");
       back.box(0.2, 0.12, 0.2, plastic("#24529d"), 0.35, 0.11, 0);
     }
     back.g.rotation.x = Math.PI;
@@ -2076,7 +1855,165 @@ function display(b: B, def: PartDef) {
     );
     b.box(0.46, 0.015, 0.22, plastic("#b79928"), 0, 0.067, 0.36);
     b.box(0.4, 0.02, 0.19, plastic("#101515"), 0, 0.083, 0.36);
+    for (let i = 0; i < 24; i++)
+      b.box(0.006, 0.003, 0.17, metal("#b89c49"), -0.19 + i * 0.0165, 0.106, 0.36);
+    const back = new B();
+    chip(back, 0.29, 0.16, 0, 0.03, true);
+    for (let i = 0; i < 12; i++)
+      smd(
+        back,
+        -0.32 + (i % 4) * 0.21,
+        -0.26 + Math.floor(i / 4) * 0.19,
+        i % 3 ? "#bba67e" : "#272d2c",
+      );
+    marking(back, "IIC ADDRESS SELECT", 0.77, 0.08, 0, 0.065, -0.38, "#dce7dc", 38);
+    back.g.rotation.x = Math.PI;
+    back.g.position.y = -0.018;
+    b.g.add(back.g);
   }
+}
+
+/** S-60-12 enclosure proportions follow the 110 × 78 × 36 mm reference variant. */
+function enclosedSupply(b: B, def: PartDef) {
+  const steel = metal("#c3c9ca"),
+    shadow = plastic("#172226"),
+    base = metal("#9ca6a9");
+  const W = 1.56,
+    D = 2.2,
+    H = 0.72;
+  b.box(W, 0.035, D, base, 0, 0, 0);
+  b.box(W - 0.12, 0.04, D - 0.16, plastic("#21533e"), 0, 0.04, 0);
+  b.box(0.51, 0.32, 0.47, plastic("#323834"), 0, 0.08, -0.24);
+  b.box(0.38, 0.29, 0.49, plastic("#d5b342"), 0, 0.1, -0.24);
+  for (const x of [-0.49, -0.24]) {
+    b.cyl(0.095, 0.32, plastic("#252c2b"), x, 0.075, -0.73, 28);
+    b.cyl(0.085, 0.008, metal("#c3cbc4"), x, 0.395, -0.73, 28);
+  }
+  for (let i = 0; i < 4; i++)
+    b.box(0.025, 0.38, 0.47, metal("#a7afb0"), 0.43 + i * 0.065, 0.065, -0.2);
+  // A perforated sheet has genuine openings, not black discs on a solid box.
+  const roof = new THREE.Shape();
+  roof.moveTo(-W / 2, -0.92);
+  roof.lineTo(W / 2, -0.92);
+  roof.lineTo(W / 2, 0.92);
+  roof.lineTo(-W / 2, 0.92);
+  roof.closePath();
+  for (let row = 0; row < 9; row++)
+    for (let col = 0; col < 7; col++) {
+      const x = -0.65 + col * 0.205 + (row % 2) * 0.025,
+        z = -0.8 + row * 0.19;
+      if (x > 0.64 || (x > -0.23 && x < 0.26 && z > -0.67 && z < 0.6)) continue;
+      const hole = new THREE.Path();
+      for (let i = 0; i < 6; i++) {
+        const a = (-i * Math.PI) / 3;
+        const hx = x + Math.cos(a) * 0.066,
+          hz = z + Math.sin(a) * 0.066;
+        if (i) hole.lineTo(hx, hz);
+        else hole.moveTo(hx, hz);
+      }
+      hole.closePath();
+      roof.holes.push(hole);
+    }
+  b.add(
+    new THREE.ExtrudeGeometry(roof, { depth: 0.018, bevelEnabled: false }),
+    steel,
+    [0, H, -0.16],
+    [-Math.PI / 2, 0, 0],
+  );
+  // Folded side walls, with open ventilation slots through the metal.
+  for (const side of [-1, 1]) {
+    const panel = new THREE.Shape();
+    panel.moveTo(-0.96, 0.035);
+    panel.lineTo(0.96, 0.035);
+    panel.lineTo(0.96, H);
+    panel.lineTo(-0.96, H);
+    panel.closePath();
+    for (let row = 0; row < 3; row++)
+      for (let col = 0; col < 9; col++) {
+        const x = -0.82 + col * 0.2,
+          y = 0.22 + row * 0.15;
+        const hole = new THREE.Path();
+        hole.moveTo(x - 0.055, y - 0.035);
+        hole.lineTo(x - 0.055, y + 0.035);
+        hole.lineTo(x + 0.055, y + 0.035);
+        hole.lineTo(x + 0.055, y - 0.035);
+        hole.closePath();
+        panel.holes.push(hole);
+      }
+    b.add(
+      new THREE.ExtrudeGeometry(panel, { depth: 0.018, bevelEnabled: false }),
+      steel,
+      [side * (W / 2 - 0.018), 0, -0.13],
+      [0, Math.PI / 2, 0],
+    );
+  }
+  b.box(W, 0.68, 0.023, steel, 0, 0.035, -1.09);
+  for (const x of [-0.66, 0.66])
+    for (const z of [-0.94, 0.63]) {
+      b.cyl(0.038, 0.01, metal("#a1a9aa"), x, H + 0.019, z, 20);
+      b.box(0.045, 0.003, 0.008, shadow, x, H + 0.03, z);
+    }
+  // Five protected screw terminals along the short front edge.
+  const positions: V3[] = [];
+  const names = ["L", "N", "⏚", "−V", "+V"];
+  for (let i = 0; i < 5; i++) {
+    const x = (i - 2) * 0.28;
+    b.box(0.27, 0.3, 0.35, plastic("#262b2a"), x, 0.055, 0.93);
+    b.box(0.23, 0.017, 0.24, metal("#c2b579"), x, 0.31, 0.93);
+    b.cyl(0.068, 0.025, metal("#ccd1cc"), x, 0.329, 0.93, 24);
+    b.box(0.092, 0.003, 0.013, shadow, x, 0.355, 0.93);
+    b.box(0.013, 0.003, 0.092, shadow, x, 0.355, 0.93);
+    b.box(0.16, 0.12, 0.018, shadow, x, 0.11, 1.112);
+    b.box(0.11, 0.015, 0.13, metal("#c4ad62"), x, 0.12, 1.06);
+    marking(b, names[i]!, 0.19, 0.1, x, 0.375, 0.69, "#151f21", 95);
+    positions.push([x, 0.354, 0.93]);
+  }
+  b.box(1.48, 0.3, 0.018, glass("#da9c3a", 0.35), 0, 0.37, 0.73);
+  b.cyl(
+    0.04,
+    0.025,
+    std("#65b852", { emissive: "#58b443", emissiveIntensity: 0.65 }),
+    0.66,
+    0.1,
+    0.61,
+    18,
+  );
+  b.cyl(0.06, 0.055, plastic("#e09532"), 0.66, 0.1, 0.83, 20);
+  b.box(0.07, 0.003, 0.012, shadow, 0.66, 0.157, 0.83);
+  // Model and caution labels remain separate from the vent openings.
+  const labelStart = b.g.children.length;
+  printSurface(b, 1.28, 0.45, 0, H + 0.021, -0.17, (ctx) => {
+    ctx.fillStyle = "#f2edbd";
+    ctx.fillRect(0, 0, 512, 256);
+    ctx.fillStyle = "#202b29";
+    ctx.textAlign = "center";
+    ctx.font = "bold 38px Arial";
+    ctx.fillText("CAUTION", 256, 54);
+    ctx.font = "22px Arial";
+    ctx.fillText("HIGH VOLTAGE", 256, 104);
+    ctx.fillText("DO NOT REMOVE COVER", 256, 151);
+    ctx.font = "bold 30px Arial";
+    ctx.fillText("S-60-12 · 12V 5A", 256, 211);
+  });
+  if (b.g.children[labelStart])
+    b.g.children[labelStart]!.rotation.set(-Math.PI / 2, 0, Math.PI / 2);
+  // Mounting flanges and screw/keyhole details are visible from underneath.
+  for (const z of [-1.12, 1.12])
+    for (const x of [-0.58, 0.58]) {
+      b.box(0.22, 0.025, 0.14, base, x, 0, z);
+      b.add(
+        new THREE.TorusGeometry(0.04, 0.012, 6, 16),
+        steel,
+        [x, -0.004, z],
+        [Math.PI / 2, 0, 0],
+      );
+    }
+  for (const x of [-0.62, 0.62])
+    for (const z of [-0.81, 0.6]) {
+      b.cyl(0.03, 0.015, steel, x, -0.018, z, 16);
+      b.box(0.04, 0.002, 0.008, shadow, x, -0.02, z);
+    }
+  b.g.userData["pinPositions"] = positions;
 }
 
 function passive(b: B, def: PartDef) {
@@ -2086,31 +2023,109 @@ function passive(b: B, def: PartDef) {
       b.box(1.1, 0.6, 0.72, plastic("#344e65"));
       b.box(1.12, 0.06, 0.74, plastic("#202930"), 0, 0.6);
       marking(b, def.name, 0.95, 0.38, 0, 0.665, 0, "#e8eee8", 105);
+      const start = b.g.children.length;
+      printSurface(b, 0.69, 0.2, 0, 0.45, 0.372, (ctx) => {
+        ctx.fillStyle = "#10261f";
+        ctx.fillRect(0, 0, 512, 256);
+        ctx.fillStyle = "#9de5a3";
+        ctx.textAlign = "center";
+        ctx.font = "bold 90px monospace";
+        const volts = def.pins.find((p) => p.name === "PLUS")?.voltage ?? 5;
+        ctx.fillText(`${volts.toFixed(1)} V`, 256, 164);
+      });
+      if (b.g.children[start]) b.g.children[start]!.rotation.set(0, 0, 0);
+      for (const [i, color] of ["#cf5448", "#262e30"].entries()) {
+        const x = (i - 0.5) * 0.4;
+        b.cylZ(0.065, 0.06, plastic(color), x, 0.22, 0.47, 24);
+        b.cylZ(0.025, 0.065, metal("#c3b171"), x, 0.22, 0.48, 16);
+      }
     } else if (id === "power-switch") {
       b.box(0.7, 0.3, 0.55, plastic("#171b1e"));
       b.box(0.48, 0.1, 0.4, plastic("#3d4447"), 0, 0.3);
       marking(b, "I / O", 0.35, 0.22, 0, 0.405, 0, "#f0f1e9", 145);
     } else if (id === "xl4015") {
       pcb(b, def.w, def.d, "#267eb0");
-      b.cyl(0.22, 0.28, plastic("#323b39"), -0.17, PCB_T, 0, 32);
-      b.cyl(0.14, 0.29, plastic("#242a2d"), -0.55, PCB_T, 0, 24);
-      b.cyl(0.13, 0.012, metal(), -0.55, 0.35, 0, 24);
-      b.box(0.3, 0.17, 0.25, plastic("#1c64bd"), 0.45, PCB_T, -0.12);
-      b.cyl(0.06, 0.012, metal(), 0.45, 0.23, -0.12, 16);
-      chip(b, 0.3, 0.23, 0.24, 0.16, true);
-      marking(b, "XL4015", 0.55, 0.12, 0, 0.068, -0.33);
+      // Exposed toroidal choke: individual enamelled windings, not a smooth can.
+      const core = plastic("#747133"),
+        winding = metal("#b86b28");
+      b.add(
+        new THREE.TorusGeometry(0.145, 0.066, 16, 48),
+        core,
+        [-0.17, 0.18, 0],
+        [Math.PI / 2, 0, 0],
+      );
+      const points: THREE.Vector3[] = [];
+      for (let j = 0; j <= 1800; j++) {
+        const t = (j / 1800) * Math.PI * 2,
+          q = t * 24,
+          r = 0.145 + 0.074 * Math.cos(q);
+        points.push(
+          new THREE.Vector3(-0.17 + r * Math.cos(t), 0.18 + 0.074 * Math.sin(q), r * Math.sin(t)),
+        );
+      }
+      b.add(
+        new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 1800, 0.009, 5, false),
+        winding,
+        [0, 0, 0],
+      );
+      // Electrolytic sleeve, rolled rim, scored aluminium pressure vent.
+      for (const [x, z, r, h] of [
+        [-0.55, 0, 0.125, 0.28],
+        [0.55, 0.22, 0.105, 0.22],
+      ] as const) {
+        b.cyl(r, h, plastic("#202b31"), x, PCB_T, z, 40);
+        b.cyl(r * 0.96, 0.009, metal("#b9c1c2"), x, PCB_T + h, z, 40);
+        for (const yy of [PCB_T + 0.015, PCB_T + h - 0.006])
+          b.add(new THREE.TorusGeometry(r, 0.006, 6, 40), metal(), [x, yy, z], [Math.PI / 2, 0, 0]);
+        for (const rot of [Math.PI / 4, -Math.PI / 4])
+          b.box(r * 1.45, 0.002, 0.007, plastic("#626b6e"), x, PCB_T + h + 0.01, z, [0, rot, 0]);
+        // The polarity stripe follows the curved sleeve.
+        b.add(
+          new THREE.CylinderGeometry(r + 0.001, r + 0.001, h * 0.82, 8, 1, true, 0, 0.35),
+          std("#b7c6c9"),
+          [x, PCB_T + h / 2, z],
+        );
+      }
+      b.box(0.3, 0.17, 0.25, plastic("#1755ad"), 0.45, PCB_T, -0.12);
+      b.box(0.25, 0.012, 0.21, plastic("#3577d6"), 0.45, 0.23, -0.12);
+      b.cyl(0.058, 0.018, metal("#c5a54e"), 0.45, 0.242, -0.12, 24);
+      b.box(0.085, 0.003, 0.014, plastic("#51472b"), 0.45, 0.261, -0.12);
+      marking(b, "ADJ", 0.18, 0.06, 0.45, 0.247, -0.205, "#e7edf1", 80);
+      // Five-lead power package with exposed mounting tab.
+      b.box(0.3, 0.025, 0.34, metal(), 0.19, PCB_T, 0.13);
+      b.box(0.29, 0.085, 0.23, plastic("#202326"), 0.19, PCB_T + 0.025, 0.16);
+      for (let i = 0; i < 5; i++) {
+        const x = 0.19 + (i - 2) * 0.052;
+        b.box(0.024, 0.025, 0.12, metal(), x, PCB_T, 0.32);
+        b.box(0.024, 0.07, 0.025, metal(), x, PCB_T, 0.27);
+      }
+      marking(b, "XL4015", 0.25, 0.07, 0.19, 0.172, 0.13, "#c8ccce", 70);
+      marking(b, "DC-DC", 0.26, 0.07, -0.12, 0.063, -0.33, "#ecf3ed", 75);
+      for (const [x, z] of [
+        [-0.38, -0.27],
+        [0.1, -0.25],
+        [0.12, -0.12],
+        [0.37, 0.33],
+      ] as const)
+        smd(b, x, z);
+      b.box(0.17, 0.06, 0.095, plastic("#22272b"), -0.12, PCB_T, 0.29);
+      for (const x of [-0.22, -0.02]) b.box(0.035, 0.03, 0.1, metal(), x, PCB_T, 0.29);
+      marking(b, "SS54", 0.14, 0.05, -0.12, 0.122, 0.29, "#bec7c8", 65);
     } else {
-      b.box(2.65, 0.64, 1.45, metal("#bbc2c5"));
-      for (let row = 0; row < 7; row++)
-        for (let col = 0; col < 13; col++)
-          b.cyl(0.04, 0.005, plastic("#303c42"), -1.1 + col * 0.17, 0.645, -0.6 + row * 0.16, 12);
-      b.box(1.55, 0.007, 0.22, plastic("#e4e4d8"), 0, 0.65, -0.34);
-      marking(b, "S-60-12 · 12V 5A", 1.5, 0.18, 0, 0.659, -0.34, "#30373b", 120);
+      enclosedSupply(b, def);
+      return;
     }
     def.pins.forEach((pin, i) => {
       const [x, y, z] = pinLocal(def, i);
       b.box(0.16, 0.12, 0.14, plastic("#243d45"), x, y - 0.12, z);
       b.cyl(0.045, 0.012, metal(), x, y, z, 16);
+      if (id === "xl4015") {
+        b.box(0.067, 0.003, 0.01, plastic("#344044"), x, y + 0.012, z);
+        b.box(0.01, 0.003, 0.067, plastic("#344044"), x, y + 0.012, z);
+        b.box(0.1, 0.06, 0.006, plastic("#0c1b20"), x, y - 0.09, z + 0.073);
+        b.box(0.065, 0.025, 0.008, metal("#b79b56"), x, y - 0.075, z + 0.077);
+        marking(b, pin.name, 0.19, 0.065, x * 0.8, PCB_T + 0.003, z * 0.64, "#eff6ee", 70);
+      }
     });
     return;
   }
@@ -2148,6 +2163,13 @@ function passive(b: B, def: PartDef) {
     for (const z of [-0.91, 1.31])
       for (const x of [-def.w / 2 + 0.12, def.w / 2 - 0.12])
         marking(b, "−", 0.15, 0.13, x, 0.196, z, "#3582c4", 160);
+    for (const x of [-def.w * 0.35, 0, def.w * 0.35])
+      for (const side of [-1, 1]) {
+        b.box(0.18, 0.07, 0.09, plastic("#e2e4d9"), x, 0.05, side * def.d * 0.5);
+      }
+    b.box(def.w - 0.08, 0.012, def.d - 0.08, plastic("#c4c8bd"), 0, -0.015, 0);
+    for (const z of [-0.65, 0.65])
+      b.box(def.w - 0.28, 0.008, 0.82, plastic("#e9e4d4"), 0, -0.024, z);
     const columns = id === "breadboard-400" ? 30 : 63;
     printSurface(
       b,
@@ -2238,6 +2260,8 @@ function passive(b: B, def: PartDef) {
   if (id === "push-button") {
     b.box(0.6, 0.2, 0.6, plastic("#1a1a1a"), 0, 0, -0.03);
     b.box(0.6, 0.01, 0.6, metal("#c9ced3"), 0, 0.2, -0.03);
+    for (const x of [-0.23, 0.23])
+      for (const z of [-0.26, 0.2]) b.cyl(0.024, 0.008, metal("#8e989e"), x, 0.211, z, 12);
     b.cyl(0.17, 0.18, plastic("#2c2c2c"), 0, 0.2, -0.03, 24).name = "demo-button-cap";
     legsDown(b, def, 0.05);
     return;
@@ -2265,11 +2289,16 @@ function referenceRadio(b: B, def: PartDef) {
       ctx.lineWidth = 4;
       for (let i = 0; i < 5; i++) {
         ctx.beginPath();
-        ctx.ellipse(256, 128, 210 - i * 26, 105 - i * 13, 0, 0.35, Math.PI * 2 - 0.35);
+        ctx.roundRect(24 + i * 22, 15 + i * 12, 464 - i * 44, 226 - i * 24, 28);
         ctx.stroke();
       }
     });
-    chip(b, 0.3, 0.3, 0.16, 0.7, true);
+    b.package("qfn", 0.34, 0.075, 0.34, 0.16, PCB_T, 0.7, 0, {
+      size: 5,
+      pins: 8,
+      pitch: 0.5,
+      text: ["MFRC522"],
+    });
     b.box(0.12, 0.09, 0.35, metal(), -0.56, PCB_T, 0.75);
     for (let i = 0; i < 5; i++) smd(b, -0.25 + i * 0.13, 0.48, "#afa284");
     marking(b, "MFRC522", 0.8, 0.14, 0, 0.068, -1.03);
@@ -2284,7 +2313,13 @@ function referenceRadio(b: B, def: PartDef) {
       b.box(0.09, 0.025, 0.055, glass("#f44336", 0.9), 0.72, PCB_T, 0.3);
       marking(b, "HC-05", 0.33, 0.15, -0.03, 0.178, -0.04, "#eff4eb", 125);
     }
-    chip(b, esp ? 0.34 : 0.37, 0.34, esp ? -0.02 : -0.07, 0, true);
+    b.package("qfn", esp ? 0.36 : 0.4, 0.085, 0.36, esp ? -0.02 : -0.07, PCB_T, 0, 0, {
+      size: 5,
+      pins: esp ? 8 : 5,
+      pitch: 0.5,
+      text: esp ? ["ESP8266EX"] : bluetooth ? ["BLUETOOTH"] : ["nRF24L01+"],
+    });
+    if (esp) chip(b, 0.25, 0.13, 0.17, -0.26, true);
     const antennaX = esp || bluetooth ? -w / 2 + 0.23 : w / 2 - 0.27;
     printSurface(b, 0.44, d * 0.78, antennaX, bluetooth ? 0.103 : 0.067, 0, (ctx) => {
       ctx.strokeStyle = "#d0bb70";
@@ -2336,1535 +2371,253 @@ function referenceRadio(b: B, def: PartDef) {
   });
 }
 
-/** Generated breakout board. `thickness` is the board itself; header pins keep their wiring height
- * while everything mounted on the board surface is lifted onto a thicker board. */
-function customBreakout(
-  b: B,
-  def: PartDef,
-  thickness = PCB_T,
-  mounts?: readonly (readonly [number, number])[],
-) {
-  const twoRows = def.pins.length > 8;
-  pcb(b, def.w, def.d, def.color, !!mounts, mounts, thickness);
-  // Through-holes show a dark floor slightly below the board instead of a disc on top.
-  for (const [x, z] of mounts ?? [])
-    b.add(
-      new THREE.CircleGeometry(0.06, 20),
-      std(RECESS_FLOOR, { roughness: 0.9 }),
-      [x, 0.002, z],
-      [-Math.PI / 2, 0, 0],
+/** Cosmetic mask routing and solder work. These marks do not define simulation nets. */
+function boardDetails(b: B, def: PartDef) {
+  const board = b.boards[0];
+  if (!board) return;
+  const { w, d, holes } = board;
+  const inside = (x: number, z: number) =>
+    Math.abs(x) < w / 2 - 0.08 &&
+    Math.abs(z) < d / 2 - 0.08 &&
+    !holes.some(([hx, hz]) => Math.hypot(x - hx, z - hz) < 0.12);
+  const anchors = def.pins
+    .map((_, i) => pinLocal(def, i))
+    .filter(
+      ([x, , z]) =>
+        Math.abs(x) < w / 2 - 0.015 &&
+        Math.abs(z) < d / 2 - 0.015 &&
+        !holes.some(([hx, hz]) => Math.hypot(x - hx, z - hz) < 0.08),
     );
-  headers(b, def);
-  const surfaceStart = b.g.children.length;
-
-  const blockW = Math.min(0.7, def.w * 0.34);
-  const blockD = Math.min(0.55, def.d * 0.3);
-  const blockZ = twoRows ? 0.18 : 0.02;
-  chip(b, blockW, blockD, twoRows ? -Math.min(0.22, def.w * 0.14) : 0, blockZ, false, "#20252a");
-  smd(b, Math.min(def.w * 0.28, 0.55), -def.d * 0.23, "#b8a36a");
-  smd(b, -Math.min(def.w * 0.28, 0.55), -def.d * 0.23, "#b8a36a");
-  marking(
-    b,
-    def.name,
-    Math.max(0.55, def.w * 0.7),
-    0.14,
-    twoRows ? Math.min(0.25, def.w * 0.16) : 0,
-    PCB_T + 0.002,
-    twoRows ? -0.08 : -def.d / 2 + 0.22,
-    "#edf4ec",
-    42,
-  );
-  const rowLength = twoRows ? Math.ceil(def.pins.length / 2) : def.pins.length;
-  const labelWidth = Math.min(0.28, ((def.w - 0.3) / Math.max(1, rowLength - 1)) * 0.82);
-  def.pins.forEach((pin, index) => {
-    const [x, , z] = pinLocal(def, index);
-    const labelZ = z > 0 ? z - 0.17 : z + 0.17;
-    marking(b, pin.name, labelWidth, 0.1, x, PCB_T + 0.002, labelZ, "#edf4ec", 34);
+  // Cosmetic passives occupy only unclaimed board area (never holes, connectors or labels).
+  b.g.updateMatrixWorld(true);
+  const occupied: THREE.Box3[] = [];
+  b.g.traverse((object) => {
+    if (!(object instanceof THREE.Mesh)) return;
+    const box = new THREE.Box3().setFromObject(object);
+    const mat = Array.isArray(object.material) ? object.material[0] : object.material;
+    const isPrint = !!(mat as THREE.MeshStandardMaterial | undefined)?.map;
+    if (box.max.y > PCB_T + 0.025 || isPrint) occupied.push(box.expandByScalar(0.035));
   });
-  const lift = thickness - PCB_T;
-  if (lift) for (const child of b.g.children.slice(surfaceStart)) child.position.y += lift;
-}
-
-/** Package geometry is used only when the stored source identified the package.
- * Without that evidence the caller receives the category-specific procedural model. */
-function packageBody(b: B, def: PartDef) {
-  const physical = def.spec?.physical;
-  if (!physical || !def.pins.length) return false;
-  const packageType = physical?.packageType;
-  const dipPackage =
-    packageType === "dip" ||
-    (packageType === "through-hole" &&
-      physical.connectors.some((connector) => /\bdip\b/i.test(connector.type)));
-  if (!dipPackage && packageType !== "smd") return false;
-  const bodyW = Math.max(0.35, def.w),
-    bodyD = Math.max(0.3, def.d),
-    bodyH = Math.max(0.12, def.h);
-  const body = plastic(physical.color || def.color);
-  const radius = Math.min(bodyW, bodyD) * 0.08;
-  const shape = new THREE.Shape();
-  shape.moveTo(-bodyW / 2 + radius, -bodyD / 2);
-  shape.lineTo(bodyW / 2 - radius, -bodyD / 2);
-  shape.quadraticCurveTo(bodyW / 2, -bodyD / 2, bodyW / 2, -bodyD / 2 + radius);
-  shape.lineTo(bodyW / 2, bodyD / 2 - radius);
-  shape.quadraticCurveTo(bodyW / 2, bodyD / 2, bodyW / 2 - radius, bodyD / 2);
-  shape.lineTo(-bodyW / 2 + radius, bodyD / 2);
-  shape.quadraticCurveTo(-bodyW / 2, bodyD / 2, -bodyW / 2, bodyD / 2 - radius);
-  shape.lineTo(-bodyW / 2, -bodyD / 2 + radius);
-  shape.quadraticCurveTo(-bodyW / 2, -bodyD / 2, -bodyW / 2 + radius, -bodyD / 2);
-  b.add(
-    new THREE.ExtrudeGeometry(shape, {
-      depth: bodyH,
-      bevelEnabled: true,
-      bevelSize: 0.025,
-      bevelThickness: 0.025,
-      bevelSegments: 2,
-    }),
-    body,
-    [0, 0, 0],
-    [-Math.PI / 2, 0, 0],
-  );
-  if (dipPackage) {
-    b.cyl(
-      Math.min(bodyW, bodyD) * 0.12,
-      0.018,
-      plastic("#101417"),
-      0,
-      bodyH + 0.01,
-      -bodyD * 0.38,
-      20,
-    );
-    for (let index = 0; index < def.pins.length; index++) {
-      const [x, y, z] = pinLocal(def, index);
-      const side = x < 0 ? -1 : 1,
-        outside = side * (bodyW / 2 + 0.0635);
-      b.box(
-        Math.abs(outside - (side * bodyW) / 2),
-        0.055,
-        0.11,
-        metal("#c8cdd0"),
-        side * (bodyW / 2 + 0.03175),
-        Math.max(0.12, bodyH * 0.38),
-        z,
+  let placed = 0;
+  const max = Math.min(28, Math.ceil(w * d * 2.6));
+  for (let z = -d / 2 + 0.23; z < d / 2 - 0.16 && placed < max; z += 0.24) {
+    for (let x = -w / 2 + 0.22; x < w / 2 - 0.15 && placed < max; x += 0.24) {
+      if (
+        !inside(x, z) ||
+        occupied.some(
+          (box) =>
+            x > box.min.x - 0.055 &&
+            x < box.max.x + 0.055 &&
+            z > box.min.z - 0.04 &&
+            z < box.max.z + 0.04,
+        )
+      )
+        continue;
+      smd(b, x, z, placed % 3 === 0 ? "#252b2d" : "#b29b7b");
+      occupied.push(
+        new THREE.Box3(
+          new THREE.Vector3(x - 0.07, PCB_T, z - 0.055),
+          new THREE.Vector3(x + 0.07, PCB_T + 0.05, z + 0.055),
+        ),
       );
-      const pinHeight = Math.max(0.38, bodyH * 1.25);
-      b.box(0.11, pinHeight, 0.11, metal("#c8cdd0"), outside, 0.2 - pinHeight, z);
-    }
-  } else {
-    for (let index = 0; index < def.pins.length; index++) {
-      const [x, y, z] = pinLocal(def, index);
-      const edgeX = Math.max(-bodyW / 2, Math.min(bodyW / 2, x));
-      const edgeZ = Math.max(-bodyD / 2, Math.min(bodyD / 2, z));
-      leadBetween(b, [edgeX, Math.max(0.04, bodyH * 0.35), edgeZ], [x, y, z], "#c8cdd0", 0.014);
+      placed++;
     }
   }
-  return true;
-}
 
-// ------------------------------------------------------ generated (AI) parts
-// Axis convention for generated parts: width → X, height → Y (up), depth → Z.
-// The origin is the part's footprint centre on the ground, so the part centre is (0, h / 2, 0).
-type GeneratedPhysical = NonNullable<NonNullable<PartDef["spec"]>["physical"]>;
-type GeneratedElement = NonNullable<GeneratedPhysical["elements"]>[number];
-const clampTo = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
-const MAX_SPAN = 12;
-const MAX_HEIGHT = 8;
-
-export interface GeneratedDimensions {
-  /** Box size in scene units (1 unit = 10 mm): width along X, height along Y, depth along Z. */
-  w: number;
-  h: number;
-  d: number;
-  /** Elongated parts (tubes, wires, pumps) are laid along X using their largest dimension. */
-  length: number;
-  lengthAxis: "x" | "y" | "z";
-  /** The two remaining dimensions of an elongated part, as its height (Y) and depth (Z). */
-  crossH: number;
-  crossD: number;
-}
-
-export function generatedDimensions(def: PartDef): GeneratedDimensions {
-  const w = clampTo(def.w, 0.2, MAX_SPAN),
-    d = clampTo(def.d, 0.2, MAX_SPAN),
-    h = clampTo(def.h, 0.12, MAX_HEIGHT);
-  const lengthAxis = def.w >= def.h && def.w >= def.d ? "x" : def.h >= def.d ? "y" : "z";
-  const length = clampTo(Math.max(def.w, def.h, def.d), 0.2, MAX_SPAN);
-  const crossH = lengthAxis === "y" ? clampTo(def.w, 0.12, MAX_HEIGHT) : h;
-  const crossD = lengthAxis === "z" ? w : d;
-  return { w, h, d, length, lengthAxis, crossH, crossD };
-}
-
-/** Centre of a visual element, measured from the part centre with Y up, kept on the part. */
-export function placeElement(
-  element: GeneratedElement,
-  extents: { w: number; h: number; d: number },
-): V3 {
-  const ew = element.widthMm / 10,
-    eh = element.heightMm / 10,
-    ed = element.depthMm / 10;
-  const angle = (element.rotationDeg * Math.PI) / 180,
-    cos = Math.abs(Math.cos(angle)),
-    sin = Math.abs(Math.sin(angle));
-  const halfX = (cos * ew + sin * ed) / 2,
-    halfZ = (sin * ew + cos * ed) / 2;
-  const fit = (value: number, half: number, limit: number) =>
-    half >= limit ? 0 : clampTo(value, -limit + half, limit - half);
-  return [
-    fit(element.xMm / 10, halfX, extents.w / 2),
-    clampTo(extents.h / 2 + element.yMm / 10, eh / 2, extents.h + eh / 2),
-    fit(element.zMm / 10, halfZ, extents.d / 2),
-  ];
-}
-
-export type DetailKind = "vent" | "usb" | "dc-jack" | "terminal" | "switch" | "knob";
-export type DetailFace = "top" | "front" | "back" | "left" | "right";
-export interface SurfaceDetail {
-  kind: DetailKind;
-  face: DetailFace;
-  count: number;
-}
-
-const DETAIL_PATTERNS: readonly (readonly [DetailKind, RegExp])[] = [
-  ["vent", /\b(vents?|ventilation|ventilated|slots?|louv(?:er|re)s?|grilles?)\b/],
-  ["usb", /\busb\b|\btype-?c\b/],
-  ["dc-jack", /\bdc[\s-]*(?:jack|socket|input|in|connector|plug|port)\b|\bbarrel\b/],
-  ["terminal", /\bterminals?\b/],
-  ["switch", /\b(?:switch|switches|toggle|rocker)\b/],
-  ["knob", /\b(?:knobs?|potentiometers?|trimmers?|trim[\s-]*pots?|pots?|dial)\b/],
-];
-const DETAIL_LIMITS: Record<DetailKind, { fallback: number; max: number }> = {
-  vent: { fallback: 6, max: 16 },
-  usb: { fallback: 1, max: 4 },
-  "dc-jack": { fallback: 1, max: 2 },
-  terminal: { fallback: 2, max: 12 },
-  switch: { fallback: 1, max: 3 },
-  knob: { fallback: 1, max: 3 },
-};
-
-function detailFace(text: string): DetailFace | null {
-  if (/\b(?:bottom|underside)\b/.test(text)) return null; // never visible on a part resting on the bench
-  if (/\b(?:top|upper)\b/.test(text)) return "top";
-  if (/\b(?:back|rear)\b/.test(text)) return "back";
-  if (/\bleft\b/.test(text)) return "left";
-  if (/\b(?:right|sides?|lateral)\b/.test(text)) return "right";
-  return "front";
-}
-
-function detailCount(kind: DetailKind, text: string) {
-  const match = text.match(
-    /(\d{1,2})\s*(?:x|×)?\s*-?\s*(?:[a-z.-]+\s+)?(?:pins?|ways?|positions?|poles?|terminals?|ports?|slots?|vents?|outputs?|channels?|jacks?|switch(?:es)?|knobs?)\b/,
-  );
-  const { fallback, max } = DETAIL_LIMITS[kind];
-  return match ? clampTo(Number(match[1]), 1, max) : fallback;
-}
-
-/** Visible details named by a generated part's feature text and connector list. */
-export function surfaceDetails(
-  physical: Pick<GeneratedPhysical, "features" | "connectors"> | undefined,
-): SurfaceDetail[] {
-  const sources = [
-    ...(physical?.features ?? []).map((feature) => ({ kindText: feature, faceText: feature })),
-    ...(physical?.connectors ?? []).map((connector) => ({
-      kindText: connector.type,
-      faceText: `${connector.location} ${connector.type}`,
-    })),
-  ];
-  const details: SurfaceDetail[] = [];
-  for (const source of sources) {
-    // "switch-mode" and "switching" describe the supply topology, not a switch.
-    const kindText = source.kindText.toLowerCase().replace(/switch(?:ing)?[\s-]*mode/g, "");
-    const face = detailFace(source.faceText.toLowerCase());
-    if (!face) continue;
-    for (const [kind, pattern] of DETAIL_PATTERNS) {
-      if (!pattern.test(kindText)) continue;
-      const count = detailCount(kind, kindText);
-      const existing = details.find((detail) => detail.kind === kind && detail.face === face);
-      if (existing) existing.count = Math.max(existing.count, count);
-      else details.push({ kind, face, count });
+  const paint = (ctx: CanvasRenderingContext2D, bottom: boolean) => {
+    const sx = 1024 / w,
+      sz = 768 / d;
+    ctx.save();
+    ctx.translate(512, 384);
+    ctx.scale(sx, sz);
+    ctx.beginPath();
+    ctx.rect(-w / 2 + 0.04, -d / 2 + 0.04, w - 0.08, d - 0.08);
+    for (const [x, z] of holes) {
+      ctx.moveTo(x + 0.105, z);
+      ctx.arc(x, z, 0.105, 0, Math.PI * 2, true);
     }
-  }
-  return details.slice(0, 8);
-}
-
-export interface DetailPlacement {
-  kind: DetailKind;
-  count: number;
-  /** Centre and size in the face plane, measured from the face centre. */
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
-
-/** Real-world upper bounds (scene units) so a large enclosure does not get oversized ports. */
-function detailSize(kind: DetailKind, count: number, cellW: number, cellH: number) {
-  if (kind === "vent") return { width: cellW * 0.9, height: Math.min(cellH * 0.75, count * 0.3) };
-  if (kind === "usb") {
-    const width = Math.min(cellW * 0.8, cellH * 0.6 * 2.6, 1.2);
-    return { width, height: width / 2.6 };
-  }
-  if (kind === "dc-jack") {
-    const size = Math.min(cellW * 0.6, cellH * 0.6, 0.9);
-    return { width: size, height: size };
-  }
-  if (kind === "terminal") {
-    const pitch = Math.min((cellW * 0.92) / count, cellH * 0.7, 0.95);
-    return { width: pitch * count, height: Math.min(cellH * 0.75, pitch * 1.3, 1.2) };
-  }
-  if (kind === "switch") {
-    const width = Math.min(cellW * 0.7, cellH * 0.7 * 1.5, 2.1);
-    return { width, height: width / 1.5 };
-  }
-  const size = Math.min(cellW * 0.7, cellH * 0.7, 1.6);
-  return { width: size, height: size };
-}
-
-/** Lays a face's details side by side along its width; every placement fits inside the face. */
-export function layoutFaceDetails(
-  details: readonly SurfaceDetail[],
-  faceWidth: number,
-  faceHeight: number,
-): DetailPlacement[] {
-  if (!details.length || faceWidth <= 0 || faceHeight <= 0) return [];
-  const margin = Math.min(faceWidth, faceHeight) * 0.1;
-  const innerW = faceWidth - 2 * margin,
-    innerH = faceHeight - 2 * margin;
-  const gap = details.length > 1 ? innerW * 0.06 : 0;
-  const usable = innerW - gap * (details.length - 1);
-  const weights = details.map((detail) =>
-    detail.kind === "vent" ? 2 : detail.kind === "terminal" ? clampTo(detail.count / 2, 1, 3) : 1,
-  );
-  const total = weights.reduce((sum, weight) => sum + weight, 0);
-  let cursor = -innerW / 2;
-  return details.map((detail, index) => {
-    const cellW = (usable * weights[index]!) / total;
-    const size = detailSize(detail.kind, detail.count, cellW, innerH);
-    const x = cursor + cellW / 2;
-    cursor += cellW + gap;
-    return { kind: detail.kind, count: detail.count, x, y: 0, ...size };
-  });
-}
-
-export interface FaceCut {
-  shape: "rect" | "round";
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
-
-/** Openings a detail cuts into its face: vent slots, port mouths and jack bores. */
-export function detailCutouts(placement: DetailPlacement): FaceCut[] {
-  const { kind, x, y, width, height } = placement;
-  if (kind === "usb") return [{ shape: "rect", x, y, width, height }];
-  if (kind === "dc-jack") return [{ shape: "round", x, y, width, height }];
-  if (kind !== "vent") return [];
-  // Slots run across the short side of the vent area.
-  const across = width >= height;
-  const span = across ? width : height;
-  const slots = Math.max(1, Math.min(placement.count, Math.floor(span / 0.08)));
-  const pitch = span / slots,
-    slot = pitch * 0.55;
-  return Array.from({ length: slots }, (_, index) => {
-    const offset = -span / 2 + pitch * (index + 0.5);
-    return across
-      ? { shape: "rect" as const, x: x + offset, y, width: slot, height }
-      : { shape: "rect" as const, x, y: y + offset, width, height: slot };
-  });
-}
-
-const RECESS_FLOOR = "#0c0f11";
-const cutsOverlap = (a: FaceCut, b: FaceCut, gap = 0.02) =>
-  Math.abs(a.x - b.x) < (a.width + b.width) / 2 + gap &&
-  Math.abs(a.y - b.y) < (a.height + b.height) / 2 + gap;
-
-/** Local frame of a box face: origin at the face centre on the outer surface, X/Y in the face plane, +Z outward. */
-function boxFaceFrame(
-  face: DetailFace,
-  w: number,
-  h: number,
-  d: number,
-  inset: (face: DetailFace) => number,
-) {
-  const sideH = h - inset("top");
-  const sideZ = (inset("back") - inset("front")) / 2,
-    sideW = d - inset("front") - inset("back");
-  if (face === "top")
-    return { position: [0, h, 0] as V3, rotation: [-Math.PI / 2, 0, 0] as V3, width: w, height: d };
-  if (face === "front")
-    return {
-      position: [0, sideH / 2, d / 2] as V3,
-      rotation: [0, 0, 0] as V3,
-      width: w,
-      height: sideH,
-    };
-  if (face === "back")
-    return {
-      position: [0, sideH / 2, -d / 2] as V3,
-      rotation: [0, Math.PI, 0] as V3,
-      width: w,
-      height: sideH,
-    };
-  if (face === "right")
-    return {
-      position: [w / 2, sideH / 2, sideZ] as V3,
-      rotation: [0, Math.PI / 2, 0] as V3,
-      width: sideW,
-      height: sideH,
-    };
-  return {
-    position: [-w / 2, sideH / 2, sideZ] as V3,
-    rotation: [0, -Math.PI / 2, 0] as V3,
-    width: sideW,
-    height: sideH,
+    ctx.clip("evenodd");
+    ctx.lineWidth = 0.009;
+    ctx.strokeStyle = bottom ? "rgba(119,190,145,.72)" : "rgba(104,181,167,.32)";
+    anchors.slice(0, 48).forEach(([x, , z], i) => {
+      const target = b.chips[i % Math.max(1, b.chips.length)];
+      const tx = target?.x ?? x * 0.58,
+        tz = target?.z ?? z * 0.5;
+      const mx = x + (tx - x) * 0.4,
+        mz = z + (tz - z) * 0.4;
+      ctx.beginPath();
+      ctx.moveTo(x, z);
+      ctx.lineTo(mx, z);
+      ctx.lineTo(mx + (tz - z) * 0.14, mz);
+      ctx.lineTo(tx, tz);
+      ctx.stroke();
+    });
+    const points: [number, number][] = [];
+    for (let z = -d / 2 + 0.16; z < d / 2 - 0.1; z += 0.28)
+      for (let x = -w / 2 + 0.16; x < w / 2 - 0.1; x += 0.31) {
+        if (
+          !inside(x, z) ||
+          b.chips.some(
+            (c) => Math.abs(x - c.x) < c.w / 2 + 0.12 && Math.abs(z - c.z) < c.d / 2 + 0.12,
+          )
+        )
+          continue;
+        points.push([x, z]);
+      }
+    ctx.strokeStyle = "rgba(187,202,170,.55)";
+    ctx.lineWidth = 0.008;
+    points
+      .filter((_, i) => i % 3 === 0)
+      .slice(0, 55)
+      .forEach(([x, z]) => {
+        ctx.beginPath();
+        ctx.arc(x, z, 0.013, 0, Math.PI * 2);
+        ctx.stroke();
+      });
+    ctx.restore();
   };
-}
-
-/** Dark floor of an opening, sunk below the face surface. */
-function recessFloor(f: B, cut: FaceCut, depth: number) {
-  const floor = std(RECESS_FLOOR, { roughness: 0.9 });
-  if (cut.shape === "round")
-    f.add(
-      new THREE.CylinderGeometry(cut.width / 2, cut.width / 2, 0.002, 24),
-      floor,
-      [cut.x, cut.y, -depth + 0.002],
+  printSurface(b, w, d, 0, PCB_T + 0.001, 0, (ctx) => paint(ctx, false), [1024, 768]);
+  const start = b.g.children.length;
+  printSurface(
+    b,
+    w,
+    d,
+    0,
+    -0.002,
+    0,
+    (ctx) => {
+      // Reverse the canvas Z direction when the plane faces down.
+      ctx.translate(0, 768);
+      ctx.scale(1, -1);
+      paint(ctx, true);
+      ctx.fillStyle = "#d9e3d8";
+      ctx.textAlign = "center";
+      ctx.font = "24px Arial";
+      ctx.fillText(def.name, 512, 384, 700);
+    },
+    [1024, 768],
+  );
+  const underside = b.g.children[start];
+  if (underside) underside.rotation.x = Math.PI / 2;
+  // Physical solder fillets and trimmed tails remain visible at grazing angles.
+  // Cosmetic pads/routes are deliberately independent of the electrical netlist.
+  const solder = metal("#d6dcda");
+  const copper = metal("#b8a76b");
+  for (const [x, , z] of anchors) {
+    b.add(
+      new THREE.TorusGeometry(0.047, 0.009, 8, 20),
+      copper,
+      [x, -0.005, z],
       [Math.PI / 2, 0, 0],
     );
-  else
-    f.add(new THREE.BoxGeometry(cut.width, cut.height, 0.002), floor, [
-      cut.x,
-      cut.y,
-      -depth + 0.002,
-    ]);
-}
-
-/** Thin outer shell of a face with real openings, so recess floors sit below the surface. */
-function faceSkin(
-  f: B,
-  width: number,
-  height: number,
-  cuts: readonly FaceCut[],
-  depth: number,
-  material: THREE.Material,
-) {
-  const shape = new THREE.Shape();
-  shape.moveTo(-width / 2, -height / 2);
-  shape.lineTo(width / 2, -height / 2);
-  shape.lineTo(width / 2, height / 2);
-  shape.lineTo(-width / 2, height / 2);
-  shape.lineTo(-width / 2, -height / 2);
-  for (const cut of cuts) {
-    const hole = new THREE.Path();
-    if (cut.shape === "round") hole.absarc(cut.x, cut.y, cut.width / 2, 0, Math.PI * 2, true);
-    else {
-      hole.moveTo(cut.x - cut.width / 2, cut.y - cut.height / 2);
-      hole.lineTo(cut.x - cut.width / 2, cut.y + cut.height / 2);
-      hole.lineTo(cut.x + cut.width / 2, cut.y + cut.height / 2);
-      hole.lineTo(cut.x + cut.width / 2, cut.y - cut.height / 2);
-      hole.lineTo(cut.x - cut.width / 2, cut.y - cut.height / 2);
-    }
-    shape.holes.push(hole);
+    b.add(new THREE.CylinderGeometry(0.044, 0.019, 0.028, 16), solder, [x, -0.021, z]);
+    b.box(0.022, 0.046, 0.022, solder, x, -0.066, z);
   }
-  f.add(
-    new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 16 }),
-    material,
-    [0, 0, -depth],
-  );
-}
-
-/** Cylinder whose axis follows the face normal (local Z). */
-function faceCyl(
-  f: B,
-  radius: number,
-  length: number,
-  material: THREE.Material,
-  x: number,
-  y: number,
-  z: number,
-  segments = 20,
-) {
-  return f.add(
-    new THREE.CylinderGeometry(radius, radius, length, segments),
-    material,
-    [x, y, z],
-    [Math.PI / 2, 0, 0],
-  );
-}
-
-/** Parts of a detail that stand proud of, or sit inside, the face. */
-function detailFixture(f: B, placement: DetailPlacement, depth: number) {
-  const { kind, x, y, width, height, count } = placement;
-  if (kind === "usb") {
-    f.add(new THREE.BoxGeometry(width * 0.66, height * 0.3, depth * 0.6), metal("#c3c8cc"), [
-      x,
-      y,
-      -depth * 0.55,
-    ]);
-  } else if (kind === "dc-jack") {
-    faceCyl(f, width * 0.11, depth * 0.7, metal("#d2d5d8"), x, y, -depth * 0.6, 12);
-  } else if (kind === "terminal") {
-    const pitch = width / count,
-      proud = clampTo(height * 0.55, 0.06, 0.45),
-      screw = Math.min(pitch * 0.3, height * 0.3);
-    f.add(new THREE.BoxGeometry(width, height, proud), plastic("#1d2023"), [x, y, proud / 2]);
-    for (let index = 0; index < count; index++) {
-      const sx = x - width / 2 + pitch * (index + 0.5);
-      faceCyl(f, screw, 0.025, metal("#c6cbcf"), sx, y, proud + 0.0125, 16);
-      f.add(new THREE.BoxGeometry(screw * 1.4, screw * 0.25, 0.008), plastic("#2a3034"), [
-        sx,
-        y,
-        proud + 0.029,
-      ]);
-      if (index > 0)
-        f.add(new THREE.BoxGeometry(pitch * 0.08, height, proud * 0.35), plastic("#16191b"), [
-          x - width / 2 + pitch * index,
-          y,
-          proud * 1.175,
-        ]);
-    }
-  } else if (kind === "switch") {
-    const frame = clampTo(Math.min(width, height) * 0.12, 0.02, 0.12);
-    f.add(new THREE.BoxGeometry(width, height, frame), plastic("#1b1f22"), [x, y, frame / 2]);
-    f.add(
-      new THREE.BoxGeometry(width * 0.82, height * 0.78, frame * 1.5),
-      plastic("#b22b25"),
-      [x, y, frame * 1.2],
-      [0.2, 0, 0],
-    );
-  } else if (kind === "knob") {
-    const radius = width / 2,
-      collar = radius * 0.15;
-    faceCyl(f, radius * 0.55, collar, metal("#b9bec2"), x, y, collar / 2, 20);
-    faceCyl(f, radius, radius * 0.8, plastic("#25292c"), x, y, collar + radius * 0.4, 28);
-    f.add(new THREE.BoxGeometry(radius * 0.12, radius * 0.7, 0.01), plastic("#eef0ec"), [
-      x,
-      y + radius * 0.4,
-      collar + radius * 0.8 + 0.005,
-    ]);
-  }
-}
-
-interface MountingHole {
-  center: V3;
-  radius: number;
-  /** Which face plane the stored position lies on, before clamping. */
-  face: DetailFace | null;
-}
-
-function mountingHoleFace(
-  element: GeneratedElement,
-  extents: { w: number; h: number; d: number },
-): DetailFace | null {
-  const rx = Math.abs(element.xMm / 10) / (extents.w / 2),
-    rz = Math.abs(element.zMm / 10) / (extents.d / 2),
-    ry = element.yMm / 10 / (extents.h / 2);
-  if (Math.max(rx, rz) >= 0.98)
-    return rx >= rz ? (element.xMm < 0 ? "left" : "right") : element.zMm < 0 ? "back" : "front";
-  if (ry <= -0.98) return null;
-  return "top";
-}
-
-/** Box enclosure whose detailed faces carry real openings with dark floors sunk below the surface. */
-function detailedBox(
-  b: B,
-  w: number,
-  h: number,
-  d: number,
-  body: THREE.Material,
-  details: readonly SurfaceDetail[],
-  holes: readonly MountingHole[],
-) {
-  const depth = clampTo(Math.min(w, h, d) * 0.08, 0.012, 0.06);
-  const faces: DetailFace[] = ["top", "front", "back", "left", "right"];
-  const cutting = new Set<DetailFace>([
-    ...details
-      .filter(
-        (detail) => detail.kind === "vent" || detail.kind === "usb" || detail.kind === "dc-jack",
-      )
-      .map((detail) => detail.face),
-    ...holes.flatMap((hole) => (hole.face ? [hole.face] : [])),
-  ]);
-  const inset = (face: DetailFace) => (cutting.has(face) ? depth : 0);
-  b.box(
-    w - inset("left") - inset("right"),
-    h - inset("top"),
-    d - inset("front") - inset("back"),
-    body,
-    (inset("left") - inset("right")) / 2,
-    0,
-    (inset("back") - inset("front")) / 2,
-  );
-  for (const face of faces) {
-    const own = details.filter((detail) => detail.face === face),
-      faceHoles = holes.filter((hole) => hole.face === face);
-    if (!own.length && !faceHoles.length) continue;
-    const frame = boxFaceFrame(face, w, h, d, inset);
-    const f = new B();
-    f.g.name = `generated-face-${face}`;
-    f.g.position.set(...frame.position);
-    f.g.rotation.set(...frame.rotation);
-    f.g.updateMatrix();
-    b.g.add(f.g);
-    const placements = layoutFaceDetails(own, frame.width, frame.height);
-    const cuts = placements.flatMap(detailCutouts);
-    const toFace = f.g.matrix.clone().invert();
-    for (const hole of faceHoles) {
-      const local = new THREE.Vector3(...hole.center).applyMatrix4(toFace);
-      const radius = Math.min(hole.radius, frame.width / 2 - 0.03, frame.height / 2 - 0.03);
-      if (radius < 0.01) continue;
-      const limitX = frame.width / 2 - radius - 0.02,
-        limitY = frame.height / 2 - radius - 0.02;
-      const cut: FaceCut = {
-        shape: "round",
-        x: clampTo(local.x, -limitX, limitX),
-        y: clampTo(local.y, -limitY, limitY),
-        width: radius * 2,
-        height: radius * 2,
-      };
-      if (!cuts.some((other) => cutsOverlap(other, cut))) cuts.push(cut);
-    }
-    if (cuts.length) {
-      faceSkin(f, frame.width, frame.height, cuts, depth, body);
-      for (const cut of cuts) recessFloor(f, cut, depth);
-    }
-    for (const placement of placements) detailFixture(f, placement, depth);
-  }
-}
-
-/** Flush dark hole mark for bodies that cannot be cut (fans, motors, cylinders). */
-function holeMark(b: B, x: number, y: number, z: number, radius: number) {
-  const material = std(RECESS_FLOOR, {
-    roughness: 0.9,
-    polygonOffset: true,
-    polygonOffsetFactor: -2,
-  });
-  b.add(new THREE.CircleGeometry(radius, 24), material, [x, y + 0.001, z], [-Math.PI / 2, 0, 0]);
-}
-
-function generatedMotor(
-  b: B,
-  def: PartDef,
-  dims: GeneratedDimensions,
-  color: string,
-  material: string | undefined,
-) {
-  const { w, h, d } = dims;
-  const can = material === "plastic" ? plastic(color) : metal(color);
-  if (h > Math.max(w, d)) {
-    // Standing motor: axis up, shaft on top.
-    const radius = Math.min(w, d) / 2,
-      shaft = Math.min(h * 0.14, radius * 1.2);
-    b.cyl(radius, h - shaft - h * 0.04, can, 0, 0, 0, 40);
-    b.cyl(radius * 0.94, h * 0.04, plastic("#282c2e"), 0, h - shaft - h * 0.04, 0, 32);
-    b.cyl(Math.max(0.02, radius * 0.12), shaft, metal(), 0, h - shaft, 0, 20);
-  } else {
-    // Lying motor: axis along X, shaft towards -X, end cap and terminals at +X.
-    const length = w,
-      radius = Math.min(h, d) / 2;
-    b.cylX(radius, length * 0.72, can, length * 0.08, radius, 0, 40);
-    b.cylX(radius * 0.94, length * 0.06, plastic("#282c2e"), length * 0.47, radius, 0, 32);
-    b.cylX(radius * 0.45, length * 0.04, metal("#e1e3e5"), -length * 0.3, radius, 0, 28);
-    b.cylX(Math.max(0.02, radius * 0.14), length * 0.18, metal(), -length * 0.41, radius, 0, 20);
-  }
-  def.pins.forEach((_, i) => {
-    const [x, y, z] = pinLocal(def, i);
-    b.box(0.12, 0.035, 0.07, metal("#b79454"), x - 0.06, y, z);
-  });
-}
-
-function generatedCapacitor(
-  b: B,
-  def: PartDef,
-  dims: GeneratedDimensions,
-  color: string,
-  packageType: string | undefined,
-) {
-  const { w, h, d } = dims;
-  const body = std(color, { roughness: 0.35 });
-  if (packageType === "axial") {
-    const radius = Math.min(h, d) / 2;
-    b.cylX(radius, w * 0.7, body, 0, radius, 0, 28);
-    leadBetween(
-      b,
-      [-w * 0.35, radius, 0],
-      [-w / 2, radius, 0],
-      "#b8bdbd",
-      Math.min(0.025, radius * 0.2),
-    );
-    leadBetween(
-      b,
-      [w * 0.35, radius, 0],
-      [w / 2, radius, 0],
-      "#b8bdbd",
-      Math.min(0.025, radius * 0.2),
-    );
-    return;
-  }
-  const radius = Math.min(w, d) / 2,
-    lift = Math.min(0.12, h * 0.15),
-    bodyH = h - lift - 0.008;
-  b.cyl(radius, bodyH, body, 0, lift, 0, 28);
-  b.cyl(radius * 0.9, 0.008, metal("#c9ced3"), 0, lift + bodyH, 0, 28);
-  b.box(radius * 0.45, bodyH * 0.92, 0.012, std("#e6e6e6"), 0, lift + bodyH * 0.04, radius * 0.99);
-  legsDown(b, def, lift);
-}
-
-function generatedSwitch(b: B, def: PartDef, dims: GeneratedDimensions, color: string) {
-  const { w, h, d } = dims;
-  const base = h * 0.5;
-  b.box(w, base, d, plastic(color));
-  b.box(w, 0.01, d, metal("#c9ced3"), 0, base);
-  b.cyl(
-    Math.min(w, d) * 0.28,
-    Math.max(0.02, h - base - 0.01),
-    plastic("#2c2c2c"),
-    0,
-    base + 0.01,
-    0,
-    24,
-  ).name = "demo-button-cap";
-  legsDown(b, def, 0.05);
-}
-
-/** Approximate axial fan when the evidence gives dimensions but omits internal geometry.
- * The opening and mounting holes are real cuts. Its rotor proportions and default blade
- * count are visual estimates, never electrical or manufacturer specifications. */
-function axialFan(b: B, engineering: Engineering) {
-  const w = engineering.dimensions.width.valueMm! / MM_PER_SCENE_UNIT;
-  const h = engineering.dimensions.height.valueMm! / MM_PER_SCENE_UNIT;
-  const d = engineering.dimensions.depth.valueMm! / MM_PER_SCENE_UNIT;
-  const r = Math.min(w, h) * 0.43;
-  const frame = new THREE.Shape();
-  frame.moveTo(-w / 2, -h / 2);
-  frame.lineTo(w / 2, -h / 2);
-  frame.lineTo(w / 2, h / 2);
-  frame.lineTo(-w / 2, h / 2);
-  frame.closePath();
-  const hole = (x: number, y: number, radius: number) => {
-    const path = new THREE.Path();
-    path.absarc(x, y, radius, 0, Math.PI * 2, true);
-    frame.holes.push(path);
-  };
-  hole(0, 0, r);
-  for (const x of [-1, 1])
-    for (const y of [-1, 1]) hole(x * w * 0.43, y * h * 0.43, Math.min(w, h) * 0.035);
-  const frameGeometry = new THREE.ExtrudeGeometry(frame, {
-    depth: d,
-    bevelEnabled: false,
-    curveSegments: 32,
-  });
-  const material = plastic(engineering.bodies[0]?.material.color ?? "#242424");
-  b.add(frameGeometry, material, [0, h / 2, -d / 2]).name = "fan-frame-openings";
-  b.cylZ(r * 0.28, d * 0.45, plastic("#303030"), 0, h / 2, 0, 32).name = "fan-hub";
-  const count = Math.max(
-    3,
-    Math.min(16, engineering.features.find((f) => f.kind === "fan-blade")?.array?.columns ?? 5),
-  );
-  const blade = new THREE.Shape();
-  blade.moveTo(r * 0.18, -r * 0.07);
-  blade.quadraticCurveTo(r * 0.52, -r * 0.25, r * 0.92, -r * 0.13);
-  blade.quadraticCurveTo(r * 0.91, r * 0.13, r * 0.28, r * 0.22);
-  blade.closePath();
-  for (let i = 0; i < count; i++) {
-    const mesh = b.add(
-      new THREE.ExtrudeGeometry(blade, {
-        depth: Math.max(d * 0.045, 0.01),
-        bevelEnabled: false,
-        curveSegments: 12,
-      }),
-      plastic("#343434"),
-      [0, h / 2, -d * 0.03],
-    );
-    mesh.rotation.z = (i * Math.PI * 2) / count;
-    mesh.name = "fan-blade";
-  }
-  // Reuse the original lead builder and connect to the existing terminal geometry.
-  for (const terminal of engineering.terminals.filter((t) => t.terminalType === "wire-lead")) {
-    const p = terminal.positionMm;
-    const exit = {
-      "+x": [1, 0, 0],
-      "-x": [-1, 0, 0],
-      "+y": [0, 1, 0],
-      "-y": [0, -1, 0],
-      "+z": [0, 0, 1],
-      "-z": [0, 0, -1],
-    }[terminal.exit]!;
-    const end: V3 = [
-      p.x / MM_PER_SCENE_UNIT - (exit[0]! * 10) / MM_PER_SCENE_UNIT,
-      p.y / MM_PER_SCENE_UNIT - (exit[1]! * 10) / MM_PER_SCENE_UNIT,
-      p.z / MM_PER_SCENE_UNIT - (exit[2]! * 10) / MM_PER_SCENE_UNIT,
-    ];
-    const colour = /red/i.test(terminal.name)
-      ? "#c8312f"
-      : /blue/i.test(terminal.name)
-        ? "#2f62c8"
-        : "#202224";
-    leadBetween(b, [w * 0.38, h * 0.12, d * 0.4], end, colour, 0.025);
-  }
-  b.g.userData["visualApproximation"] =
-    "Fan rotor, frame opening and mounting holes are estimated.";
-}
-
-/** Adapts evidence coordinates (centres, mm) to Noor's bottom-anchored builders. */
-function noorBody(body: BodyPart): THREE.Group | null {
-  const board =
-    body.material.kind === "pcb" &&
-    ["box", "rounded-box"].includes(body.shape) &&
-    !body.cutouts.some(
-      (hole) =>
-        hole.kind !== "hole" ||
-        hole.shape !== "cylinder" ||
-        hole.sizeMm.height < body.sizeMm.height * 0.98,
-    );
-  if (!board && (body.cutouts.length || !["box", "cylinder"].includes(body.shape))) return null;
-  const scale = 1 / MM_PER_SCENE_UNIT,
-    local = new B();
-  const { width, height, depth } = body.sizeMm;
-  const holes = body.cutouts.map((hole) => ({
-    x: hole.positionMm.x / MM_PER_SCENE_UNIT,
-    z: hole.positionMm.z / MM_PER_SCENE_UNIT,
-    radius: Math.min(hole.sizeMm.width, hole.sizeMm.depth) / MM_PER_SCENE_UNIT / 2,
-  }));
-  if (board)
-    pcb(
-      local,
-      width * scale,
-      depth * scale,
-      body.material.color,
-      holes.length > 0,
-      undefined,
-      height * scale,
-      body.shape === "box" ? 0 : body.cornerRadiusMm * scale,
-      holes,
-    );
-  else {
-    const mat =
-      body.material.kind === "glass"
-        ? glass(body.material.color)
-        : std(body.material.color, {
-            metalness: body.material.metalness,
-            roughness: body.material.roughness,
-          });
-    if (body.shape === "box") local.box(width * scale, height * scale, depth * scale, mat);
-    else if (body.axis === "x")
-      local.cylX((width * scale) / 2, height * scale, mat, 0, (height * scale) / 2);
-    else if (body.axis === "z")
-      local.cylZ((width * scale) / 2, height * scale, mat, 0, (height * scale) / 2);
-    else local.cyl((width * scale) / 2, height * scale, mat);
-  }
-  const frame = new THREE.Group();
-  frame.name = `body:${body.id}`;
-  frame.userData["builder"] = board
-    ? "noor-pcb"
-    : body.shape === "cylinder"
-      ? "noor-cylinder"
-      : "noor-housing";
-  frame.position.set(
-    body.positionMm.x * scale,
-    body.positionMm.y * scale,
-    body.positionMm.z * scale,
-  );
-  frame.rotation.set(
-    (body.rotationDeg.x * Math.PI) / 180,
-    (body.rotationDeg.y * Math.PI) / 180,
-    (body.rotationDeg.z * Math.PI) / 180,
-    "XYZ",
-  );
-  for (const child of [...local.g.children]) {
-    child.position.y -= (height * scale) / 2;
-    frame.add(child);
-  }
-  return frame;
-}
-
-function noorFeature(
-  feature: Feature,
-  terminals: Terminal[],
-  selectedBuilder?: string,
-): THREE.Group | null {
-  const scale = 1 / MM_PER_SCENE_UNIT,
-    local = new B();
-  const { width, height, depth } = feature.sizeMm;
-  const w = width * scale,
-    h = height * scale,
-    d = depth * scale;
-  let builder: string;
-  if (feature.pathMm && feature.pathMm.length >= 2 && ["cable", "tube"].includes(feature.kind)) {
-    const points = feature.pathMm.map(
-      (p) => new THREE.Vector3(p.x * scale, p.y * scale, p.z * scale),
-    );
-    const radius = Math.min(w, d) / 2;
-    if (points.length === 2)
-      leadBetween(
-        local,
-        points[0]!.toArray() as V3,
-        points[1]!.toArray() as V3,
-        feature.material.color,
-        radius,
-      );
-    else
-      local.add(
-        new THREE.TubeGeometry(
-          new THREE.CatmullRomCurve3(points),
-          Math.max(16, points.length * 8),
-          radius,
-          10,
-          false,
-        ),
-        std(feature.material.color),
-        [0, 0, 0],
-      );
-    if (terminals.some((item) => item.featureId === feature.id) && local.g.children[0])
-      local.g.children[0]!.name = `terminal:${feature.id}`;
-    builder = "noor-lead";
-  } else if (
-    feature.repeat &&
-    ["box", "cylinder", "ring", "cone"].includes(feature.shape) &&
-    !terminals.some((item) => item.featureId === feature.id)
-  ) {
-    const { count, stepMm } = feature.repeat;
-    const { repeat: _repeat, ...single } = feature;
-    const exemplar = noorFeature(
-      { ...single, positionMm: { x: 0, y: 0, z: 0 }, rotationDeg: { x: 0, y: 0, z: 0 } },
-      [],
-    );
-    const mat = std(feature.material.color, {
-      metalness: feature.material.metalness,
-      roughness: feature.material.roughness,
-    });
-    for (let i = 0; i < count; i++) {
-      const offset = i - (count - 1) / 2;
-      const x = stepMm.x * scale * offset,
-        y = stepMm.y * scale * offset,
-        z = stepMm.z * scale * offset;
-      if (exemplar) {
-        const copy = exemplar.clone();
-        copy.position.set(x, y, z);
-        local.g.add(copy);
-      } else if (feature.shape === "cylinder")
-        local.cyl(Math.min(w, d) / 2, h, mat, x, y - h / 2, z);
-      else local.box(w, h, d, mat, x, y - h / 2, z);
-    }
-    builder = "noor-repeat";
-  } else if (feature.shape === "ring" && feature.innerDiameterMm !== undefined) {
-    const radius = Math.min(w, d) / 2;
-    const profile = new THREE.Shape();
-    profile.absarc(0, 0, radius, 0, Math.PI * 2, false);
-    const hole = new THREE.Path();
-    hole.absarc(0, 0, (feature.innerDiameterMm * scale) / 2, 0, Math.PI * 2, true);
-    profile.holes.push(hole);
-    local.add(
-      new THREE.ExtrudeGeometry(profile, { depth: h, bevelEnabled: false, curveSegments: 32 }),
-      std(feature.material.color, {
-        metalness: feature.material.metalness,
-        roughness: feature.material.roughness,
-      }),
-      [0, -h / 2, 0],
-      [-Math.PI / 2, 0, 0],
-    );
-    builder = "noor-ring";
-  } else if (feature.shape === "cone" && feature.topDiameterMm !== undefined) {
-    local.cyl(
-      w / 2,
-      h,
-      std(feature.material.color, {
-        metalness: feature.material.metalness,
-        roughness: feature.material.roughness,
-      }),
-      0,
-      -h / 2,
-      0,
-      32,
-      (feature.topDiameterMm * scale) / 2,
-    );
-    builder = "noor-cone";
-  } else if (
-    feature.kind === "ic" &&
-    feature.shape === "box" &&
-    (selectedBuilder === "chip" || (height >= 0.3 && !feature.array))
-  ) {
-    chip(local, w, d, 0, 0, false, feature.material.color, h, -h / 2, false);
-    if (feature.label)
-      marking(local, feature.label, w * 0.8, d * 0.35, 0, h / 2 + 0.002, 0, "#ecf2ef", 150);
-    builder = "noor-chip";
-  } else if (
-    ["male-header", "female-header", "socket", "screw-terminal"].includes(feature.kind) &&
-    feature.shape === "box"
-  ) {
-    const linked = terminals.filter((item) => item.featureId === feature.id);
-    const inverse = new THREE.Quaternion()
-      .setFromEuler(
-        new THREE.Euler(
-          (feature.rotationDeg.x * Math.PI) / 180,
-          (feature.rotationDeg.y * Math.PI) / 180,
-          (feature.rotationDeg.z * Math.PI) / 180,
-          "XYZ",
-        ),
-      )
-      .invert();
-    const linkedContacts = linked.map((item) =>
-      new THREE.Vector3(
-        (item.positionMm.x - feature.positionMm.x) * scale,
-        (item.positionMm.y - feature.positionMm.y) * scale,
-        (item.positionMm.z - feature.positionMm.z) * scale,
-      ).applyQuaternion(inverse),
-    );
-    const contacts = feature.array
-      ? headerContactPositions(
-          feature.array.rows,
-          feature.array.columns,
-          feature.array.pitchMm * scale,
-          h,
-        ).map(([x, y, z]) => new THREE.Vector3(x, y, z))
-      : linkedContacts;
-    if (feature.kind === "screw-terminal")
-      terminal(local, contacts.length, 0, 0, feature.material.color, {
-        width: w,
-        height: h,
-        depth: d,
-        contacts,
-        linked: linked.length > 0,
-      });
-    else
-      headers(local, null, undefined, {
-        width: w,
-        height: h,
-        depth: d,
-        color: feature.material.color,
-        contacts,
-        female: feature.kind !== "male-header",
-        linked: linked.length > 0,
-        linkedContacts,
-      });
-    builder = feature.kind === "screw-terminal" ? "noor-terminal" : "noor-headers";
-  } else if (
-    ["resistor", "inductor", "diode", "capacitor"].includes(feature.kind) &&
-    feature.shape === "box" &&
-    (selectedBuilder === "smd" || height < 1.2)
-  ) {
-    smd(local, 0, 0, feature.material.color, w, h, d, -h / 2, true);
-    builder = "noor-smd";
-  } else if (feature.kind === "capacitor" && feature.shape === "cylinder") {
-    local.cyl(Math.min(w, d) / 2, h, std(feature.material.color), 0, -h / 2, 0, 32);
-    local.cyl(Math.min(w, d) * 0.42, Math.min(h * 0.04, 0.015), metal(), 0, h / 2, 0, 32);
-    const r = Math.min(w, d) / 2;
-    for (const angle of [-Math.PI / 4, Math.PI / 4])
-      local.box(r * 1.4, 0.006, r * 0.08, plastic("#555b60"), 0, h / 2 + 0.016, 0).rotation.y =
-        angle;
-    builder = "noor-capacitor";
-  } else if (feature.kind === "other" && ["box", "cylinder"].includes(feature.shape)) {
-    const material = std(feature.material.color, {
-      metalness: feature.material.metalness,
-      roughness: feature.material.roughness,
-    });
-    if (feature.shape === "box") local.box(w, h, d, material, 0, -h / 2);
-    else local.cyl(Math.min(w, d) / 2, h, material, 0, -h / 2, 0, 32);
-    builder = "noor-primitive";
-  } else return null;
-  if (feature.label && feature.kind !== "ic" && !["noor-lead", "noor-repeat"].includes(builder))
-    marking(local, feature.label, w * 0.8, d * 0.3, 0, h / 2 + 0.025, 0, "#ecf2ef", 150);
-  const frame = new THREE.Group();
-  frame.name = `feature:${feature.kind}:${feature.id}`;
-  frame.userData["builder"] = builder;
-  if (["noor-headers", "noor-terminal", "noor-smd", "noor-capacitor"].includes(builder))
-    frame.userData["visualApproximation"] =
-      "Small surface details are visual estimates; contact positions come from the extracted geometry.";
-  frame.position.set(
-    feature.positionMm.x * scale,
-    feature.positionMm.y * scale,
-    feature.positionMm.z * scale,
-  );
-  frame.rotation.set(
-    (feature.rotationDeg.x * Math.PI) / 180,
-    (feature.rotationDeg.y * Math.PI) / 180,
-    (feature.rotationDeg.z * Math.PI) / 180,
-    "XYZ",
-  );
-  frame.add(local.g);
-  return frame;
-}
-
-/** Execute only named builders; never infer a builder from a part's description. */
-function executeBuildPlan(engineering: Engineering): THREE.Group {
-  const supplied = engineering.buildPlan!;
-  if (
-    !Array.isArray(supplied) ||
-    supplied.length > 80 ||
-    supplied.some((op) => !op || typeof op !== "object")
-  )
-    throw new Error("Invalid stored build plan");
-  // Revalidate persisted input independently of the backend, including bounds.
-  const usedIds = [...engineering.bodies, ...engineering.features]
-    .map((item) => item.id)
-    .filter((id) => supplied.some((op) => op.partId === id));
-  const verified = validateBuildPlan(
-    supplied.map((op) => ({ ...op, part: usedIds.indexOf(op.partId) })),
-    usedIds,
-  );
-  if (!verified.plan) throw new Error(verified.error ?? "Invalid stored build plan");
-  // One geometry contract with the backend validator: the same conditions reject the same plans.
-  const renderErrors = buildPlanRenderErrors(engineering);
-  if (renderErrors.length) throw new Error(renderErrors[0]);
-  const root = new THREE.Group();
-  root.name = "build-plan";
-  const frames: THREE.Group[] = [];
-  for (const [index, op] of engineering.buildPlan!.entries()) {
-    const body = engineering.bodies.find((p) => p.id === op.partId);
-    const feature = engineering.features.find((p) => p.id === op.partId);
-    let built: THREE.Group | null = null;
-    if (body && op.builder === "body") built = buildPlannedBody(body);
-    else if (body && op.builder === "pcb") {
-      const board = { ...body, material: { ...body.material, kind: "pcb" as const } };
-      built =
-        body.shape === "extrusion" || body.shape === "rounded-box"
-          ? buildPlannedBody(board)
-          : noorBody(board);
-    } else if (feature) {
-      const kinds: Record<string, string> = {
-        box: "other",
-        cylinder: "other",
-        chip: "ic",
-        maleHeader: "male-header",
-        femaleHeader: "female-header",
-        terminal: "screw-terminal",
-        smd: "resistor",
-        lead: "cable",
-        ring: "other",
-        cone: "other",
-      };
-      const kind = kinds[op.builder];
-      const shapes: Record<string, Feature["shape"]> = {
-        box: "box",
-        cylinder: "cylinder",
-        chip: "box",
-        maleHeader: "box",
-        femaleHeader: "box",
-        terminal: "box",
-        smd: "box",
-        ring: "ring",
-        cone: "cone",
-      };
-      const { repeat: _repeat, ...single } = feature;
-      const originalTerminals = engineering.terminals.map((item) =>
-        item.builderPositionMm ? { ...item, positionMm: item.builderPositionMm } : item,
-      );
-      if (op.template) built = buildParametricTemplate(op.template, single, op.parameters);
-      else if (kind)
-        built = noorFeature(
-          { ...single, kind, shape: shapes[op.builder] ?? feature.shape },
-          originalTerminals,
-          op.builder,
-        );
-    }
-    if (!built)
-      throw new Error(
-        `Build plan operation ${index} (${op.builder}) cannot construct ${op.partId}`,
-      );
-    built.userData["plannedBuilder"] = op.builder;
-    const parent = op.parent === undefined ? root : frames[op.parent];
-    if (!parent) throw new Error(`Invalid build plan parent at operation ${index}`);
-    // Described coordinates are global unless the operation explicitly supplies a
-    // parent-relative transform. Preserve world placement when attaching otherwise.
-    root.updateMatrixWorld(true);
-    parent.updateMatrixWorld(true);
-    parent.attach(built);
-    if (op.rotation)
-      built.rotation.set(
-        ...(op.rotation.map((v) => (v * Math.PI) / 180) as [number, number, number]),
-        "XYZ",
-      );
-    if (op.anchor) {
-      const parentOp = engineering.buildPlan![op.parent!]!;
-      const parentPart = [...engineering.bodies, ...engineering.features].find(
-        (p) => p.id === parentOp.partId,
-      );
-      const childPart = body ?? feature;
-      if (!parentPart || !childPart)
-        throw new Error(`Missing anchor geometry at operation ${index}`);
-      if (!op.rotation)
-        built.rotation.set(
-          (childPart.rotationDeg.x * Math.PI) / 180,
-          (childPart.rotationDeg.y * Math.PI) / 180,
-          (childPart.rotationDeg.z * Math.PI) / 180,
-          "XYZ",
-        );
-      const offset = op.position ?? [0, 0, 0];
-      if (
-        op.anchor.endsWith("Edge") &&
-        "outlineMm" in parentPart &&
-        parentPart.shape === "extrusion"
-      )
-        throw new Error(
-          `Polygon edge attachment requires an explicit segment at operation ${index}`,
-        );
-      if (
-        (op.anchor === "top" || op.anchor === "bottom") &&
-        "outlineMm" in parentPart &&
-        parentPart.material.kind === "pcb" &&
-        !pointOnBoard(parentPart, offset[0], offset[2])
-      )
-        throw new Error(`Attachment point outside PCB at operation ${index}`);
-      const rotation: [number, number, number] = [
-        built.rotation.x,
-        built.rotation.y,
-        built.rotation.z,
-      ].map((v) => (v * 180) / Math.PI) as [number, number, number];
-      const p = anchorPosition(op.anchor, parentPart.sizeMm, childPart.sizeMm, rotation, offset);
-      built.position.set(
-        p[0] / MM_PER_SCENE_UNIT,
-        p[1] / MM_PER_SCENE_UNIT,
-        p[2] / MM_PER_SCENE_UNIT,
-      );
-    } else if (op.position)
-      built.position.set(
-        ...(op.position.map((v) => v / MM_PER_SCENE_UNIT) as [number, number, number]),
-      );
-    frames.push(built);
-    if ((op.count ?? 1) > 1)
-      for (let j = 1; j < op.count!; j++) {
-        const copy = built.clone();
-        copy.position.add(new THREE.Vector3(...op.step!).multiplyScalar(j / MM_PER_SCENE_UNIT));
-        parent.add(copy);
-      }
-  }
-  // Existing renderer owns markings and physical terminal geometry; suppress only
-  // the bodies/features already created by the ordered plan.
-  root.add(
-    buildEngineeredModel(engineering, {
-      body: () => new THREE.Group(),
-      feature: (feature, terminals) =>
-        feature.id.startsWith("pin-geometry-")
-          ? noorFeature(feature, terminals)
-          : new THREE.Group(),
-    }),
-  );
-  return root;
-}
-
-function buildGenerated(b: B, source: PartDef) {
-  const def = normalizeGeneratedDefinition(source);
-  // Validated engineering contract: the detailed model drawn from its own structure.
-  const engineering = engineeringOf(def);
-  if (engineering) {
-    // A verified ready-made package model, when one is mapped and loaded; otherwise the
-    // procedural model of the same contract (identical terminals and pin targets).
-    const asset = assetOf(engineering);
-    const parsed = asset ? componentAsset(asset.sha256) : null;
-    if (asset && parsed) {
-      b.g.add(buildImportedModel(engineering, asset, parsed));
-      b.g.userData["geometry"] = "imported";
-      return;
-    }
-    if (engineering.buildPlan) {
-      try {
-        b.g.add(executeBuildPlan(engineering));
-        b.g.userData["geometry"] = "engineered";
-      } catch (error) {
-        b.g.userData["modelUnavailable"] = true;
-        b.g.userData["generationError"] =
-          error instanceof Error ? error.message : "Invalid build plan";
-      }
-      return;
-    }
-    const hasAirOpening = engineering.bodies.some((body) =>
-      body.cutouts.some(
-        (cutout) =>
-          cutout.kind === "opening" &&
-          cutout.shape === "cylinder" &&
-          (cutout.sizeMm.height >= body.sizeMm.height * 0.8 ||
-            (cutout.sizeMm.depth >= body.sizeMm.depth * 0.98 &&
-              Math.abs(cutout.positionMm.x) + cutout.sizeMm.width / 2 < body.sizeMm.width / 2 &&
-              Math.abs(cutout.positionMm.y) + cutout.sizeMm.height / 2 < body.sizeMm.height / 2)),
-      ),
-    );
-    const hasRotor = engineering.features.some((feature) => feature.kind === "fan-blade");
-    if (def.spec?.physical?.modelType === "fan" && (!hasAirOpening || !hasRotor)) {
-      axialFan(b, engineering);
-      b.g.add(
-        buildEngineeredModel(
-          {
-            ...engineering,
-            bodies: [],
-            features: engineering.features.filter((feature) => feature.kind !== "fan-blade"),
-            markings: [],
-          },
-          { feature: noorFeature },
-        ),
-      );
-      b.g.userData["geometry"] = "approximate";
-      return;
-    }
-    if (
-      def.spec?.physical?.modelType === "motor" &&
-      engineering.bodies.length === 1 &&
-      engineering.bodies[0]?.shape === "box" &&
-      !engineering.features.some((feature) => feature.kind === "motor-shaft")
-    ) {
-      generatedMotor(
-        b,
-        { ...def, pins: [] },
-        generatedDimensions(def),
-        def.color,
-        def.spec.physical.material,
-      );
-      b.g.add(
-        buildEngineeredModel(
-          { ...engineering, bodies: [], markings: [] },
-          { feature: noorFeature },
-        ),
-      );
-      b.g.userData["geometry"] = "approximate";
-      b.g.userData["visualApproximation"] = "Motor housing and shaft are estimated.";
-      return;
-    }
-    b.g.add(
-      buildEngineeredModel(engineering, {
-        body: noorBody,
-        feature: noorFeature,
-        marking: (text, color, width, depth, position, surface) => {
-          if (surface !== "top") return null;
-          const local = new B();
-          marking(local, text, width, depth, position.x, position.y, position.z, color, 150);
-          local.g.userData["builder"] = "noor-marking";
-          return local.g;
-        },
-      }),
-    );
-    b.g.userData["geometry"] = "engineered";
-    return;
-  }
-  // Visual fallback: an approximate, category-aware model without verified geometry.
-  b.g.userData["geometry"] = "approximate";
-  // The approximate builder was authored for 10 mm per scene unit; build in that space
-  // and scale the result to the lab scale, keeping the model hierarchy unchanged.
-  const toLegacy = MM_PER_SCENE_UNIT / LEGACY_MM_PER_SCENE_UNIT;
-  const before = b.g.children.length;
-  buildApproximate(b, {
-    ...def,
-    w: def.w * toLegacy,
-    h: def.h * toLegacy,
-    d: def.d * toLegacy,
-    pins: def.pins.map((pin) =>
-      pin.position
-        ? { ...pin, position: pin.position.map((v) => v * toLegacy) as [number, number, number] }
-        : pin,
-    ),
-  });
-  for (const child of b.g.children.slice(before)) {
-    child.position.multiplyScalar(1 / toLegacy);
-    child.scale.multiplyScalar(1 / toLegacy);
-  }
-}
-
-/** Approximate, category-aware model of a generated part without a geometry contract. */
-function buildApproximate(b: B, def: PartDef) {
-  const physical = def.spec?.physical;
-  // Older saved analyses may contain legacy model snapshots. Only infer unmistakable forms.
-  const name = def.name.toLowerCase();
-  const type =
-    physical?.modelType ??
-    (/\b(jumper wires?|jumper cables?)\b/.test(name)
-      ? "cable"
-      : /\b(fan|blower)\b/.test(name)
-        ? "fan"
-        : /\b(water pump)\b/.test(name)
-          ? "pump"
-          : /\b(module|board|microcontroller|breakout)\b/.test(name)
-            ? "pcb"
-            : "unavailable");
-  const color = physical?.color ?? "#444b50";
-  const dims = generatedDimensions(def);
-  const { w, h, d, length } = dims;
-  const along = { w: length, h: dims.crossH, d: dims.crossD };
-  let extents = { w, h, d };
-  const mountingHoles = (physical?.elements ?? []).filter(
-    (element) => element.kind === "mounting-hole",
-  );
-  let holesDrawn = false;
-  if (packageBody(b, def)) {
-    /* exact package geometry */
-  } else if (type === "pcb") {
-    extents = { w: def.w, h, d: def.d };
-    const thickness = physical ? clampTo(Math.min(def.w, def.d, def.h), 0.04, 0.16) : PCB_T;
-    const mounts =
-      def.w > 0.9 && def.d > 0.7 && mountingHoles.length
-        ? mountingHoles.map((element) => {
-            const [x, , z] = placeElement(element, extents);
-            return [
-              clampTo(x, -def.w / 2 + 0.12, def.w / 2 - 0.12),
-              clampTo(z, -def.d / 2 + 0.12, def.d / 2 - 0.12),
-            ] as const;
-          })
-        : undefined;
-    customBreakout(b, def, thickness, mounts);
-    holesDrawn = !!mounts;
-  } else if (type === "cable") {
-    extents = along;
-    const wire = clampTo(Math.min(dims.crossH, dims.crossD) / 2, 0.02, 0.12);
-    const plug = Math.min(0.24, length * 0.12),
-      plugH = Math.max(0.14, wire * 2.4),
-      plugD = Math.max(0.16, wire * 2.4),
-      pin = Math.min(0.2, length * 0.08);
-    const outer = length / 2 - pin,
-      inner = outer - plug,
-      y = plugH / 2,
-      sway = Math.max(0, Math.min(length * 0.1, dims.crossD / 2 - wire));
-    const curve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-inner, y, 0),
-      new THREE.Vector3(-inner / 2, y + wire, sway),
-      new THREE.Vector3(inner / 2, y + wire, -sway),
-      new THREE.Vector3(inner, y, 0),
-    ]);
-    b.add(new THREE.TubeGeometry(curve, 32, wire, 8, false), plastic(color), [0, 0, 0]);
-    for (const [index, side] of [-1, 1].entries()) {
-      b.box(plug, plugH, plugD, plastic("#222629"), side * (inner + plug / 2), 0, 0);
-      if (/\bmale\b/i.test(physical?.connectors[index]?.type ?? ""))
-        b.cylX(0.025, pin, metal(), side * (outer + pin / 2), y, 0, 8);
-    }
-  } else if (type === "tube") {
-    extents = along;
-    const radius = Math.max(0.05, Math.min(dims.crossH, dims.crossD) / 2);
-    const wall = plastic(color);
-    wall.side = THREE.DoubleSide;
-    b.add(
-      new THREE.CylinderGeometry(radius, radius, length, 32, 1, true),
-      wall,
-      [0, radius, 0],
-      [0, 0, Math.PI / 2],
-    );
-    for (const side of [-1, 1])
+  // Plated vias have an actual dark bore, rather than a painted silver dot.
+  let viaCount = 0;
+  for (let z = -d / 2 + 0.19; z < d / 2 - 0.17; z += 0.29) {
+    for (let x = -w / 2 + 0.19; x < w / 2 - 0.17; x += 0.33) {
+      if (!inside(x, z) || anchors.some(([px, , pz]) => Math.hypot(px - x, pz - z) < 0.12))
+        continue;
+      if (++viaCount % 3 !== 0) continue;
       b.add(
-        new THREE.RingGeometry(radius * 0.68, radius, 32),
-        wall,
-        [(side * length) / 2, radius, 0],
-        [0, Math.PI / 2, 0],
-      );
-  } else if (type === "generic" && physical?.shape === "flexible") {
-    extents = along;
-    const radius = Math.max(0.025, Math.min(dims.crossH, dims.crossD) * 0.12);
-    const curve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-length / 2 + radius, radius, 0),
-      new THREE.Vector3(0, Math.max(radius, dims.crossH - radius), dims.crossD * 0.2),
-      new THREE.Vector3(length / 2 - radius, radius, 0),
-    ]);
-    b.add(new THREE.TubeGeometry(curve, 24, radius, 8, false), plastic(color), [0, 0, 0]);
-  } else if (type === "fan") {
-    const size = Math.min(w, d),
-      thick = Math.max(0.15, Math.min(h, size * 0.3)),
-      rail = Math.max(0.1, size * 0.08);
-    extents = { w: size, h: thick, d: size };
-    const bladeAssembly = new THREE.Group();
-    bladeAssembly.name = "fan-blade-assembly";
-    bladeAssembly.add(new THREE.Object3D(), new THREE.Object3D(), new THREE.Object3D());
-    b.g.add(bladeAssembly);
-    for (const side of [-1, 1]) {
-      b.box(size, thick, rail, plastic(color), 0, 0, (side * (size - rail)) / 2);
-      b.box(rail, thick, size - 2 * rail, plastic(color), (side * (size - rail)) / 2, 0, 0);
-    }
-    b.cyl(size * 0.12, thick * 0.65, plastic("#24292c"), 0, thick * 0.2, 0, 24);
-    for (let i = 0; i < 5; i++) {
-      const angle = (i * Math.PI * 2) / 5;
-      b.box(
-        size * 0.31,
-        thick * 0.15,
-        size * 0.12,
-        plastic("#252a2c"),
-        Math.cos(angle) * size * 0.23,
-        thick * 0.45,
-        Math.sin(angle) * size * 0.23,
-        [0, -angle, 0],
+        new THREE.TorusGeometry(0.017, 0.005, 6, 12),
+        copper,
+        [x, -0.004, z],
+        [Math.PI / 2, 0, 0],
       );
     }
-    leadBetween(
-      b,
-      [size * 0.3, thick * 0.4, size * 0.3],
-      [size * 0.48, thick * 0.4, size * 0.44],
-      "#6b3030",
-    );
-    leadBetween(
-      b,
-      [size * 0.3, thick * 0.4, size * 0.32],
-      [size * 0.48, thick * 0.4, size * 0.47],
-      "#242424",
-    );
-  } else if (type === "pump") {
-    // Inlet nozzle, pump head and motor laid along X, all inside the part length.
-    extents = along;
-    const ph = dims.crossH,
-      pd = dims.crossD,
-      cross = Math.min(ph, pd);
-    const motorR = cross * 0.35,
-      motorY = Math.max(motorR, ph * 0.42),
-      nozzle = Math.max(0.02, cross * 0.09);
-    b.cylX(motorR, length * 0.42, plastic(color), length * 0.21, motorY, 0, 32);
-    b.box(length * 0.35, ph * 0.7, pd * 0.7, plastic("#d8d9d3"), -length * 0.175, 0, 0);
-    b.cylX(nozzle, length * 0.15, plastic("#e8e9e3"), -length * 0.425, ph * 0.35, 0, 20);
-    b.cyl(nozzle, ph * 0.3, plastic("#e8e9e3"), -length * 0.175, ph * 0.7, 0, 20);
-    leadBetween(
-      b,
-      [length * 0.42, motorY, -pd * 0.1],
-      [length * 0.5, motorY * 0.9, -pd * 0.2],
-      "#6b3030",
-    );
-    leadBetween(
-      b,
-      [length * 0.42, motorY, pd * 0.1],
-      [length * 0.5, motorY * 0.9, pd * 0.2],
-      "#242424",
-    );
-  } else if (type === "motor") generatedMotor(b, def, dims, color, physical?.material);
-  else if (type === "resistor") {
-    b.cylX(Math.min(d, h) * 0.32, w * 0.5, plastic(color), 0, h * 0.5, 0, 24);
-    leadBetween(b, [-w / 2, h * 0.5, 0], [-w * 0.25, h * 0.5, 0], "#b8bdbd");
-    leadBetween(b, [w * 0.25, h * 0.5, 0], [w / 2, h * 0.5, 0], "#b8bdbd");
-  } else if (type === "capacitor") generatedCapacitor(b, def, dims, color, physical?.packageType);
-  else if (type === "switch") generatedSwitch(b, def, dims, color);
-  else if (type === "breadboard") passive(b, { ...def, id: "breadboard-400" });
-  else if (type === "led") {
-    b.cyl(Math.min(w, d) * 0.35, h * 0.7, glass(color), 0, 0, 0, 24);
-    b.cyl(Math.min(w, d) * 0.42, h * 0.1, plastic(color), 0, 0, 0, 24);
-  } else if (type === "battery" || (physical && physical.shape === "cylinder"))
-    b.cyl(Math.min(w, d) / 2, h, physical?.material === "metal" ? metal(color) : plastic(color));
-  else if (
-    physical &&
-    (type === "sensor" || type === "display" || type === "connector" || type === "generic")
-  ) {
-    const holes = mountingHoles.map((element) => ({
-      center: placeElement(element, extents),
-      radius: Math.min(element.widthMm, element.depthMm) / 20,
-      face: mountingHoleFace(element, extents),
-    }));
-    detailedBox(b, w, h, d, plastic(color), surfaceDetails(physical), holes);
-    holesDrawn = true;
-    if (type === "display") b.box(w * 0.8, 0.02, d * 0.75, plastic("#172d36"), 0, h, 0);
-  } else {
-    b.g.userData["modelUnavailable"] = true;
-    marking(b, "3D MODEL UNAVAILABLE", 2, 0.4, 0, 0.02, 0, "#2c3b31", 38);
   }
-  if (b.g.userData["modelUnavailable"]) return;
-  for (const element of physical?.elements ?? []) {
-    if (element.kind === "mounting-hole" && holesDrawn) continue;
-    const [x, y, z] = placeElement(element, extents);
-    const ew = element.widthMm / 10,
-      eh = element.heightMm / 10,
-      ed = element.depthMm / 10;
-    if (element.kind === "mounting-hole") holeMark(b, x, extents.h, z, Math.min(ew, ed) / 2);
-    else if (element.kind === "probe")
-      b.cyl(Math.min(ew, ed) / 2, eh, metal(element.color), x, y - eh / 2, z, 20);
-    else
-      b.box(ew, eh, ed, plastic(element.color), x, y - eh / 2, z, [
-        0,
-        (element.rotationDeg * Math.PI) / 180,
-        0,
-      ]);
+  // Mounting-hole annuli are visible on both faces of the laminate.
+  for (const [x, z] of holes) {
+    b.add(
+      new THREE.TorusGeometry(0.095, 0.012, 8, 24),
+      copper,
+      [x, -0.006, z],
+      [Math.PI / 2, 0, 0],
+    );
+  }
+}
+
+/** Merge opaque static geometry by material; moving demo pieces and glass stay separate. */
+function batchStaticMeshes(root: THREE.Group) {
+  root.updateMatrixWorld(true);
+  const buckets = new Map<string, { material: THREE.Material; meshes: THREE.Mesh[] }>();
+  root.traverse((object) => {
+    if (
+      !(object instanceof THREE.Mesh) ||
+      object instanceof THREE.InstancedMesh ||
+      Array.isArray(object.material)
+    )
+      return;
+    let ancestor: THREE.Object3D | null = object;
+    while (ancestor && ancestor !== root) {
+      if (ancestor.name.startsWith("demo-")) return;
+      ancestor = ancestor.parent;
+    }
+    const m = object.material as THREE.MeshStandardMaterial & THREE.MeshPhysicalMaterial;
+    if (m.transparent || m.map || m.bumpMap || m.normalMap || m.roughnessMap) return;
+    const key = JSON.stringify([
+      m.type,
+      m.color?.getHex(),
+      m.emissive?.getHex(),
+      m.emissiveIntensity,
+      m.roughness,
+      m.metalness,
+      m.side,
+      m.opacity,
+      m.depthWrite,
+      m.depthTest,
+      m.visible,
+      m.wireframe,
+      m.flatShading,
+      m.transmission,
+      m.ior,
+      object.castShadow,
+      object.receiveShadow,
+    ]);
+    const bucket = buckets.get(key) ?? { material: m, meshes: [] };
+    bucket.meshes.push(object);
+    buckets.set(key, bucket);
+  });
+  for (const { material, meshes } of buckets.values()) {
+    if (meshes.length < 2) continue;
+    const geometries = meshes.map((mesh) => {
+      const geometry = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone();
+      for (const key of Object.keys(geometry.attributes))
+        if (!["position", "normal", "uv"].includes(key)) geometry.deleteAttribute(key);
+      if (!geometry.getAttribute("normal")) geometry.computeVertexNormals();
+      if (!geometry.getAttribute("uv"))
+        geometry.setAttribute(
+          "uv",
+          new THREE.Float32BufferAttribute(
+            new Float32Array(geometry.getAttribute("position").count * 2),
+            2,
+          ),
+        );
+      geometry.clearGroups();
+      geometry.applyMatrix4(mesh.matrixWorld);
+      return geometry;
+    });
+    const geometry = mergeGeometries(geometries, false);
+    geometries.forEach((g) => g.dispose());
+    if (!geometry) continue;
+    const merged = new THREE.Mesh(geometry, material);
+    merged.castShadow = meshes[0]!.castShadow;
+    merged.receiveShadow = meshes[0]!.receiveShadow;
+    merged.raycast = () => {};
+    meshes.forEach((mesh) => {
+      mesh.removeFromParent();
+      mesh.geometry.dispose();
+    });
+    root.add(merged);
   }
 }
 
 export function buildModel(def: PartDef): THREE.Group {
+  if (def.id.startsWith("generated-")) return buildGeneratedCatalogModel(def);
+  if (def.id === "soyo-sy42sth38-1684a") return buildSoyoBipolar();
   const b = new B();
-  if (def.id.startsWith("generated-")) {
-    buildGenerated(b, def);
-    return b.g;
-  }
   switch (def.category) {
     case "Microcontrollers":
       microcontroller(b, def);
@@ -3891,5 +2644,7 @@ export function buildModel(def: PartDef): THREE.Group {
     default:
       passive(b, def);
   }
+  boardDetails(b, def);
+  batchStaticMeshes(b.g);
   return b.g;
 }

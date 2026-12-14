@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "version": "wiring-knowledge-2026-12-10-v9-virtual-dc-r1",
+  "parent": "wiring-knowledge-2026-12-10-v8-functional-r1",
+  "scope": "Explicit educational virtual parameters; not universal physical component ratings",
+  "presets": {
+    "resistors": {
+      "resistor-220": 220,
+      "resistor-10k": 10000,
+      "resistor-variable": 220
+    },
+    "classicArduinoUsb": {
+      "voltageV": 5,
+      "rail3v3": 3.3,
+      "currentCapacityA": null,
+      "enabledWhen": "No external source boundary and not overridden off/unknown/external"
+    },
+    "redLedFixedDrop": {
+      "forwardVoltageV": 2,
+      "screeningCurrentA": 0.02,
+      "model": "Constant forward drop, ideal DC source and linear resistors",
+      "origin": "Explicit LabAssist educational configuration, matching the user-supplied ideal 2V LED calculation requirement",
+      "physicalMaximumClaim": false
+    },
+    "resistorPowerScreeningW": 0.25
+  },
+  "solver": "Bounded linear modified nodal analysis and Thevenin equivalent; no SPICE/nonlinear/transient/thermal claim",
+  "unsupported": [
+    "Multiple coupled nonlinear LED loads",
+    "Motor dynamics, startup and stall without models",
+    "Unknown power source current capability",
+    "Unverified physical variant electrical ratings"
+  ],
+  "policy": "Versioned virtual profile. Existing student graphs are not mutated; inference applies to analysis copies only."
+}

@@ -1,0 +1,52 @@
+{
+  "version": "soyo-sy42sth38-1684a-catalog-2026-12-13-r1",
+  "approval": "User explicitly approved new documented component in this conversation2026-12-13; existing54 components preserved",
+  "parts": [
+    {
+      "key": "soyo_sy42sth38_1684a",
+      "model": "soyo-sy42sth38-1684a",
+      "name_en": "SOYO SY42STH38-1684A Bipolar Stepper",
+      "name_ar": "محرك خطوي ثنائي القطب SOYO SY42STH38-1684A",
+      "category_id": "actuators",
+      "voltage": null,
+      "description": "Two separate1.65ohm phases at25C;1.68A rated per phase;2.8V winding rating is not a current-regulated driver supply limit. Source drawing060038079; no header numbering or movement simulation.",
+      "definition": {
+        "id": "soyo-sy42sth38-1684a",
+        "name": "SOYO SY42STH38-1684A Bipolar Stepper",
+        "category": "Actuators",
+        "w": 2.115,
+        "d": 2.115,
+        "h": 3.1,
+        "color": "#252a2d",
+        "vMax": 0,
+        "draw": 0,
+        "pins": [
+          {
+            "name": "A_PLUS",
+            "kind": "motor",
+            "dir": "io",
+            "label": "black lead; logical phase endpoint,not header number"
+          },
+          {
+            "name": "A_MINUS",
+            "kind": "motor",
+            "dir": "io",
+            "label": "green lead; logical phase endpoint,not header number"
+          },
+          {
+            "name": "B_PLUS",
+            "kind": "motor",
+            "dir": "io",
+            "label": "red lead; logical phase endpoint,not header number"
+          },
+          {
+            "name": "B_MINUS",
+            "kind": "motor",
+            "dir": "io",
+            "label": "blue lead; logical phase endpoint,not header number"
+          }
+        ]
+      }
+    }
+  ]
+}

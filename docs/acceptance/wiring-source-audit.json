@@ -1,0 +1,147 @@
+{
+  "knowledgeVersion": "wiring-knowledge-2026-12-09-v5",
+  "policy": "Document review and download status are distinct. A cached body is not automatic fact verification. PDFs remain in ignored local storage.",
+  "sources": [
+    {
+      "url": "https://docs.arduino.cc/resources/datasheets/A000005-datasheet.pdf",
+      "status": "cached-public-source",
+      "sha256": "dabd420c821bbce95f27049879adf9b4084a3a4bd3e59db7074c5dc0c56ca482",
+      "bytes": 1271903,
+      "contentType": "application/pdf",
+      "retrievedAt": "2026-12-09T14:17:36.744Z"
+    },
+    {
+      "url": "https://docs.arduino.cc/resources/datasheets/A000067-datasheet.pdf",
+      "status": "cached-public-source",
+      "sha256": "5a035d8cd49b636f9c5126f4a44261bc9e72138e65ab89f0ab054f4c0ed14245",
+      "bytes": 791327,
+      "contentType": "application/pdf",
+      "retrievedAt": "2026-12-09T14:17:36.666Z"
+    },
+    {
+      "url": "https://docs.arduino.cc/resources/pinouts/A000005-full-pinout.pdf",
+      "status": "cached-public-source",
+      "sha256": "2b9140b09cb66c788c1c4e01da33498a63e245fc133ac7d32697e140b00ea317",
+      "bytes": 235594,
+      "contentType": "application/pdf",
+      "retrievedAt": "2026-12-09T14:17:34.980Z"
+    },
+    {
+      "url": "https://docs.arduino.cc/resources/pinouts/A000066-full-pinout.pdf",
+      "status": "cached-public-source",
+      "sha256": "66b56b7b48acbb8215089756670e1a924abcf934e755baee7056fbc0ff0fb865",
+      "bytes": 341147,
+      "contentType": "application/pdf",
+      "retrievedAt": "2026-12-09T14:17:34.896Z"
+    },
+    {
+      "url": "https://docs.arduino.cc/resources/pinouts/A000067-full-pinout.pdf",
+      "status": "cached-public-source",
+      "sha256": "ecc6204d0683269e8ee3f328764c92932121f2d98daca7fd3ff3ea45bd4d090f",
+      "bytes": 455940,
+      "contentType": "application/pdf",
+      "retrievedAt": "2026-12-09T14:17:35.092Z"
+    },
+    {
+      "url": "https://documentation.espressif.com/esp32_datasheet_en.pdf",
+      "status": "cached-public-source",
+      "sha256": "a7917e6b47528c9dcab06837a49d452e582751335797db879f1cf2d17cd29adf",
+      "bytes": 989523,
+      "contentType": "application/pdf",
+      "retrievedAt": "2026-12-09T14:17:34.801Z"
+    },
+    {
+      "url": "https://product.tdk.com/system/files/dam/doc/product/sensor/mortion-inertial/imu/data_sheet/mpu-6000-datasheet1.pdf",
+      "status": "cached-public-source",
+      "sha256": "a4fdf69590b8cbab1cf0a5bcd359327b0ac022061fb233855aff2e191e7e3584",
+      "bytes": 1637351,
+      "contentType": "application/pdf",
+      "retrievedAt": "2026-12-09T14:17:36.564Z"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/arduino/docs-content/main/content/built-in-examples/01.basics/Blink/Blink.md",
+      "status": "cached-public-source",
+      "sha256": "e1bc672d775ee325132ec1285650f65e81ec1b9d047e16cc4bc5b6cafc0ef797",
+      "bytes": 4224,
+      "contentType": "text/plain; charset=utf-8",
+      "retrievedAt": "2026-12-09T14:17:35.182Z"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/arduino/docs-content/main/content/built-in-examples/02.digital/Button/Button.md",
+      "status": "cached-public-source",
+      "sha256": "ee5c8664892ce339af9144c49926a7957aaf856ab77af9260c2f66b65837a49b",
+      "bytes": 2346,
+      "contentType": "text/plain; charset=utf-8",
+      "retrievedAt": "2026-12-09T14:17:36.556Z"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/arduino/docs-content/main/content/built-in-examples/03.analog/AnalogInput/AnalogInput.md",
+      "status": "cached-public-source",
+      "sha256": "7d291310db52c8117e4ebd4b27a169f4e00aa95cd1e1c75051f3beb0a264acb7",
+      "bytes": 4528,
+      "contentType": "text/plain; charset=utf-8",
+      "retrievedAt": "2026-12-09T14:17:36.823Z"
+    },
+    {
+      "url": "https://towerpro.com.tw/product/sg90-analog/",
+      "status": "cached-public-source",
+      "sha256": "18d0ce1d0b1099e6b31ebc25a615772b450bbbf9cf24713eacbe9dba921a3f54",
+      "bytes": 67068,
+      "contentType": "text/html; charset=UTF-8",
+      "retrievedAt": "2026-12-09T14:17:37.127Z"
+    },
+    {
+      "url": "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmp280-ds001.pdf",
+      "status": "cached-public-source",
+      "sha256": "473ff27d9df698b4757e36b36209f83b9f637b592c999d5fabe2a9453a488da6",
+      "bytes": 1162932,
+      "contentType": "application/pdf",
+      "retrievedAt": "2026-12-09T14:17:36.022Z"
+    },
+    {
+      "url": "https://www.nxp.com/docs/en/data-sheet/MFRC522.pdf",
+      "status": "cached-public-source",
+      "sha256": "5e2fdff12348a21b0203fed3fc49a252d589c39511324ad29396e1975fe01451",
+      "bytes": 833199,
+      "contentType": "application/pdf",
+      "retrievedAt": "2026-12-09T14:17:35.865Z"
+    },
+    {
+      "url": "https://www.nxp.com/docs/en/user-guide/UM10204.pdf",
+      "status": "cached-public-source",
+      "sha256": "dc91f00f65584e06ef36e26c93bf9d91a95fb3c8a1830a9223e53caf678b36af",
+      "bytes": 750958,
+      "contentType": "application/pdf",
+      "retrievedAt": "2026-12-09T14:17:36.300Z"
+    },
+    {
+      "url": "https://www.raspberrypi.com/documentation/computers/raspberry-pi.html",
+      "status": "download-unavailable",
+      "reason": "HTTP 403"
+    },
+    {
+      "url": "https://www.st.com/resource/en/datasheet/l298.pdf",
+      "status": "cached-public-source",
+      "sha256": "d0fab11686343b5db91f84bd4b1dcb7b0c99d940672bc8ddd6fff4e340843551",
+      "bytes": 1473850,
+      "contentType": "application/pdf",
+      "retrievedAt": "2026-12-09T14:17:35.593Z"
+    },
+    {
+      "url": "https://www.ti.com/lit/ds/symlink/lm35.pdf",
+      "status": "cached-public-source",
+      "sha256": "889c0c94b03d4fb31ea9c6a0a9656594568d472c3f6898c31ae552118d23cbf1",
+      "bytes": 1416803,
+      "contentType": "application/pdf",
+      "retrievedAt": "2026-12-09T14:17:35.806Z"
+    },
+    {
+      "url": "https://www.ti.com/lit/ds/symlink/uln2003a.pdf",
+      "status": "cached-public-source",
+      "sha256": "8f0c479bc39155f5dde441af7dcd6d21898a1e85276f74530b168b667ca1874f",
+      "bytes": 1850845,
+      "contentType": "application/pdf",
+      "retrievedAt": "2026-12-09T14:17:36.436Z"
+    }
+  ]
+}

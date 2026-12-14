@@ -1,0 +1,50 @@
+{
+  "version": "wiring-knowledge-2026-12-11-v18-operating-models-r1",
+  "parent": "wiring-knowledge-2026-12-10-v17-inference-r1",
+  "classification": "conditional-operating-models-not-physical-simulation",
+  "evidence": [
+    {
+      "id": "arduino-input-pullup-v18",
+      "title": "Arduino InputPullupSerial",
+      "url": "https://docs.arduino.cc/built-in-examples/digital/InputPullupSerial/",
+      "section": "Circuit and code explanation; open and closed input state",
+      "scope": "arduino-uno",
+      "text": "An enabled internal pull-up biases an open grounded-switch input high; closing the switch pulls the input low. No resistance value or bounce timing is supplied by this rule.",
+      "verifiedOn": "2026-12-11"
+    },
+    {
+      "id": "l298-static-output-v18",
+      "title": "ST L298 DS0218 Rev 5",
+      "url": "https://www.st.com/resource/en/datasheet/l298.pdf",
+      "section": "Pages 4 and 8: bridge output stages and enable/input operation",
+      "documentRevision": "DS0218 Rev 5, October 2023",
+      "pages": [
+        4,
+        8
+      ],
+      "scope": "l298n",
+      "text": "Separately driven bridge outputs must not be shorted when opposing output states are explicitly established. This logical conflict does not calculate fault current or thermal behavior.",
+      "verifiedOn": "2026-12-11"
+    }
+  ],
+  "presets": {
+    "potentiometer": {
+      "model": "potentiometer",
+      "totalResistanceOhm": 10000,
+      "positionOrigin": "END2",
+      "positionRange": [
+        0,
+        1
+      ],
+      "equations": [
+        "R_END1_WIPER=R_total*(1-position)",
+        "R_WIPER_END2=R_total*position"
+      ],
+      "knownLimitations": [
+        "Position is unknown unless explicitly set.",
+        "No contact resistance, taper nonlinearity, wiper current rating or tolerance model.",
+        "Attached unknown loads invalidate an unloaded node calculation."
+      ]
+    }
+  }
+}

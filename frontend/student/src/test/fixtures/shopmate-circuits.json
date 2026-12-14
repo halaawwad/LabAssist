@@ -1,0 +1,2418 @@
+[
+  {
+    "id": "33482fb4-0daf-516f-add5-acf08449a418",
+    "name": "ShopMate · Cart display bench",
+    "projectId": "0e2ad4d5-f428-5b91-a644-53c4b52f2a03",
+    "projectName": "ShopMate",
+    "termName": "Repository archive — previous projects (demo)",
+    "readOnly": true,
+    "demonstration": true,
+    "updated": 1768687200000,
+    "data": {
+      "parts": [
+        {
+          "x": -3,
+          "z": 0,
+          "id": "uno",
+          "rot": 0,
+          "type": "arduino-uno"
+        },
+        {
+          "x": 1,
+          "z": -1,
+          "id": "lcd",
+          "rot": 0,
+          "type": "lcd-i2c"
+        },
+        {
+          "x": 1,
+          "z": 2,
+          "id": "button",
+          "rot": 0,
+          "type": "push-button"
+        },
+        {
+          "x": 4,
+          "z": 1,
+          "id": "distance",
+          "rot": 0,
+          "type": "hc-sr04"
+        }
+      ],
+      "wires": [
+        {
+          "id": "wire-0",
+          "to": {
+            "pin": 0,
+            "partId": "lcd",
+            "pinName": "VCC"
+          },
+          "from": {
+            "pin": 20,
+            "partId": "uno",
+            "pinName": "5V"
+          },
+          "type": "jumper-mf",
+          "color": "#e5484d"
+        },
+        {
+          "id": "wire-1",
+          "to": {
+            "pin": 1,
+            "partId": "lcd",
+            "pinName": "GND"
+          },
+          "from": {
+            "pin": 23,
+            "partId": "uno",
+            "pinName": "GND2"
+          },
+          "type": "jumper-mf",
+          "color": "#2b2f33"
+        },
+        {
+          "id": "wire-2",
+          "to": {
+            "pin": 2,
+            "partId": "lcd",
+            "pinName": "SDA"
+          },
+          "from": {
+            "pin": 18,
+            "partId": "uno",
+            "pinName": "A4"
+          },
+          "type": "jumper-mf",
+          "color": "#3e9bf0"
+        },
+        {
+          "id": "wire-3",
+          "to": {
+            "pin": 3,
+            "partId": "lcd",
+            "pinName": "SCL"
+          },
+          "from": {
+            "pin": 19,
+            "partId": "uno",
+            "pinName": "A5"
+          },
+          "type": "jumper-mf",
+          "color": "#12a594"
+        },
+        {
+          "id": "wire-4",
+          "to": {
+            "pin": 0,
+            "partId": "distance",
+            "pinName": "VCC"
+          },
+          "from": {
+            "pin": 20,
+            "partId": "uno",
+            "pinName": "5V"
+          },
+          "type": "jumper-mf",
+          "color": "#e5484d"
+        },
+        {
+          "id": "wire-5",
+          "to": {
+            "pin": 3,
+            "partId": "distance",
+            "pinName": "GND"
+          },
+          "from": {
+            "pin": 22,
+            "partId": "uno",
+            "pinName": "GND1"
+          },
+          "type": "jumper-mf",
+          "color": "#2b2f33"
+        },
+        {
+          "id": "wire-6",
+          "to": {
+            "pin": 1,
+            "partId": "distance",
+            "pinName": "TRIG"
+          },
+          "from": {
+            "pin": 2,
+            "partId": "uno",
+            "pinName": "D2"
+          },
+          "type": "jumper-mf",
+          "color": "#12a594"
+        },
+        {
+          "id": "wire-7",
+          "to": {
+            "pin": 2,
+            "partId": "distance",
+            "pinName": "ECHO"
+          },
+          "from": {
+            "pin": 3,
+            "partId": "uno",
+            "pinName": "D3"
+          },
+          "type": "jumper-mf",
+          "color": "#f5a524"
+        },
+        {
+          "id": "wire-8",
+          "to": {
+            "pin": 0,
+            "partId": "button",
+            "pinName": "P1"
+          },
+          "from": {
+            "pin": 4,
+            "partId": "uno",
+            "pinName": "D4"
+          },
+          "type": "power",
+          "color": "#3e9bf0",
+          "gauge": 22
+        },
+        {
+          "id": "wire-9",
+          "to": {
+            "pin": 22,
+            "partId": "uno",
+            "pinName": "GND1"
+          },
+          "from": {
+            "pin": 1,
+            "partId": "button",
+            "pinName": "P2"
+          },
+          "type": "power",
+          "color": "#2b2f33",
+          "gauge": 22
+        }
+      ]
+    },
+    "versions": [
+      {
+        "id": "06ef314b-cf42-5a8f-adaa-71fe2a4f767d",
+        "label": "Demo · Display, button and distance input",
+        "date": 1765497600000,
+        "data": {
+          "parts": [
+            {
+              "x": -3,
+              "z": 0,
+              "id": "uno",
+              "rot": 0,
+              "type": "arduino-uno"
+            },
+            {
+              "x": 1,
+              "z": -1,
+              "id": "lcd",
+              "rot": 0,
+              "type": "lcd-i2c"
+            },
+            {
+              "x": 1,
+              "z": 2,
+              "id": "button",
+              "rot": 0,
+              "type": "push-button"
+            },
+            {
+              "x": 4,
+              "z": 1,
+              "id": "distance",
+              "rot": 0,
+              "type": "hc-sr04"
+            }
+          ],
+          "wires": [
+            {
+              "id": "wire-0",
+              "to": {
+                "pin": 0,
+                "partId": "lcd",
+                "pinName": "VCC"
+              },
+              "from": {
+                "pin": 20,
+                "partId": "uno",
+                "pinName": "5V"
+              },
+              "type": "jumper-mf",
+              "color": "#e5484d"
+            },
+            {
+              "id": "wire-1",
+              "to": {
+                "pin": 1,
+                "partId": "lcd",
+                "pinName": "GND"
+              },
+              "from": {
+                "pin": 23,
+                "partId": "uno",
+                "pinName": "GND2"
+              },
+              "type": "jumper-mf",
+              "color": "#2b2f33"
+            },
+            {
+              "id": "wire-2",
+              "to": {
+                "pin": 2,
+                "partId": "lcd",
+                "pinName": "SDA"
+              },
+              "from": {
+                "pin": 18,
+                "partId": "uno",
+                "pinName": "A4"
+              },
+              "type": "jumper-mf",
+              "color": "#3e9bf0"
+            },
+            {
+              "id": "wire-3",
+              "to": {
+                "pin": 3,
+                "partId": "lcd",
+                "pinName": "SCL"
+              },
+              "from": {
+                "pin": 19,
+                "partId": "uno",
+                "pinName": "A5"
+              },
+              "type": "jumper-mf",
+              "color": "#12a594"
+            },
+            {
+              "id": "wire-4",
+              "to": {
+                "pin": 0,
+                "partId": "distance",
+                "pinName": "VCC"
+              },
+              "from": {
+                "pin": 20,
+                "partId": "uno",
+                "pinName": "5V"
+              },
+              "type": "jumper-mf",
+              "color": "#e5484d"
+            },
+            {
+              "id": "wire-5",
+              "to": {
+                "pin": 3,
+                "partId": "distance",
+                "pinName": "GND"
+              },
+              "from": {
+                "pin": 22,
+                "partId": "uno",
+                "pinName": "GND1"
+              },
+              "type": "jumper-mf",
+              "color": "#2b2f33"
+            },
+            {
+              "id": "wire-6",
+              "to": {
+                "pin": 1,
+                "partId": "distance",
+                "pinName": "TRIG"
+              },
+              "from": {
+                "pin": 2,
+                "partId": "uno",
+                "pinName": "D2"
+              },
+              "type": "jumper-mf",
+              "color": "#12a594"
+            },
+            {
+              "id": "wire-7",
+              "to": {
+                "pin": 2,
+                "partId": "distance",
+                "pinName": "ECHO"
+              },
+              "from": {
+                "pin": 3,
+                "partId": "uno",
+                "pinName": "D3"
+              },
+              "type": "jumper-mf",
+              "color": "#f5a524"
+            },
+            {
+              "id": "wire-8",
+              "to": {
+                "pin": 0,
+                "partId": "button",
+                "pinName": "P1"
+              },
+              "from": {
+                "pin": 4,
+                "partId": "uno",
+                "pinName": "D4"
+              },
+              "type": "power",
+              "color": "#3e9bf0",
+              "gauge": 22
+            },
+            {
+              "id": "wire-9",
+              "to": {
+                "pin": 22,
+                "partId": "uno",
+                "pinName": "GND1"
+              },
+              "from": {
+                "pin": 1,
+                "partId": "button",
+                "pinName": "P2"
+              },
+              "type": "power",
+              "color": "#2b2f33",
+              "gauge": 22
+            }
+          ]
+        }
+      },
+      {
+        "id": "e9c9eba0-d0bb-55e1-a430-804a0c62b8e6",
+        "label": "Demo · Display and input-pullup button",
+        "date": 1762905600000,
+        "data": {
+          "parts": [
+            {
+              "x": -3,
+              "z": 0,
+              "id": "uno",
+              "rot": 0,
+              "type": "arduino-uno"
+            },
+            {
+              "x": 1,
+              "z": -1,
+              "id": "lcd",
+              "rot": 0,
+              "type": "lcd-i2c"
+            },
+            {
+              "x": 1,
+              "z": 2,
+              "id": "button",
+              "rot": 0,
+              "type": "push-button"
+            }
+          ],
+          "wires": [
+            {
+              "id": "wire-0",
+              "to": {
+                "pin": 0,
+                "partId": "lcd",
+                "pinName": "VCC"
+              },
+              "from": {
+                "pin": 20,
+                "partId": "uno",
+                "pinName": "5V"
+              },
+              "type": "jumper-mf",
+              "color": "#e5484d"
+            },
+            {
+              "id": "wire-1",
+              "to": {
+                "pin": 1,
+                "partId": "lcd",
+                "pinName": "GND"
+              },
+              "from": {
+                "pin": 23,
+                "partId": "uno",
+                "pinName": "GND2"
+              },
+              "type": "jumper-mf",
+              "color": "#2b2f33"
+            },
+            {
+              "id": "wire-2",
+              "to": {
+                "pin": 2,
+                "partId": "lcd",
+                "pinName": "SDA"
+              },
+              "from": {
+                "pin": 18,
+                "partId": "uno",
+                "pinName": "A4"
+              },
+              "type": "jumper-mf",
+              "color": "#3e9bf0"
+            },
+            {
+              "id": "wire-3",
+              "to": {
+                "pin": 3,
+                "partId": "lcd",
+                "pinName": "SCL"
+              },
+              "from": {
+                "pin": 19,
+                "partId": "uno",
+                "pinName": "A5"
+              },
+              "type": "jumper-mf",
+              "color": "#12a594"
+            },
+            {
+              "id": "wire-4",
+              "to": {
+                "pin": 0,
+                "partId": "button",
+                "pinName": "P1"
+              },
+              "from": {
+                "pin": 4,
+                "partId": "uno",
+                "pinName": "D4"
+              },
+              "type": "power",
+              "color": "#f5a524",
+              "gauge": 22
+            },
+            {
+              "id": "wire-5",
+              "to": {
+                "pin": 22,
+                "partId": "uno",
+                "pinName": "GND1"
+              },
+              "from": {
+                "pin": 1,
+                "partId": "button",
+                "pinName": "P2"
+              },
+              "type": "power",
+              "color": "#2b2f33",
+              "gauge": 22
+            }
+          ]
+        }
+      },
+      {
+        "id": "d7f0e0b0-6f47-5f76-a28e-b2cbbbdbc0f8",
+        "label": "Demo · I2C display",
+        "date": 1760227200000,
+        "data": {
+          "parts": [
+            {
+              "x": -3,
+              "z": 0,
+              "id": "uno",
+              "rot": 0,
+              "type": "arduino-uno"
+            },
+            {
+              "x": 1,
+              "z": -1,
+              "id": "lcd",
+              "rot": 0,
+              "type": "lcd-i2c"
+            }
+          ],
+          "wires": [
+            {
+              "id": "wire-0",
+              "to": {
+                "pin": 0,
+                "partId": "lcd",
+                "pinName": "VCC"
+              },
+              "from": {
+                "pin": 20,
+                "partId": "uno",
+                "pinName": "5V"
+              },
+              "type": "jumper-mf",
+              "color": "#e5484d"
+            },
+            {
+              "id": "wire-1",
+              "to": {
+                "pin": 1,
+                "partId": "lcd",
+                "pinName": "GND"
+              },
+              "from": {
+                "pin": 23,
+                "partId": "uno",
+                "pinName": "GND2"
+              },
+              "type": "jumper-mf",
+              "color": "#2b2f33"
+            },
+            {
+              "id": "wire-2",
+              "to": {
+                "pin": 2,
+                "partId": "lcd",
+                "pinName": "SDA"
+              },
+              "from": {
+                "pin": 18,
+                "partId": "uno",
+                "pinName": "A4"
+              },
+              "type": "jumper-mf",
+              "color": "#3e9bf0"
+            },
+            {
+              "id": "wire-3",
+              "to": {
+                "pin": 3,
+                "partId": "lcd",
+                "pinName": "SCL"
+              },
+              "from": {
+                "pin": 19,
+                "partId": "uno",
+                "pinName": "A5"
+              },
+              "type": "jumper-mf",
+              "color": "#12a594"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "6a924258-f405-59c7-acfe-d84cf9f300b5",
+    "name": "ShopMate · Cart drive bench",
+    "projectId": "0e2ad4d5-f428-5b91-a644-53c4b52f2a03",
+    "projectName": "ShopMate",
+    "termName": "Repository archive — previous projects (demo)",
+    "readOnly": true,
+    "demonstration": true,
+    "updated": 1768687200000,
+    "data": {
+      "parts": [
+        {
+          "x": -3,
+          "z": 0,
+          "id": "uno",
+          "rot": 0,
+          "type": "arduino-uno"
+        },
+        {
+          "x": -3,
+          "z": 3,
+          "id": "supply",
+          "rot": 0,
+          "type": "power-source",
+          "voltage": 9
+        },
+        {
+          "x": 1,
+          "z": 0,
+          "id": "driver",
+          "rot": 0,
+          "type": "l298n"
+        },
+        {
+          "x": 4,
+          "z": -2,
+          "id": "left",
+          "rot": 0,
+          "type": "dc-motor"
+        },
+        {
+          "x": 4,
+          "z": 2,
+          "id": "right",
+          "rot": 0,
+          "type": "dc-motor"
+        },
+        {
+          "x": 0,
+          "z": -3,
+          "id": "distance",
+          "rot": 0,
+          "type": "hc-sr04"
+        }
+      ],
+      "wires": [
+        {
+          "id": "wire-0",
+          "to": {
+            "pin": 24,
+            "partId": "uno",
+            "pinName": "VIN"
+          },
+          "from": {
+            "pin": 0,
+            "partId": "supply",
+            "pinName": "PLUS"
+          },
+          "type": "jumper-fm",
+          "color": "#e5484d"
+        },
+        {
+          "id": "wire-1",
+          "to": {
+            "pin": 22,
+            "partId": "uno",
+            "pinName": "GND1"
+          },
+          "from": {
+            "pin": 1,
+            "partId": "supply",
+            "pinName": "MINUS"
+          },
+          "type": "jumper-fm",
+          "color": "#2b2f33"
+        },
+        {
+          "id": "wire-2",
+          "to": {
+            "pin": 5,
+            "partId": "driver",
+            "pinName": "VS"
+          },
+          "from": {
+            "pin": 0,
+            "partId": "supply",
+            "pinName": "PLUS"
+          },
+          "type": "jumper-ff",
+          "color": "#e5484d"
+        },
+        {
+          "id": "wire-3",
+          "to": {
+            "pin": 7,
+            "partId": "driver",
+            "pinName": "GND"
+          },
+          "from": {
+            "pin": 1,
+            "partId": "supply",
+            "pinName": "MINUS"
+          },
+          "type": "jumper-ff",
+          "color": "#2b2f33"
+        },
+        {
+          "id": "wire-4",
+          "to": {
+            "pin": 6,
+            "partId": "driver",
+            "pinName": "5V_LOGIC"
+          },
+          "from": {
+            "pin": 20,
+            "partId": "uno",
+            "pinName": "5V"
+          },
+          "type": "jumper-mf",
+          "color": "#e5484d"
+        },
+        {
+          "id": "wire-5",
+          "to": {
+            "pin": 0,
+            "partId": "driver",
+            "pinName": "ENA"
+          },
+          "from": {
+            "pin": 5,
+            "partId": "uno",
+            "pinName": "D5"
+          },
+          "type": "jumper-mf",
+          "color": "#3e9bf0"
+        },
+        {
+          "id": "wire-6",
+          "to": {
+            "pin": 1,
+            "partId": "driver",
+            "pinName": "IN1"
+          },
+          "from": {
+            "pin": 6,
+            "partId": "uno",
+            "pinName": "D6"
+          },
+          "type": "jumper-mf",
+          "color": "#12a594"
+        },
+        {
+          "id": "wire-7",
+          "to": {
+            "pin": 2,
+            "partId": "driver",
+            "pinName": "IN2"
+          },
+          "from": {
+            "pin": 7,
+            "partId": "uno",
+            "pinName": "D7"
+          },
+          "type": "jumper-mf",
+          "color": "#f5a524"
+        },
+        {
+          "id": "wire-8",
+          "to": {
+            "pin": 0,
+            "partId": "left",
+            "pinName": "M1"
+          },
+          "from": {
+            "pin": 3,
+            "partId": "driver",
+            "pinName": "OUT1"
+          },
+          "type": "power",
+          "color": "#3e9bf0",
+          "gauge": 22
+        },
+        {
+          "id": "wire-9",
+          "to": {
+            "pin": 1,
+            "partId": "left",
+            "pinName": "M2"
+          },
+          "from": {
+            "pin": 4,
+            "partId": "driver",
+            "pinName": "OUT2"
+          },
+          "type": "power",
+          "color": "#12a594",
+          "gauge": 22
+        },
+        {
+          "id": "wire-10",
+          "to": {
+            "pin": 10,
+            "partId": "driver",
+            "pinName": "ENB"
+          },
+          "from": {
+            "pin": 9,
+            "partId": "uno",
+            "pinName": "D9"
+          },
+          "type": "jumper-mf",
+          "color": "#f5a524"
+        },
+        {
+          "id": "wire-11",
+          "to": {
+            "pin": 8,
+            "partId": "driver",
+            "pinName": "IN3"
+          },
+          "from": {
+            "pin": 10,
+            "partId": "uno",
+            "pinName": "D10"
+          },
+          "type": "jumper-mf",
+          "color": "#3e9bf0"
+        },
+        {
+          "id": "wire-12",
+          "to": {
+            "pin": 9,
+            "partId": "driver",
+            "pinName": "IN4"
+          },
+          "from": {
+            "pin": 11,
+            "partId": "uno",
+            "pinName": "D11"
+          },
+          "type": "jumper-mf",
+          "color": "#12a594"
+        },
+        {
+          "id": "wire-13",
+          "to": {
+            "pin": 0,
+            "partId": "right",
+            "pinName": "M1"
+          },
+          "from": {
+            "pin": 11,
+            "partId": "driver",
+            "pinName": "OUT3"
+          },
+          "type": "power",
+          "color": "#f5a524",
+          "gauge": 22
+        },
+        {
+          "id": "wire-14",
+          "to": {
+            "pin": 1,
+            "partId": "right",
+            "pinName": "M2"
+          },
+          "from": {
+            "pin": 12,
+            "partId": "driver",
+            "pinName": "OUT4"
+          },
+          "type": "power",
+          "color": "#3e9bf0",
+          "gauge": 22
+        },
+        {
+          "id": "wire-15",
+          "to": {
+            "pin": 0,
+            "partId": "distance",
+            "pinName": "VCC"
+          },
+          "from": {
+            "pin": 20,
+            "partId": "uno",
+            "pinName": "5V"
+          },
+          "type": "jumper-mf",
+          "color": "#e5484d"
+        },
+        {
+          "id": "wire-16",
+          "to": {
+            "pin": 3,
+            "partId": "distance",
+            "pinName": "GND"
+          },
+          "from": {
+            "pin": 22,
+            "partId": "uno",
+            "pinName": "GND1"
+          },
+          "type": "jumper-mf",
+          "color": "#2b2f33"
+        },
+        {
+          "id": "wire-17",
+          "to": {
+            "pin": 1,
+            "partId": "distance",
+            "pinName": "TRIG"
+          },
+          "from": {
+            "pin": 2,
+            "partId": "uno",
+            "pinName": "D2"
+          },
+          "type": "jumper-mf",
+          "color": "#3e9bf0"
+        },
+        {
+          "id": "wire-18",
+          "to": {
+            "pin": 2,
+            "partId": "distance",
+            "pinName": "ECHO"
+          },
+          "from": {
+            "pin": 3,
+            "partId": "uno",
+            "pinName": "D3"
+          },
+          "type": "jumper-mf",
+          "color": "#12a594"
+        }
+      ]
+    },
+    "versions": [
+      {
+        "id": "851094cc-ea73-5234-a3f8-1e505f43b4dc",
+        "label": "Demo · Drive with obstacle sensing",
+        "date": 1765497600000,
+        "data": {
+          "parts": [
+            {
+              "x": -3,
+              "z": 0,
+              "id": "uno",
+              "rot": 0,
+              "type": "arduino-uno"
+            },
+            {
+              "x": -3,
+              "z": 3,
+              "id": "supply",
+              "rot": 0,
+              "type": "power-source",
+              "voltage": 9
+            },
+            {
+              "x": 1,
+              "z": 0,
+              "id": "driver",
+              "rot": 0,
+              "type": "l298n"
+            },
+            {
+              "x": 4,
+              "z": -2,
+              "id": "left",
+              "rot": 0,
+              "type": "dc-motor"
+            },
+            {
+              "x": 4,
+              "z": 2,
+              "id": "right",
+              "rot": 0,
+              "type": "dc-motor"
+            },
+            {
+              "x": 0,
+              "z": -3,
+              "id": "distance",
+              "rot": 0,
+              "type": "hc-sr04"
+            }
+          ],
+          "wires": [
+            {
+              "id": "wire-0",
+              "to": {
+                "pin": 24,
+                "partId": "uno",
+                "pinName": "VIN"
+              },
+              "from": {
+                "pin": 0,
+                "partId": "supply",
+                "pinName": "PLUS"
+              },
+              "type": "jumper-fm",
+              "color": "#e5484d"
+            },
+            {
+              "id": "wire-1",
+              "to": {
+                "pin": 22,
+                "partId": "uno",
+                "pinName": "GND1"
+              },
+              "from": {
+                "pin": 1,
+                "partId": "supply",
+                "pinName": "MINUS"
+              },
+              "type": "jumper-fm",
+              "color": "#2b2f33"
+            },
+            {
+              "id": "wire-2",
+              "to": {
+                "pin": 5,
+                "partId": "driver",
+                "pinName": "VS"
+              },
+              "from": {
+                "pin": 0,
+                "partId": "supply",
+                "pinName": "PLUS"
+              },
+              "type": "jumper-ff",
+              "color": "#e5484d"
+            },
+            {
+              "id": "wire-3",
+              "to": {
+                "pin": 7,
+                "partId": "driver",
+                "pinName": "GND"
+              },
+              "from": {
+                "pin": 1,
+                "partId": "supply",
+                "pinName": "MINUS"
+              },
+              "type": "jumper-ff",
+              "color": "#2b2f33"
+            },
+            {
+              "id": "wire-4",
+              "to": {
+                "pin": 6,
+                "partId": "driver",
+                "pinName": "5V_LOGIC"
+              },
+              "from": {
+                "pin": 20,
+                "partId": "uno",
+                "pinName": "5V"
+              },
+              "type": "jumper-mf",
+              "color": "#e5484d"
+            },
+            {
+              "id": "wire-5",
+              "to": {
+                "pin": 0,
+                "partId": "driver",
+                "pinName": "ENA"
+              },
+              "from": {
+                "pin": 5,
+                "partId": "uno",
+                "pinName": "D5"
+              },
+              "type": "jumper-mf",
+              "color": "#3e9bf0"
+            },
+            {
+              "id": "wire-6",
+              "to": {
+                "pin": 1,
+                "partId": "driver",
+                "pinName": "IN1"
+              },
+              "from": {
+                "pin": 6,
+                "partId": "uno",
+                "pinName": "D6"
+              },
+              "type": "jumper-mf",
+              "color": "#12a594"
+            },
+            {
+              "id": "wire-7",
+              "to": {
+                "pin": 2,
+                "partId": "driver",
+                "pinName": "IN2"
+              },
+              "from": {
+                "pin": 7,
+                "partId": "uno",
+                "pinName": "D7"
+              },
+              "type": "jumper-mf",
+              "color": "#f5a524"
+            },
+            {
+              "id": "wire-8",
+              "to": {
+                "pin": 0,
+                "partId": "left",
+                "pinName": "M1"
+              },
+              "from": {
+                "pin": 3,
+                "partId": "driver",
+                "pinName": "OUT1"
+              },
+              "type": "power",
+              "color": "#3e9bf0",
+              "gauge": 22
+            },
+            {
+              "id": "wire-9",
+              "to": {
+                "pin": 1,
+                "partId": "left",
+                "pinName": "M2"
+              },
+              "from": {
+                "pin": 4,
+                "partId": "driver",
+                "pinName": "OUT2"
+              },
+              "type": "power",
+              "color": "#12a594",
+              "gauge": 22
+            },
+            {
+              "id": "wire-10",
+              "to": {
+                "pin": 10,
+                "partId": "driver",
+                "pinName": "ENB"
+              },
+              "from": {
+                "pin": 9,
+                "partId": "uno",
+                "pinName": "D9"
+              },
+              "type": "jumper-mf",
+              "color": "#f5a524"
+            },
+            {
+              "id": "wire-11",
+              "to": {
+                "pin": 8,
+                "partId": "driver",
+                "pinName": "IN3"
+              },
+              "from": {
+                "pin": 10,
+                "partId": "uno",
+                "pinName": "D10"
+              },
+              "type": "jumper-mf",
+              "color": "#3e9bf0"
+            },
+            {
+              "id": "wire-12",
+              "to": {
+                "pin": 9,
+                "partId": "driver",
+                "pinName": "IN4"
+              },
+              "from": {
+                "pin": 11,
+                "partId": "uno",
+                "pinName": "D11"
+              },
+              "type": "jumper-mf",
+              "color": "#12a594"
+            },
+            {
+              "id": "wire-13",
+              "to": {
+                "pin": 0,
+                "partId": "right",
+                "pinName": "M1"
+              },
+              "from": {
+                "pin": 11,
+                "partId": "driver",
+                "pinName": "OUT3"
+              },
+              "type": "power",
+              "color": "#f5a524",
+              "gauge": 22
+            },
+            {
+              "id": "wire-14",
+              "to": {
+                "pin": 1,
+                "partId": "right",
+                "pinName": "M2"
+              },
+              "from": {
+                "pin": 12,
+                "partId": "driver",
+                "pinName": "OUT4"
+              },
+              "type": "power",
+              "color": "#3e9bf0",
+              "gauge": 22
+            },
+            {
+              "id": "wire-15",
+              "to": {
+                "pin": 0,
+                "partId": "distance",
+                "pinName": "VCC"
+              },
+              "from": {
+                "pin": 20,
+                "partId": "uno",
+                "pinName": "5V"
+              },
+              "type": "jumper-mf",
+              "color": "#e5484d"
+            },
+            {
+              "id": "wire-16",
+              "to": {
+                "pin": 3,
+                "partId": "distance",
+                "pinName": "GND"
+              },
+              "from": {
+                "pin": 22,
+                "partId": "uno",
+                "pinName": "GND1"
+              },
+              "type": "jumper-mf",
+              "color": "#2b2f33"
+            },
+            {
+              "id": "wire-17",
+              "to": {
+                "pin": 1,
+                "partId": "distance",
+                "pinName": "TRIG"
+              },
+              "from": {
+                "pin": 2,
+                "partId": "uno",
+                "pinName": "D2"
+              },
+              "type": "jumper-mf",
+              "color": "#3e9bf0"
+            },
+            {
+              "id": "wire-18",
+              "to": {
+                "pin": 2,
+                "partId": "distance",
+                "pinName": "ECHO"
+              },
+              "from": {
+                "pin": 3,
+                "partId": "uno",
+                "pinName": "D3"
+              },
+              "type": "jumper-mf",
+              "color": "#12a594"
+            }
+          ]
+        }
+      },
+      {
+        "id": "bb73e636-22de-5ba9-a8f8-04e163fbb8c9",
+        "label": "Demo · Dual motor control",
+        "date": 1762905600000,
+        "data": {
+          "parts": [
+            {
+              "x": -3,
+              "z": 0,
+              "id": "uno",
+              "rot": 0,
+              "type": "arduino-uno"
+            },
+            {
+              "x": -3,
+              "z": 3,
+              "id": "supply",
+              "rot": 0,
+              "type": "power-source",
+              "voltage": 9
+            },
+            {
+              "x": 1,
+              "z": 0,
+              "id": "driver",
+              "rot": 0,
+              "type": "l298n"
+            },
+            {
+              "x": 4,
+              "z": -2,
+              "id": "left",
+              "rot": 0,
+              "type": "dc-motor"
+            },
+            {
+              "x": 4,
+              "z": 2,
+              "id": "right",
+              "rot": 0,
+              "type": "dc-motor"
+            }
+          ],
+          "wires": [
+            {
+              "id": "wire-0",
+              "to": {
+                "pin": 24,
+                "partId": "uno",
+                "pinName": "VIN"
+              },
+              "from": {
+                "pin": 0,
+                "partId": "supply",
+                "pinName": "PLUS"
+              },
+              "type": "jumper-fm",
+              "color": "#e5484d"
+            },
+            {
+              "id": "wire-1",
+              "to": {
+                "pin": 22,
+                "partId": "uno",
+                "pinName": "GND1"
+              },
+              "from": {
+                "pin": 1,
+                "partId": "supply",
+                "pinName": "MINUS"
+              },
+              "type": "jumper-fm",
+              "color": "#2b2f33"
+            },
+            {
+              "id": "wire-2",
+              "to": {
+                "pin": 5,
+                "partId": "driver",
+                "pinName": "VS"
+              },
+              "from": {
+                "pin": 0,
+                "partId": "supply",
+                "pinName": "PLUS"
+              },
+              "type": "jumper-ff",
+              "color": "#e5484d"
+            },
+            {
+              "id": "wire-3",
+              "to": {
+                "pin": 7,
+                "partId": "driver",
+                "pinName": "GND"
+              },
+              "from": {
+                "pin": 1,
+                "partId": "supply",
+                "pinName": "MINUS"
+              },
+              "type": "jumper-ff",
+              "color": "#2b2f33"
+            },
+            {
+              "id": "wire-4",
+              "to": {
+                "pin": 6,
+                "partId": "driver",
+                "pinName": "5V_LOGIC"
+              },
+              "from": {
+                "pin": 20,
+                "partId": "uno",
+                "pinName": "5V"
+              },
+              "type": "jumper-mf",
+              "color": "#e5484d"
+            },
+            {
+              "id": "wire-5",
+              "to": {
+                "pin": 0,
+                "partId": "driver",
+                "pinName": "ENA"
+              },
+              "from": {
+                "pin": 5,
+                "partId": "uno",
+                "pinName": "D5"
+              },
+              "type": "jumper-mf",
+              "color": "#3e9bf0"
+            },
+            {
+              "id": "wire-6",
+              "to": {
+                "pin": 1,
+                "partId": "driver",
+                "pinName": "IN1"
+              },
+              "from": {
+                "pin": 6,
+                "partId": "uno",
+                "pinName": "D6"
+              },
+              "type": "jumper-mf",
+              "color": "#12a594"
+            },
+            {
+              "id": "wire-7",
+              "to": {
+                "pin": 2,
+                "partId": "driver",
+                "pinName": "IN2"
+              },
+              "from": {
+                "pin": 7,
+                "partId": "uno",
+                "pinName": "D7"
+              },
+              "type": "jumper-mf",
+              "color": "#f5a524"
+            },
+            {
+              "id": "wire-8",
+              "to": {
+                "pin": 0,
+                "partId": "left",
+                "pinName": "M1"
+              },
+              "from": {
+                "pin": 3,
+                "partId": "driver",
+                "pinName": "OUT1"
+              },
+              "type": "power",
+              "color": "#3e9bf0",
+              "gauge": 22
+            },
+            {
+              "id": "wire-9",
+              "to": {
+                "pin": 1,
+                "partId": "left",
+                "pinName": "M2"
+              },
+              "from": {
+                "pin": 4,
+                "partId": "driver",
+                "pinName": "OUT2"
+              },
+              "type": "power",
+              "color": "#12a594",
+              "gauge": 22
+            },
+            {
+              "id": "wire-10",
+              "to": {
+                "pin": 10,
+                "partId": "driver",
+                "pinName": "ENB"
+              },
+              "from": {
+                "pin": 9,
+                "partId": "uno",
+                "pinName": "D9"
+              },
+              "type": "jumper-mf",
+              "color": "#f5a524"
+            },
+            {
+              "id": "wire-11",
+              "to": {
+                "pin": 8,
+                "partId": "driver",
+                "pinName": "IN3"
+              },
+              "from": {
+                "pin": 10,
+                "partId": "uno",
+                "pinName": "D10"
+              },
+              "type": "jumper-mf",
+              "color": "#3e9bf0"
+            },
+            {
+              "id": "wire-12",
+              "to": {
+                "pin": 9,
+                "partId": "driver",
+                "pinName": "IN4"
+              },
+              "from": {
+                "pin": 11,
+                "partId": "uno",
+                "pinName": "D11"
+              },
+              "type": "jumper-mf",
+              "color": "#12a594"
+            },
+            {
+              "id": "wire-13",
+              "to": {
+                "pin": 0,
+                "partId": "right",
+                "pinName": "M1"
+              },
+              "from": {
+                "pin": 11,
+                "partId": "driver",
+                "pinName": "OUT3"
+              },
+              "type": "power",
+              "color": "#f5a524",
+              "gauge": 22
+            },
+            {
+              "id": "wire-14",
+              "to": {
+                "pin": 1,
+                "partId": "right",
+                "pinName": "M2"
+              },
+              "from": {
+                "pin": 12,
+                "partId": "driver",
+                "pinName": "OUT4"
+              },
+              "type": "power",
+              "color": "#3e9bf0",
+              "gauge": 22
+            }
+          ]
+        }
+      },
+      {
+        "id": "528c5384-3472-5337-aa0c-1140b058654a",
+        "label": "Demo · Single motor bench",
+        "date": 1760227200000,
+        "data": {
+          "parts": [
+            {
+              "x": -3,
+              "z": 0,
+              "id": "uno",
+              "rot": 0,
+              "type": "arduino-uno"
+            },
+            {
+              "x": -3,
+              "z": 3,
+              "id": "supply",
+              "rot": 0,
+              "type": "power-source",
+              "voltage": 9
+            },
+            {
+              "x": 1,
+              "z": 0,
+              "id": "driver",
+              "rot": 0,
+              "type": "l298n"
+            },
+            {
+              "x": 4,
+              "z": -2,
+              "id": "left",
+              "rot": 0,
+              "type": "dc-motor"
+            }
+          ],
+          "wires": [
+            {
+              "id": "wire-0",
+              "to": {
+                "pin": 24,
+                "partId": "uno",
+                "pinName": "VIN"
+              },
+              "from": {
+                "pin": 0,
+                "partId": "supply",
+                "pinName": "PLUS"
+              },
+              "type": "jumper-fm",
+              "color": "#e5484d"
+            },
+            {
+              "id": "wire-1",
+              "to": {
+                "pin": 22,
+                "partId": "uno",
+                "pinName": "GND1"
+              },
+              "from": {
+                "pin": 1,
+                "partId": "supply",
+                "pinName": "MINUS"
+              },
+              "type": "jumper-fm",
+              "color": "#2b2f33"
+            },
+            {
+              "id": "wire-2",
+              "to": {
+                "pin": 5,
+                "partId": "driver",
+                "pinName": "VS"
+              },
+              "from": {
+                "pin": 0,
+                "partId": "supply",
+                "pinName": "PLUS"
+              },
+              "type": "jumper-ff",
+              "color": "#e5484d"
+            },
+            {
+              "id": "wire-3",
+              "to": {
+                "pin": 7,
+                "partId": "driver",
+                "pinName": "GND"
+              },
+              "from": {
+                "pin": 1,
+                "partId": "supply",
+                "pinName": "MINUS"
+              },
+              "type": "jumper-ff",
+              "color": "#2b2f33"
+            },
+            {
+              "id": "wire-4",
+              "to": {
+                "pin": 6,
+                "partId": "driver",
+                "pinName": "5V_LOGIC"
+              },
+              "from": {
+                "pin": 20,
+                "partId": "uno",
+                "pinName": "5V"
+              },
+              "type": "jumper-mf",
+              "color": "#e5484d"
+            },
+            {
+              "id": "wire-5",
+              "to": {
+                "pin": 0,
+                "partId": "driver",
+                "pinName": "ENA"
+              },
+              "from": {
+                "pin": 5,
+                "partId": "uno",
+                "pinName": "D5"
+              },
+              "type": "jumper-mf",
+              "color": "#3e9bf0"
+            },
+            {
+              "id": "wire-6",
+              "to": {
+                "pin": 1,
+                "partId": "driver",
+                "pinName": "IN1"
+              },
+              "from": {
+                "pin": 6,
+                "partId": "uno",
+                "pinName": "D6"
+              },
+              "type": "jumper-mf",
+              "color": "#12a594"
+            },
+            {
+              "id": "wire-7",
+              "to": {
+                "pin": 2,
+                "partId": "driver",
+                "pinName": "IN2"
+              },
+              "from": {
+                "pin": 7,
+                "partId": "uno",
+                "pinName": "D7"
+              },
+              "type": "jumper-mf",
+              "color": "#f5a524"
+            },
+            {
+              "id": "wire-8",
+              "to": {
+                "pin": 0,
+                "partId": "left",
+                "pinName": "M1"
+              },
+              "from": {
+                "pin": 3,
+                "partId": "driver",
+                "pinName": "OUT1"
+              },
+              "type": "power",
+              "color": "#3e9bf0",
+              "gauge": 22
+            },
+            {
+              "id": "wire-9",
+              "to": {
+                "pin": 1,
+                "partId": "left",
+                "pinName": "M2"
+              },
+              "from": {
+                "pin": 4,
+                "partId": "driver",
+                "pinName": "OUT2"
+              },
+              "type": "power",
+              "color": "#12a594",
+              "gauge": 22
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "70778f57-2881-5775-a150-2f2ee2e2e797",
+    "name": "ShopMate · Obstacle warning bench",
+    "projectId": "0e2ad4d5-f428-5b91-a644-53c4b52f2a03",
+    "projectName": "ShopMate",
+    "termName": "Repository archive — previous projects (demo)",
+    "readOnly": true,
+    "demonstration": true,
+    "updated": 1768687200000,
+    "data": {
+      "parts": [
+        {
+          "x": -3,
+          "z": 0,
+          "id": "uno",
+          "rot": 0,
+          "type": "arduino-uno"
+        },
+        {
+          "x": 1,
+          "z": -1,
+          "id": "distance",
+          "rot": 0,
+          "type": "hc-sr04"
+        },
+        {
+          "x": 2,
+          "z": 2,
+          "id": "alarm",
+          "rot": 0,
+          "type": "buzzer"
+        },
+        {
+          "x": 4,
+          "z": 0,
+          "id": "indicator",
+          "rot": 0,
+          "type": "led-red"
+        },
+        {
+          "x": 3,
+          "z": 0,
+          "id": "resistor",
+          "rot": 0,
+          "type": "resistor-220"
+        },
+        {
+          "x": 0.5,
+          "z": 2,
+          "id": "alarm-switch",
+          "rot": 0,
+          "type": "power-switch"
+        }
+      ],
+      "wires": [
+        {
+          "id": "wire-0",
+          "to": {
+            "pin": 0,
+            "partId": "distance",
+            "pinName": "VCC"
+          },
+          "from": {
+            "pin": 20,
+            "partId": "uno",
+            "pinName": "5V"
+          },
+          "type": "jumper-mf",
+          "color": "#e5484d"
+        },
+        {
+          "id": "wire-1",
+          "to": {
+            "pin": 3,
+            "partId": "distance",
+            "pinName": "GND"
+          },
+          "from": {
+            "pin": 22,
+            "partId": "uno",
+            "pinName": "GND1"
+          },
+          "type": "jumper-mf",
+          "color": "#2b2f33"
+        },
+        {
+          "id": "wire-2",
+          "to": {
+            "pin": 1,
+            "partId": "distance",
+            "pinName": "TRIG"
+          },
+          "from": {
+            "pin": 2,
+            "partId": "uno",
+            "pinName": "D2"
+          },
+          "type": "jumper-mf",
+          "color": "#3e9bf0"
+        },
+        {
+          "id": "wire-3",
+          "to": {
+            "pin": 2,
+            "partId": "distance",
+            "pinName": "ECHO"
+          },
+          "from": {
+            "pin": 3,
+            "partId": "uno",
+            "pinName": "D3"
+          },
+          "type": "jumper-mf",
+          "color": "#12a594"
+        },
+        {
+          "id": "wire-4",
+          "to": {
+            "pin": 0,
+            "partId": "alarm",
+            "pinName": "PLUS"
+          },
+          "from": {
+            "pin": 1,
+            "partId": "alarm-switch",
+            "pinName": "OUT"
+          },
+          "type": "power",
+          "color": "#f5a524",
+          "gauge": 22
+        },
+        {
+          "id": "wire-5",
+          "to": {
+            "pin": 1,
+            "partId": "alarm",
+            "pinName": "MINUS"
+          },
+          "from": {
+            "pin": 23,
+            "partId": "uno",
+            "pinName": "GND2"
+          },
+          "type": "power",
+          "color": "#2b2f33",
+          "gauge": 22
+        },
+        {
+          "id": "wire-6",
+          "to": {
+            "pin": 0,
+            "partId": "resistor",
+            "pinName": "P1"
+          },
+          "from": {
+            "pin": 13,
+            "partId": "uno",
+            "pinName": "D13"
+          },
+          "type": "power",
+          "color": "#12a594",
+          "gauge": 22
+        },
+        {
+          "id": "wire-7",
+          "to": {
+            "pin": 0,
+            "partId": "indicator",
+            "pinName": "ANODE"
+          },
+          "from": {
+            "pin": 1,
+            "partId": "resistor",
+            "pinName": "P2"
+          },
+          "type": "power",
+          "color": "#f5a524",
+          "gauge": 22
+        },
+        {
+          "id": "wire-8",
+          "to": {
+            "pin": 22,
+            "partId": "uno",
+            "pinName": "GND1"
+          },
+          "from": {
+            "pin": 1,
+            "partId": "indicator",
+            "pinName": "CATHODE"
+          },
+          "type": "power",
+          "color": "#2b2f33",
+          "gauge": 22
+        },
+        {
+          "id": "alarm-supply",
+          "to": {
+            "pin": 0,
+            "partId": "alarm-switch",
+            "pinName": "IN"
+          },
+          "from": {
+            "pin": 20,
+            "partId": "uno",
+            "pinName": "5V"
+          },
+          "type": "power",
+          "color": "#e5484d",
+          "gauge": 22
+        }
+      ]
+    },
+    "versions": [
+      {
+        "id": "1ee66111-4520-5cf3-a2c6-9fd4d7a59591",
+        "label": "Demo · Distance, manual alarm and LED warning",
+        "date": 1765497600000,
+        "data": {
+          "parts": [
+            {
+              "x": -3,
+              "z": 0,
+              "id": "uno",
+              "rot": 0,
+              "type": "arduino-uno"
+            },
+            {
+              "x": 1,
+              "z": -1,
+              "id": "distance",
+              "rot": 0,
+              "type": "hc-sr04"
+            },
+            {
+              "x": 2,
+              "z": 2,
+              "id": "alarm",
+              "rot": 0,
+              "type": "buzzer"
+            },
+            {
+              "x": 4,
+              "z": 0,
+              "id": "indicator",
+              "rot": 0,
+              "type": "led-red"
+            },
+            {
+              "x": 3,
+              "z": 0,
+              "id": "resistor",
+              "rot": 0,
+              "type": "resistor-220"
+            },
+            {
+              "x": 0.5,
+              "z": 2,
+              "id": "alarm-switch",
+              "rot": 0,
+              "type": "power-switch"
+            }
+          ],
+          "wires": [
+            {
+              "id": "wire-0",
+              "to": {
+                "pin": 0,
+                "partId": "distance",
+                "pinName": "VCC"
+              },
+              "from": {
+                "pin": 20,
+                "partId": "uno",
+                "pinName": "5V"
+              },
+              "type": "jumper-mf",
+              "color": "#e5484d"
+            },
+            {
+              "id": "wire-1",
+              "to": {
+                "pin": 3,
+                "partId": "distance",
+                "pinName": "GND"
+              },
+              "from": {
+                "pin": 22,
+                "partId": "uno",
+                "pinName": "GND1"
+              },
+              "type": "jumper-mf",
+              "color": "#2b2f33"
+            },
+            {
+              "id": "wire-2",
+              "to": {
+                "pin": 1,
+                "partId": "distance",
+                "pinName": "TRIG"
+              },
+              "from": {
+                "pin": 2,
+                "partId": "uno",
+                "pinName": "D2"
+              },
+              "type": "jumper-mf",
+              "color": "#3e9bf0"
+            },
+            {
+              "id": "wire-3",
+              "to": {
+                "pin": 2,
+                "partId": "distance",
+                "pinName": "ECHO"
+              },
+              "from": {
+                "pin": 3,
+                "partId": "uno",
+                "pinName": "D3"
+              },
+              "type": "jumper-mf",
+              "color": "#12a594"
+            },
+            {
+              "id": "wire-4",
+              "to": {
+                "pin": 0,
+                "partId": "alarm",
+                "pinName": "PLUS"
+              },
+              "from": {
+                "pin": 1,
+                "partId": "alarm-switch",
+                "pinName": "OUT"
+              },
+              "type": "power",
+              "color": "#f5a524",
+              "gauge": 22
+            },
+            {
+              "id": "wire-5",
+              "to": {
+                "pin": 1,
+                "partId": "alarm",
+                "pinName": "MINUS"
+              },
+              "from": {
+                "pin": 23,
+                "partId": "uno",
+                "pinName": "GND2"
+              },
+              "type": "power",
+              "color": "#2b2f33",
+              "gauge": 22
+            },
+            {
+              "id": "wire-6",
+              "to": {
+                "pin": 0,
+                "partId": "resistor",
+                "pinName": "P1"
+              },
+              "from": {
+                "pin": 13,
+                "partId": "uno",
+                "pinName": "D13"
+              },
+              "type": "power",
+              "color": "#12a594",
+              "gauge": 22
+            },
+            {
+              "id": "wire-7",
+              "to": {
+                "pin": 0,
+                "partId": "indicator",
+                "pinName": "ANODE"
+              },
+              "from": {
+                "pin": 1,
+                "partId": "resistor",
+                "pinName": "P2"
+              },
+              "type": "power",
+              "color": "#f5a524",
+              "gauge": 22
+            },
+            {
+              "id": "wire-8",
+              "to": {
+                "pin": 22,
+                "partId": "uno",
+                "pinName": "GND1"
+              },
+              "from": {
+                "pin": 1,
+                "partId": "indicator",
+                "pinName": "CATHODE"
+              },
+              "type": "power",
+              "color": "#2b2f33",
+              "gauge": 22
+            },
+            {
+              "id": "alarm-supply",
+              "to": {
+                "pin": 0,
+                "partId": "alarm-switch",
+                "pinName": "IN"
+              },
+              "from": {
+                "pin": 20,
+                "partId": "uno",
+                "pinName": "5V"
+              },
+              "type": "power",
+              "color": "#e5484d",
+              "gauge": 22
+            }
+          ]
+        }
+      },
+      {
+        "id": "05b1d216-c8f4-548a-a064-cbe9eff72c24",
+        "label": "Demo · Distance and manual alarm bench",
+        "date": 1762905600000,
+        "data": {
+          "parts": [
+            {
+              "x": -3,
+              "z": 0,
+              "id": "uno",
+              "rot": 0,
+              "type": "arduino-uno"
+            },
+            {
+              "x": 1,
+              "z": -1,
+              "id": "distance",
+              "rot": 0,
+              "type": "hc-sr04"
+            },
+            {
+              "x": 2,
+              "z": 2,
+              "id": "alarm",
+              "rot": 0,
+              "type": "buzzer"
+            },
+            {
+              "x": 0.5,
+              "z": 2,
+              "id": "alarm-switch",
+              "rot": 0,
+              "type": "power-switch"
+            }
+          ],
+          "wires": [
+            {
+              "id": "wire-0",
+              "to": {
+                "pin": 0,
+                "partId": "distance",
+                "pinName": "VCC"
+              },
+              "from": {
+                "pin": 20,
+                "partId": "uno",
+                "pinName": "5V"
+              },
+              "type": "jumper-mf",
+              "color": "#e5484d"
+            },
+            {
+              "id": "wire-1",
+              "to": {
+                "pin": 3,
+                "partId": "distance",
+                "pinName": "GND"
+              },
+              "from": {
+                "pin": 22,
+                "partId": "uno",
+                "pinName": "GND1"
+              },
+              "type": "jumper-mf",
+              "color": "#2b2f33"
+            },
+            {
+              "id": "wire-2",
+              "to": {
+                "pin": 1,
+                "partId": "distance",
+                "pinName": "TRIG"
+              },
+              "from": {
+                "pin": 2,
+                "partId": "uno",
+                "pinName": "D2"
+              },
+              "type": "jumper-mf",
+              "color": "#3e9bf0"
+            },
+            {
+              "id": "wire-3",
+              "to": {
+                "pin": 2,
+                "partId": "distance",
+                "pinName": "ECHO"
+              },
+              "from": {
+                "pin": 3,
+                "partId": "uno",
+                "pinName": "D3"
+              },
+              "type": "jumper-mf",
+              "color": "#12a594"
+            },
+            {
+              "id": "wire-4",
+              "to": {
+                "pin": 0,
+                "partId": "alarm",
+                "pinName": "PLUS"
+              },
+              "from": {
+                "pin": 1,
+                "partId": "alarm-switch",
+                "pinName": "OUT"
+              },
+              "type": "power",
+              "color": "#f5a524",
+              "gauge": 22
+            },
+            {
+              "id": "wire-5",
+              "to": {
+                "pin": 1,
+                "partId": "alarm",
+                "pinName": "MINUS"
+              },
+              "from": {
+                "pin": 23,
+                "partId": "uno",
+                "pinName": "GND2"
+              },
+              "type": "power",
+              "color": "#2b2f33",
+              "gauge": 22
+            },
+            {
+              "id": "alarm-supply",
+              "to": {
+                "pin": 0,
+                "partId": "alarm-switch",
+                "pinName": "IN"
+              },
+              "from": {
+                "pin": 20,
+                "partId": "uno",
+                "pinName": "5V"
+              },
+              "type": "power",
+              "color": "#e5484d",
+              "gauge": 22
+            }
+          ]
+        }
+      },
+      {
+        "id": "750e6f9e-4ef2-5496-a09f-54e1c89de667",
+        "label": "Demo · Distance sensor",
+        "date": 1760227200000,
+        "data": {
+          "parts": [
+            {
+              "x": -3,
+              "z": 0,
+              "id": "uno",
+              "rot": 0,
+              "type": "arduino-uno"
+            },
+            {
+              "x": 1,
+              "z": -1,
+              "id": "distance",
+              "rot": 0,
+              "type": "hc-sr04"
+            }
+          ],
+          "wires": [
+            {
+              "id": "wire-0",
+              "to": {
+                "pin": 0,
+                "partId": "distance",
+                "pinName": "VCC"
+              },
+              "from": {
+                "pin": 20,
+                "partId": "uno",
+                "pinName": "5V"
+              },
+              "type": "jumper-mf",
+              "color": "#e5484d"
+            },
+            {
+              "id": "wire-1",
+              "to": {
+                "pin": 3,
+                "partId": "distance",
+                "pinName": "GND"
+              },
+              "from": {
+                "pin": 22,
+                "partId": "uno",
+                "pinName": "GND1"
+              },
+              "type": "jumper-mf",
+              "color": "#2b2f33"
+            },
+            {
+              "id": "wire-2",
+              "to": {
+                "pin": 1,
+                "partId": "distance",
+                "pinName": "TRIG"
+              },
+              "from": {
+                "pin": 2,
+                "partId": "uno",
+                "pinName": "D2"
+              },
+              "type": "jumper-mf",
+              "color": "#3e9bf0"
+            },
+            {
+              "id": "wire-3",
+              "to": {
+                "pin": 2,
+                "partId": "distance",
+                "pinName": "ECHO"
+              },
+              "from": {
+                "pin": 3,
+                "partId": "uno",
+                "pinName": "D3"
+              },
+              "type": "jumper-mf",
+              "color": "#12a594"
+            }
+          ]
+        }
+      }
+    ]
+  }
+]

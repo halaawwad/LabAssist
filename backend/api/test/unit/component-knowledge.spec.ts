@@ -1,0 +1,21 @@
+import { BadRequestException, ForbiddenException, ServiceUnavailableException } from '@nestjs/common';
+import { componentKnowledge } from '../../src/circuit-advisory/component-knowledge';
+import supplement from '../../src/circuit-advisory/data/wiring-component-knowledge.v7.json';
+import { knowledgeChecksum } from '../../src/circuit-advisory/knowledge-store';
+import { Role, type Actor } from '../../src/common/security/identity';
+import type { Database } from '../../src/database/database.service';
+const student={role:Role.STUDENT} as Actor;
+const db=(rows:unknown[])=>({$queryRaw:jest.fn().mockResolvedValue(rows)}) as unknown as Database;
+const healthy=()=>db([{checksum:knowledgeChecksum(supplement),payload:supplement}]);
+describe('read-only cumulative component knowledge',()=>{
+ it('lists every component while stating the engine is unchanged',async()=>{const r=await componentKnowledge(healthy(),student);expect(r.components).toHaveLength(54);expect(r.activeEngineReplacement).toBe(false);});
+ it.each([Role.SUPERVISOR,Role.DEPARTMENT_HEAD,Role.WORKSHOP_MANAGER])('preserves student permission boundary %s',async(role)=>{const d=healthy();await expect(componentKnowledge(d,{role} as Actor)).rejects.toThrow(ForbiddenException);expect(d.$queryRaw).not.toHaveBeenCalled();});
+ it.each([-1,1.5,NaN,Infinity,2001])('rejects invalid paging %s',async(offset)=>{await expect(componentKnowledge(healthy(),student,undefined,offset)).rejects.toThrow(BadRequestException);});
+ it('rejects an unknown component before database access',async()=>{const d=healthy();await expect(componentKnowledge(d,student,'made-up')).rejects.toThrow(BadRequestException);expect(d.$queryRaw).not.toHaveBeenCalled();});
+ it('returns six explicit relationships and the exact connector inventory',async()=>{const r=await componentKnowledge(healthy(),student,'arduino-uno');expect(r.compatibility).toHaveLength(6);expect(r.pins?.map(p=>p.pinName)).toEqual(supplement.components.find(c=>c.id==='arduino-uno')!.connectorNames);expect(r.nextPinOffset).toBeNull();});
+ it('paginates large breadboards without truncating inventory',async()=>{const first=await componentKnowledge(healthy(),student,'breadboard');expect(first.pins).toHaveLength(60);expect(first.nextPinOffset).toBe(60);const last=await componentKnowledge(healthy(),student,'breadboard',Math.floor((first.totalPins!-1)/60)*60);expect(last.nextPinOffset).toBeNull();});
+ it('returns empty pins beyond the end',async()=>{const r=await componentKnowledge(healthy(),student,'arduino-uno',2000);expect(r.pins).toEqual([]);expect(r.nextPinOffset).toBeNull();});
+ it('fails closed for a missing release',async()=>{await expect(componentKnowledge(db([]),student)).rejects.toThrow(ServiceUnavailableException);});
+ it('fails closed for a mismatched checksum',async()=>{await expect(componentKnowledge(db([{checksum:'0'.repeat(64),payload:supplement}]),student)).rejects.toThrow(ServiceUnavailableException);});
+ it('fails closed for modified database payload',async()=>{await expect(componentKnowledge(db([{checksum:knowledgeChecksum(supplement),payload:{...supplement,status:'verified'}}]),student)).rejects.toThrow(ServiceUnavailableException);});
+});

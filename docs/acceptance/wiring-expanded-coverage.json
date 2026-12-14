@@ -1,0 +1,87 @@
+{
+  "release": "wiring-knowledge-2026-12-09-v6",
+  "checksum": "ec5268998fdbf78181db14f0a4638f6cf2eeb45aaf2bbf5d53dfac3f425055ab",
+  "verifiedOn": "2026-12-09",
+  "database": "labassist_wiring_knowledge_test",
+  "originalDatabaseModified": false,
+  "before": {
+    "release": "wiring-knowledge-2026-12-09-v2",
+    "electricalFactGroups": 8,
+    "referenceCircuits": 0,
+    "syntheticRegressions": 12,
+    "generatedScenarios": 0
+  },
+  "after": {
+    "catalogModelsInventoried": 54,
+    "partiallySourceDocumentedModels": 22,
+    "fullyDocumentedModels": 0,
+    "catalogOnlyUnsupportedModels": 32,
+    "electricalFactGroups": 68,
+    "catalogPinRecords": 1733,
+    "sourceBackedCapabilityPins": 118,
+    "evidenceRecords": 35,
+    "uniqueExternalDocuments": 31,
+    "referenceWiringTemplates": 9,
+    "physicallyBenchVerifiedCircuits": 0,
+    "syntheticRegressions": 12,
+    "generatedScenarios": 609
+  },
+  "generatedChecks": {
+    "passed": 609,
+    "failed": [],
+    "categories": {
+      "positive": 152,
+      "negative": 284,
+      "boundary": 94,
+      "incomplete": 63,
+      "multi-component": 16
+    }
+  },
+  "legacyChecks": {
+    "passed": 12,
+    "total": 12,
+    "failed": []
+  },
+  "referenceChecks": {
+    "resolved": 9,
+    "total": 9
+  },
+  "exhaustiveBreadboardPairAssertions": 423835,
+  "targets": {
+    "electricalFacts": 6000,
+    "documentedModels": 300,
+    "referenceCircuits": 1500,
+    "generatedScenarios": 15000
+  },
+  "targetsAttained": false,
+  "continuationFromV5": {
+    "electricalFactGroups": {
+      "before": 45,
+      "after": 68
+    },
+    "publishedReferences": {
+      "before": 4,
+      "after": 9
+    },
+    "individualComponentParameterContracts": 54,
+    "electricalSelections": 55,
+    "ruleDerivedConfigurations": 3342,
+    "patterns": 24,
+    "complexity": {
+      "basic": 306,
+      "intermediate": 2337,
+      "advanced": 696,
+      "complex": 3
+    },
+    "duplicateFingerprints": []
+  },
+  "elapsedMs": 5766.44,
+  "limitations": [
+    "No full electrical/thermal/firmware simulation",
+    "No invented module revisions or power/current ratings",
+    "Generated checks are not manufacturer reference circuits",
+    "Catalog-only records are not verified electrical facts",
+    "Only supported ideal branches are calculated; all missing proof obligations yield needs_information",
+    "Active level-shifter and arbitrary nonlinear/transient behavior remain unsupported without exact models"
+  ]
+}

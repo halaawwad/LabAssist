@@ -11,6 +11,8 @@ import { chromium } from 'playwright-core';
 import { AppModule } from '../../src/app.module';
 import { configureApp } from '../../src/configure-app';
 import { Database } from '../../src/database/database.service';
+import { RUNTIME_RELEASE } from '../../src/circuit-advisory/runtime-release';
+import { knowledgeChecksum } from '../../src/circuit-advisory/knowledge-store';
 import * as ai from '../../src/suggest/aiEngine';
 import * as sources from '../../src/generated-catalog/technical-sources';
 import * as pdf from '../../src/generated-catalog/pdf-evidence';
@@ -18,6 +20,7 @@ import * as pdf from '../../src/generated-catalog/pdf-evidence';
 async function port():Promise<number> {const server=createServer();await new Promise<void>(r=>server.listen(0,'127.0.0.1',r));const value=(server.address() as {port:number}).port;await new Promise<void>((r,j)=>server.close(e=>e?j(e):r()));return value;}
 it('generates from the student catalog and opens the approved model in the lab',async()=>{
   if(!process.env.DATABASE_URL?.includes('_test')) throw new Error('Dedicated test database required');
+  const oldStrict=process.env.WIRING_RUNTIME_STRICT;
   const oldKey=process.env.GEMINI_API_KEY,oldMailKey=process.env.MAIL_ENCRYPTION_KEY;process.env.GEMINI_API_KEY='offline-ui-test';process.env.MAIL_ENCRYPTION_KEY='a'.repeat(64);
   const frontendPort=await port(),apiPort=await port(), origin=`http://127.0.0.1:${frontendPort}`, api=`http://127.0.0.1:${apiPort}`;
   const module=await Test.createTestingModule({imports:[AppModule]}).compile();
@@ -25,6 +28,15 @@ it('generates from the student catalog and opens the approved model in the lab',
   let frontend:ChildProcess|undefined; const browser=await chromium.launch({headless:true,executablePath:process.env.COMPONENT_CHROMIUM_PATH,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
   try {
     await app.listen(apiPort,'127.0.0.1');const db=app.get(Database);
+    // Match the actual V32 runtime without replacing any prior knowledge release.
+    for(const entry of [...RUNTIME_RELEASE.releases,{version:RUNTIME_RELEASE.version,checksum:knowledgeChecksum(RUNTIME_RELEASE),file:''}]){
+      const payload=entry.file?JSON.parse(readFileSync(resolve('src/circuit-advisory/data',entry.file),'utf8')):RUNTIME_RELEASE;
+      expect(knowledgeChecksum(payload)).toBe(entry.checksum);
+      await db.$executeRaw`INSERT INTO labassist_student.wiring_knowledge_releases(version,checksum,payload) VALUES(${entry.version},${entry.checksum},${JSON.stringify(payload)}::jsonb) ON CONFLICT(version) DO NOTHING`;
+      const [stored]=await db.$queryRaw<{checksum:string;payload:unknown}[]>`SELECT checksum,payload FROM labassist_student.wiring_knowledge_releases WHERE version=${entry.version}`;
+      expect(stored?.checksum).toBe(entry.checksum);expect(knowledgeChecksum(stored!.payload)).toBe(entry.checksum);
+    }
+    process.env.WIRING_RUNTIME_STRICT='1';
     await db.$executeRaw`INSERT INTO labassist_student.catalog_categories(id,name_en,name_ar,sort_order) SELECT 'parts','Parts','Parts',COALESCE(MAX(sort_order),0)+1 FROM labassist_student.catalog_categories ON CONFLICT(id) DO NOTHING`;
     let head=await db.$queryRaw<{id:string}[]>`SELECT id FROM labassist_student.accounts WHERE role='DEPARTMENT_HEAD' AND status='ACTIVE' LIMIT 1`;
     if(!head.length){const hash=await argon2.hash(randomUUID());head=await db.$queryRaw<{id:string}[]>`INSERT INTO labassist_student.accounts(role,full_name,email,employee_number,status,password_hash,activated_at) VALUES('DEPARTMENT_HEAD','UI test head','generation-ui-head@najah.edu','0','ACTIVE',${hash},now()) RETURNING id`;}
@@ -66,10 +78,28 @@ it('generates from the student catalog and opens the approved model in the lab',
     const front=resolve('../../frontend/student');
     frontend=spawn(process.execPath,[resolve(front,'node_modules/vite/bin/vite.js'),'dev','--host','127.0.0.1','--port',String(frontendPort),'--strictPort'],{cwd:front,env:{...process.env,VITE_API_URL:`${api}/v1`,VITE_LABASSIST_API_URL:api,VITE_AUTH_MODE:'api',VITE_LAB_E2E:'1'},stdio:'ignore'});
     let ready=false;for(let i=0;i<600;i++){try{if((await fetch(origin)).ok){ready=true;break;}}catch{}await new Promise(r=>setTimeout(r,200));}if(!ready)throw new Error('Student frontend did not start');
-    const page=await browser.newPage({viewport:{width:1280,height:900}});await page.addInitScript(token=>{if(!sessionStorage.getItem('labassist.web.refresh.v1'))sessionStorage.setItem('labassist.web.refresh.v1',token);},session.refreshToken);
-    // A cold Vite server re-optimises dependencies and reloads on first use: warm both routes, then retry.
-    for(const route of ['/lab','/catalog','/lab','/catalog']){await page.goto(`${origin}${route}`,{waitUntil:'networkidle',timeout:120000}).catch(()=>{});await page.waitForTimeout(1500);}
-    for(let attempt=0;;attempt++){try{await page.goto(`${origin}/catalog`,{waitUntil:'networkidle',timeout:90000});await page.getByRole('button',{name:/Browse all components/}).click({timeout:30000,noWaitAfter:true});await page.getByLabel('Search components').waitFor({timeout:15000});break;}catch(error){if(attempt>=3)throw error;}}
+    const page=await browser.newPage({viewport:{width:1280,height:900}});
+    page.on('response',async response=>{if(response.url().startsWith(api+'/v1/circuits')&&response.status()>=400)console.error('Circuit API failure',response.status(),response.url(),await response.text().catch(()=>'(unreadable response)'));});
+    page.on('requestfailed',request=>{if(request.url().startsWith(api+'/v1/circuits'))console.error('Circuit network failure',request.url(),request.failure()?.errorText);});
+    await page.goto(`${origin}/login`);
+    await page.getByLabel('University email',{exact:true}).fill(`s${number}@stu.najah.edu`);
+    await page.getByLabel('Password',{exact:true}).fill(password);
+    await page.getByRole('button',{name:'Log in',exact:true}).click();
+    await page.getByRole('navigation',{name:'Main navigation'}).waitFor();
+    // Start with an explicit saved circuit; new students no longer receive an implicit demo circuit.
+    await page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:'My Circuits',exact:true}).click();
+    await page.getByRole('button',{name:'New circuit',exact:true}).click({noWaitAfter:true});
+    await page.getByLabel('Circuit name',{exact:true}).fill('Generation UI wiring fixture');
+    await page.getByRole('button',{name:'Create folder',exact:true}).click({noWaitAfter:true});
+    await page.getByRole('dialog').waitFor({state:'hidden'});
+    const folder=page.locator('.circuit-folder-item').filter({has:page.getByRole('heading',{name:'Generation UI wiring fixture',exact:true})});
+    await folder.locator('.circuit-folder-paper').first().click({noWaitAfter:true});
+    await page.getByText('Generation UI wiring fixture',{exact:true}).waitFor();
+    await page.getByPlaceholder('Search parts…',{exact:true}).fill('Resistor');
+    await page.locator('.lab-library-item').filter({has:page.getByText('Resistor (custom value)',{exact:true})}).dblclick();
+    await page.waitForFunction(()=>(globalThis as any).__labAcceptance?.data().parts.some((p:any)=>p.type==='resistor-variable'));
+    {const [savedResponse]=await Promise.all([page.waitForResponse(response=>response.url()===`${api}/v1/circuits/commands`&&response.request().method()==='POST'&&response.request().postDataJSON()?.action==='save'),page.getByRole('button',{name:'Save',exact:true}).click()]);expect(savedResponse.ok()).toBe(true);await page.waitForFunction(()=>!document.querySelector('[title="Unsaved changes"]'));}
+    for(let attempt=0;;attempt++){try{await page.goto(`${origin}/catalog`,{waitUntil:'domcontentloaded',timeout:90000});const browse=page.getByRole('button',{name:/^Browse [0-9]+ components/});await browse.waitFor({state:'visible'});const browseBox=await browse.boundingBox();expect(browseBox).toBeTruthy();expect(await browse.evaluate(el=>{const r=el.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return !!hit&&(hit===el||el.contains(hit));})).toBe(true);await page.mouse.click(browseBox!.x+browseBox!.width/2,browseBox!.y+browseBox!.height/2);await page.getByLabel('Search components').waitFor({timeout:15000});break;}catch(error){if(attempt>=3){await page.screenshot({path:resolve("../../.local/generation-catalog-entry-failure.png")});throw new Error(`Catalog entry unavailable at ${page.url()}: ${(await page.locator("body").innerText()).slice(0,2000)}; ${String(error)}`);}}}
     await page.getByLabel('Search components').fill(name);
     // Clicking starts a background job and changes the button label immediately. Confirm the
     // POST itself instead of treating an actionability/navigation wait as proof no click occurred.
@@ -86,10 +116,11 @@ it('generates from the student catalog and opens the approved model in the lab',
     const out=resolve('../../temp/generation-student-acceptance');mkdirSync(out,{recursive:true});await page.locator('.hardware-lab canvas').first().waitFor({timeout:30000});
     await page.screenshot({path:resolve(out,'lab-approved.png')});
     expect(await page.locator('.hardware-lab canvas').count()).toBeGreaterThan(0);
-    await page.waitForFunction(()=>!!(globalThis as any).__labAcceptance?.data().parts.length);
+    await page.waitForFunction(()=>(globalThis as any).__labAcceptance?.data().parts.some((p:any)=>p.type.startsWith('generated-')),{},{timeout:30000});
     const initial=await page.evaluate(()=>(globalThis as any).__labAcceptance.data());
     const candidate=initial.parts.find((p:any)=>p.type.startsWith('generated-'));
     expect(candidate).toBeTruthy();
+    expect(initial.parts.filter((p:any)=>p.type.startsWith('generated-'))).toHaveLength(1);
     const box=await page.locator('.hardware-lab canvas').first().boundingBox(); if(!box) throw new Error('Lab canvas has no bounds');
     const center=await page.evaluate(id=>(globalThis as any).__labAcceptance.center(id),candidate.id);
     // Automatic placement can put the part partly under another one: grab an uncovered point.
@@ -100,11 +131,11 @@ it('generates from the student catalog and opens the approved model in the lab',
       if(moved)break;
     }
     expect(moved).toBe(true);
-    await page.getByRole('button',{name:'Rotate',exact:true}).click();
+    await page.getByTitle('Rotate selected component 90° · تدوير القطعة المحددة',{exact:true}).click();
     await page.waitForFunction(id=>(globalThis as any).__labAcceptance.data().parts.find((p:any)=>p.id===id)?.rot===1,candidate.id);
     const scene=await page.evaluate(()=>(globalThis as any).__labAcceptance.data());
-    const existing=scene.parts.find((p:any)=>p.type==='resistor-220'); expect(existing).toBeTruthy();
-    await page.getByLabel('Wire type').first().selectOption('power');
+    const existing=scene.parts.find((p:any)=>p.type==='resistor-variable'); expect(existing).toBeTruthy();
+    expect(await page.getByLabel('Wire type').count()).toBe(0); // The Lab has one wire tool; color is organizational only.
     const points=await page.evaluate(([a,b])=>[(globalThis as any).__labAcceptance.pin({partId:a,pin:0}),(globalThis as any).__labAcceptance.pin({partId:b,pin:0})],[candidate.id,existing.id]);
     await page.mouse.move(box.x+points[0].x,box.y+points[0].y); await page.mouse.down(); await page.mouse.move(box.x+points[1].x,box.y+points[1].y,{steps:12}); await page.mouse.up();
     await page.waitForFunction(count=>(globalThis as any).__labAcceptance.data().wires.length===count+1,initial.wires.length,{timeout:10000});
@@ -113,11 +144,11 @@ it('generates from the student catalog and opens the approved model in the lab',
     const movedCenter=await page.evaluate(id=>(globalThis as any).__labAcceptance.center(id),candidate.id);
     await page.mouse.move(box.x+movedCenter.x,box.y+movedCenter.y);await page.mouse.down();await page.mouse.move(box.x+movedCenter.x+60,box.y+movedCenter.y+35,{steps:10});await page.mouse.up();
     await page.waitForFunction(([id,x,z])=>{const p=(globalThis as any).__labAcceptance.data().parts.find((item:any)=>item.id===id);return p&&(p.x!==x||p.z!==z);},[candidate.id,wired.x,wired.z]);
-    await page.getByRole('button',{name:'Rotate',exact:true}).click();
+    await page.getByTitle('Rotate selected component 90° · تدوير القطعة المحددة',{exact:true}).click();
     await page.waitForFunction(id=>(globalThis as any).__labAcceptance.data().parts.find((p:any)=>p.id===id)?.rot===2,candidate.id);
     await page.waitForTimeout(250);
     expect((await page.evaluate(()=>(globalThis as any).__labAcceptance.wireGaps())).flat().every((n:number)=>n<0.0001)).toBe(true);
-    await page.getByRole('button',{name:'Save',exact:true}).click();
+    {const [savedResponse]=await Promise.all([page.waitForResponse(response=>response.url()===`${api}/v1/circuits/commands`&&response.request().method()==='POST'&&response.request().postDataJSON()?.action==='save'),page.getByRole('button',{name:'Save',exact:true}).click()]);expect(savedResponse.ok()).toBe(true);await page.waitForFunction(()=>!document.querySelector('[title="Unsaved changes"]'));}
     await page.goto(`${origin}/lab`);
     try { await page.waitForFunction(count=>(globalThis as any).__labAcceptance?.data().wires.length===count+1,initial.wires.length,{timeout:30000}); }
     catch { const state=await page.evaluate(()=>{const p=JSON.parse((globalThis as any).localStorage.getItem('hardwaremate.lab.project.v1')||'null');return {saved:p?.circuits?.map((c:any)=>({parts:c.data.parts.length,wires:c.data.wires.length})),current:(globalThis as any).__labAcceptance?.data()};}); throw new Error(`Reopen failed: ${JSON.stringify(state)}; ${(await page.locator('body').innerText()).slice(-1200)}`); }
@@ -131,5 +162,9 @@ it('generates from the student catalog and opens the approved model in the lab',
     expect(request.ok).toBe(true);const {jobId}=await request.json() as {jobId:string};
     let reused:any;for(let i=0;i<100;i++){const response=await fetch(`${api}/v1/catalog/generation-jobs/${jobId}`,{headers:{authorization:`Bearer ${peerSession.accessToken}`}});reused=await response.json();if(reused.state==='COMPLETED')break;await new Promise(r=>setTimeout(r,100));}
     expect(reused).toMatchObject({state:'COMPLETED',key:parts[0]!.key,generated:false});expect(generate).toHaveBeenCalledTimes(5);
-  } finally {frontend?.kill();await browser.close();await app.close();jest.restoreAllMocks();if(oldKey===undefined)delete process.env.GEMINI_API_KEY;else process.env.GEMINI_API_KEY=oldKey;if(oldMailKey===undefined)delete process.env.MAIL_ENCRYPTION_KEY;else process.env.MAIL_ENCRYPTION_KEY=oldMailKey;}
+  } catch(error) {
+    const failedPage=browser.contexts().flatMap(c=>c.pages()).at(-1);
+    if(failedPage){await failedPage.screenshot({path:resolve('../../.local/generation-ui-failure.png'),timeout:10000}).catch(()=>{});console.error('Generation UI failure page: '+failedPage.url()+' '+await failedPage.locator('body').innerText({timeout:10000}).catch(()=>'(page unresponsive)'));}
+    throw error;
+  } finally {if(oldStrict===undefined)delete process.env.WIRING_RUNTIME_STRICT;else process.env.WIRING_RUNTIME_STRICT=oldStrict;frontend?.kill();await browser.close();await app.close();jest.restoreAllMocks();if(oldKey===undefined)delete process.env.GEMINI_API_KEY;else process.env.GEMINI_API_KEY=oldKey;if(oldMailKey===undefined)delete process.env.MAIL_ENCRYPTION_KEY;else process.env.MAIL_ENCRYPTION_KEY=oldMailKey;}
 },420000);

@@ -574,6 +574,7 @@ model circuit_documents {
   @@unique([id, owner_id])
   @@unique([owner_id, request_key])
   @@unique([share_checkpoint_version, id])
+  retired_at DateTime? @db.Timestamptz(6)
 }
 
 model circuit_forks {
@@ -2863,3 +2864,11 @@ model learning_document_reviews {
 }
 
 
+
+/// Immutable reviewed wiring knowledge. Checks and mutation guard are defined in SQL migration.
+model wiring_knowledge_releases {
+  version String @id
+  checksum String
+  payload Json
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+}

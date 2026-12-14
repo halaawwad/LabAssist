@@ -1,0 +1,83 @@
+{
+  "version": "wiring-port-current-2026-12-12-v26-r1",
+  "classification": "reviewed-conditional-port-current-constraints",
+  "parent": "wiring-runtime-2026-12-12-v25-r1",
+  "evidence": [
+    {
+      "id": "v26-atmega328p-gpio-groups",
+      "title": "ATmega328/P complete datasheet, Atmel-42735B,11/2016",
+      "url": "https://docs.arduino.cc/resources/datasheets/Atmel-42735-8-bit-AVR-Microcontroller-ATmega328-328P_Datasheet.pdf",
+      "documentRevision": "Atmel-42735B-ATmega328/P_Datasheet_Complete-11/2016",
+      "sourceSha256": "ab284b40243732b419bee9592607db15b6160101855800b3d629bc666b7c3e7b",
+      "section": "Pages365–367:32.1 absolute maximum and32.2 DC characteristics notes3–4",
+      "scope": "Classic UNO/Nano with ATmega328P only",
+      "verificationStatus": "technical_source_review_not_physical_testing",
+      "text": "IOH group sums100mA; IOL group sums100mA with different grouping.20mA@5V and10mA@3V are test conditions, not guaranteed output-current delivery. VCC/GND200mA is absolute stress, not operating budget."
+    }
+  ],
+  "models": [
+    "arduino-uno",
+    "arduino-nano"
+  ],
+  "sourceGroups": [
+    [
+      "A0",
+      "A1",
+      "A2",
+      "A3",
+      "A4",
+      "A5",
+      "D0",
+      "D1",
+      "D2",
+      "D3",
+      "D4"
+    ],
+    [
+      "D8",
+      "D9",
+      "D10",
+      "D11",
+      "D12",
+      "D13",
+      "D5",
+      "D6",
+      "D7"
+    ]
+  ],
+  "sinkGroups": [
+    [
+      "A0",
+      "A1",
+      "A2",
+      "A3",
+      "A4",
+      "A5"
+    ],
+    [
+      "D8",
+      "D9",
+      "D10",
+      "D11",
+      "D12",
+      "D13",
+      "D5",
+      "D6",
+      "D7"
+    ],
+    [
+      "D0",
+      "D1",
+      "D2",
+      "D3",
+      "D4"
+    ]
+  ],
+  "groupLimitA": 0.1,
+  "limitations": [
+    "Excludes NanoA6/A7 analog-only,RESET and crystal pins absent from catalog.",
+    "Not applicable to UNO R4,Mega,ESP or RaspberryPi.",
+    "Conditional typical-point projections are not measured current,firmware states,output-voltage guarantees or full-chip power simulation.",
+    "Sink and source groupings differ."
+  ]
+}

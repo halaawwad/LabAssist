@@ -11,10 +11,12 @@ export function LabWiringAssistant({
   notice,
   target,
   onClose,
+  onReview,
   onUse,
 }: {
   notice: WireFit | null;
   target?: Target;
+  onReview?: () => void;
   onClose: () => void;
   onUse: () => void;
 }) {
@@ -73,6 +75,11 @@ export function LabWiringAssistant({
                 <option value="mixed">عربي + English terms</option>
               </select>
             </label>
+            {onReview && (
+              <button className="assistant-wire-suggestion" onClick={onReview}>
+                {arabic ? "فحص الدارة كاملة بالأدلة" : "Review full circuit with evidence"}
+              </button>
+            )}
             <h3>{tip?.title || (arabic ? "خلّينا نشبكها صح" : "Let’s connect it right")}</h3>
             {anchored && !notice?.ok && (
               <div className="assistant-here">

@@ -1,0 +1,39 @@
+{
+  "version": "wiring-nrf-profile-2026-12-12-v27-r1",
+  "classification": "reviewed-reference-circuit-virtual-carrier",
+  "parent": "wiring-runtime-2026-12-12-v26-r1",
+  "profiles": [
+    {
+      "id": "nordic-nrf24l01-nonplus-v2",
+      "model": "nrf24l01",
+      "modelVersion": 1,
+      "automaticVirtualDefault": true,
+      "commonPins": [],
+      "channels": [
+        "CE",
+        "CSN",
+        "SCK",
+        "MOSI",
+        "MISO",
+        "IRQ"
+      ],
+      "powerInputs": [
+        "VCC"
+      ],
+      "groundPin": "GND",
+      "evidenceIds": [
+        "v27-nordic-nrf24l01-v2"
+      ],
+      "semanticAliases": {
+        "VCC": "VDD",
+        "GND": "VSS"
+      },
+      "limitations": [
+        "Technical revision of real extraction: canonical virtual-carrier VCC maps to IC VDD; original raw VDD candidate remains rejected.",
+        "Non-plus Nordic reference-circuit virtual carrier without PA/LNA or regulator; no arbitrary commercial-module claim.",
+        "If input signals exceed3.6V,supply must satisfy2.7–3.3V. Operating range is not an absolute stress rating."
+      ]
+    }
+  ],
+  "evidence": []
+}

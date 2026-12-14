@@ -1,3 +1,4 @@
+import soyoDefinition from "../../../../../shared/catalog/soyo-sy42sth38-1684a.json";
 // Component definitions transcribed from the uploaded Hardware_Catalog.pdf.
 import type { PlacedPart } from "./types";
 import { approximatePinPosition } from "../../../../../shared/lab/generatedComponent";
@@ -764,6 +765,7 @@ export const CATALOG: PartDef[] = [
     12,
     350,
   ),
+  soyoDefinition as PartDef,
 ];
 const LEADED = new Set([
   "dht11",
@@ -1034,6 +1036,7 @@ export function pinLocal(def: PartDef, index: number): [number, number, number] 
     const order = ["SIGNAL", "VCC", "GND"];
     return [-def.w / 2 - 0.45, 0.14, (order.indexOf(def.pins[index]!.name) - 1) * 0.14];
   }
+  if (def.id === "soyo-sy42sth38-1684a") return [(index - 1.5) * 0.18, 0.2, 1.6];
   if (def.id === "stepper") return [(index - 2) * 0.14, 0.15, 0.95];
   if (def.id === "water-pump") return [1.25, 0.42, index === 0 ? -0.2 : 0.2];
   if (def.id === "dc-motor") return [0.62, 0.28, index === 0 ? -0.22 : 0.22];

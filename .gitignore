@@ -44,3 +44,7 @@ coverage/
 /backend/api/generation-job.txt
 /backend/api/generation-model.txt
 /mobile/.expo-attendance-build/
+
+# Private integration setup helpers
+.local-*.cjs
+.local-*.patch

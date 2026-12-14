@@ -1,0 +1,193 @@
+{
+  "version": "wiring-esp01s-model-2026-12-12-v25-r1",
+  "classification": "reviewed-source-backed-virtual-module-topologies",
+  "parent": "wiring-runtime-2026-12-12-v24-r1",
+  "review": {
+    "decision": "approve_for_virtual_model_implementation",
+    "scope": "Manufacturer pages1–2 visually reviewed; no physical execution, no assumed baud or boot state"
+  },
+  "profiles": [
+    {
+      "id": "ai-thinker-esp01s-v12",
+      "model": "esp8266-module",
+      "modelVersion": 1,
+      "automaticVirtualDefault": true,
+      "commonPins": [],
+      "channels": [
+        "TX",
+        "RX",
+        "GPIO0",
+        "GPIO2",
+        "CH_EN",
+        "RST"
+      ],
+      "powerInputs": [
+        "VCC"
+      ],
+      "groundPin": "GND",
+      "moduleTopology": "wifi-esp01s-module",
+      "operatingSupplyV": {
+        "min": 3,
+        "max": 3.6
+      },
+      "recommendedSourceCapacityA": 0.3,
+      "sourceCapacityStrictlyGreater": true,
+      "physicalTerminalNumbers": {
+        "VCC": 8,
+        "GND": 4,
+        "TX": 5,
+        "RX": 1,
+        "GPIO0": 2,
+        "GPIO2": 3,
+        "CH_EN": 6,
+        "RST": 7
+      },
+      "evidenceIds": [
+        "v25-ai-thinker-esp01s-v12"
+      ],
+      "limitations": [
+        "Exact ESP-01S V1.2 virtual representative, not NodeMCU or ESP8266EX bare chip.",
+        "Pin numbers reviewed visually on manufacturer page1; canonical connector IDs remain unchanged.",
+        "Source recommendation>300mA is not a guaranteed demand minimum or proof of an actual overload.",
+        "Default UART baud in a datasheet is not the current firmware setting; reset and boot states are not inferred."
+      ],
+      "physicalPinMapPage": 1
+    }
+  ],
+  "facts": [
+    {
+      "model": "esp8266-module",
+      "modelVersion": 1,
+      "variant": "ai-thinker-esp01s-v12",
+      "evidenceIds": [
+        "v25-ai-thinker-esp01s-v12"
+      ],
+      "verificationStatus": "source_reviewed_virtual_model",
+      "sourceReferences": [
+        {
+          "evidenceId": "v25-ai-thinker-esp01s-v12",
+          "documentRevision": "V1.2 / copyright2017",
+          "pages": [
+            2
+          ]
+        }
+      ],
+      "id": "v25-esp01s-supply-range",
+      "pins": [
+        "VCC"
+      ],
+      "quantity": "operating_supply_voltage",
+      "unit": "V",
+      "min": 3,
+      "max": 3.6,
+      "ratingKind": "recommended",
+      "conditions": [
+        "Power Supply table, module V1.2 page2; not an absolute maximum stress rating."
+      ]
+    },
+    {
+      "model": "esp8266-module",
+      "modelVersion": 1,
+      "variant": "ai-thinker-esp01s-v12",
+      "evidenceIds": [
+        "v25-ai-thinker-esp01s-v12"
+      ],
+      "verificationStatus": "source_reviewed_virtual_model",
+      "sourceReferences": [
+        {
+          "evidenceId": "v25-ai-thinker-esp01s-v12",
+          "documentRevision": "V1.2 / copyright2017",
+          "pages": [
+            2
+          ]
+        }
+      ],
+      "id": "v25-esp01s-source-capacity-recommendation",
+      "pins": [
+        "VCC",
+        "GND"
+      ],
+      "quantity": "recommended_source_capacity",
+      "unit": "mA",
+      "min": 300,
+      "exclusiveMinimum": true,
+      "ratingKind": "recommended",
+      "conditions": [
+        "Source capacity recommendation>300mA. It is not a minimum instantaneous module load."
+      ]
+    },
+    {
+      "model": "esp8266-module",
+      "modelVersion": 1,
+      "variant": "ai-thinker-esp01s-v12",
+      "evidenceIds": [
+        "v25-ai-thinker-esp01s-v12"
+      ],
+      "verificationStatus": "source_reviewed_virtual_model",
+      "sourceReferences": [
+        {
+          "evidenceId": "v25-ai-thinker-esp01s-v12",
+          "documentRevision": "V1.2 / copyright2017",
+          "pages": [
+            2
+          ]
+        }
+      ],
+      "id": "v25-esp01s-tx-average",
+      "pins": [
+        "VCC"
+      ],
+      "quantity": "transmit_average_current",
+      "unit": "mA",
+      "value": 71,
+      "ratingKind": "typical",
+      "conditions": [
+        "Continuous transmission; approximate typical average. RF settings and test voltage not specified in the table."
+      ]
+    },
+    {
+      "model": "esp8266-module",
+      "modelVersion": 1,
+      "variant": "ai-thinker-esp01s-v12",
+      "evidenceIds": [
+        "v25-ai-thinker-esp01s-v12"
+      ],
+      "verificationStatus": "source_reviewed_virtual_model",
+      "sourceReferences": [
+        {
+          "evidenceId": "v25-ai-thinker-esp01s-v12",
+          "documentRevision": "V1.2 / copyright2017",
+          "pages": [
+            2
+          ]
+        }
+      ],
+      "id": "v25-esp01s-tx-peak",
+      "pins": [
+        "VCC"
+      ],
+      "quantity": "transmit_peak_current",
+      "unit": "mA",
+      "value": 300,
+      "ratingKind": "typical",
+      "conditions": [
+        "Continuous transmission typical peak; not a guaranteed maximum, startup waveform or demand lower bound."
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "v25-ai-thinker-esp01s-v12",
+      "title": "Ai-Thinker ESP-01S module datasheet V1.2",
+      "url": "https://datasheet.lcsc.com/datasheet/pdf/d2966a73d1e95869493cb148af7002bc.pdf?productCode=C503582",
+      "originalManufacturerUrl": "https://docs.ai-thinker.com/_media/esp8266/docs/esp-01s_product_specification_en.pdf",
+      "documentRevision": "V1.2 / copyright2017",
+      "scope": "esp8266-module",
+      "section": "Page1 physical pin map; page2 Power Supply and typical continuous-transmission points",
+      "sourceSha256": "e749b14f0e78828a5f7fa007b7dc4a90ad56d703148ffed64bd5a8bc67fd77c0",
+      "verificationStatus": "technical_source_review_not_physical_testing",
+      "text": "DIP-8 module; documented supply interval and source-capacity recommendation are separate from typical transmission load points.",
+      "documentVariant": "ai-thinker-esp01s-v12"
+    }
+  ]
+}

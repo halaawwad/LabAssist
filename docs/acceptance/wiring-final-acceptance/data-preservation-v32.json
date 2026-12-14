@@ -1,0 +1,19 @@
+{
+  "existingRowsPreserved": true,
+  "changedExistingRows": 0,
+  "checkedTables": 12,
+  "addedRows": {
+    "accounts": 4,
+    "projects": 1,
+    "project_students": 2,
+    "circuit_documents": 29,
+    "circuit_versions": 55,
+    "circuit_version_parts": 71,
+    "circuit_version_wires": 90,
+    "circuit_publications": 0,
+    "circuit_forks": 0,
+    "circuit_copy_requests": 0,
+    "catalog_models": 1,
+    "catalog_pins": 4
+  }
+}

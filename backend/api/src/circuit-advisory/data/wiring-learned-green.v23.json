@@ -1,0 +1,80 @@
+{
+  "version": "wiring-learned-b5f8544bbb544a702aec",
+  "classification": "reviewed-rag-electrical-facts-v1",
+  "parent": "wiring-runtime-2026-12-12-v23-r1",
+  "review": {
+    "candidateId": "b5f8544bbb544a702aecaefc62fb5800262ddaaae808c03a4c03a3b30ac7dace",
+    "reviewer": "Codex authorized technical source review; no physical test",
+    "sourceDocumentRevision": "V.12B / 2019-04-02",
+    "reviewedConditions": [
+      "ABSOLUTE MAXIMUM RATINGS at TA=25°C",
+      "Reverse Voltage VR 5 V"
+    ],
+    "decision": "approve_for_release",
+    "reviewNotes": "Visually reviewed original Kingbright DSAE9335 V.12B page2: lower ABSOLUTE MAXIMUM RATINGS table, TA25C, Reverse Voltage VR5V. Distinct from upper reverse-current10uA test at5V. Stress bound only, not recommended reverse operation. All raw extraction and initial rejection remain preserved."
+  },
+  "extraction": {
+    "callId": "2325e650-66bc-4fc0-ba5f-b555f0683377",
+    "candidateId": "b5f8544bbb544a702aecaefc62fb5800262ddaaae808c03a4c03a3b30ac7dace",
+    "curationAddedFields": [
+      "binding",
+      "sourceReferences",
+      "limitations"
+    ]
+  },
+  "evidence": [
+    {
+      "id": "rag-reviewed-b5f8544bbb544a702aec",
+      "title": "Kingbright WP7113GD DSAE9335",
+      "url": "https://www.kingbrightusa.com/images/catalog/spec/wp7113gd.pdf",
+      "scope": "led-green:kingbright-wp7113gd",
+      "section": "PDF page2 lower Absolute Maximum Ratings table",
+      "documentRevision": "V.12B / 2019-04-02",
+      "pages": [
+        2
+      ],
+      "verificationStatus": "independent_visual_row_column_and_revision_review",
+      "text": "Reverse-voltage absolute stress rating at25C; no reverse-current or breakdown simulation.",
+      "sourceSha256": "55c3ea5f4b7cc7c9f0f058b3cfa8d579993bd19b2afe08339f912df104e2ad45"
+    }
+  ],
+  "facts": [
+    {
+      "id": "rag-reviewed-b5f8544bbb544a702aec-reverse-voltage",
+      "model": "led-green",
+      "modelVersion": 1,
+      "variant": "kingbright-wp7113gd",
+      "pins": [
+        "ANODE",
+        "CATHODE"
+      ],
+      "quantity": "reverse_voltage",
+      "unit": "V",
+      "max": 5,
+      "ratingKind": "absolute_maximum",
+      "binding": "absolute_reverse_voltage",
+      "evidenceIds": [
+        "rag-reviewed-b5f8544bbb544a702aec"
+      ],
+      "conditions": [
+        "ABSOLUTE MAXIMUM RATINGS at TA=25°C",
+        "Reverse Voltage VR 5 V"
+      ],
+      "limitations": [
+        "Document evidence only; no physical test or operating guarantee.",
+        "Absolute stress limit at specified source temperature; not recommended reverse operation or a measured breakdown voltage.",
+        "Rule screens direct known rail reverse bias only; current through nonlinear reverse breakdown is not calculated."
+      ],
+      "verificationStatus": "evidence_reviewed_rag_release",
+      "sourceReferences": [
+        {
+          "evidenceId": "rag-reviewed-b5f8544bbb544a702aec",
+          "documentRevision": "V.12B / 2019-04-02",
+          "pages": [
+            2
+          ]
+        }
+      ]
+    }
+  ]
+}

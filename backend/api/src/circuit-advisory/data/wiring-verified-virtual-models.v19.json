@@ -1,0 +1,445 @@
+{
+  "version": "wiring-knowledge-2026-12-11-v19-verified-virtual-r1",
+  "parent": "wiring-runtime-2026-12-11-v18-r1",
+  "classification": "source-reviewed-virtual-representatives",
+  "review": {
+    "reviewer": "Codex explicitly tasked technical source review",
+    "date": "2026-12-11",
+    "method": "Original manufacturer PDF text and page1 diagram independently inspected; page2 row/column/color checked; source checksum bound. No physical testing.",
+    "physicalTests": 0,
+    "simulationTests": 0
+  },
+  "profiles": [
+    {
+      "id": "kingbright-sc56-11ewa",
+      "model": "seven-seg",
+      "modelVersion": 1,
+      "automaticVirtualDefault": true,
+      "verificationStatus": "reviewed_virtual_representative",
+      "physicalSpecimenVerified": false,
+      "pinMap": {
+        "A": "7",
+        "B": "6",
+        "C": "4",
+        "D": "2",
+        "E": "1",
+        "F": "9",
+        "G": "10",
+        "DP": "5",
+        "COM": "3",
+        "COM2": "8"
+      },
+      "commonPolarity": "cathode",
+      "commonPins": [
+        "COM",
+        "COM2"
+      ],
+      "channels": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "DP"
+      ],
+      "evidenceIds": [
+        "kingbright-sc56-v19"
+      ],
+      "limitations": [
+        "Multiplex duty and firmware states remain unknown.",
+        "Forward voltage characteristic at IF10mA is not a universal fixed-drop physical model.",
+        "Absolute current rating is not a recommended operating current."
+      ]
+    },
+    {
+      "id": "kingbright-wp154a4sureqbfzgc",
+      "model": "led-rgb",
+      "modelVersion": 1,
+      "automaticVirtualDefault": true,
+      "verificationStatus": "reviewed_virtual_representative",
+      "physicalSpecimenVerified": false,
+      "pinMap": {
+        "R": "1",
+        "COMMON": "2",
+        "B": "3",
+        "G": "4"
+      },
+      "commonPolarity": "cathode",
+      "commonPins": [
+        "COMMON"
+      ],
+      "channels": [
+        "R",
+        "G",
+        "B"
+      ],
+      "evidenceIds": [
+        "kingbright-rgb-v19"
+      ],
+      "limitations": [
+        "Independent channel drive and actual duty are not inferred.",
+        "No physical LED or color-derived rating is claimed."
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "kingbright-sc56-v19",
+      "title": "Kingbright SC56-11EWA DSAP6671",
+      "url": "https://www.kingbrightusa.com/images/catalog/spec/sc56-11ewa.pdf",
+      "scope": "seven-seg",
+      "section": "Source document page 1, 2, 4",
+      "documentRevision": "V.1A / 2019-03-04",
+      "pages": [
+        1,
+        2,
+        4
+      ],
+      "sourceSha256": "53086ff4ddd26f56395d46d16a1453422567dc59203ea20fe4d1c363c8b31748",
+      "verificationStatus": "technical_source_and_diagram_review_2026_12_11",
+      "text": "Reviewed exact page/row and semantic-to-physical connector mapping. Virtual representative only; no physical sample or operation verified."
+    },
+    {
+      "id": "kingbright-rgb-v19",
+      "title": "Kingbright WP154A4SUREQBFZGC DSAJ8687",
+      "url": "https://www.kingbrightusa.com/images/catalog/spec/wp154a4sureqbfzgc.pdf",
+      "scope": "led-rgb",
+      "section": "Source document page 1, 2",
+      "documentRevision": "V.11A / 2025-03-25",
+      "pages": [
+        1,
+        2
+      ],
+      "sourceSha256": "2433a90345da743a9b442d52146e2f0841fa1b8d68f11334e8ac6a92e47fdcbf",
+      "verificationStatus": "technical_source_and_diagram_review_2026_12_11",
+      "text": "Reviewed exact page/row and semantic-to-physical connector mapping. Virtual representative only; no physical sample or operation verified."
+    }
+  ],
+  "facts": [
+    {
+      "id": "v19-kingbright-sc56-11ewa-common_polarity-com-com2",
+      "model": "seven-seg",
+      "modelVersion": 1,
+      "variant": "kingbright-sc56-11ewa",
+      "quantity": "common_polarity",
+      "pins": [
+        "COM",
+        "COM2"
+      ],
+      "capability": "common_cathode",
+      "ratingKind": "topology",
+      "evidenceIds": [
+        "kingbright-sc56-v19"
+      ],
+      "verificationStatus": "source_reviewed_virtual_model",
+      "conditions": [
+        "Use only the selected documented virtual representative; not a claim about an unidentified physical part."
+      ],
+      "sourceReferences": [
+        {
+          "evidenceId": "kingbright-sc56-v19",
+          "documentRevision": "V.1A / 2019-03-04",
+          "pages": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v19-kingbright-wp154a4sureqbfzgc-common_polarity-common",
+      "model": "led-rgb",
+      "modelVersion": 1,
+      "variant": "kingbright-wp154a4sureqbfzgc",
+      "quantity": "common_polarity",
+      "pins": [
+        "COMMON"
+      ],
+      "capability": "common_cathode",
+      "ratingKind": "topology",
+      "evidenceIds": [
+        "kingbright-rgb-v19"
+      ],
+      "verificationStatus": "source_reviewed_virtual_model",
+      "conditions": [
+        "Use only the selected documented virtual representative; not a claim about an unidentified physical part."
+      ],
+      "sourceReferences": [
+        {
+          "evidenceId": "kingbright-rgb-v19",
+          "documentRevision": "V.11A / 2025-03-25",
+          "pages": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v19-kingbright-sc56-11ewa-forward_voltage-a-b-c-d-e-f-g-dp",
+      "model": "seven-seg",
+      "modelVersion": 1,
+      "variant": "kingbright-sc56-11ewa",
+      "quantity": "forward_voltage",
+      "pins": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "DP"
+      ],
+      "unit": "V",
+      "value": 1.9,
+      "max": 2.3,
+      "ratingKind": "electrical_characteristic",
+      "valueStatistic": "typical",
+      "maxStatistic": "maximum_characteristic",
+      "conditions": [
+        "Use only the selected documented virtual representative; not a claim about an unidentified physical part.",
+        "IF=10mA, TA=25C; not a fixed-drop guarantee at arbitrary current."
+      ],
+      "evidenceIds": [
+        "kingbright-sc56-v19"
+      ],
+      "verificationStatus": "source_reviewed_virtual_model",
+      "sourceReferences": [
+        {
+          "evidenceId": "kingbright-sc56-v19",
+          "documentRevision": "V.1A / 2019-03-04",
+          "pages": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v19-kingbright-sc56-11ewa-continuous_forward_current-a-b-c-d-e-f-g-dp",
+      "model": "seven-seg",
+      "modelVersion": 1,
+      "variant": "kingbright-sc56-11ewa",
+      "quantity": "continuous_forward_current",
+      "pins": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "DP"
+      ],
+      "unit": "mA",
+      "max": 30,
+      "ratingKind": "absolute_maximum",
+      "conditions": [
+        "Use only the selected documented virtual representative; not a claim about an unidentified physical part.",
+        "TA=25C; derating required outside that condition."
+      ],
+      "evidenceIds": [
+        "kingbright-sc56-v19"
+      ],
+      "verificationStatus": "source_reviewed_virtual_model",
+      "sourceReferences": [
+        {
+          "evidenceId": "kingbright-sc56-v19",
+          "documentRevision": "V.1A / 2019-03-04",
+          "pages": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v19-kingbright-wp154a4sureqbfzgc-forward_voltage-r",
+      "model": "led-rgb",
+      "modelVersion": 1,
+      "variant": "kingbright-wp154a4sureqbfzgc",
+      "quantity": "forward_voltage",
+      "pins": [
+        "R"
+      ],
+      "unit": "V",
+      "value": 1.9,
+      "max": 2.5,
+      "ratingKind": "electrical_characteristic",
+      "valueStatistic": "typical",
+      "maxStatistic": "maximum_characteristic",
+      "conditions": [
+        "Use only the selected documented virtual representative; not a claim about an unidentified physical part.",
+        "IF=20mA, TA=25C; typical voltage is not a physical clamp or fixed-drop guarantee."
+      ],
+      "evidenceIds": [
+        "kingbright-rgb-v19"
+      ],
+      "verificationStatus": "source_reviewed_virtual_model",
+      "sourceReferences": [
+        {
+          "evidenceId": "kingbright-rgb-v19",
+          "documentRevision": "V.11A / 2025-03-25",
+          "pages": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v19-kingbright-wp154a4sureqbfzgc-continuous_forward_current-r",
+      "model": "led-rgb",
+      "modelVersion": 1,
+      "variant": "kingbright-wp154a4sureqbfzgc",
+      "quantity": "continuous_forward_current",
+      "pins": [
+        "R"
+      ],
+      "unit": "mA",
+      "max": 30,
+      "ratingKind": "absolute_maximum",
+      "conditions": [
+        "Use only the selected documented virtual representative; not a claim about an unidentified physical part.",
+        "TA=25C; pulse ratings are deliberately not used as continuous current."
+      ],
+      "evidenceIds": [
+        "kingbright-rgb-v19"
+      ],
+      "verificationStatus": "source_reviewed_virtual_model",
+      "sourceReferences": [
+        {
+          "evidenceId": "kingbright-rgb-v19",
+          "documentRevision": "V.11A / 2025-03-25",
+          "pages": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v19-kingbright-wp154a4sureqbfzgc-forward_voltage-g",
+      "model": "led-rgb",
+      "modelVersion": 1,
+      "variant": "kingbright-wp154a4sureqbfzgc",
+      "quantity": "forward_voltage",
+      "pins": [
+        "G"
+      ],
+      "unit": "V",
+      "value": 3.3,
+      "max": 4.1,
+      "ratingKind": "electrical_characteristic",
+      "valueStatistic": "typical",
+      "maxStatistic": "maximum_characteristic",
+      "conditions": [
+        "Use only the selected documented virtual representative; not a claim about an unidentified physical part.",
+        "IF=20mA, TA=25C; typical voltage is not a physical clamp or fixed-drop guarantee."
+      ],
+      "evidenceIds": [
+        "kingbright-rgb-v19"
+      ],
+      "verificationStatus": "source_reviewed_virtual_model",
+      "sourceReferences": [
+        {
+          "evidenceId": "kingbright-rgb-v19",
+          "documentRevision": "V.11A / 2025-03-25",
+          "pages": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v19-kingbright-wp154a4sureqbfzgc-continuous_forward_current-g",
+      "model": "led-rgb",
+      "modelVersion": 1,
+      "variant": "kingbright-wp154a4sureqbfzgc",
+      "quantity": "continuous_forward_current",
+      "pins": [
+        "G"
+      ],
+      "unit": "mA",
+      "max": 25,
+      "ratingKind": "absolute_maximum",
+      "conditions": [
+        "Use only the selected documented virtual representative; not a claim about an unidentified physical part.",
+        "TA=25C; pulse ratings are deliberately not used as continuous current."
+      ],
+      "evidenceIds": [
+        "kingbright-rgb-v19"
+      ],
+      "verificationStatus": "source_reviewed_virtual_model",
+      "sourceReferences": [
+        {
+          "evidenceId": "kingbright-rgb-v19",
+          "documentRevision": "V.11A / 2025-03-25",
+          "pages": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v19-kingbright-wp154a4sureqbfzgc-forward_voltage-b",
+      "model": "led-rgb",
+      "modelVersion": 1,
+      "variant": "kingbright-wp154a4sureqbfzgc",
+      "quantity": "forward_voltage",
+      "pins": [
+        "B"
+      ],
+      "unit": "V",
+      "value": 3.3,
+      "max": 4,
+      "ratingKind": "electrical_characteristic",
+      "valueStatistic": "typical",
+      "maxStatistic": "maximum_characteristic",
+      "conditions": [
+        "Use only the selected documented virtual representative; not a claim about an unidentified physical part.",
+        "IF=20mA, TA=25C; typical voltage is not a physical clamp or fixed-drop guarantee."
+      ],
+      "evidenceIds": [
+        "kingbright-rgb-v19"
+      ],
+      "verificationStatus": "source_reviewed_virtual_model",
+      "sourceReferences": [
+        {
+          "evidenceId": "kingbright-rgb-v19",
+          "documentRevision": "V.11A / 2025-03-25",
+          "pages": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v19-kingbright-wp154a4sureqbfzgc-continuous_forward_current-b",
+      "model": "led-rgb",
+      "modelVersion": 1,
+      "variant": "kingbright-wp154a4sureqbfzgc",
+      "quantity": "continuous_forward_current",
+      "pins": [
+        "B"
+      ],
+      "unit": "mA",
+      "max": 30,
+      "ratingKind": "absolute_maximum",
+      "conditions": [
+        "Use only the selected documented virtual representative; not a claim about an unidentified physical part.",
+        "TA=25C; pulse ratings are deliberately not used as continuous current."
+      ],
+      "evidenceIds": [
+        "kingbright-rgb-v19"
+      ],
+      "verificationStatus": "source_reviewed_virtual_model",
+      "sourceReferences": [
+        {
+          "evidenceId": "kingbright-rgb-v19",
+          "documentRevision": "V.11A / 2025-03-25",
+          "pages": [
+            2
+          ]
+        }
+      ]
+    }
+  ]
+}

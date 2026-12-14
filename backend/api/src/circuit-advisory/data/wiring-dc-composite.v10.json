@@ -1,0 +1,10 @@
+{
+ "schemaVersion":1,
+ "version":"wiring-knowledge-2026-12-10-v10-composite-dc-r1",
+ "parent":"wiring-knowledge-2026-12-10-v9-virtual-dc-r1",
+ "classification":"educational-virtual-model",
+ "model":"Bounded linear MNA with simultaneous fixed 2V forward-drop red LEDs, at most 12 loads. Shared resistance and independent connected power domains supported.",
+ "conditions":["All modeled diodes must have a nonnegative forward current in the solved operating point","Every domain needs an explicit source boundary","Unknown forward drops, floating or singular topology return needs_information","No nonlinear, transient, thermal, physical-test or SPICE claim"],
+ "physicalRatingsAdded":0,
+ "policy":"V9 is preserved as a historical release; this additive model extends its supported DC cases without changing student circuits."
+}

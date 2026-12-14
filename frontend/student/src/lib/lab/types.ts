@@ -1,4 +1,5 @@
 export interface PlacedPart {
+  modelVersion?: number;
   id: string;
   type: string;
   x: number;
@@ -6,6 +7,9 @@ export interface PlacedPart {
   rot: number; // quarter turns 0..3
   voltage?: number;
   resistance?: number;
+  potentiometerPosition?: number; // 0 at END2, 1 at END1; unspecified remains unknown
+  electricalVariant?: string;
+  moduleSettings?: { regulatorEnabled?: boolean; relaySupplyJumper?: boolean };
   enabled?: boolean;
 }
 export interface PinRef {

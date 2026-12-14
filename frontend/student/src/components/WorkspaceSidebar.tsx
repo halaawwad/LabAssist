@@ -20,7 +20,6 @@ import {
   UserRound,
   X,
   LogOut,
-  Map,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { endDemoSession, sharedLoginUrl } from "../../../../shared/web/demoSession";
@@ -28,7 +27,6 @@ import { endDemoSession, sharedLoginUrl } from "../../../../shared/web/demoSessi
 const navigation = [
   { label: "Dashboard", icon: LayoutDashboard },
   { label: "My Project", icon: FolderKanban },
-  { label: "Workshop Map", icon: Map },
   { label: "3D Lab", icon: Box },
   { label: "Component Catalog", icon: Cpu },
   { label: "My Circuits", icon: CircuitBoard },
@@ -85,9 +83,12 @@ export function WorkspaceSidebar({
             variant="ghost"
             onClick={() => {
               onClose();
-              if (label === "Workshop Map")
-                window.dispatchEvent(new Event("labassist:workshop-map"));
+              if (label === "Dashboard") navigate({ to: "/" });
+              else if (label === "My Project") navigate({ to: "/project" });
+              else if (label === "3D Lab") navigate({ to: "/lab" });
+              else if (label === "Component Catalog") navigate({ to: "/catalog" });
               else if (label === "Settings") navigate({ to: "/settings" });
+              else if (label === "My Circuits") navigate({ to: "/circuits" });
               else if (label === "Inventory") navigate({ to: "/inventory" });
               else if (label === "Meetings") navigate({ to: "/meetings" });
               else if (label === "Reports") navigate({ to: "/reports" });

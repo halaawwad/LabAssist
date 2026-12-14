@@ -1,0 +1,110 @@
+{
+  "version": "wiring-driver-module-2026-12-13-v30-r1",
+  "parent": "wiring-runtime-2026-12-13-v29-r1",
+  "review": {
+    "decision": "approve_documented_virtual_module",
+    "method": "Original manufacturer guidepages5,6,9 visually reviewed; contradictory prose explicitly excluded; not physical execution"
+  },
+  "profiles": [
+    {
+      "id": "dfrobot-dri0043-v12",
+      "model": "tb6600",
+      "modelVersion": 1,
+      "automaticVirtualDefault": true,
+      "commonPins": [],
+      "channels": [
+        "PUL+",
+        "PUL-",
+        "DIR+",
+        "DIR-",
+        "ENA+",
+        "ENA-"
+      ],
+      "powerInputs": [
+        "VCC"
+      ],
+      "groundPin": "GND",
+      "moduleTopology": "bipolar-current-driver",
+      "evidenceIds": [
+        "v30-dfrobot-dri0043-v12"
+      ],
+      "canonicalAliases": {
+        "ENA+": "EN+",
+        "ENA-": "EN-"
+      },
+      "currentSettingsA": [
+        0.5,
+        1,
+        1.5,
+        2,
+        2.5,
+        2.8,
+        3,
+        3.5
+      ],
+      "limitations": [
+        "English common-cathode prose repeats minus terminal where its diagram and Chinese guide use plus; do not activate that prose as wiring.",
+        "8-15mA drive requirement and FAQ5mA statement differ; neither is a guaranteed board-current envelope.",
+        "Current-setting table does not define RMS/peak; do not certify motor thermal compatibility from the number alone."
+      ]
+    }
+  ],
+  "facts": [
+    {
+      "id": "v30-dri0043-operating-supply",
+      "model": "tb6600",
+      "modelVersion": 1,
+      "variant": "dfrobot-dri0043-v12",
+      "pins": [
+        "VCC"
+      ],
+      "quantity": "operating_supply_voltage",
+      "unit": "V",
+      "min": 9,
+      "max": 42,
+      "ratingKind": "recommended_operating",
+      "evidenceIds": [
+        "v30-dfrobot-dri0043-v12"
+      ],
+      "verificationStatus": "source_reviewed_virtual_model",
+      "conditions": [
+        "Complete DFRobot DRI0043 V1.2 reference module,not Toshiba chip alone.",
+        "Correct DC polarity; no supply capacity,current-limit setting,physical thermal operation or firmware inferred."
+      ],
+      "sourceReferences": [
+        {
+          "evidenceId": "v30-dfrobot-dri0043-v12",
+          "documentRevision": "V1.2",
+          "pages": [
+            5
+          ]
+        }
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "v30-dfrobot-dri0043-v12",
+      "title": "DFRobot DRI0043 TB6600 Module User Guide V1.2",
+      "url": "https://dfimg.dfrobot.com/nobody/wiki/0bcc0b661ce7750ff7d0134bfc3e88b3.pdf",
+      "documentRevision": "V1.2",
+      "documentVariant": "dfrobot-dri0043-v12",
+      "pages": [
+        5,
+        6,
+        9,
+        10
+      ],
+      "sourceSha256": "83c40567a396c00ad787193511ae0797438b021cb57303ac6061c7bd0cefd880",
+      "scope": "tb6600",
+      "section": "Supply terminals and common-anode control,page5; current selector,page9",
+      "verificationStatus": "technical_source_review_not_physical_testing",
+      "text": "VCC DC9–42V; two separate motor bridge output pairs; optocoupler command inputs. EN on guide mapped to canonical ENA. DIP current settings documented but actual setting and peak/RMS definition unknown.",
+      "limitations": [
+        "English common-cathode prose repeats minus terminal where its diagram and Chinese guide use plus; do not activate that prose as wiring.",
+        "8-15mA drive requirement and FAQ5mA statement differ; neither is a guaranteed board-current envelope.",
+        "Current-setting table does not define RMS/peak; do not certify motor thermal compatibility from the number alone."
+      ]
+    }
+  ]
+}

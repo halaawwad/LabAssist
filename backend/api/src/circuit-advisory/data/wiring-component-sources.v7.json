@@ -1,0 +1,35 @@
+{
+  "version": "component-source-candidates-v7",
+  "sources": [
+    {
+      "id": "arduino-uno-manual-v7",
+      "url": "https://docs.arduino.cc/resources/datasheets/A000066-datasheet.pdf",
+      "revision": "Read exact PDF revision before use"
+    },
+    {
+      "id": "esp32-gpio-v7",
+      "url": "https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/gpio.html",
+      "revision": "ESP-IDF stable6.1 snapshot2026-12-09"
+    },
+    {
+      "id": "esp32-adc-v7",
+      "url": "https://docs.espressif.com/projects/esp-idf/en/v4.2.5/esp32/api-reference/peripherals/adc.html",
+      "revision": "ESP-IDF4.2.5"
+    },
+    {
+      "id": "esp8266-reference-v7",
+      "url": "https://arduino-esp8266.readthedocs.io/en/latest/reference.html",
+      "revision": "Core reference snapshot2026-12-09"
+    },
+    {
+      "id": "esp8266-boards-v7",
+      "url": "https://arduino-esp8266.readthedocs.io/en/latest/boards.html",
+      "revision": "Board reference snapshot2026-12-09"
+    },
+    {
+      "id": "esp32-routing-v7",
+      "url": "https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32/schematic-checklist.html",
+      "revision": "Hardware-design snapshot2026-12-09"
+    }
+  ]
+}

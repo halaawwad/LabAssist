@@ -504,7 +504,16 @@ test("native catalog, floor and presentation templates retain the web source str
   assert.equal(hardware.parts.length, 49);
   for (const key of ["breadboard", "breadboard_400", "relay_2", "relay_8", "xl4015", "s_60_12"])
     assert(hardware.parts.some((part) => part.key === key));
-  assert.equal(hardware.models.length, 54);
+  // Preserve all original models and the separately approved SOYO addition.
+  const reviewedInventory = require('../../backend/api/src/circuit-advisory/data/wiring-knowledge.v6.json');
+  const originalIds = reviewedInventory.componentParameterProfiles.map(profile => profile.model);
+  assert.equal(originalIds.length, 54);
+  const actualIds = hardware.models.map(model => model.id);
+  assert.equal(actualIds.length, 55);
+  assert.equal(new Set(actualIds).size, actualIds.length);
+  for (const id of originalIds) assert(actualIds.includes(id), 'Original model preserved: ' + id);
+  const approved = require('../../shared/catalog/soyo-sy42sth38-1684a.json');
+  assert(actualIds.includes(approved.id), 'Approved bipolar motor retained');
   assert(
     hardware.parts.every(
       (p) => hardware.models.some((m) => m.id === p.model) && p.def.pins.length > 0,

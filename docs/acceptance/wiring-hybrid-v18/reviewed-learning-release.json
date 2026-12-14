@@ -1,0 +1,127 @@
+{
+  "release": {
+    "version": "wiring-learned-d7a49d6edc3f3e6b5a70",
+    "classification": "reviewed-rag-electrical-facts-v1",
+    "parent": "wiring-runtime-2026-12-11-v18-r1",
+    "review": {
+      "candidateId": "d7a49d6edc3f3e6b5a70878f216e9f2558798b856e0a00c7af54ae66b66ebb25",
+      "reviewer": "Codex technical evidence review; no physical test",
+      "sourceDocumentRevision": "H / 2017-12",
+      "reviewedConditions": [
+        "over operating free-air temperature range (unless otherwise noted)"
+      ],
+      "decision": "approve_for_release",
+      "reviewNotes": "Verified original TI SNIS159H page 4 MAX column and Output current row: 10 mA. Canonical OUT maps to VOUT in the existing selected TI variant. Added reviewer limitations only; no numeric field or pin was changed."
+    },
+    "extraction": {
+      "callId": "60260ddf-851d-485a-aad4-692bb92d2a40",
+      "candidateId": "d7a49d6edc3f3e6b5a70878f216e9f2558798b856e0a00c7af54ae66b66ebb25",
+      "curationAddedFields": [
+        "limitations"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "rag-reviewed-d7a49d6edc3f3e6b5a70",
+        "title": "Texas Instruments LM35 SNIS159H",
+        "url": "https://www.ti.com/lit/ds/symlink/lm35.pdf",
+        "scope": "lm35:ti-lm35-basic",
+        "section": "PDF page 4",
+        "documentRevision": "H / 2017-12",
+        "pages": [
+          4
+        ],
+        "verificationStatus": "independent_row_column_and_revision_review",
+        "text": "Output-current absolute stress bound; no operating-current guarantee.",
+        "sourceSha256": "889c0c94b03d4fb31ea9c6a0a9656594568d472c3f6898c31ae552118d23cbf1"
+      }
+    ],
+    "facts": [
+      {
+        "id": "rag-reviewed-d7a49d6edc3f3e6b5a70-output-current",
+        "model": "lm35",
+        "modelVersion": 1,
+        "variant": "ti-lm35-basic",
+        "pins": [
+          "OUT"
+        ],
+        "quantity": "output_current",
+        "unit": "mA",
+        "max": 10,
+        "ratingKind": "absolute_maximum",
+        "binding": "absolute_output_current",
+        "evidenceIds": [
+          "rag-reviewed-d7a49d6edc3f3e6b5a70"
+        ],
+        "conditions": [
+          "over operating free-air temperature range (unless otherwise noted)"
+        ],
+        "limitations": [
+          "Reviewer constraint: absolute stress rating only; not recommended load drive or guaranteed output performance.",
+          "Exact TI LM35 family/document revision; physical package, loading and thermal conditions still require confirmation."
+        ],
+        "verificationStatus": "evidence_reviewed_rag_release",
+        "sourceReferences": [
+          {
+            "evidenceId": "rag-reviewed-d7a49d6edc3f3e6b5a70",
+            "documentRevision": "H / 2017-12",
+            "pages": [
+              4
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "checksum": "7d873b9b890a8f3266f44c1bdfc85938601c7afdf9ce92d50fb863b9dbf5ffe9",
+  "reviewed": {
+    "version": "wiring-reviewed-d35964721350bf1623a9",
+    "status": "reviewed_manifest_requires_release_validation",
+    "candidate": {
+      "max": 10,
+      "pins": [
+        "OUT"
+      ],
+      "unit": "mA",
+      "chunkId": "96a5f1c352a5297dd6babc16436c2105022d7e14ca4412bb81d0a3160d66cf1e",
+      "variant": "ti-lm35-basic",
+      "quantity": "output_current",
+      "component": "lm35",
+      "quotation": "6.1   Absolute Maximum Ratings \nover operating free-air temperature range (unless otherwise noted) (1) (2) \nMIN   MAX   UNIT \nSupply voltage   –0.2   35   V\nOutput voltage   –1   6   V\nOutput current   10   mA\nMaximum Junction Temperature, T J max   150   °C\nStorage Temperature, T stg \nTO-CAN, TO-92 Package   –60   150   °C\nTO-220, SOIC Package   –65   150\n(1)   JEDEC document JEP155 states that 500-V HBM allows safe manufacturing with a standard ESD control process.",
+      "conditions": [
+        "over operating free-air temperature range (unless otherwise noted)"
+      ],
+      "limitations": [
+        "Reviewer constraint: absolute stress rating only; not recommended load drive or guaranteed output performance.",
+        "Exact TI LM35 family/document revision; physical package, loading and thermal conditions still require confirmation."
+      ],
+      "ratingClass": "absolute_maximum"
+    },
+    "source": {
+      "documentId": "5a64112fc3dec98b19b9bc82f9e25632d62398892e0769a190ab88e827f3f009",
+      "revision": "H / 2017-12",
+      "url": "https://www.ti.com/lit/ds/symlink/lm35.pdf",
+      "page": 4,
+      "section": "PDF page 4"
+    },
+    "review": {
+      "candidateId": "d7a49d6edc3f3e6b5a70878f216e9f2558798b856e0a00c7af54ae66b66ebb25",
+      "reviewer": "Codex technical evidence review; no physical test",
+      "sourceDocumentRevision": "H / 2017-12",
+      "reviewedConditions": [
+        "over operating free-air temperature range (unless otherwise noted)"
+      ],
+      "decision": "approve_for_release",
+      "reviewNotes": "Verified original TI SNIS159H page 4 MAX column and Output current row: 10 mA. Canonical OUT maps to VOUT in the existing selected TI variant. Added reviewer limitations only; no numeric field or pin was changed."
+    },
+    "authoritativeRulesChanged": false,
+    "activation": "Run the cumulative knowledge release validation/import workflow; never update V6 or auto-activate this manifest."
+  },
+  "online": {
+    "status": "actual_official_fetch_completed",
+    "bytes": 1416803,
+    "sha256": "889c0c94b03d4fb31ea9c6a0a9656594568d472c3f6898c31ae552118d23cbf1",
+    "matchesIndexedDocument": true
+  },
+  "activation": "prepared_not_yet_published"
+}

@@ -1,0 +1,845 @@
+{
+  "schemaVersion": 1,
+  "version": "wiring-knowledge-2026-12-09-v2",
+  "verifiedOn": "2026-12-09",
+  "policy": "Reviewed sources and deterministic synthetic examples only. AI output never auto-promoted into knowledge.",
+  "evidence": [
+    {
+      "id": "uno-vin",
+      "title": "Arduino UNO R3 official pinout",
+      "url": "https://docs.arduino.cc/resources/pinouts/A000066-full-pinout.pdf",
+      "section": "Page 1: VIN",
+      "scope": "arduino-uno",
+      "text": "UNO R3 VIN recommended input: 7–12 V. VIN is not a 5 V logic pin.",
+      "verifiedOn": "2026-12-09",
+      "authority": "manufacturer",
+      "scopeNote": "Exact stated model/package only; not a physical safety certification."
+    },
+    {
+      "id": "uno-io",
+      "title": "Arduino UNO R3 official pinout",
+      "url": "https://docs.arduino.cc/resources/pinouts/A000066-full-pinout.pdf",
+      "section": "Page 1: GPIO and power pins",
+      "scope": "arduino-uno",
+      "text": "UNO R3 uses 5 V logic. The pinout lists 20 mA maximum per I/O and 50 mA maximum at 3.3 V. A board input rating is not a GPIO rating.",
+      "verifiedOn": "2026-12-09",
+      "authority": "manufacturer",
+      "scopeNote": "Exact stated model/package only; not a physical safety certification."
+    },
+    {
+      "id": "uno-i2c",
+      "title": "Arduino UNO R3 official pinout",
+      "url": "https://docs.arduino.cc/resources/pinouts/A000066-full-pinout.pdf",
+      "section": "Page 1: A4/A5",
+      "scope": "arduino-uno",
+      "text": "A4 also serves SDA; A5 also serves SCL. Sharing an analog function does not make SDA and SCL interchangeable.",
+      "verifiedOn": "2026-12-09",
+      "authority": "manufacturer",
+      "scopeNote": "Exact stated model/package only; not a physical safety certification."
+    },
+    {
+      "id": "esp32-io",
+      "title": "Espressif ESP32 Series Datasheet v5.3",
+      "url": "https://documentation.espressif.com/esp32_datasheet_en.pdf",
+      "section": "GPIO restrictions and recommended operating conditions",
+      "scope": "esp32",
+      "text": "ESP32 GPIO belongs to the 3.3 V domain. GPIO34–GPIO39 are input-only on the classic ESP32. Chip specifications do not establish the regulator or power-input limits of an unidentified development board.",
+      "verifiedOn": "2026-12-09",
+      "authority": "manufacturer",
+      "scopeNote": "Exact stated model/package only; not a physical safety certification."
+    },
+    {
+      "id": "lm35-supply",
+      "title": "Texas Instruments LM35 SNIS159H",
+      "url": "https://www.ti.com/lit/ds/symlink/lm35.pdf",
+      "section": "Recommended operating conditions; pin configurations",
+      "scope": "lm35",
+      "text": "LM35 supply operation is specified from 4 to 30 V. Its analog output and supply are different pins. Package orientation must match the documented package.",
+      "verifiedOn": "2026-12-09",
+      "authority": "manufacturer",
+      "scopeNote": "Exact stated model/package only; not a physical safety certification."
+    },
+    {
+      "id": "l298-scope",
+      "title": "ST L298 DS0218 Rev 5",
+      "url": "https://www.st.com/resource/en/datasheet/l298.pdf",
+      "section": "Description; absolute maximum ratings",
+      "scope": "l298n",
+      "text": "L298 separates motor supply, logic supply and bridge outputs. Absolute maximum ratings are stress limits, not recommended operating points. The IC rating alone does not verify a module capacitor, regulator, jumper or motor rating.",
+      "verifiedOn": "2026-12-09",
+      "authority": "manufacturer",
+      "scopeNote": "Exact stated model/package only; not a physical safety certification."
+    },
+    {
+      "id": "led-series",
+      "title": "Arduino LED current-limiting example",
+      "url": "https://docs.arduino.cc/built-in-examples/basics/Blink/",
+      "section": "External LED circuit",
+      "scope": "led",
+      "text": "An external LED needs suitable series current limitation. Its forward voltage, desired current and resistor power rating are needed to verify a resistor value.",
+      "verifiedOn": "2026-12-09",
+      "authority": "manufacturer",
+      "scopeNote": "Exact stated model/package only; not a physical safety certification."
+    },
+    {
+      "id": "net-rules",
+      "title": "LabAssist circuit connectivity rules",
+      "url": "",
+      "section": "Electrical graph rules v1",
+      "scope": "structural",
+      "text": "An ideal wire joins one electrical net. A closed switch conducts; an open switch does not. Connecting opposite supply terminals through only conductive nets shorts the source. Resistive branches are not ideal wires. These topology checks do not prove physical safety or transient behavior.",
+      "verifiedOn": "2026-12-09",
+      "authority": "project-rule",
+      "scopeNote": "Exact stated model/package only; not a physical safety certification."
+    },
+    {
+      "id": "catalog-connectors",
+      "title": "LabAssist sealed connector catalog",
+      "url": "",
+      "section": "Exact model revision and canonical pin index",
+      "scope": "structural",
+      "text": "Connections must reference an existing canonical pin on the sealed model revision. Cable-end fit is a separate check from voltage, polarity, current and signal direction.",
+      "verifiedOn": "2026-12-09",
+      "authority": "project-rule",
+      "scopeNote": "Exact stated model/package only; not a physical safety certification."
+    }
+  ],
+  "facts": [
+    {
+      "id": "uno-vin-range",
+      "model": "arduino-uno",
+      "modelVersion": 1,
+      "pins": ["VIN"],
+      "quantity": "recommended_supply_voltage",
+      "unit": "V",
+      "min": 7,
+      "max": 12,
+      "evidenceIds": ["uno-vin"],
+      "verifiedOn": "2026-12-09",
+      "limitations": "No total board current/thermal certification. Exact revision and physical package must be checked."
+    },
+    {
+      "id": "uno-logic",
+      "model": "arduino-uno",
+      "modelVersion": 1,
+      "pins": [
+        "D0",
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "A0",
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5"
+      ],
+      "quantity": "nominal_logic_voltage",
+      "unit": "V",
+      "value": 5,
+      "evidenceIds": ["uno-io"],
+      "verifiedOn": "2026-12-09",
+      "limitations": "No total board current/thermal certification. Exact revision and physical package must be checked.",
+      "screeningPolicy": "Conservative nominal-domain check. This is not an absolute maximum rating or a logic threshold measurement."
+    },
+    {
+      "id": "uno-3v3",
+      "model": "arduino-uno",
+      "modelVersion": 1,
+      "pins": ["3V3"],
+      "quantity": "nominal_rail_voltage",
+      "unit": "V",
+      "value": 3.3,
+      "evidenceIds": ["uno-io"],
+      "verifiedOn": "2026-12-09",
+      "limitations": "No total board current/thermal certification. Exact revision and physical package must be checked.",
+      "screeningPolicy": "Conservative nominal-domain check. This is not an absolute maximum rating or a logic threshold measurement."
+    },
+    {
+      "id": "uno-io-current",
+      "model": "arduino-uno",
+      "modelVersion": 1,
+      "pins": [
+        "D0",
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13"
+      ],
+      "quantity": "pinout_maximum_current",
+      "unit": "mA",
+      "value": 20,
+      "evidenceIds": ["uno-io"],
+      "verifiedOn": "2026-12-09",
+      "limitations": "No total board current/thermal certification. Exact revision and physical package must be checked.",
+      "screeningPolicy": "Stored reference only; automatic current-budget calculation is not implemented because load current is unknown."
+    },
+    {
+      "id": "uno-3v3-current",
+      "model": "arduino-uno",
+      "modelVersion": 1,
+      "pins": ["3V3"],
+      "quantity": "pinout_maximum_current",
+      "unit": "mA",
+      "value": 50,
+      "evidenceIds": ["uno-io"],
+      "verifiedOn": "2026-12-09",
+      "limitations": "No total board current/thermal certification. Exact revision and physical package must be checked.",
+      "screeningPolicy": "Stored reference only; automatic current-budget calculation is not implemented because load current is unknown."
+    },
+    {
+      "id": "esp32-logic",
+      "model": "esp32",
+      "modelVersion": 1,
+      "pins": ["GPIO*"],
+      "quantity": "nominal_logic_voltage",
+      "unit": "V",
+      "value": 3.3,
+      "evidenceIds": ["esp32-io"],
+      "verifiedOn": "2026-12-09",
+      "limitations": "No total board current/thermal certification. Exact revision and physical package must be checked.",
+      "screeningPolicy": "Conservative nominal-domain check. This is not an absolute maximum rating or a logic threshold measurement."
+    },
+    {
+      "id": "esp32-input-only",
+      "model": "esp32",
+      "modelVersion": 1,
+      "pins": ["GPIO34", "GPIO35", "GPIO36", "GPIO39"],
+      "quantity": "fixed_direction",
+      "direction": "input",
+      "evidenceIds": ["esp32-io"],
+      "verifiedOn": "2026-12-09",
+      "limitations": "No total board current/thermal certification. Exact revision and physical package must be checked."
+    },
+    {
+      "id": "lm35-supply-range",
+      "model": "lm35",
+      "modelVersion": 1,
+      "pins": ["VS"],
+      "quantity": "operating_supply_voltage",
+      "unit": "V",
+      "min": 4,
+      "max": 30,
+      "evidenceIds": ["lm35-supply"],
+      "verifiedOn": "2026-12-09",
+      "limitations": "No total board current/thermal certification. Exact revision and physical package must be checked."
+    }
+  ],
+  "profiles": [
+    {
+      "model": "arduino-uno",
+      "modelVersion": 1,
+      "identity": "Arduino UNO R3 A000066",
+      "verifiedFactIds": [
+        "uno-vin-range",
+        "uno-logic",
+        "uno-3v3",
+        "uno-io-current",
+        "uno-3v3-current"
+      ],
+      "unknown": [
+        "aggregate current budget",
+        "USB/VIN simultaneous supply arrangement",
+        "connected load current"
+      ]
+    },
+    {
+      "model": "esp32",
+      "modelVersion": 1,
+      "identity": "Classic ESP32 GPIO subset; unidentified DevKit power circuit",
+      "verifiedFactIds": ["esp32-logic", "esp32-input-only"],
+      "unknown": [
+        "5V/VIN development-board input limits",
+        "regulator rating",
+        "exact board schematic"
+      ]
+    },
+    {
+      "model": "lm35",
+      "modelVersion": 1,
+      "identity": "TI LM35; canonical VS/OUT/GND; physical package orientation required",
+      "verifiedFactIds": ["lm35-supply-range"],
+      "unknown": ["exact suffix and package orientation", "negative-temperature output circuit"]
+    },
+    {
+      "model": "l298n",
+      "modelVersion": 1,
+      "identity": "Unidentified L298N module; chip reference only",
+      "verifiedFactIds": [],
+      "unknown": [
+        "motor current",
+        "module regulator/jumper configuration",
+        "capacitor rating",
+        "flyback implementation"
+      ]
+    },
+    {
+      "model": "power-source",
+      "modelVersion": 1,
+      "identity": "Ideal user-declared DC source",
+      "verifiedFactIds": [],
+      "unknown": ["current limit", "battery chemistry", "wire ampacity"]
+    },
+    {
+      "model": "power-switch",
+      "modelVersion": 1,
+      "identity": "Ideal user-declared switch",
+      "verifiedFactIds": [],
+      "unknown": ["contact current rating", "contact voltage rating"]
+    }
+  ],
+  "rules": [
+    {
+      "id": "supply-short",
+      "implementationCode": "SHORT_SOURCE",
+      "evidenceIds": ["net-rules"],
+      "descriptionAr": "طرفا المصدر على الشبكة نفسها"
+    },
+    {
+      "id": "polarity",
+      "implementationCode": "POLARITY",
+      "evidenceIds": ["net-rules"],
+      "descriptionAr": "موجب المصدر على طرف أرضي"
+    },
+    {
+      "id": "voltage",
+      "implementationCode": "VOLTAGE",
+      "evidenceIds": ["uno-vin", "uno-io", "lm35-supply", "esp32-io"],
+      "descriptionAr": "الجهد يخالف نطاقًا أو مجالًا موثقًا"
+    },
+    {
+      "id": "gpio-direction",
+      "implementationCode": "DIRECTION",
+      "evidenceIds": ["esp32-io", "catalog-connectors"],
+      "descriptionAr": "طرف دخل فقط طُلب كمخرج أو مخارج متعارضة"
+    },
+    {
+      "id": "unknown-rating",
+      "implementationCode": "MODEL",
+      "evidenceIds": ["catalog-connectors"],
+      "descriptionAr": "الموديول غير الموثق لا يرث مواصفات الشريحة"
+    },
+    {
+      "id": "connector-fit",
+      "implementationCode": "CONNECTOR",
+      "evidenceIds": ["catalog-connectors"],
+      "descriptionAr": "ملاءمة الموصل مستقلة عن التوافق الكهربائي"
+    }
+  ],
+  "cases": [
+    {
+      "id": "uno-vin-9v",
+      "titleAr": "UNO: مصدر 9V إلى VIN",
+      "parts": [
+        {
+          "id": "u",
+          "type": "arduino-uno",
+          "modelVersion": 1,
+          "x": 0,
+          "z": 0,
+          "rot": 0
+        },
+        {
+          "id": "b",
+          "type": "power-source",
+          "modelVersion": 1,
+          "x": 0,
+          "z": 0,
+          "rot": 0,
+          "voltage": 9
+        }
+      ],
+      "connections": [
+        ["b", "PLUS", "u", "VIN"],
+        ["b", "MINUS", "u", "GND1"]
+      ],
+      "pinRoles": {},
+      "expected": {
+        "status": "no_detected_issue",
+        "requiredCodes": [],
+        "forbiddenCodes": ["VOLTAGE", "SHORT_SOURCE"]
+      },
+      "explanationAr": "المصدر المعلن ضمن 7–12V، والسالب موصول بالأرضي. لا يثبت هذا تيار الأحمال أو سلامة البطارية.",
+      "evidenceIds": ["uno-vin", "net-rules"],
+      "scope": "Static checks only; synthetic demonstration, never a claim of physical testing."
+    },
+    {
+      "id": "uno-switched",
+      "titleAr": "UNO: مفتاح مغلق على خط الموجب",
+      "parts": [
+        {
+          "id": "u",
+          "type": "arduino-uno",
+          "modelVersion": 1,
+          "x": 0,
+          "z": 0,
+          "rot": 0
+        },
+        {
+          "id": "b",
+          "type": "power-source",
+          "modelVersion": 1,
+          "x": 0,
+          "z": 0,
+          "rot": 0,
+          "voltage": 9
+        },
+        {
+          "id": "s",
+          "type": "power-switch",
+          "modelVersion": 1,
+          "x": 0,
+          "z": 0,
+          "rot": 0,
+          "enabled": true
+        }
+      ],
+      "connections": [
+        ["b", "PLUS", "s", "IN"],
+        ["s", "OUT", "u", "VIN"],
+        ["b", "MINUS", "u", "GND1"]
+      ],
+      "pinRoles": {},
+      "expected": {
+        "status": "no_detected_issue",
+        "requiredCodes": [],
+        "forbiddenCodes": ["MODE", "SHORT_SOURCE"]
+      },
+      "explanationAr": "المفتاح المغلق يمرر المسار إلى VIN؛ ليس GPIO قابلًا للبرمجة.",
+      "evidenceIds": ["uno-vin", "net-rules"],
+      "scope": "Static checks only; synthetic demonstration, never a claim of physical testing."
+    },
+    {
+      "id": "uno-open-switch",
+      "titleAr": "UNO: مفتاح مفتوح",
+      "parts": [
+        {
+          "id": "u",
+          "type": "arduino-uno",
+          "modelVersion": 1,
+          "x": 0,
+          "z": 0,
+          "rot": 0
+        },
+        {
+          "id": "b",
+          "type": "power-source",
+          "modelVersion": 1,
+          "x": 0,
+          "z": 0,
+          "rot": 0,
+          "voltage": 9
+        },
+        {
+          "id": "s",
+          "type": "power-switch",
+          "modelVersion": 1,
+          "x": 0,
+          "z": 0,
+          "rot": 0,
+          "enabled": false
+        }
+      ],
+      "connections": [
+        ["b", "PLUS", "s", "IN"],
+        ["s", "OUT", "u", "VIN"],
+        ["b", "MINUS", "u", "GND1"]
+      ],
+      "pinRoles": {},
+      "expected": {
+        "status": "needs_information",
+        "requiredCodes": ["POWER_PATH"],
+        "forbiddenCodes": ["SHORT_SOURCE"]
+      },
+      "explanationAr": "المفتاح مفتوح؛ لا نستنتج وصول التغذية إلى اللوحة.",
+      "evidenceIds": ["net-rules", "uno-vin"],
+      "scope": "Static checks only; synthetic demonstration, never a claim of physical testing."
+    },
+    {
+      "id": "uno-9v-to-5v",
+      "titleAr": "خطأ: 9V إلى طرف 5V",
+      "parts": [
+        {
+          "id": "u",
+          "type": "arduino-uno",
+          "modelVersion": 1,
+          "x": 0,
+          "z": 0,
+          "rot": 0
+        },
+        {
+          "id": "b",
+          "type": "power-source",
+          "modelVersion": 1,
+          "x": 0,
+          "z": 0,
+          "rot": 0,
+          "voltage": 9
+        }
+      ],
+      "connections": [
+        ["b", "PLUS", "u", "5V"],
+        ["b", "MINUS", "u", "GND1"]
+      ],
+      "pinRoles": {},
+      "expected": {
+        "status": "issues_found",
+        "requiredCodes": ["VOLTAGE"],
+        "forbiddenCodes": []
+      },
+      "explanationAr": "طرف 5V ليس VIN. التصحيح المقترح إلى VIN يخضع لإعادة فحص ولا يطبق تلقائيًا.",
+      "evidenceIds": ["uno-vin", "uno-io"],
+      "scope": "Static checks only; synthetic demonstration, never a claim of physical testing."
+    },
+    {
+      "id": "uno-24v-vin",
+      "titleAr": "خطأ: 24V إلى VIN",
+      "parts": [
+        {
+          "id": "u",
+          "type": "arduino-uno",
+          "modelVersion": 1,
+          "x": 0,
+          "z": 0,
+          "rot": 0
+        },
+        {
+          "id": "b",
+          "type": "power-source",
+          "modelVersion": 1,
+          "x": 0,
+          "z": 0,
+          "rot": 0,
+          "voltage": 24
+        }
+      ],
+      "connections": [
+        ["b", "PLUS", "u", "VIN"],
+        ["b", "MINUS", "u", "GND1"]
+      ],
+      "pinRoles": {},
+      "expected": {
+        "status": "issues_found",
+        "requiredCodes": ["VOLTAGE"],
+        "forbiddenCodes": []
+      },
+      "explanationAr": "24V خارج الدخل الموصى به 7–12V؛ لا يوجد اقتراح بتحويله إلى طرف آخر.",
+      "evidenceIds": ["uno-vin"],
+      "scope": "Static checks only; synthetic demonstration, never a claim of physical testing."
+    },
+    {
+      "id": "short-source",
+      "titleAr": "خطأ: قصر طرفَي المصدر",
+      "parts": [
+        {
+          "id": "u",
+          "type": "arduino-uno",
+          "modelVersion": 1,
+          "x": 0,
+          "z": 0,
+          "rot": 0
+        },
+        {
+          "id": "b",
+          "type": "power-source",
+          "modelVersion": 1,
+          "x": 0,
+          "z": 0,
+          "rot": 0,
+          "voltage": 9
+        }
+      ],
+      "connections": [
+        ["b", "PLUS", "u", "VIN"],
+        ["b", "MINUS", "u", "GND1"],
+        ["b", "PLUS", "b", "MINUS"]
+      ],
+      "pinRoles": {},
+      "expected": {
+        "status": "issues_found",
+        "requiredCodes": ["SHORT_SOURCE"],
+        "forbiddenCodes": []
+      },
+      "explanationAr": "الموجب والسالب على نفس الشبكة الموصلة.",
+      "evidenceIds": ["net-rules"],
+      "scope": "Static checks only; synthetic demonstration, never a claim of physical testing."
+    },
+    {
+      "id": "reversed-ground",
+      "titleAr": "خطأ: موجب المصدر إلى GND",
+      "parts": [
+        {
+          "id": "u",
+          "type": "arduino-uno",
+          "modelVersion": 1,
+          "x": 0,
+          "z": 0,
+          "rot": 0
+        },
+        {
+          "id": "b",
+          "type": "power-source",
+          "modelVersion": 1,
+          "x": 0,
+          "z": 0,
+          "rot": 0,
+          "voltage": 9
+        }
+      ],
+      "connections": [
+        ["b", "PLUS", "u", "GND1"],
+        ["b", "MINUS", "u", "VIN"]
+      ],
+      "pinRoles": {},
+      "expected": {
+        "status": "issues_found",
+        "requiredCodes": ["POLARITY"],
+        "forbiddenCodes": []
+      },
+      "explanationAr": "موجب المصدر متصل بأرضي اللوحة؛ يجب فصل التغذية ومراجعة القطبية.",
+      "evidenceIds": ["net-rules"],
+      "scope": "Static checks only; synthetic demonstration, never a claim of physical testing."
+    },
+    {
+      "id": "source-unknown",
+      "titleAr": "مصدر بلا قيمة جهد",
+      "parts": [
+        {
+          "id": "u",
+          "type": "arduino-uno",
+          "modelVersion": 1,
+          "x": 0,
+          "z": 0,
+          "rot": 0
+        },
+        {
+          "id": "b",
+          "type": "power-source",
+          "modelVersion": 1,
+          "x": 0,
+          "z": 0,
+          "rot": 0
+        }
+      ],
+      "connections": [
+        ["b", "PLUS", "u", "VIN"],
+        ["b", "MINUS", "u", "GND1"]
+      ],
+      "pinRoles": {},
+      "expected": {
+        "status": "needs_information",
+        "requiredCodes": ["SOURCE_VALUE"],
+        "forbiddenCodes": ["VOLTAGE"]
+      },
+      "explanationAr": "لا نفترض 9V من شكل البطارية؛ يجب إدخال القيمة.",
+      "evidenceIds": ["net-rules"],
+      "scope": "Static checks only; synthetic demonstration, never a claim of physical testing."
+    },
+    {
+      "id": "lm35-5v",
+      "titleAr": "LM35: تغذية 5V وOUT إلى A0",
+      "parts": [
+        {
+          "id": "u",
+          "type": "arduino-uno",
+          "modelVersion": 1,
+          "x": 0,
+          "z": 0,
+          "rot": 0
+        },
+        {
+          "id": "b",
+          "type": "power-source",
+          "modelVersion": 1,
+          "x": 0,
+          "z": 0,
+          "rot": 0,
+          "voltage": 9
+        },
+        {
+          "id": "t",
+          "type": "lm35",
+          "modelVersion": 1,
+          "x": 0,
+          "z": 0,
+          "rot": 0
+        }
+      ],
+      "connections": [
+        ["b", "PLUS", "u", "VIN"],
+        ["b", "MINUS", "u", "GND1"],
+        ["u", "5V", "t", "VS"],
+        ["t", "GND", "u", "GND2"],
+        ["t", "OUT", "u", "A0"]
+      ],
+      "pinRoles": {
+        "u": {
+          "A0": "input"
+        }
+      },
+      "expected": {
+        "status": "needs_information",
+        "requiredCodes": ["MODEL"],
+        "forbiddenCodes": ["VOLTAGE", "SHORT_SOURCE"]
+      },
+      "explanationAr": "التغذية 5V داخل نطاق LM35. الربط إشارة إلى دخل A0، لكن اتجاه الغلاف الفعلي وظروف القياس ما زالت تحتاج تحققًا.",
+      "evidenceIds": ["lm35-supply", "uno-io"],
+      "scope": "Static checks only; synthetic demonstration, never a claim of physical testing."
+    },
+    {
+      "id": "lm35-undervoltage",
+      "titleAr": "خطأ: LM35 بتغذية 3.3V",
+      "parts": [
+        {
+          "id": "u",
+          "type": "arduino-uno",
+          "modelVersion": 1,
+          "x": 0,
+          "z": 0,
+          "rot": 0
+        },
+        {
+          "id": "b",
+          "type": "power-source",
+          "modelVersion": 1,
+          "x": 0,
+          "z": 0,
+          "rot": 0,
+          "voltage": 9
+        },
+        {
+          "id": "t",
+          "type": "lm35",
+          "modelVersion": 1,
+          "x": 0,
+          "z": 0,
+          "rot": 0
+        }
+      ],
+      "connections": [
+        ["b", "PLUS", "u", "VIN"],
+        ["b", "MINUS", "u", "GND1"],
+        ["u", "3V3", "t", "VS"],
+        ["t", "GND", "u", "GND2"]
+      ],
+      "pinRoles": {},
+      "expected": {
+        "status": "issues_found",
+        "requiredCodes": ["VOLTAGE"],
+        "forbiddenCodes": []
+      },
+      "explanationAr": "3.3V أقل من الحد 4V المحدد للحساس LM35.",
+      "evidenceIds": ["lm35-supply", "uno-io"],
+      "scope": "Static checks only; synthetic demonstration, never a claim of physical testing."
+    },
+    {
+      "id": "esp32-input-output",
+      "titleAr": "خطأ: GPIO34 مخرج",
+      "parts": [
+        {
+          "id": "e",
+          "type": "esp32",
+          "modelVersion": 1,
+          "x": 0,
+          "z": 0,
+          "rot": 0
+        },
+        {
+          "id": "r",
+          "type": "resistor-220",
+          "modelVersion": 1,
+          "x": 0,
+          "z": 0,
+          "rot": 0,
+          "resistance": 220
+        }
+      ],
+      "connections": [["e", "GPIO34", "r", "P1"]],
+      "pinRoles": {
+        "e": {
+          "GPIO34": "output"
+        }
+      },
+      "expected": {
+        "status": "issues_found",
+        "requiredCodes": ["DIRECTION"],
+        "forbiddenCodes": []
+      },
+      "explanationAr": "GPIO34 دخل فقط في ESP32 الكلاسيكي؛ لا يصير مخرجًا باختيار المستخدم.",
+      "evidenceIds": ["esp32-io"],
+      "scope": "Static checks only; synthetic demonstration, never a claim of physical testing."
+    },
+    {
+      "id": "uno-esp32-level",
+      "titleAr": "خطأ: مخرج UNO إلى GPIO ESP32 مباشرة",
+      "parts": [
+        {
+          "id": "u",
+          "type": "arduino-uno",
+          "modelVersion": 1,
+          "x": 0,
+          "z": 0,
+          "rot": 0
+        },
+        {
+          "id": "b",
+          "type": "power-source",
+          "modelVersion": 1,
+          "x": 0,
+          "z": 0,
+          "rot": 0,
+          "voltage": 9
+        },
+        {
+          "id": "e",
+          "type": "esp32",
+          "modelVersion": 1,
+          "x": 0,
+          "z": 0,
+          "rot": 0
+        }
+      ],
+      "connections": [
+        ["b", "PLUS", "u", "VIN"],
+        ["b", "MINUS", "u", "GND1"],
+        ["u", "D2", "e", "GPIO21"],
+        ["u", "GND2", "e", "GND"]
+      ],
+      "pinRoles": {
+        "u": {
+          "D2": "output"
+        },
+        "e": {
+          "GPIO21": "input"
+        }
+      },
+      "expected": {
+        "status": "issues_found",
+        "requiredCodes": ["VOLTAGE"],
+        "forbiddenCodes": []
+      },
+      "explanationAr": "UNO بمنطق 5V وESP32 بمنطق 3.3V؛ يلزم حل مطابقة مستويات موثق، وليس مجرد أرضي مشترك.",
+      "evidenceIds": ["uno-io", "esp32-io"],
+      "scope": "Static checks only; synthetic demonstration, never a claim of physical testing."
+    }
+  ]
+}

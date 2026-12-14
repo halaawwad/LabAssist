@@ -1,0 +1,86 @@
+{
+  "version": "wiring-runtime-2026-12-11-v18-r1",
+  "baseVersion": "wiring-knowledge-2026-12-09-v6",
+  "releases": [
+    {
+      "file": "wiring-knowledge.v6.json",
+      "version": "wiring-knowledge-2026-12-09-v6",
+      "checksum": "ec5268998fdbf78181db14f0a4638f6cf2eeb45aaf2bbf5d53dfac3f425055ab",
+      "classification": "approved-base"
+    },
+    {
+      "file": "wiring-component-knowledge.v7.json",
+      "version": "wiring-knowledge-2026-12-09-v7-component-foundation-r2",
+      "checksum": "30d153c9ce5cb26566ed493f75dae888dbe3bdd8a7031aa7182d5827d0d82688",
+      "classification": "component-contracts"
+    },
+    {
+      "file": "wiring-functional-knowledge.v8.json",
+      "version": "wiring-knowledge-2026-12-10-v8-functional-r1",
+      "checksum": "c7cac5a01b57e860fe14ae48d11c51038ebd5303af3f4ef3054272dbc0e55064",
+      "classification": "conditional-guides"
+    },
+    {
+      "file": "wiring-virtual-profiles.v9.json",
+      "version": "wiring-knowledge-2026-12-10-v9-virtual-dc-r1",
+      "checksum": "be4014bf84fc21d1f1da1c66be784d8d416d9b67f497f49c3c35c567b59be60a",
+      "classification": "educational-virtual-profiles"
+    },
+    {
+      "file": "wiring-dc-composite.v10.json",
+      "version": "wiring-knowledge-2026-12-10-v10-composite-dc-r1",
+      "checksum": "08edfb455610c2d8dec43a241e85894861cf1e01ea612c9d54996b8e8d237697",
+      "classification": "educational-virtual-profiles"
+    },
+    {
+      "file": "wiring-component-functional.v11.json",
+      "version": "wiring-knowledge-2026-12-10-v11-component-functional-r1",
+      "checksum": "0b3d5c4e3d8dbd3dd1f2b9d213f45d17a8d89f6c869fa3a6471df93fc92bde0a",
+      "classification": "conditional_virtual_function_contracts"
+    },
+    {
+      "file": "wiring-component-audit.v12.json",
+      "version": "wiring-knowledge-2026-12-10-v12-component-audit-r1",
+      "checksum": "d4f8ea8f90518304c9ca2b61a3fef9e031031ef916466771379ccb09a86cd7d8",
+      "classification": "conditional-validation-extension"
+    },
+    {
+      "file": "wiring-connections.v13.json",
+      "version": "wiring-knowledge-2026-12-10-v13-connections-r1",
+      "checksum": "564176cbbd708e007f2e3ce6ff9ca58b9ab2f8e24a459df5bad19876c9b1b6bc",
+      "classification": "source-backed-connection-role-and-diagnostic-extension"
+    },
+    {
+      "file": "wiring-controller-capabilities.v14.json",
+      "version": "wiring-knowledge-2026-12-10-v14-controllers-r1",
+      "checksum": "7deff1fe424b069496284c35d2eb6b739b070ff6675fb37c6ffc3301c2f541b9",
+      "classification": "source-scoped-virtual-controller-capabilities"
+    },
+    {
+      "file": "wiring-atlas-profiles.v15.json",
+      "version": "wiring-knowledge-2026-12-10-v15-atlas-remediation-r1",
+      "checksum": "61b6907bfcbfa7eb0887e7dae88c086ef49c0e9e86ead49eb01322bdce6cdd99",
+      "classification": "educational-virtual-contracts-not-physical-ratings"
+    },
+    {
+      "file": "wiring-atlas-models.v16.json",
+      "version": "wiring-knowledge-2026-12-10-v16-static-models-r1",
+      "checksum": "5b2708a22ecb4f3b8730c520a00e64c39f294f10ef7458e79389f88e5faf8e03",
+      "classification": "conditional-educational-static-models"
+    },
+    {
+      "file": "wiring-inference.v17.json",
+      "version": "wiring-knowledge-2026-12-10-v17-inference-r1",
+      "checksum": "08f729bbf75f758f1de08cc787496b183f776fad16e4243fa03e3e1165b579c5",
+      "classification": "source-backed-hardware-straps-and-conditional-adc-inference"
+    },
+    {
+      "file": "wiring-operating-models.v18.json",
+      "version": "wiring-knowledge-2026-12-11-v18-operating-models-r1",
+      "checksum": "c093edf8156856677cc9f11fa81b4c8579f9cdfa848a51f4a513e66584b27f45",
+      "classification": "conditional-operating-models-not-physical-simulation"
+    }
+  ],
+  "policy": "Cumulative immutable releases. Conditional guides and educational presets are not promoted to manufacturer ratings.",
+  "parent": "wiring-runtime-2026-12-10-v16-r1"
+}

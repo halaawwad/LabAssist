@@ -1,0 +1,159 @@
+{
+  "version": "wiring-led-identity-binding-2026-12-12-v25-r1",
+  "classification": "reviewed-existing-fact-identity-and-condition-binding",
+  "parent": "wiring-runtime-2026-12-12-v24-r1",
+  "review": {
+    "decision": "approve_existing_values_with_explicit_virtual_identity",
+    "scope": "Existing V6 numeric values unchanged. Source page2 checked: Vf measured at IF10mA and TA25C; absolute current/power/reverse ratings are stress limits, not recommended operating points."
+  },
+  "profiles": [
+    {
+      "id": "led-red-reference-kingbright-red",
+      "model": "led-red",
+      "modelVersion": 1,
+      "automaticVirtualDefault": true,
+      "commonPins": [],
+      "channels": [
+        "ANODE"
+      ],
+      "evidenceIds": [
+        "v25-wp7113id-identity"
+      ],
+      "terminalRoles": {
+        "ANODE": "anode",
+        "CATHODE": "cathode"
+      },
+      "limitations": [
+        "Named WP7113ID virtual LED only; physical specimens remain unattested.",
+        "Vf1.9V typical and2.3V maximum are stated at IF10mA, TA25C, not a constant-drop physical simulation.",
+        "Absolute ratings are not recommended operating targets."
+      ]
+    }
+  ],
+  "factBindings": [
+    {
+      "factId": "wp7113id-vf-typ",
+      "model": "led-red",
+      "variant": "led-red-reference-kingbright-red",
+      "expected": {
+        "quantity": "forward_voltage_typical",
+        "unit": "V",
+        "value": 1.9,
+        "ratingKind": "nominal"
+      },
+      "conditions": [
+        "TA=25°C; IF=10mA; manufacturer page2 electrical characteristics."
+      ],
+      "evidenceId": "v25-wp7113id-identity",
+      "sourceReference": {
+        "evidenceId": "v25-wp7113id-identity",
+        "documentRevision": "DSAF0012 V14A / date printed 01/08/2026",
+        "pages": [
+          2
+        ]
+      }
+    },
+    {
+      "factId": "wp7113id-vf-max",
+      "model": "led-red",
+      "variant": "led-red-reference-kingbright-red",
+      "expected": {
+        "quantity": "forward_voltage_maximum",
+        "unit": "V",
+        "value": 2.3,
+        "ratingKind": "nominal"
+      },
+      "conditions": [
+        "TA=25°C; IF=10mA; manufacturer page2 electrical characteristics."
+      ],
+      "evidenceId": "v25-wp7113id-identity",
+      "sourceReference": {
+        "evidenceId": "v25-wp7113id-identity",
+        "documentRevision": "DSAF0012 V14A / date printed 01/08/2026",
+        "pages": [
+          2
+        ]
+      }
+    },
+    {
+      "factId": "wp7113id-if-abs",
+      "model": "led-red",
+      "variant": "led-red-reference-kingbright-red",
+      "expected": {
+        "quantity": "continuous_forward_current",
+        "unit": "A",
+        "max": 0.03,
+        "ratingKind": "absolute_maximum"
+      },
+      "conditions": [
+        "TA=25°C; manufacturer page2 absolute maximum stress ratings, not operating recommendations."
+      ],
+      "evidenceId": "v25-wp7113id-identity",
+      "sourceReference": {
+        "evidenceId": "v25-wp7113id-identity",
+        "documentRevision": "DSAF0012 V14A / date printed 01/08/2026",
+        "pages": [
+          2
+        ]
+      }
+    },
+    {
+      "factId": "wp7113id-pd-abs",
+      "model": "led-red",
+      "variant": "led-red-reference-kingbright-red",
+      "expected": {
+        "quantity": "power_dissipation",
+        "unit": "W",
+        "max": 0.075,
+        "ratingKind": "absolute_maximum"
+      },
+      "conditions": [
+        "TA=25°C; manufacturer page2 absolute maximum stress ratings, not operating recommendations."
+      ],
+      "evidenceId": "v25-wp7113id-identity",
+      "sourceReference": {
+        "evidenceId": "v25-wp7113id-identity",
+        "documentRevision": "DSAF0012 V14A / date printed 01/08/2026",
+        "pages": [
+          2
+        ]
+      }
+    },
+    {
+      "factId": "wp7113id-vr-abs",
+      "model": "led-red",
+      "variant": "led-red-reference-kingbright-red",
+      "expected": {
+        "quantity": "reverse_voltage",
+        "unit": "V",
+        "max": 5,
+        "ratingKind": "absolute_maximum"
+      },
+      "conditions": [
+        "TA=25°C; manufacturer page2 absolute maximum stress ratings, not operating recommendations."
+      ],
+      "evidenceId": "v25-wp7113id-identity",
+      "sourceReference": {
+        "evidenceId": "v25-wp7113id-identity",
+        "documentRevision": "DSAF0012 V14A / date printed 01/08/2026",
+        "pages": [
+          2
+        ]
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "id": "v25-wp7113id-identity",
+      "title": "Kingbright WP7113ID V14A identity and condition review",
+      "url": "https://www.kingbrightusa.com/images/catalog/SPEC/WP7113ID.pdf",
+      "documentRevision": "DSAF0012 V14A / date printed 01/08/2026",
+      "scope": "led-red",
+      "section": "Page2 electrical characteristics and absolute maximum ratings",
+      "sourceSha256": "b5bb33f69c13fd92ab6d47a8fd71168b6e7ee685139c8f381957aeea9286c9da",
+      "verificationStatus": "technical_source_review_not_physical_testing",
+      "text": "Published numeric values retained, with exact part identity and applicable current/temperature conditions.",
+      "documentVariant": "led-red-reference-kingbright-red"
+    }
+  ]
+}

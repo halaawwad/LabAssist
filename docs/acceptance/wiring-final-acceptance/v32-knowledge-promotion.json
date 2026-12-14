@@ -1,0 +1,57 @@
+{
+  "version": "wiring-learned-ssd1306-interface-2026-12-13-v32-r1",
+  "checksum": "9017c9b33d57ef61f68b3e9e56c7a4b3270df38350e5e8e2028b55718b3d84da",
+  "candidateId": "c1bf3e270b788962fe2a20e6244900761dad8d9d72d0f5a50640722dc6454ee2",
+  "originCallId": "7464c946-966e-4528-b1ca-09686b38a07e",
+  "originalPromotionManifest": {
+    "version": "wiring-reviewed-3e98307574ffd4338f1c",
+    "status": "reviewed_manifest_requires_release_validation",
+    "candidate": {
+      "min": 2.5,
+      "pins": [
+        "SCL"
+      ],
+      "unit": "us",
+      "chunkId": "49dc2e02710a2bccffac01c5a348454fbc366375c906b0c15ffb41b6295c9a2c",
+      "variant": "solomon-ssd1306-rev11-interface",
+      "quantity": "clock_cycle_period",
+      "component": "oled",
+      "quotation": "VDD - VSS = VDD - VSS = 1.65V to 3.3V\nTA = 25 ° C \nTable 13-6 :I 2 C Interface Timing Characteristics \nSymbol   Parameter   Min   Typ   Max   Unit \ntcycle   Clock Cycle Time   2.5   -   -   us",
+      "conditions": [
+        "VDD - VSS = VDD - VSS = 1.65V to 3.3V",
+        "TA = 25 ° C "
+      ],
+      "sourcePage": 54,
+      "limitations": [
+        "TA = 25 ° C",
+        "VDD - VSS = 1.65V to 3.3V"
+      ],
+      "ratingClass": "characteristic",
+      "sourceRevision": "Rev1.1 / April2008",
+      "sourceDocumentId": "0e6b249e304917d4bf806478c2d6c1c204c67bdea7828cf6fdd92774505cc708"
+    },
+    "source": {
+      "documentId": "0e6b249e304917d4bf806478c2d6c1c204c67bdea7828cf6fdd92774505cc708",
+      "revision": "Rev1.1 / April2008",
+      "url": "https://cdn-shop.adafruit.com/datasheets/SSD1306.pdf",
+      "page": 54,
+      "section": "PDF page 54"
+    },
+    "review": {
+      "candidateId": "c1bf3e270b788962fe2a20e6244900761dad8d9d72d0f5a50640722dc6454ee2",
+      "reviewer": "Codex technical source review authorized by V32 targeted-remediation request",
+      "sourceDocumentRevision": "Rev1.1 / April2008",
+      "reviewedConditions": [
+        "VDD - VSS = VDD - VSS = 1.65V to 3.3V",
+        "TA = 25 ° C "
+      ],
+      "decision": "approve_for_release",
+      "reviewNotes": "Original Solomon Systech SSD1306 Rev1.1,April2008,PDF page54 Table13-6: the tcycle row places2.5us in Min with Typ/Max blank. Verified source checksum and exact same-chunk condition lines. VDD1.65–3.3V andTA25C constrain this controller-interface fact; no module VCC/current/board identity is inferred. Retained real OpenAI line selections were deterministically reconstructed; no numeric values were repaired or invented. No physical or simulation test."
+    },
+    "authoritativeRulesChanged": false,
+    "activation": "Run the cumulative knowledge release validation/import workflow; never update V6 or auto-activate this manifest."
+  },
+  "sourceReviewed": true,
+  "studentDatabaseTouched": false,
+  "isolatedRuntimeReleaseStored": true
+}

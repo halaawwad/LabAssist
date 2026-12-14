@@ -10,7 +10,7 @@ export function createCatalogDemo(part: THREE.Group, def: PartDef, category: num
   let stepMarker: THREE.Group | undefined, signal: THREE.Mesh | undefined;
   if (def.id === "stepper") {
     stepMarker = new THREE.Group();
-    stepMarker.position.set(0, 0.75, -0.27);
+    stepMarker.position.set(0, 1.01, -0.27);
     const needle = new THREE.Mesh(
       new THREE.BoxGeometry(0.22, 0.02, 0.035),
       new THREE.MeshStandardMaterial({ color: "#426783" }),
