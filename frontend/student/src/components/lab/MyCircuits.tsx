@@ -198,7 +198,7 @@ export function MyCircuits({
         )}
         {P.remote && (
           <>
-            <div className="circuit-scope">
+            <div className="circuit-scope" data-current-scope={scope}>
               {["all", "unpublished", "team", "published", "students", "copies"].map((id) => (
                 <button
                   key={id}
