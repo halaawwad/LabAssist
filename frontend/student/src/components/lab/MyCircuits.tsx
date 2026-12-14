@@ -244,6 +244,7 @@ export function MyCircuits({
                   data-students-published={publication.students}
                   data-imported-copy={!!publication.record?.origin}
                   data-team-shared={publication.team}
+                  data-team-filter={scope === "team"}
                   className={`circuit-folder-item ${isOpen ? "is-open" : ""}`}
                 >
                   <div

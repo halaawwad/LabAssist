@@ -1928,3 +1928,8 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, .dashboard-background::-webkit
 .circuit-folder-item[data-students-published=true]{--folder-hover-border:#b66c75;--folder-hover-outline:#e4aab2;--folder-hover-glow:#d59aa4a6}
 .student-published-folder{--folder-hover-border:#c5a64b;--folder-hover-outline:#ebd483;--folder-hover-glow:#e2c56ba6}
 .circuit-folder-item .circuit-card-open{color:var(--folder-hover-border,#526443)}
+/* Team filter presents team sharing in blue, including publicly published folders. */
+.circuit-folder-item[data-team-filter=true][data-team-shared=true]{--folder-hover-border:#6e92b9;--folder-hover-outline:#abc9ea;--folder-hover-glow:#97bce3a6}
+.circuit-folder-item[data-team-filter=true][data-team-shared=true] .circuit-folder-front{background:linear-gradient(125deg,#9ebcdbc9,#476d99dc);border-color:#6e92b9;box-shadow:inset 2px 2px 3px #ffffffd9,inset -2px -3px 7px #476d9960,0 13px 14px #476d9923}
+.circuit-folder-item[data-team-filter=true][data-team-shared=true] .circuit-folder-back{background:linear-gradient(135deg,#d1e0f1bd,#6c93bd80);border-color:#86a6ca}
+.circuit-folder-item[data-team-filter=true][data-team-shared=true] .circuit-folder-back::before{background:#b5cce5;border-color:#86a6ca;border-bottom:0}
