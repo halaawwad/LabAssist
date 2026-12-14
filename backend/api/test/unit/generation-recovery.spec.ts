@@ -88,6 +88,11 @@ describe('existing built-in components are used before any generation (fix 3)', 
   it('loads the built-in lab catalog', () => expect(builtinParts().length).toBeGreaterThanOrEqual(50));
   it.each([['HC-SR04', 'hc_sr04'], ['HC-SR04 Ultrasonic Sensor', 'hc_sr04'], ['hc_sr04', 'hc_sr04'], ['hc-sr04 ultrasonic distance module', 'hc_sr04'], ['hc sr04', 'hc_sr04']])('%s matches exactly', (request, key) => expect(exactBuiltinPart(request)?.key).toBe(key));
   it.each(['HC-SR04P', 'hc sr04 ultrasonic module', 'Ultrasonic sensor', 'DFRobot Capacitive Soil Moisture Sensor SEN0193', 'Adafruit BME280 2652', 'HC-SR04 and DHT11 kit'])('%s never matches a different or ambiguous product', request => expect(exactBuiltinPart(request)).toBeNull());
+  it('does not reuse a built-in with a different explicit package', () => {
+    const part = { ...builtinParts()[0]!, name_en: 'NE555P DIP-8', key: 'ne555p-dip8', model: 'ne555p-dip8', definition: { ...builtinParts()[0]!.definition, name: 'NE555P DIP-8' } };
+    expect(exactBuiltinPart('NE555P SOIC-8', [part])).toBeNull();
+    expect(exactBuiltinPart('NE555P DIP-8', [part])?.key).toBe('ne555p-dip8');
+  });
   it('answers an exact built-in request without discovery, provider calls or generation', async () => {
     const discover = jest.spyOn(sources, 'findEvidence');
     await expect(service().resolve(actor, 'HC-SR04 Ultrasonic Sensor')).resolves.toEqual({ key: 'hc_sr04', generated: false });

@@ -58,6 +58,26 @@ describe('aliases, formatting, manufacturers and variants', () => {
     for (const p of esp) expect(await resolveIdentity(db, p.name_en)).toEqual({ status: 'exact', key: p.key });
     expect((await resolveIdentity(db, 'ESP8266')).status).toBe('ambiguous');
   });
+  it('does not reuse a board or module for an explicitly different physical form', async () => {
+    expect(compareIdentity(identityOf('ESP8266 chip'), identityOf('ESP8266 NodeMCU LoLin V3'))).not.toBe('exact');
+    expect(compareIdentity(identityOf('ESP8266 module'), identityOf('ESP8266 NodeMCU LoLin V3'))).not.toBe('exact');
+    expect(compareIdentity(identityOf('ESP8266 development board'), identityOf('ESP8266 Wi-Fi Module'))).not.toBe('exact');
+    expect(await resolveIdentity(db, 'ESP8266 NodeMCU LoLin V3')).toEqual({ status: 'exact', key: 'esp8266_nodemcu' });
+    expect(await resolveIdentity(db, 'ESP8266 Wi-Fi Module')).toEqual({ status: 'exact', key: 'esp8266_module' });
+  });
+  it('clarifies the ESP8266 family even when only one physical variant is registered', async () => {
+    const onlyBoard = registry();
+    const original = onlyBoard.$queryRaw;
+    onlyBoard.$queryRaw = async () => (await original()).filter((row: any) => row.part_key === 'esp8266_nodemcu');
+    expect((await resolveIdentity(onlyBoard, 'ESP8266')).status).toBe('ambiguous');
+    expect(await resolveIdentity(onlyBoard, 'ESP8266 NodeMCU LoLin V3')).toEqual({ status: 'exact', key: 'esp8266_nodemcu' });
+  });
+  it('does not reuse a different package or board revision', () => {
+    expect(compareIdentity(identityOf('NE555P DIP-8'), identityOf('NE555P SOIC-8'))).toBe('distinct');
+    expect(compareIdentity(identityOf('NE555P SOIC-8'), identityOf('NE555P SOIC'))).toBe('ambiguous');
+    expect(compareIdentity(identityOf('ESP8266 NodeMCU V2'), identityOf('ESP8266 NodeMCU V3'))).toBe('distinct');
+    expect(compareIdentity(identityOf('NE555P DIP-8'), identityOf('NE555P DIP-8'))).toBe('exact');
+  });
   it('a rating is not an identity', () => {
     expect(identityOf('12V water pump').ids).toEqual([]);
     expect(identityOf('Resistor 220mm 5V').ids).toEqual([]);

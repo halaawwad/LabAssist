@@ -227,8 +227,8 @@ export function CatalogPartDialog({
               </div>
             </div>
             <LocalWiringSheet partKey={part.key} expanded />
-            <ExactShopPrices key={part.key} partKey={part.key} />
-            <GlobalPriceEstimate key={part.key} partKey={part.key} />
+            <ExactShopPrices key={`shop:${part.key}`} partKey={part.key} />
+            <GlobalPriceEstimate key={`estimate:${part.key}`} partKey={part.key} />
             <section aria-label="Pins">
               <h3 className="text-xs font-bold">Pins · {part.pinCount}</h3>
               <p className="mt-1 text-[11px] text-muted-foreground">

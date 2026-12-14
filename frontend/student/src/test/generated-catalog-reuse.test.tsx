@@ -163,8 +163,95 @@ describe("stored generated components", () => {
     expect(await screen.findByRole("button", { name: "Request component" })).toBeTruthy();
   });
 
+  it("waits for the current search result before offering a generation request", async () => {
+    let finishSearch!: (response: Response) => void;
+    const fetchImpl = vi.fn((input: string) => {
+      const url = new URL(input);
+      if (url.pathname === "/v1/catalog/categories")
+        return Promise.resolve(reply({ items: [], nextCursor: null }));
+      if (
+        url.pathname === "/v1/catalog/parts" &&
+        url.searchParams.get("search") === "Unknown ZQ981"
+      )
+        return new Promise<Response>((resolve) => {
+          finishSearch = resolve;
+        });
+      return Promise.resolve(reply({ items: [], nextCursor: null, exactMatch: null }));
+    });
+    render(
+      <MarketSessionProvider session={session} baseUrl="http://api.test" fetchImpl={fetchImpl}>
+        <CatalogLibrary
+          previews={{}}
+          bom={[]}
+          onDetails={() => undefined}
+          onShowOnBench={() => undefined}
+          onAdd={() => undefined}
+          onLab={() => undefined}
+        />
+      </MarketSessionProvider>,
+    );
+    await waitFor(() => expect(fetchImpl).toHaveBeenCalled());
+    fireEvent.change(screen.getByLabelText("Search components"), {
+      target: { value: "Unknown ZQ981" },
+    });
+    await waitFor(() => expect(finishSearch).toBeDefined());
+    expect(screen.queryByRole("button", { name: "Request component" })).toBeNull();
+    finishSearch(reply({ items: [], nextCursor: null, exactMatch: null }));
+    expect(await screen.findByRole("button", { name: "Request component" })).toBeTruthy();
+  });
+
+  it("shows a failed request and permits a retry with a loading state and successful result", async () => {
+    let attempts = 0;
+    let finishRequest!: (response: Response) => void;
+    const fetchImpl = vi.fn((input: string, init?: RequestInit) => {
+      const url = new URL(input);
+      if (url.pathname === "/v1/catalog/categories")
+        return Promise.resolve(reply({ items: [], nextCursor: null }));
+      if (url.pathname === "/v1/catalog/parts")
+        return Promise.resolve(reply({ items: [], nextCursor: null, exactMatch: null }));
+      if (url.pathname === "/v1/catalog/generation-jobs" && init?.method === "POST") {
+        attempts++;
+        if (attempts === 1)
+          return Promise.resolve(reply({ message: "Generation unavailable" }, 503));
+        return new Promise<Response>((resolve) => {
+          finishRequest = resolve;
+        });
+      }
+      if (url.pathname === "/v1/catalog/generation-jobs/job-1")
+        return Promise.resolve(
+          reply({ state: "COMPLETED", stage: "catalog-persistence", key: KEY, generated: true }),
+        );
+      return Promise.resolve(reply({ items: [], nextCursor: null }));
+    });
+    const onDetails = vi.fn();
+    render(
+      <MarketSessionProvider session={session} baseUrl="http://api.test" fetchImpl={fetchImpl}>
+        <CatalogLibrary
+          previews={{}}
+          bom={[]}
+          onDetails={onDetails}
+          onShowOnBench={() => undefined}
+          onAdd={() => undefined}
+          onLab={() => undefined}
+        />
+      </MarketSessionProvider>,
+    );
+    fireEvent.change(screen.getByLabelText("Search components"), {
+      target: { value: "Unknown ZQ981" },
+    });
+    fireEvent.click(await screen.findByRole("button", { name: "Request component" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Generation unavailable");
+    fireEvent.click(screen.getByRole("button", { name: "Request component" }));
+    expect(await screen.findByRole("button", { name: "Waiting to start" })).toBeDisabled();
+    await waitFor(() => expect(finishRequest).toBeDefined());
+    finishRequest(reply({ jobId: "job-1" }));
+    await waitFor(() => expect(onDetails).toHaveBeenCalledWith(KEY));
+    expect(attempts).toBe(2);
+  });
+
   it("shows stored verification, a clean identity and rounded dimensions in the specifications", async () => {
     const { fetchImpl } = server(null);
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
     render(
       <MarketSessionProvider session={session} baseUrl="http://api.test" fetchImpl={fetchImpl}>
         <CatalogPartDialog
@@ -180,6 +267,11 @@ describe("stored generated components", () => {
     expect(
       screen.getByText("Dimensions (W × D × H): 25.4 × 17.78 × 4.63 mm (approximate)"),
     ).toBeTruthy();
+    expect(
+      consoleError.mock.calls.some((args) =>
+        args.some((value) => String(value).includes("same key")),
+      ),
+    ).toBe(false);
   });
 
   it("formats shared labels without placeholders", () => {

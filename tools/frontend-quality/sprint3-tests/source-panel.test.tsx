@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { SourceReportPanel } from "../../../shared/reports/SourceReportPanel";
+import { ApiError } from "../../../shared/auth/session-client";
 import { attendanceCalendar } from "../../../shared/attendance/calendar";
 const file = {
   name: "Original.pdf",
@@ -24,6 +25,21 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+});
+it("treats an unregistered source as optional and reports a missing registered source", async () => {
+  const client = fixture();
+  const changed = vi.fn();
+  client.authorizedRequest.mockImplementation(async (path) => path.endsWith("/FINAL") ? { available: false } as any : {} as any);
+  const view = render(<SourceReportPanel client={client as any} projectId="p" mode="document" onSourceChange={changed} />);
+  await waitFor(() => expect(changed).toHaveBeenCalledWith(false));
+  expect(screen.queryByText(/original report is missing/i)).toBeNull();
+  view.rerender(<SourceReportPanel client={client as any} projectId="p" mode="document" archived onSourceChange={changed} />);
+  await waitFor(() => expect(changed.mock.calls.length).toBeGreaterThan(1));
+  expect(screen.queryByRole("alert")).toBeNull();
+  view.unmount();
+  client.authorizedRequest.mockImplementation(async (path) => { if (path.endsWith("/FINAL")) throw new ApiError(404); return {} as any; });
+  render(<SourceReportPanel client={client as any} projectId="p" mode="document" />);
+  expect(await screen.findByText("The registered original report is missing.")).toBeTruthy();
 });
 it("shows the immutable original and releases its browser URL", async () => {
   const client = fixture();

@@ -223,13 +223,19 @@ export class ReportSourceService {
     if (!["FINAL", "PRESENTATION"].includes(kind))
       throw new NotFoundException("Source document not found.");
     const imported = await this.imported(actor, project, kind);
+    const [reference] = await this.db.$queryRawUnsafe<{ source_id: string | null }[]>(
+      `SELECT CASE WHEN $3='STUDENT' THEN d.draft_content->>'importedSourceId' ELSE (SELECT v.content->>'importedSourceId' FROM labassist_student.report_submissions s JOIN labassist_student.report_versions v ON v.id=s.version_id WHERE s.document_id=d.id AND s.state='SUBMITTED' ORDER BY s.submitted_at DESC LIMIT 1) END AS source_id FROM labassist_student.report_documents d WHERE d.project_id=$1::uuid AND d.kind=$2`,
+      project, kind, actor.role,
+    );
+    if (reference?.source_id && !imported) throw new NotFoundException("The registered original document is missing.");
     const [historical] = await this.db.$queryRawUnsafe<any[]>(
       "SELECT original_name,mime_type,sha256,content,page_count,source_url FROM labassist_student.project_source_documents WHERE project_id=$1::uuid AND kind=$2",
       project,
       kind,
     );
     const f = imported ?? historical;
-    if (!f) throw new NotFoundException("No original document is registered.");
+    if (!f) return { available: false as const };
+    if (!f.content || f.content.length === 0) throw new NotFoundException("The registered original document is missing.");
     return {
       name: f.original_name,
       mime: f.mime_type,

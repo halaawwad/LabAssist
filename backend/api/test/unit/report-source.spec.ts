@@ -39,6 +39,8 @@ function fixture() {
           ? state.native
             ? [{ content: state.native }]
             : []
+          : sql.includes("AS source_id")
+            ? state.reference ? [{ source_id: state.reference }] : []
           : sql.includes("SELECT i.*")
             ? []
             : sql.includes("original_name")
@@ -116,6 +118,9 @@ describe("source-backed advisory report review", () => {
       pages: 50,
       base64: Buffer.from("%PDF-demo").toString("base64"),
     });
+    state.file.content = Buffer.alloc(0);
+    await expect(service.original(actor, "p", "FINAL")).rejects.toThrow("registered original document is missing");
+    state.file.content = Buffer.from("%PDF-demo");
     await expect(
       service.original({ ...actor, role: "WORKSHOP_MANAGER" }, "p", "FINAL"),
     ).rejects.toThrow();
@@ -123,7 +128,9 @@ describe("source-backed advisory report review", () => {
     await expect(service.original(actor, "p", "FINAL")).rejects.toThrow();
     await expect(service.original(actor, "p", "INVALID")).rejects.toThrow();
     state.file = null;
-    await expect(service.original(actor, "p", "FINAL")).rejects.toThrow();
+    await expect(service.original(actor, "p", "FINAL")).resolves.toEqual({ available: false });
+    state.reference = "missing-import";
+    await expect(service.original(actor, "p", "FINAL")).rejects.toThrow("registered original document is missing");
   });
   it("handles no review, missing versions, cached results and in-flight requests", async () => {
     const { service, state } = fixture();
