@@ -2,7 +2,7 @@ import type { ArchiveData as TestData } from "../../../../shared/contracts/circu
 import type { AnalysisConditions as TestConditions } from "../../../../backend/api/src/circuit-advisory/conditions";
 import { describe, it, expect } from "vitest";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import originalFixtureText from "./fixtures/wiring-atlas-remediation.json?raw";
 import cases from "./fixtures/wiring-atlas-remediation.json";
 import oracles from "./fixtures/automatic-conditional-oracles.v32.json";
 import { analyzeCircuit } from "../../../../backend/api/src/circuit-advisory/engine";
@@ -18,14 +18,7 @@ const models = Object.entries(CATALOG_MAP).map(([id, m]) => ({
 describe("Reviewed automatic oracles; legacy expectations remain independently tested", () => {
   it("retains the exact original256-case dataset", () =>
     expect(
-      createHash("sha256")
-        .update(
-          readFileSync("src/test/fixtures/wiring-atlas-remediation.json", "utf8").replace(
-            /\r?\n/g,
-            "\r\n",
-          ),
-        )
-        .digest("hex"),
+      createHash("sha256").update(originalFixtureText.replace(/\r?\n/g, "\r\n")).digest("hex"),
     ).toBe(oracles.originalFixtureSha256));
   it.each(oracles.rows)(
     "$id: conditional without withheld state; original configured rule remains unchanged",
