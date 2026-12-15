@@ -16,6 +16,7 @@ export default defineConfig({
     dedupe: ["react", "react-dom", "@tanstack/react-router"],
     alias: {
       "@": path.resolve(__dirname, "./src"),
+      "@nestjs/common": path.resolve(__dirname, "./src/test/nest-exception-boundary.ts"),
       "pdf-buffer": require.resolve("buffer/"),
       "pdf-events": require.resolve("events/"),
     },

@@ -52,3 +52,29 @@ it("uses the extended timeout for AI POSTs and clears pending requests after fai
     vi.useRealTimers();
   }
 });
+
+it("cancels an in-flight circuit analysis without replaying it", async () => {
+  const transport = vi.fn((url: string, options: RequestInit) => url.endsWith("/auth/login")
+    ? Promise.resolve(ok({ accessToken: "access", refreshToken: "refresh", account: { id: "a", status: "ACTIVE" } }))
+    : new Promise<ReturnType<typeof ok>>((_, reject) => options.signal!.addEventListener("abort", () => reject(new Error("cancelled")))));
+  const client = new SessionClient("http://example.test", { read: async () => null, write: async () => {}, clear: async () => {} }, transport);
+  await client.login("STUDENT", "student", "password");
+  const controller = new AbortController();
+  const request = client.authorizedRequest("/circuits/advisory/hybrid", "POST", { parts: [] }, controller.signal);
+  controller.abort();
+  await expect(request).rejects.toMatchObject({ status: 0 });
+  expect(transport).toHaveBeenCalledTimes(2);
+  await expect(client.authorizedRequest("/circuits/advisory/hybrid", "POST", {}, controller.signal)).rejects.toMatchObject({ status: 0 });
+  expect(transport).toHaveBeenCalledTimes(2);
+});
+
+it("retains bounded circuit error details without exposing unrelated endpoint messages", async () => {
+  const transport = vi.fn((url: string) => url.endsWith("/auth/login")
+    ? Promise.resolve(ok({ accessToken: "access", refreshToken: "refresh", account: { id: "a", status: "ACTIVE" } }))
+    : Promise.resolve({ ok: false, status: 409, json: async () => ({ message: "Circuit changed; reload it." }) }));
+  const client = new SessionClient("http://example.test", { read: async () => null, write: async () => {}, clear: async () => {} }, transport);
+  await client.login("STUDENT", "student", "password");
+  await expect(client.authorizedRequest("/circuits/commands", "POST", {})).rejects.toMatchObject({ status: 409, detail: "Circuit changed; reload it." });
+  const other = await client.authorizedRequest("/projects", "POST", {}).catch(error => error);
+  expect(other.detail).toBeUndefined();
+});

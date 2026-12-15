@@ -3,7 +3,7 @@ module.exports = {
   ...base,
   rootDir: __dirname,
   testMatch: undefined,
-  testRegex: "test/(integration|unit)/circuit-advisory(?:-expanded)?\\.spec\\.ts$",
+  testRegex: "test/(integration|unit)/(?:circuit-[^/]+|electrical-[^/]+|current-envelope-v32|rag-interface-timing-v32|learned-timing-v32|component-knowledge|learning-mentor-wiring)\\.spec\\.ts$",
   collectCoverage: true,
   collectCoverageFrom: ["src/circuit-advisory/**/*.ts"],
   coverageDirectory: "coverage/circuit-advisory",

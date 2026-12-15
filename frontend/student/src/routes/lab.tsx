@@ -3,6 +3,8 @@ import { ArrowLeft } from "lucide-react";
 import { HardwareLab } from "@/components/lab/HardwareLab";
 import { useEffect, useState } from "react";
 import { CATALOG_MAP } from "@/lib/lab/catalog";
+import { webClient } from "../../../../shared/auth/web-session";
+import type { CircuitWorkspace } from "../../../../shared/circuits/contracts";
 import {
   normalizeGeneratedDefinition,
   resolvePinIndex,
@@ -103,14 +105,26 @@ function LabPage() {
       if (active) setError("Could not read saved lab components.");
       return;
     }
-    void Promise.all(
-      [...ids].map(async (id) => {
-        const part = await client.part(id);
-        if (!part.generated || part.generated.id !== id)
-          throw new Error("Generated model is unavailable.");
-        return [id, part.generated] as const;
-      }),
-    )
+    // Server-saved circuits do not live in the legacy browser draft. Load their stored
+    // generated identities before the viewer decodes any circuit or saved version.
+    void webClient(import.meta.env)
+      .authorizedRequest<CircuitWorkspace>("/circuits/workspace")
+      .then((workspace) => {
+        for (const circuit of workspace.circuits.filter((item) => !item.retiredAt)) {
+          for (const data of [circuit.data, ...circuit.versions.map((version) => version.data)]) {
+            for (const part of data.parts)
+              if (part.type.startsWith("generated-")) ids.add(part.type);
+          }
+        }
+        return Promise.all(
+          [...ids].map(async (id) => {
+            const part = await client.part(id);
+            if (!part.generated || part.generated.id !== id)
+              throw new Error("Generated model is unavailable.");
+            return [id, part.generated] as const;
+          }),
+        );
+      })
       .then(async (models) => {
         // Ready-made package models are fetched from the LabAssist API and verified before
         // the lab opens; any failure keeps the procedural model for that part.
