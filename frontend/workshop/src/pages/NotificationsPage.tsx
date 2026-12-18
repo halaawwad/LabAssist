@@ -1,3 +1,4 @@
+import {workshopLiveMode,LiveWorkshopNotifications} from '../components/LiveWorkshopNotices'
 import { BellRing, CalendarCheck, CheckCheck, Clock, Package, Reply, type LucideIcon } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { PageHeader } from '../components/PageHeader'
@@ -13,7 +14,8 @@ const icons: Record<NotificationKind, LucideIcon> = {
   notice: BellRing,
 }
 
-export function NotificationsPage() {
+export function NotificationsPage(){return workshopLiveMode()?<LiveWorkshopNotifications/>:<DemoNotificationsPage/>}
+function DemoNotificationsPage() {
   const { t, formatTime, formatDate, formatRelative } = useI18n()
   const { notifications, unreadCount, markNotificationRead, markAllNotificationsRead } = useWorkshop()
   const navigate = useNavigate()

@@ -35,11 +35,13 @@ export class NotificationsService {
   async markRead(actor: Actor, id: string) {
     const rows = await this.db.$queryRaw<{ id: string }[]>`UPDATE labassist_student.notification_inbox SET read_at=COALESCE(read_at,clock_timestamp()) WHERE recipient_id=${actor.id}::uuid AND event_id=${id}::uuid AND dismissed_at IS NULL RETURNING event_id AS id`;
     if (!rows.length) throw new NotFoundException("Notification not found.");
+    await this.db.$executeRaw`UPDATE labassist_student.workshop_record_recipients SET read_at=COALESCE(read_at,clock_timestamp()) WHERE account_id=${actor.id}::uuid AND record_id IN (SELECT workshop_record_id FROM labassist_student.notification_events WHERE id=${id}::uuid)`;
     return { id };
   }
 
   async markAllRead(actor: Actor) {
     const count = await this.db.$executeRaw`UPDATE labassist_student.notification_inbox SET read_at=clock_timestamp() WHERE recipient_id=${actor.id}::uuid AND read_at IS NULL AND dismissed_at IS NULL`;
+    await this.db.$executeRaw`UPDATE labassist_student.workshop_record_recipients SET read_at=COALESCE(read_at,clock_timestamp()) WHERE account_id=${actor.id}::uuid AND record_id IN (SELECT e.workshop_record_id FROM labassist_student.notification_events e JOIN labassist_student.notification_inbox i ON i.event_id=e.id WHERE i.recipient_id=${actor.id}::uuid AND i.read_at IS NOT NULL AND i.dismissed_at IS NULL)`;
     return { count };
   }
 }

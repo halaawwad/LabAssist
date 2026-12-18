@@ -33,6 +33,7 @@ export function AnnouncementAction() {
     setBusy(true); setError('')
     try {
       await webClient(import.meta.env).authorizedRequest('/workshop-announcements', 'POST', { requestId: requestId.current, termId: term, audience, ...(audience === 'GROUP' ? { groupId: group } : {}), title, message, priority })
+      window.dispatchEvent(new Event('workshop-announcements-changed'));
       setOpen(false); setConfirm(false); setTitle(''); setMessage('')
     } catch { setError(text('Could not send the announcement. Please retry.', 'تعذر إرسال الإعلان. يرجى المحاولة مجدداً.')); setConfirm(false) }
     finally { setBusy(false) }
