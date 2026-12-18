@@ -1,3 +1,5 @@
+import {apiMode} from '../../../../shared/auth/web-session'
+import {useWorkshopNotifications} from '../hooks/useWorkshopNotifications'
 import { NavLink } from 'react-router-dom'
 import { footerNav, logoutNav, mainNav, type NavItem } from '../data/navigation'
 import { useI18n } from '../i18n/i18nContext'
@@ -8,7 +10,9 @@ import { useUnreadMessages } from '../../../../shared/auth/useUnreadMessages'
 
 export function Sidebar() {
   const { t, tp } = useI18n()
-  const { unreadCount } = useWorkshop()
+  const { unreadCount: demoUnread } = useWorkshop()
+  const liveNotifications=useWorkshopNotifications()
+  const unreadCount=apiMode(import.meta.env)?liveNotifications.unread:demoUnread
   const { openDialog } = useDialogs()
   const unreadMessages = useUnreadMessages(import.meta.env)
 

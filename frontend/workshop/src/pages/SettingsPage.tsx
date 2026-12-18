@@ -1,3 +1,4 @@
+import {apiMode} from '../../../../shared/auth/web-session'
 import { Clock, Languages, RotateCcw } from 'lucide-react'
 import { PageHeader } from '../components/PageHeader'
 import { workingHours } from '../data/activity'
@@ -9,6 +10,7 @@ const languages: Language[] = ['en', 'ar']
 export function SettingsPage() {
   const { t, language, setLanguage, formatTime } = useI18n()
   const { resetDemo, showToast } = useWorkshop()
+  const real=apiMode(import.meta.env)
 
   return (
     <div className="page">
@@ -48,7 +50,7 @@ export function SettingsPage() {
           </span>
         </div>
 
-        <div className="setting-row">
+        {!real && <div className="setting-row">
           <RotateCcw size={22} aria-hidden="true" />
           <div>
             <strong>{t('settings.reset')}</strong>
@@ -64,8 +66,8 @@ export function SettingsPage() {
           >
             {t('settings.reset')}
           </button>
-        </div>
-        <p className="demo-note">{t('common.demo')}</p>
+        </div>}
+        {!real && <p className="demo-note">{t('common.demo')}</p>}
       </section>
     </div>
   )

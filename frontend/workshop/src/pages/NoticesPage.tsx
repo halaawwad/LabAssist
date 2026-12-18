@@ -1,3 +1,4 @@
+import {workshopLiveMode,LiveWorkshopNotices} from '../components/LiveWorkshopNotices'
 import { CalendarClock, CalendarX, Megaphone, Plus, Users } from 'lucide-react'
 import { PageHeader } from '../components/PageHeader'
 import { noticeText } from '../components/noticeText'
@@ -7,7 +8,8 @@ import { useI18n } from '../i18n/i18nContext'
 import { useDialogs } from '../state/dialogContext'
 import { useWorkshop } from '../state/workshopContext'
 
-export function NoticesPage() {
+export function NoticesPage(){return workshopLiveMode()?<LiveWorkshopNotices/>:<DemoNoticesPage/>}
+function DemoNoticesPage() {
   const i18n = useI18n()
   const { t, formatRelative } = i18n
   const { notices } = useWorkshop()

@@ -1,3 +1,5 @@
+import {apiMode} from '../../../../shared/auth/web-session'
+import {LiveSupervisorNotes} from '../components/LiveWorkshopActivity'
 import { useState } from 'react'
 import { Plus } from 'lucide-react'
 import { Avatar } from '../components/Avatar'
@@ -12,7 +14,8 @@ import { useWorkshop } from '../state/workshopContext'
 type Filter = ObservationStatus | 'all'
 const statuses: ObservationStatus[] = ['sent', 'seen', 'followUp']
 
-export function SupervisorNotesPage() {
+export function SupervisorNotesPage(){return apiMode(import.meta.env)?<LiveSupervisorNotes/>:<DemoSupervisorNotes/>}
+function DemoSupervisorNotes() {
   const { t, formatDate } = useI18n()
   const { observations } = useWorkshop()
   const { openDialog } = useDialogs()

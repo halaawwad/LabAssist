@@ -1,3 +1,5 @@
+import {apiMode} from '../../../../../shared/auth/web-session'
+import {LiveObservationDialog} from '../LiveWorkshopActivity'
 import { useState, type FormEvent } from 'react'
 import { FileText, Info, Send } from 'lucide-react'
 import { observationTypes, type ObservationType } from '../../data/activity'
@@ -14,7 +16,8 @@ type ReportDialogProps = {
 }
 
 /** Workshop observation for the supervisor of a project; the supervisor is derived from the team. */
-export function ReportDialog({ teamId: initialTeam = '', observationType = 'general', onClose }: ReportDialogProps) {
+export function ReportDialog(props:ReportDialogProps){return apiMode(import.meta.env)?<LiveObservationDialog {...props}/>:<DemoReportDialog {...props}/>}
+function DemoReportDialog({ teamId: initialTeam = '', observationType = 'general', onClose }: ReportDialogProps) {
   const { t } = useI18n()
   const { sendObservation, showToast } = useWorkshop()
   const [teamId, setTeamId] = useState(initialTeam)

@@ -1,3 +1,4 @@
+import { WorkshopActivityModule } from './notifications/workshop-activity';
 import { ProjectReportThrottleGuard } from "./common/guards/project-report-throttle.guard";
 import { StaffMessagesModule } from "./communication/staff-messages.controller";
 import { CommunicationDirectoryModule } from "./communication/communication-directory.module";
@@ -41,6 +42,7 @@ import { LearningHubModule } from "./learning-hub/learning-hub.module";
     ProjectFinanceModule,
     WorkshopAttendanceModule,
     NotificationsModule,
+    WorkshopActivityModule,
     WorkshopTablesModule,
     WorkshopAnnouncementsModule,
     WorkshopEquipmentModule,
