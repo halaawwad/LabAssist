@@ -37,6 +37,7 @@ The isolated fixture database initially lacked 32 shipped cumulative runtime rec
 - Final historical atlas/matrix replay: 14 passed across three files.
 - Backend build passed.
 - Student typecheck passed. Focused lint has no errors; one existing `onPreview` effect dependency warning remains.
+- The first full CI run passed 168/169 backend suites and exposed two existing assertions requiring per-instance, local-only firmware input descriptions. The implementation now preserves those descriptions while keeping their retrievable quantity lists empty. Both original assertions remain unchanged; the original missing-input suite and the expanded local/RAG/OpenAI guidance suite pass (10 tests). No firmware state is guessed and no retrieval is triggered solely by these notes.
 
 These selections overlap and must not be summed. The original 256-case oracle accounting remains automatic 205 PASS / 13 FAIL / 38 BLOCKED and explicit 218 PASS / 0 FAIL / 38 BLOCKED. This change does not rewrite old firmware-dependent expectations to inflate those totals.
 
