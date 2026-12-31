@@ -1,5 +1,8 @@
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
-import { isElectricalGuidance } from "../../../../../shared/circuits/diagnostic-status";
+import {
+  isElectricalGuidance,
+  isOperatingGuidance,
+} from "../../../../../shared/circuits/diagnostic-status";
 import { useEffect, useRef, useState } from "react";
 import type { CircuitData } from "@/lib/lab/types";
 import { CATALOG_MAP } from "@/lib/lab/catalog";
@@ -205,9 +208,21 @@ export function WiringConnections({
       }
       className="lab-connection-finding"
       data-diagnostic-code={f.code}
+      data-diagnostic-kind={
+        f.severity === "information" && isOperatingGuidance(f.code)
+          ? "operating-note"
+          : "electrical-analysis"
+      }
       data-diagnostic-id={f.id}
     >
       <strong>{f.title}</strong>
+      {f.severity === "information" && isOperatingGuidance(f.code) && (
+        <small className="lab-operating-note">
+          {ar
+            ? "ملاحظة تشغيل، وليست خطأ تشبيك. لا تثبت أن القطعة تعمل فعليًا."
+            : "Operating note, not a wiring fault. Actual operation is not established."}
+        </small>
+      )}
       <p>{display(f.reason)}</p>
       {(f.actual || f.expected) && (
         <dl>
@@ -384,7 +399,7 @@ export function WiringConnections({
         )}
       </header>
       <div className="lab-connection-summary" aria-label="Circuit diagnostic summary">
-        {(["error", "warning", "compatible", "unresolved"] as Status[]).map((s) => (
+        {(["error", "warning", "compatible", "information", "unresolved"] as Status[]).map((s) => (
           <button
             key={s}
             data-status={s}
@@ -422,8 +437,10 @@ export function WiringConnections({
                   : filter === "warning"
                     ? f.severity === "warning"
                     : filter === "unresolved"
-                      ? f.severity === "information"
-                      : false,
+                      ? f.severity === "information" && !isElectricalGuidance(f.code)
+                      : filter === "information"
+                        ? f.severity === "information" && isElectricalGuidance(f.code)
+                        : false,
               ),
           )
           .map(({ wire: w, index: i, items, status: s }) => {
@@ -478,16 +495,49 @@ export function WiringConnections({
                           .filter((f) => f.severity !== "information")
                           .sort((a, b) => priority[a.severity] - priority[b.severity])
                           .map((f) => explain(f, w.id))}
-                        {items.some((f) => f.severity === "information") && (
+                        {items.some(
+                          (f) => f.severity === "information" && isElectricalGuidance(f.code),
+                        ) && (
+                          <details className="lab-guidance-connection">
+                            <summary>
+                              {ar ? "إرشادات وملاحظات تشغيل" : "Guidance and operating notes"} (
+                              {
+                                items.filter(
+                                  (f) =>
+                                    f.severity === "information" && isElectricalGuidance(f.code),
+                                ).length
+                              }
+                              )
+                            </summary>
+                            {items
+                              .filter(
+                                (f) => f.severity === "information" && isElectricalGuidance(f.code),
+                              )
+                              .map((f) => explain(f, w.id))}
+                          </details>
+                        )}
+                        {items.some(
+                          (f) => f.severity === "information" && !isElectricalGuidance(f.code),
+                        ) && (
                           <details className="lab-unresolved-connection">
                             <summary>
                               {ar
                                 ? "تحليل إضافي وشروط غير محسومة"
                                 : "Additional analysis and unresolved conditions"}{" "}
-                              ({items.filter((f) => f.severity === "information").length})
+                              (
+                              {
+                                items.filter(
+                                  (f) =>
+                                    f.severity === "information" && !isElectricalGuidance(f.code),
+                                ).length
+                              }
+                              )
                             </summary>
                             {items
-                              .filter((f) => f.severity === "information")
+                              .filter(
+                                (f) =>
+                                  f.severity === "information" && !isElectricalGuidance(f.code),
+                              )
                               .map((f) => explain(f, w.id))}
                           </details>
                         )}

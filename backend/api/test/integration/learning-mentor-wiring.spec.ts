@@ -1,4 +1,5 @@
 import {CircuitAdvisoryService} from '../../src/circuit-advisory/advisory.controller';
+import {ENGINE_VERSION} from '../../src/circuit-advisory/engine';
 import {writeFileSync,mkdirSync} from 'node:fs';
 import "reflect-metadata";
 import { Test } from "@nestjs/testing";
@@ -308,7 +309,7 @@ describe("Sprint7/8 real circuit integration plus unchanged mentor regressions",
     for(const type of [...new Set(wiringData.parts.map((p:any)=>p.type))]){const model=definitions.find((m:any)=>m.id===type);const exists=await db.$queryRaw<any[]>`SELECT id FROM labassist_student.catalog_models WHERE id=${type} AND version=1`;if(!exists.length){await db.$executeRaw`INSERT INTO labassist_student.catalog_models(id,version,name,definition,sealed) VALUES(${model.id},1,${model.name},${JSON.stringify(model)}::jsonb,false)`;for(const [i,p]of model.pins.entries())await db.$executeRaw`INSERT INTO labassist_student.catalog_pins(model_id,model_version,pin_index,name,kind,direction,connector,voltage) VALUES(${model.id},1,${i},${p.name},${p.kind},${p.dir},'socket',${p.voltage??null})`;await db.$executeRaw`UPDATE labassist_student.catalog_models SET sealed=true WHERE id=${model.id} AND version=1`;}}
     wiringConversation=(await newConversation('a',{title:'Actual Lab wiring'})).id;wiringKey=key();const before=provider.generate.mock.calls.length;
     const r=(await http('post',m('/mentor/conversations/'+wiringConversation+'/messages'),'a',{clientKey:wiringKey,body:'Check the actual circuit',mode:'TROUBLESHOOT',circuit:{...snapshot(wiringData),findings:[]}}).expect(201)).body;
-    const reply=r.messages.find((x:any)=>x.role==='ASSISTANT');expect(reply.circuitContext).toMatchObject({revisionKey:'a'.repeat(64),engineVersion:'net-evidence-v27',parts:3,wires:wiringData.wires.length});
+    const reply=r.messages.find((x:any)=>x.role==='ASSISTANT');expect(reply.circuitContext).toMatchObject({revisionKey:'a'.repeat(64),engineVersion:ENGINE_VERSION,parts:3,wires:wiringData.wires.length});
     expect(reply.analysis.findings.some((f:any)=>f.category==='CURRENT')).toBe(true);expect(provider.generate.mock.calls.length).toBe(before);
     const [stored]=await db.$queryRaw<any[]>`SELECT review,input_data FROM labassist_student.learning_mentor_circuit_contexts WHERE message_id=${reply.replyTo}::uuid`;expect(stored.review.findings.some((f:any)=>f.code==='GPIO_POWER'&&f.severity==='error')).toBe(true);expect(stored.input_data.parts.length).toBe(3);
   });

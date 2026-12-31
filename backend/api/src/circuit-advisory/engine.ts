@@ -1,4 +1,5 @@
 import {moduleElectricalChecks} from './module-checks';
+import {isWiringGuidance} from './finding-status';
 import {resolveModuleDefaults,isolatedModuleTerminal,resolvedModule} from './module-models';
 import {learnedFactChecks} from './rag/learned-checks';
 import {operatingStateChecks} from './operating-state-checks';
@@ -28,7 +29,7 @@ import type {
 } from "../../../../shared/contracts/circuit-advisory";
 import { retrieveEvidence } from "./knowledge";
 import { DEFAULT_KNOWLEDGE, numberFact, type WiringKnowledge } from "./knowledge-data";
-export const ENGINE_VERSION = "net-evidence-v27";
+export const ENGINE_VERSION = "net-evidence-v27-construction-r1";
 export type Model = {
   id: string;
   version: number;
@@ -1270,7 +1271,7 @@ export function analyzeCircuit(
     graphHash: electricalFingerprint(data, models, roles, knowledge, conditions),
     status: findings.some((f) => f.severity === "error")
       ? "issues_found"
-      : findings.some((f) => f.severity !== "error")
+      : findings.some((f) => !isWiringGuidance(f))
         ? "needs_information"
         : "no_detected_issue",
     findings,

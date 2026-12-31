@@ -5,6 +5,57 @@ import { afterEach, it, expect, vi } from "vitest";
 import { WiringConnections } from "../components/lab/WiringConnections";
 import { CATALOG_MAP } from "../lib/lab/catalog";
 afterEach(cleanup);
+it("shows firmware guidance inside operating notes without counting it as unresolved or recolouring the student wire", () => {
+  const data = {
+    parts: [
+      { id: "u", type: "arduino-uno", x: 0, z: 0, rot: 0 },
+      { id: "s", type: "sg90", x: 0, z: 0, rot: 0 },
+    ],
+    wires: [
+      {
+        id: "signal",
+        from: { partId: "u", pin: 8 },
+        to: { partId: "s", pin: 2 },
+        color: "#abcdef",
+      },
+    ],
+  };
+  const f = {
+    id: "pulse-note",
+    code: "SERVO_TIMING",
+    severity: "information",
+    state: "incomplete",
+    confidence: "needs_information",
+    partIds: ["u", "s"],
+    wireIds: ["signal"],
+    pins: [],
+    evidenceIds: [],
+    corrections: [],
+    title: "Servo pulse timing",
+    reason: "A supported output can generate servo pulses.",
+    effect: "Operation is not established.",
+    action: "Use appropriate pulses.",
+  } as LiveFinding;
+  const { container } = render(
+    <WiringConnections
+      data={data}
+      findings={[f]}
+      review={{ findings: [f] } as unknown as WiringReview}
+      language="en"
+      onSelect={() => {}}
+    />,
+  );
+  expect(container.querySelector('[data-wire-id="signal"]')?.getAttribute("data-status")).toBe(
+    "information",
+  );
+  expect(screen.getByRole("button", { name: "0 Unresolved" })).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: /Select connection 1:/ }));
+  expect(container.querySelector(".lab-unresolved-connection")).toBeNull();
+  expect(container.querySelector('[data-diagnostic-kind="operating-note"]')?.textContent).toContain(
+    "not a wiring fault",
+  );
+  expect(data.wires[0]!.color).toBe("#abcdef");
+});
 it("lists exact endpoint names and selects the real wire without mutating it", () => {
   const d = {
     parts: [

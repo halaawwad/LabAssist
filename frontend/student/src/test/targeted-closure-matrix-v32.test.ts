@@ -130,8 +130,9 @@ it("traces every13 historical inference miss and30 unresolved case to exact inpu
   expect(
     rows.every((r) => r.exactMissingInformation.length > 0 && r.classifications.length > 0),
   ).toBe(true);
+  fs.mkdirSync("../../.local", { recursive: true });
   fs.writeFileSync(
-    "../../docs/acceptance/wiring-final-acceptance/v32-targeted-43-case-matrix.json",
+    process.env["WIRING_CURRENT_MATRIX_OUTPUT"] ?? "../../.local/wiring-current-43-matrix.json",
     JSON.stringify(
       {
         method:
