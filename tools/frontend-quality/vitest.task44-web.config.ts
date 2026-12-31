@@ -21,6 +21,7 @@ export default defineConfig({
         'frontend/workshop/src/components/LiveTableDetails.tsx',
         'frontend/workshop/src/components/LiveWorkshopFloor.tsx',
         'frontend/workshop/src/components/WorkshopPlanningSandbox.tsx',
+        'frontend/workshop/src/components/BaselinePlanningTrial.tsx',
         'frontend/workshop/src/components/MetricPlanningTrial.tsx',
         'frontend/workshop/src/components/MetricFurnitureFloor.tsx',
         'frontend/workshop/src/components/TableFurniture.tsx',

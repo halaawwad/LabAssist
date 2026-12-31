@@ -3,7 +3,7 @@ import { workshopTablesApi, type SemesterPlan } from '../api/workshopTables'
 import { useI18n } from '../i18n/i18nContext'
 import { Modal } from './Modal'
 import { LiveWorkshopFloor } from './LiveWorkshopFloor'
-import { MetricPlanningTrial } from './MetricPlanningTrial'
+import { BaselinePlanningTrial } from './BaselinePlanningTrial'
 
 export function WorkshopPlanningSandbox() {
   const { language } = useI18n()
@@ -33,8 +33,8 @@ export function WorkshopPlanningSandbox() {
   return <>
     <button className="btn btn-ghost" onClick={() => setOpen(true)}>{text('Try a group count', 'تجربة عدد المجموعات')}</button>
     {open && <Modal size="lg" title={text('Trial distribution — no saving', 'توزيع تجريبي — بدون حفظ')} onClose={close}>
-      <div className="sandbox-mode"><button className={metric ? 'btn btn-primary' : 'btn btn-ghost'} onClick={() => setMetric(true)}>{text('Floor area and project size', 'مساحة الورشة وحجم المشروع')}</button><button className={!metric ? 'btn btn-primary' : 'btn btn-ghost'} onClick={() => setMetric(false)}>{text('Legacy drawing', 'الرسم السابق')}</button></div>
-      {metric ? <MetricPlanningTrial /> :
+      <div className="sandbox-mode"><button className={metric ? 'btn btn-primary' : 'btn btn-ghost'} onClick={() => setMetric(true)}>{text('Original workshop layout', 'التقسيمة الأصلية')}</button><button className={!metric ? 'btn btn-primary' : 'btn btn-ghost'} onClick={() => setMetric(false)}>{text('Legacy drawing', 'الرسم السابق')}</button></div>
+      {metric ? <BaselinePlanningTrial /> :
       <div className="form-stack" dir={ar ? 'rtl' : 'ltr'}>
         <p>{text('Enter a number only. Groups are numbered automatically. Actual groups and bookings are ignored in this trial and stay unchanged. There is no apply button.', 'أدخلي العدد فقط؛ المجموعات مرقمة تلقائياً. التجربة تتجاهل المجموعات والحجوزات الحقيقية ولا تغيّرها، ولا يوجد زر لتطبيقها.')}</p>
         <div className="sandbox-fields">

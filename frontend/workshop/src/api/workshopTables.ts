@@ -15,6 +15,9 @@ export type LiveTable = {
   capacity: number
   geometry: { cx: number; cy: number; w: number; h: number }
   assignments: TableAssignment[]
+  proposed?: boolean
+  displayCode?: string
+  analysisStatus?: 'conditional' | 'checked'
 }
 export type TableProject = { id: string; name: string; projectNumber: string | null; termId: string; tableId: string | null; revision: number; members?: { id: string; name: string }[] }
 export type Clearance = { id: string; name: string; tableId: string; revision: number; outstanding: number; damaged: number; missing: number }
@@ -28,12 +31,16 @@ export type SemesterPlan = {
   additions: { id: string }[]; removals: string[]; unplaced: string[]
   tables: (Omit<LiveTable, 'assignments'> & { occupants: string[] })[]
 }
+export type TrialProject = { number: number; mode: 'TABLETOP' | 'FLOOR' | 'UNSPECIFIED'; width?: number; depth?: number; basis: 'DEMO' | 'USER' | 'UNKNOWN' }
+export type BaselineOptions = { groupCount: number; projects: TrialProject[]; allowSmaller: boolean; roomWidth: number; roomDepth: number; aisle: number; clearance: number }
+export type BaselinePlan = { tables: { id: string; shape: 'RECT' | 'ROUND'; capacity: number; geometry: LiveTable['geometry']; groups: number[]; proposed: boolean; replaced: boolean }[]; projects: TrialProject[]; requested: number; placed: number; provisional: number; unplaced: { group: number; reason: 'SPACE_OR_SIZE' | 'NEEDS_INFORMATION' }[]; floors: { group: number; geometry: LiveTable['geometry'] }[]; proposals: { id: string; width: number; depth: number; replaces: string | null }[]; warnings: string[]; roomArea: number; calibratedDrawingArea: number }
 const client = () => webClient(import.meta.env)
 export type MetricOptions = { groupCount: number; capacity: number; spareGroups: number; roomWidth: number; roomDepth: number; tableWidth: number; tableDepth: number; projectWidth: number; projectDepth: number; workClearance: number; aisle: number; wallMargin: number; serviceDepth: number; allowSmaller: boolean; smallMinWidth: number; smallMinDepth: number }
 export type MetricPlan = { options: MetricOptions; roomArea: number; usableArea: number; reservedArea: number; maximumGroups: number; groupsPerTable: number; placedGroups: number; unplacedGroups: number; proposedTables: number; spareShortfall: number; currentTables: number; additionalTablesNeeded: number; newTables: number; replacedRoundTables: number; unusedRoundTables: number; fixedTableCount: number; fixedFurnitureFits: boolean; tableProposals: { width: number; depth: number; count: number; smaller: boolean }[]; workZone: { x: number; y: number; width: number; depth: number }; placements: { x: number; y: number; width: number; depth: number; groups: number[]; rotated: boolean; fixedId: string | null; smaller: boolean; tableWidth: number; tableDepth: number; table: { x: number; y: number; width: number; depth: number }; project: { x: number; y: number; width: number; depth: number } | null }[] }
 const termQuery = (termId: string) => `?termId=${encodeURIComponent(termId)}`
 
 export const workshopTablesApi = {
+  baselineSandbox: (options: BaselineOptions) => client().authorizedRequest<BaselinePlan>('/workshop-tables/plan/baseline-sandbox', 'POST', options),
   metricSandbox: (options: MetricOptions) => client().authorizedRequest<MetricPlan>('/workshop-tables/plan/metric-sandbox', 'POST', options),
   sandbox: (options: { groupCount: number; capacity: number; spareGroups: number; layout: 'CURRENT' | 'NEW' }) => client().authorizedRequest<SemesterPlan>('/workshop-tables/plan/sandbox', 'POST', options),
   plan: (termId: string, capacity: number, spareGroups: number) => client().authorizedRequest<SemesterPlan>('/workshop-tables/plan', 'POST', { termId, capacity, spareGroups }),

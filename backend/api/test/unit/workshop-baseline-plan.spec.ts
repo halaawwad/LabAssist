@@ -1,0 +1,67 @@
+import { baselinePlan, type BaselineTable, type TrialProject } from '../../src/workshop-tables/baseline-plan';
+import { WorkshopTablesService } from '../../src/workshop-tables/workshop-tables.module';
+import { Role } from '../../src/common/security/identity';
+function originalTables(): BaselineTable[] {
+  const landscape = (cx: number, cy: number) => ({ cx, cy, w: 140, h: 70 });
+  const portrait = (cx: number, cy: number) => ({ cx, cy, w: 70, h: 140 });
+  const block = (top: number) => [portrait(486, top + 70), ...[591, 731, 871].map(x => landscape(x, top + 35)), ...[591, 731, 871].map(x => landscape(x, top + 105)), portrait(976, top + 70)];
+  const rectangles: BaselineTable[] = [...[325, 527, 728, 929, 1131].map(x => landscape(x, 117)), ...[169, 315, 461, 607].map(y => portrait(114, y)), ...block(233), ...block(485)]
+    .map((geometry, i) => ({ id: `R${i + 1}`, shape: 'RECT' as const, capacity: 1, geometry }));
+  return [...rectangles, ...[305, 731, 1120].map((cx, i) => ({ id: `C${i + 1}`, shape: 'ROUND' as const, capacity: 2, geometry: { cx, cy: 781, w: 122, h: 122 } }))];
+}
+function projects(count: number): TrialProject[] {
+  return Array.from({ length: count }, (_, i) => { const size = [[0.4, 0.3], [0.8, 0.6], [1.5, 0.8]][i % 3]; return { number: i + 1, mode: 'TABLETOP', width: size[0], depth: size[1], basis: 'DEMO' }; });
+}
+const options = (count: number) => ({ groupCount: count, projects: projects(count), allowSmaller: true, roomWidth: 25, roomDepth: 15, aisle: 1, clearance: 0.4 });
+describe('original layout with individual project sizes', () => {
+  it('places all 30 numbered groups without turning the original joined blocks into rows', () => {
+    const inventory = originalTables(), before = JSON.stringify(inventory), result = baselinePlan(inventory, options(30));
+    expect(result.placed).toBe(30); expect(result.unplaced).toEqual([]); expect(result.proposals).toEqual([]);
+    expect(result.tables.flatMap(t => t.groups).sort((a, b) => a - b)).toEqual(Array.from({ length: 30 }, (_, i) => i + 1));
+    for (const t of inventory) expect(result.tables.find(r => r.id === t.id)?.geometry).toEqual(t.geometry);
+    expect(JSON.stringify(inventory)).toBe(before);
+  });
+  it('keeps unplaced group IDs visible and distinguishes missing dimensions from space faults', () => {
+    const o = options(45); o.projects = o.projects.map(p => ({ number: p.number, mode: 'UNSPECIFIED', basis: 'UNKNOWN' }));
+    const result = baselinePlan(originalTables(), o);
+    expect(result.placed).toBe(31); expect(result.provisional).toBe(31);
+    expect(result.unplaced).toHaveLength(14); expect(result.unplaced.every(p => p.reason === 'NEEDS_INFORMATION')).toBe(true);
+    expect(result.proposals).toEqual([]);
+  });
+  it('supports differently sized floor/table projects and rejects an unsupported over-sized desktop', () => {
+    const o = options(3); o.projects = [{ number: 1, mode: 'FLOOR', width: 2, depth: 1, basis: 'USER' }, { number: 2, mode: 'TABLETOP', width: 3, depth: 2, basis: 'USER' }, { number: 3, mode: 'TABLETOP', width: 0.4, depth: 0.3, basis: 'USER' }];
+    const result = baselinePlan(originalTables(), o);
+    expect(result.floors.map(f => f.group)).toEqual([1]); expect(result.unplaced).toContainEqual({ group: 2, reason: 'SPACE_OR_SIZE' });
+    expect(result.tables.some(t => t.groups.includes(3))).toBe(true);
+    for (const f of result.floors) for (const t of result.tables) expect(Math.abs(f.geometry.cx - t.geometry.cx) >= (f.geometry.w + t.geometry.w) / 2 || Math.abs(f.geometry.cy - t.geometry.cy) >= (f.geometry.h + t.geometry.h) / 2).toBe(true);
+  });
+  it('does not treat a round tabletop as its whole rectangular bounding box', () => {
+    const inventory: BaselineTable[] = [{ id: 'C', shape: 'ROUND', capacity: 2, geometry: { cx: 61, cy: 61, w: 122, h: 122 } }];
+    const o = { ...options(1), allowSmaller: false, roomWidth: 1.75, roomDepth: 1.75, projects: [{ number: 1, mode: 'TABLETOP' as const, width: 1.7, depth: 1, basis: 'USER' as const }] };
+    expect(baselinePlan(inventory, o).placed).toBe(0);
+    expect(baselinePlan(inventory, { ...o, projects: [{ ...o.projects[0], width: 1.2, depth: 1.2 }] }).placed).toBe(1);
+    const replacement = baselinePlan(inventory, { ...o, allowSmaller: true });
+    expect(replacement.tables[0]).toMatchObject({ shape: 'RECT', replaced: true });
+  });
+  it('never resizes or moves fixed rectangles and never duplicates or hides any of 200 groups', () => {
+    const inventory = originalTables(), o = options(200); o.projects = o.projects.map(p => ({ ...p, width: 2, depth: 1 }));
+    const result = baselinePlan(inventory, o), assigned = result.tables.flatMap(t => t.groups), all = [...assigned, ...result.unplaced.map(p => p.group)];
+    expect(new Set(all).size).toBe(200); expect(all).toHaveLength(200); expect(result.unplaced.length).toBeGreaterThan(0);
+    for (const t of inventory.filter(t => t.shape === 'RECT')) expect(result.tables.find(r => r.id === t.id)?.geometry).toEqual(t.geometry);
+    for (const t of result.tables.filter(t => t.proposed)) for (const other of result.tables) if (t !== other) expect(Math.abs(t.geometry.cx - other.geometry.cx) >= (t.geometry.w + other.geometry.w) / 2 || Math.abs(t.geometry.cy - other.geometry.cy) >= (t.geometry.h + other.geometry.h) / 2).toBe(true);
+  });
+  it('does not turn a larger assumed room size into extra drawn floor space', () => {
+    const result = baselinePlan(originalTables(), options(0));
+    expect(result.roomArea).toBe(375); expect(result.calibratedDrawingArea).toBeCloseTo(1496 * 954 / 4900);
+    expect(result.drawing).toEqual({ width: 1496, height: 954, unitsPerMeter: 70 });
+  });
+  it('guards roles and duplicate profiles before reading inventory', async () => {
+    const query = jest.fn().mockResolvedValue(originalTables()), service = new WorkshopTablesService({ $queryRaw: query } as never);
+    const actor = { id: 'm', role: Role.WORKSHOP_MANAGER } as never;
+    await expect(service.baselineSandbox({ id: 's', role: Role.STUDENT } as never, options(1))).rejects.toMatchObject({ status: 403 });
+    await expect(service.baselineSandbox(actor, { ...options(2), projects: [projects(1)[0], projects(1)[0]] })).rejects.toMatchObject({ status: 400 });
+    expect(query).not.toHaveBeenCalled();
+    expect((await service.baselineSandbox(actor, options(30))).placed).toBe(30);
+    expect(query.mock.calls[0][0].join('')).not.toMatch(/INSERT|UPDATE|DELETE/);
+  });
+});

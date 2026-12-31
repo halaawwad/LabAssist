@@ -1,10 +1,11 @@
 import { BadRequestException, Body, ConflictException, Controller, Delete, ForbiddenException, Get, Injectable, Module, NotFoundException, Param, ParseUUIDPipe, Patch, Post, Query, Req, UseGuards } from "@nestjs/common";
-import { IsArray, IsBoolean, IsIn, IsInt, IsNumber, IsString, IsUUID, Max, MaxLength, Min, ValidateNested } from "class-validator";
+import { ArrayMaxSize, IsArray, IsBoolean, IsIn, IsInt, IsNumber, IsString, IsUUID, Max, MaxLength, Min, ValidateIf, ValidateNested } from "class-validator";
 import { Type } from "class-transformer";
 import { randomUUID } from "node:crypto";
 import { planTablePlacement, type TableGeometry } from "./table-layout";
 import { semesterPlan, type PlanningTable, type PlanningGroup } from "./semester-plan";
 import { metricPlan } from "./metric-capacity";
+import { baselinePlan, type BaselineTable } from "./baseline-plan";
 import { AuthModule } from "../auth/auth.module";
 import { SessionGuard } from "../auth/guards/session.guard";
 import { Actor, Role } from "../common/security/identity";
@@ -60,6 +61,22 @@ class MetricDto extends CapacityDto {
   @IsBoolean() allowSmaller!: boolean;
   @IsNumber({ maxDecimalPlaces: 2 }) @Min(0.5) @Max(2) smallMinWidth!: number;
   @IsNumber({ maxDecimalPlaces: 2 }) @Min(0.4) @Max(1) smallMinDepth!: number;
+}
+class TrialProjectDto {
+  @IsInt() @Min(1) @Max(200) number!: number;
+  @IsIn(['TABLETOP', 'FLOOR', 'UNSPECIFIED']) mode!: 'TABLETOP' | 'FLOOR' | 'UNSPECIFIED';
+  @ValidateIf(p => p.mode !== 'UNSPECIFIED') @IsNumber({ maxDecimalPlaces: 2 }) @Min(0.1) @Max(10) width?: number;
+  @ValidateIf(p => p.mode !== 'UNSPECIFIED') @IsNumber({ maxDecimalPlaces: 2 }) @Min(0.1) @Max(10) depth?: number;
+  @IsIn(['DEMO', 'USER', 'UNKNOWN']) basis!: 'DEMO' | 'USER' | 'UNKNOWN';
+}
+class BaselineDto {
+  @IsInt() @Min(0) @Max(200) groupCount!: number;
+  @IsArray() @ArrayMaxSize(200) @ValidateNested({ each: true }) @Type(() => TrialProjectDto) projects!: TrialProjectDto[];
+  @IsBoolean() allowSmaller!: boolean;
+  @IsNumber({ maxDecimalPlaces: 2 }) @Min(1) @Max(100) roomWidth!: number;
+  @IsNumber({ maxDecimalPlaces: 2 }) @Min(1) @Max(100) roomDepth!: number;
+  @IsNumber({ maxDecimalPlaces: 2 }) @Min(0.3) @Max(3) aisle!: number;
+  @IsNumber({ maxDecimalPlaces: 2 }) @Min(0.1) @Max(2) clearance!: number;
 }
 
 @Injectable()
@@ -152,6 +169,16 @@ export class WorkshopTablesService {
     if (fixed.length > 200) throw new BadRequestException('Metric trial supports up to 200 fixed benches.');
     return metricPlan(dto, fixed, inventory.filter(t => t.shape === 'ROUND').map(t => t.id));
   }
+  async baselineSandbox(actor: Actor, dto: BaselineDto) {
+    this.manager(actor);
+    const numbers = new Set(dto.projects.map(p => p.number));
+    if (dto.projects.length !== dto.groupCount || numbers.size !== dto.groupCount || dto.projects.some(p => p.number > dto.groupCount)) throw new BadRequestException('Every group needs one unique project profile.');
+    if (dto.projects.some(p => (p.mode === 'UNSPECIFIED') !== (p.basis === 'UNKNOWN'))) throw new BadRequestException('Unknown project dimensions must remain explicitly unknown.');
+    const tables = await this.db.$queryRaw<BaselineTable[]>`SELECT id,shape,team_capacity AS capacity,geometry FROM labassist_student.workshop_tables WHERE deleted_at IS NULL ORDER BY id`;
+    if (tables.length > 200) throw new BadRequestException('Trial supports up to 200 existing tables.');
+    try { return baselinePlan(tables, dto); }
+    catch (error) { throw new ConflictException(error instanceof Error ? error.message : 'Baseline geometry is incomplete.'); }
+  }
   async clearance(actor: Actor, termId: string) {
     this.manager(actor);
     return this.db.$queryRaw`SELECT p.id,p.name,a.table_id AS "tableId",a.revision,COALESCE(sum(h.outstanding),0)::int AS outstanding,COALESCE(sum(h.damaged),0)::int AS damaged,COALESCE(sum(h.flagged_missing),0)::int AS missing FROM labassist_student.workshop_table_assignments a JOIN labassist_student.projects p ON p.id=a.project_id LEFT JOIN labassist_student.workshop_handover_summary h ON h.project_id=p.id WHERE a.term_id=${termId}::uuid AND a.released_at IS NULL GROUP BY p.id,p.name,a.table_id,a.revision ORDER BY p.name`;
@@ -233,6 +260,7 @@ export class WorkshopTablesController {
   @Post("plan") plan(@Req() req: { actor: Actor }, @Body() dto: PlanDto) { return this.service.plan(req.actor, dto); }
   @Post("plan/sandbox") sandbox(@Req() req: { actor: Actor }, @Body() dto: SandboxDto) { return this.service.sandbox(req.actor, dto); }
   @Post("plan/metric-sandbox") metricSandbox(@Req() req: { actor: Actor }, @Body() dto: MetricDto) { return this.service.metricSandbox(req.actor, dto); }
+  @Post("plan/baseline-sandbox") baselineSandbox(@Req() req: { actor: Actor }, @Body() dto: BaselineDto) { return this.service.baselineSandbox(req.actor, dto); }
   @Post("plan/apply") applyPlan(@Req() req: { actor: Actor }, @Body() dto: ApplyPlanDto) { return this.service.plan(req.actor, dto, dto); }
   @Post("release") release(@Req() req: { actor: Actor }, @Body() dto: ReleaseDto) { return this.service.release(req.actor, dto); }
   @Post("swap") swap(@Req() req: { actor: Actor }, @Body() dto: SwapDto) { return this.service.swap(req.actor, dto); }
