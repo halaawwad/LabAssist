@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const api = vi.hoisted(() => ({
   list: vi.fn(), terms: vi.fn(), projects: vi.fn(), create: vi.fn(), capacity: vi.fn(),
-  assign: vi.fn(), swap: vi.fn(), release: vi.fn(), remove: vi.fn(), clearance: vi.fn(), releaseAll: vi.fn(),
+  assign: vi.fn(), swap: vi.fn(), release: vi.fn(), remove: vi.fn(), clearance: vi.fn(), releaseAll: vi.fn(), plan: vi.fn(), applyPlan: vi.fn(),
 }))
 const locale = vi.hoisted(() => ({ language: 'en' }))
 vi.mock('../../../frontend/workshop/src/api/workshopTables', () => ({ workshopTablesApi: api }))
@@ -17,6 +17,10 @@ import { LiveWorkshopMapPage } from '../../../frontend/workshop/src/pages/LiveWo
 const table = { id: 'table', shape: 'RECT', capacity: 2, geometry: { cx: 500, cy: 400, w: 140, h: 70 }, assignments: [] }
 const group = { id: 'p1', name: 'Irrigation', projectNumber: 'G01', termId: 'term', tableId: null, revision: -1 }
 const term = { id: 'term', name: 'Current term', isCurrent: true, eligibleGroupCount: 1 }
+const proposal = { snapshot: 'hash', options: { termId: 'term', capacity: 2, spareGroups: 0 }, groupCount: 1, existingAssignments: 0,
+  currentTableCount: 1, proposedTableCount: 1, currentCapacity: 2, proposedCapacity: 2, spareGroups: 1, spareShortfall: 0,
+  assignments: [{ projectId: 'p1', name: 'Irrigation', tableId: 'table', expectedRevision: -1 }], additions: [], removals: [], unplaced: [],
+  tables: [{ ...table, occupants: ['p1'] }] }
 let host: HTMLDivElement
 let root: Root
 async function flush() { await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)) }) }
@@ -39,10 +43,61 @@ describe('workshop manager map interactions', () => {
     api.list.mockResolvedValue([table]); api.terms.mockResolvedValue([term]); api.projects.mockResolvedValue([group])
     for (const name of ['create','capacity','assign','swap','release','remove','releaseAll'] as const) api[name].mockResolvedValue({})
     api.clearance.mockResolvedValue([{ id: 'p1', name: 'Irrigation', tableId: 'table', revision: 1, outstanding: 2, damaged: 0, missing: 0 }])
+    api.plan.mockResolvedValue(proposal); api.applyPlan.mockResolvedValue(proposal)
     host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host)
     await act(async () => root.render(<LiveWorkshopMapPage />)); await flush()
   })
   afterEach(async () => { await act(async () => root.unmount()); host.remove() })
+  it('previews distribution without applying and requires explicit approval', async () => {
+    await click('Suggest semester distribution')
+    expect(api.plan).toHaveBeenCalledWith('term', 1, 0)
+    expect(api.applyPlan).not.toHaveBeenCalled()
+    expect(document.body.textContent).toContain('Already assigned: 0')
+    expect(document.querySelector('.semester-plan-map')).toBeTruthy()
+    const mapButton = document.querySelector<HTMLButtonElement>('.semester-plan-map button')!
+    await act(async () => mapButton.click())
+    await click('Approve and apply distribution')
+    expect(api.applyPlan).toHaveBeenCalledWith(proposal)
+    expect(document.querySelector('[role=dialog]')).toBeNull()
+  })
+  it('dismisses a proposal without mutation', async () => {
+    await click('Suggest semester distribution')
+    await act(async () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })))
+    expect(document.querySelector('[role=dialog]')).toBeNull()
+    expect(api.applyPlan).not.toHaveBeenCalled()
+  })
+  it('blocks insufficient map space and displays surplus and spare limitations', async () => {
+    api.plan.mockResolvedValueOnce({ ...proposal, unplaced: ['p1'], removals: ['empty'], spareShortfall: 2, tables: [{ ...table, occupants: ['unknown'] }] })
+    await click('Suggest semester distribution')
+    expect(document.body.textContent).toContain('Unplaced groups: 1')
+    expect(document.body.textContent).toContain('Empty tables to remove: empty')
+    expect(document.body.textContent).toContain('Requested spare places not available: 2')
+    const approve = [...document.querySelectorAll('button')].find(b => b.textContent === 'Approve and apply distribution')!
+    expect(approve.disabled).toBe(true)
+  })
+  it('requires a fresh preview after failed application', async () => {
+    api.applyPlan.mockRejectedValueOnce(new Error('stale'))
+    await click('Suggest semester distribution'); await click('Approve and apply distribution')
+    expect(document.body.textContent).toContain('Close and preview again.')
+    expect([...document.querySelectorAll('button')].find(b => b.textContent === 'Approve and apply distribution')!.disabled).toBe(true)
+  })
+  it('bounds spare places and reports preview failures', async () => {
+    const input = host.querySelector<HTMLInputElement>('input[type=number]')!
+    await act(async () => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, '20'); input.dispatchEvent(new Event('input', { bubbles: true })) })
+    api.plan.mockRejectedValueOnce(new Error('unavailable'))
+    await click('Suggest semester distribution')
+    expect(api.plan).toHaveBeenCalledWith('term', 1, 10)
+    expect(host.textContent).toContain('Unable to complete the request.')
+  })
+  it('shows the semester proposal in Arabic', async () => {
+    locale.language = 'ar'
+    await act(async () => root.render(<LiveWorkshopMapPage />))
+    await click('اقتراح توزيع الفصل')
+    expect(document.body.textContent).toContain('معاينة توزيع الفصل')
+    expect(document.body.textContent).toContain('لا يُطبّق شيء قبل موافقتك.')
+    await click('موافقة وتطبيق التوزيع')
+    expect(api.applyPlan).toHaveBeenCalledWith(proposal)
+  })
 
   it('creates either shape with chosen capacity and reports no space', async () => {
     await select('Capacity', '2')

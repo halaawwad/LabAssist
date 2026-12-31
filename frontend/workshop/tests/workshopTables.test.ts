@@ -6,6 +6,14 @@ import { workshopTablesApi } from '../src/api/workshopTables'
 
 describe('workshop table requests', () => {
   beforeEach(() => request.mockReset())
+  it('keeps preview read-only and submits only server-validated approval parameters', () => {
+    workshopTablesApi.plan('term', 2, 3)
+    workshopTablesApi.applyPlan({ options: { termId: 'term', capacity: 2, spareGroups: 3 }, snapshot: 'hash', assignments: [{ projectId: 'do-not-trust' }] } as never)
+    expect(request.mock.calls).toEqual([
+      ['/workshop-tables/plan', 'POST', { termId: 'term', capacity: 2, spareGroups: 3 }],
+      ['/workshop-tables/plan/apply', 'POST', { termId: 'term', capacity: 2, spareGroups: 3, snapshot: 'hash', approved: true }],
+    ])
+  })
 
   it('sends both revisions for an atomic swap', () => {
     workshopTablesApi.swap('first', 'second', 3, 8)
