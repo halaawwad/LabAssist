@@ -3,6 +3,32 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { SourceReportPanel } from "../../../shared/reports/SourceReportPanel";
 import { ApiError } from "../../../shared/auth/session-client";
 import { attendanceCalendar } from "../../../shared/attendance/calendar";
+it("does not describe an old saved review as current verified evidence", async () => {
+  const client = fixture("SUPERVISOR");
+  client.authorizedRequest.mockImplementation(async path => path.endsWith("/FINAL") ? file : ({ status: "SUCCEEDED", result: {summary: "Old review", coverage: "Old pipeline", findings: []}} as any));
+  render(<SourceReportPanel client={client as any} projectId="p" archived />);
+  const summary = await screen.findByRole("complementary", {name: "Report evidence summary"});
+  expect(summary).toHaveTextContent("المراجعة القديمة لا تمثل تحققًا حاليًا");
+  expect(summary).not.toHaveTextContent("تُربط مقتطفات النص");
+});
+it.each(["FINAL", "PRESENTATION"] as const)("explains the basis of %s evidence without presenting a compliance score", async kind => {
+  const client = fixture("SUPERVISOR");
+  client.authorizedRequest.mockImplementation(async path => path.endsWith("/" + kind) ? file : ({
+    status: "SUCCEEDED", result: {
+      reviewSchema: 2, pipelineVersion: "report-evidence-grounded-v8", projectMatch: {version: "project-match-v2", status: "aligned"},
+      summary: "Evidence-scoped review", coverage: "Selected extracts only",
+      findings: [{criterionId: "results", requirement: "Results evidence", status: "needs_manual_check", evidence: "", suggestion: "Inspect the original results"}],
+    },
+  } as any));
+  render(<SourceReportPanel client={client as any} projectId="p" kind={kind} archived />);
+  const summary = await screen.findByRole("complementary", { name: "Report evidence summary" });
+  expect(summary).toHaveTextContent("Evidence review, not a grade");
+  expect(summary).toHaveTextContent("To verify");
+  expect(summary.textContent).not.toMatch(/\d+%/);
+  fireEvent.click(screen.getByText("Review basis · أساس المراجعة"));
+  expect(summary).toHaveTextContent("هذه النتيجة لا تؤكد بنود قائمة المشرف تلقائيًا");
+  expect(client.authorizedRequest.mock.calls.every(call => !call[0].endsWith("/checklist"))).toBe(true);
+});
 const file = {
   name: "Original.pdf",
   mime: "application/pdf",

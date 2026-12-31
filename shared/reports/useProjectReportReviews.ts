@@ -22,8 +22,8 @@ export type ReportReviewView = {
     version: string;
     fileName: string;
     submittedAt: string | null;
-    fileSizeMb: number;
-    pageCount: number;
+    fileSizeMb: number | null;
+    pageCount: number | null;
     status: "draft" | "submitted" | "revision" | "approved";
     reviewedAt: string | null;
   }[];
@@ -49,12 +49,12 @@ export type ReviewRow = {
 };
 const newest = (doc: ReportWorkspace<any> | null) =>
   doc?.submissions.find((s) => s.state === "SUBMITTED") ?? doc?.submissions[0];
-export function useProjectReportReviews<T>(
+export function useProjectReportReviews<T, R extends ReportReviewView = ReportReviewView>(
   client: SessionClient,
   accountId: string | undefined,
   selected: string | null,
   mapProject: (row: ReviewRow) => T,
-  mapReview: (row: ReviewRow) => ReportReviewView,
+  mapReview: (row: ReviewRow) => R,
   term = "current",
 ) {
   const [state, setState] = useState<{ accountId: string; rows: ReviewRow[] }>(),
@@ -144,7 +144,7 @@ export function useProjectReportReviews<T>(
       setSaving(false);
     }
   }
-  async function setReviews(action: SetStateAction<ReportReviewView[]>) {
+  async function setReviews(action: SetStateAction<R[]>) {
     const next = typeof action === "function" ? action(reviews) : action;
     const changed = next.find(
       (r) => JSON.stringify(r) !== JSON.stringify(reviews.find((v) => v.id === r.id)),

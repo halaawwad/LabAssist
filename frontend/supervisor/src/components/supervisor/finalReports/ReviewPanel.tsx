@@ -3,7 +3,7 @@ import {
   CalendarDays,
   Check,
   ChevronRight,
-  CircleAlert,
+  Circle,
   FileStack,
   FileText,
   GitCommitHorizontal,
@@ -40,7 +40,7 @@ type ReviewPanelProps = {
 const ringRadius = 30;
 const ringLength = 2 * Math.PI * ringRadius;
 
-/** Review column: submitted PDF metadata and history, ABET-aligned checklist and the review decision. */
+/** Review column: submitted PDF metadata, supervisor confirmations and the review decision. */
 export function ReviewPanel({
   review,
   readOnly = false,
@@ -115,7 +115,9 @@ export function ReviewPanel({
             <FileStack size={17} strokeWidth={1.7} aria-hidden="true" />
             <dt>{l.pdfFile}</dt>
             <dd>
-              {fill(l.pdfValue, { size: submission.fileSizeMb, pages: submission.pageCount })}
+              {submission.fileSizeMb === null && submission.pageCount === null
+                ? l.pdfMetadataUnavailable
+                : fill(l.pdfValue, { size: submission.fileSizeMb ?? "—", pages: submission.pageCount ?? "—" })}
             </dd>
           </div>
         </dl>
@@ -157,18 +159,19 @@ export function ReviewPanel({
               strokeDasharray={`${(percent / 100) * ringLength} ${ringLength}`}
             />
           </svg>
-          <strong>{percent}%</strong>
+          <strong>{covered}/{abetCriteria.length}</strong>
           <span>
             <b>{l.coverage}</b>
             <small>{fill(l.covered, { done: covered, total: abetCriteria.length })}</small>
           </span>
         </div>
+        <p className="fr-checklist-scope">{l.abetInfo}</p>
         <ul className="fr-criteria">
           {abetCriteria.map((criterion) => {
             const ok = isCovered(review, criterion);
             const name = l.criteria[criterion];
             return (
-              <li key={criterion} className={ok ? "is-covered" : "is-missing"}>
+              <li key={criterion} className={ok ? "is-covered" : "is-unconfirmed"}>
                 <button
                   type="button"
                   className="fr-criterion-check"
@@ -178,7 +181,7 @@ export function ReviewPanel({
                   disabled={readOnly}
                   onClick={() => onToggleCriterion(criterion)}
                 >
-                  {ok ? <Check size={13} strokeWidth={3} /> : <CircleAlert size={14} />}
+                  {ok ? <Check size={13} strokeWidth={3} /> : <Circle size={14} />}
                 </button>
                 <button
                   type="button"

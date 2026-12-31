@@ -80,8 +80,8 @@ export type ReportSubmission = {
   fileName: string
   /** Local date and time of the upload (YYYY-MM-DDTHH:mm), or null for a working draft. */
   submittedAt: string | null
-  fileSizeMb: number
-  pageCount: number
+  fileSizeMb: number | null
+  pageCount: number | null
   status: FinalReportStatus
   /** Date the supervisor approved this version or requested a revision (YYYY-MM-DD). */
   reviewedAt: string | null
@@ -1023,7 +1023,7 @@ function reportFile(
   version: string,
   status: FinalReportStatus,
   submittedAt: string | null,
-  fileSizeMb: number,
+  fileSizeMb: number | null,
   reviewedAt: string | null = null,
 ): ReportSubmission {
   const project = finalReportProjects.find((item) => item.id === id)!
@@ -1051,7 +1051,7 @@ export function nextSubmission(id: string, previous: ReportSubmission, submitted
     nextMajorVersion(previous.version),
     'submitted',
     submittedAt,
-    Math.round((previous.fileSizeMb + 0.2) * 10) / 10,
+    previous.fileSizeMb === null ? null : Math.round((previous.fileSizeMb + 0.2) * 10) / 10,
   )
 }
 

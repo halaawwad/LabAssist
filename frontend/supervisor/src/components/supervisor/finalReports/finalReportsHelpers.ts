@@ -35,7 +35,9 @@ export function pageText(page: ReportPage) {
 }
 
 export function isCovered(review: FinalReportReview, criterion: AbetCriterionId) {
-  return review.criteria[criterion] ?? !review.missing.includes(criterion)
+  // Only a recorded supervisor confirmation counts. Absence from a legacy
+  // "missing" list is not evidence that anyone reviewed the criterion.
+  return review.criteria[criterion] === true
 }
 
 /* ---------- Mock PDF downloads ---------- */
