@@ -3,6 +3,7 @@ import { IsArray, IsIn, IsInt, IsString, IsUUID, Max, MaxLength, Min, ValidateNe
 import { Type } from "class-transformer";
 import { randomUUID } from "node:crypto";
 import { planTablePlacement, type TableGeometry } from "./table-layout";
+import { semesterPlan, type PlanningTable, type PlanningGroup } from "./semester-plan";
 import { AuthModule } from "../auth/auth.module";
 import { SessionGuard } from "../auth/guards/session.guard";
 import { Actor, Role } from "../common/security/identity";
@@ -29,6 +30,14 @@ class ReleaseAllDto {
 }
 class CapacityDto { @IsInt() @Min(1) @Max(2) capacity!: number; }
 class CreateTableDto extends CapacityDto { @IsIn(["RECT", "ROUND"]) shape!: "RECT" | "ROUND"; }
+class PlanDto extends CapacityDto {
+  @IsUUID() termId!: string;
+  @IsInt() @Min(0) @Max(10) spareGroups!: number;
+}
+class ApplyPlanDto extends PlanDto {
+  @IsString() @MaxLength(64) snapshot!: string;
+  @IsIn([true]) approved!: true;
+}
 
 @Injectable()
 export class WorkshopTablesService {
@@ -73,6 +82,35 @@ export class WorkshopTablesService {
   async history(actor: Actor, projectId: string) {
     this.manager(actor);
     return this.db.$queryRaw`SELECT id,table_id AS "tableId",actor_id AS "actorId",revision,action,created_at AS "createdAt" FROM labassist_student.workshop_table_history WHERE project_id=${projectId}::uuid ORDER BY revision DESC`;
+  }
+  async plan(actor: Actor, dto: PlanDto, approval?: ApplyPlanDto) {
+    this.manager(actor);
+    return this.db.$transaction(async tx => {
+      // Same lock as every existing table mutation; roster lock also prevents
+      // admission/status changes between revalidation and application.
+      if (approval) {
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(25102702)`;
+        await tx.$executeRaw`LOCK TABLE labassist_student.projects IN SHARE MODE`;
+      }
+      const term = await tx.$queryRaw<{ id: string }[]>`SELECT id FROM labassist_student.academic_terms WHERE id=${dto.termId}::uuid`;
+      if (!term.length) throw new NotFoundException("Term not found.");
+      const tables = await tx.$queryRaw<PlanningTable[]>`SELECT t.id,t.shape,t.team_capacity AS capacity,t.geometry,
+        COALESCE((SELECT jsonb_agg(a.project_id::text ORDER BY a.project_id) FROM labassist_student.workshop_table_assignments a WHERE a.table_id=t.id AND a.released_at IS NULL),'[]'::jsonb) AS occupants
+        FROM labassist_student.workshop_tables t WHERE t.deleted_at IS NULL ORDER BY t.id`;
+      const groups = await tx.$queryRaw<PlanningGroup[]>`SELECT p.id::text,p.name,CASE WHEN a.released_at IS NULL THEN a.table_id END AS "tableId",COALESCE(a.revision,-1) AS revision
+        FROM labassist_student.projects p LEFT JOIN labassist_student.workshop_table_assignments a ON a.project_id=p.id
+        WHERE p.term_id=${dto.termId}::uuid AND p.status NOT IN ('COMPLETED','ARCHIVED') ORDER BY p.id`;
+      let result: ReturnType<typeof semesterPlan>;
+      try { result = semesterPlan(tables, groups, { termId: dto.termId, capacity: dto.capacity, spareGroups: dto.spareGroups }); }
+      catch (error) { throw new ConflictException(error instanceof Error ? error.message : 'Map information is incomplete.'); }
+      if (!approval) return result;
+      if (approval.approved !== true || approval.snapshot !== result.snapshot) throw new ConflictException("Plan changed. Preview again before approving.");
+      if (result.unplaced.length) throw new ConflictException("Insufficient map space. No changes applied.");
+      for (const table of result.additions) await tx.$executeRaw`INSERT INTO labassist_student.workshop_tables(id,shape,team_capacity,geometry) VALUES(${table.id},${table.shape},${table.capacity}::int,${JSON.stringify(table.geometry)}::jsonb)`;
+      for (const assignment of result.assignments) await tx.$queryRaw`SELECT labassist_student.assign_workshop_table(${actor.id}::uuid,${assignment.projectId}::uuid,${assignment.tableId},${assignment.expectedRevision}::int)`;
+      for (const id of result.removals) await tx.$executeRaw`UPDATE labassist_student.workshop_tables SET deleted_at=clock_timestamp() WHERE id=${id} AND deleted_at IS NULL`;
+      return result;
+    }, { isolationLevel: 'Serializable', timeout: 15000 });
   }
   async clearance(actor: Actor, termId: string) {
     this.manager(actor);
@@ -152,6 +190,8 @@ export class WorkshopTablesController {
   @Get("clearance") clearance(@Req() req: { actor: Actor }, @Query("termId", ParseUUIDPipe) termId: string) { return this.service.clearance(req.actor, termId); }
   @Get("history/:projectId") history(@Req() req: { actor: Actor }, @Param("projectId", ParseUUIDPipe) projectId: string) { return this.service.history(req.actor, projectId); }
   @Post("assign") assign(@Req() req: { actor: Actor }, @Body() dto: AssignmentDto) { return this.service.assign(req.actor, dto); }
+  @Post("plan") plan(@Req() req: { actor: Actor }, @Body() dto: PlanDto) { return this.service.plan(req.actor, dto); }
+  @Post("plan/apply") applyPlan(@Req() req: { actor: Actor }, @Body() dto: ApplyPlanDto) { return this.service.plan(req.actor, dto, dto); }
   @Post("release") release(@Req() req: { actor: Actor }, @Body() dto: ReleaseDto) { return this.service.release(req.actor, dto); }
   @Post("swap") swap(@Req() req: { actor: Actor }, @Body() dto: SwapDto) { return this.service.swap(req.actor, dto); }
   @Post("release-all") releaseAll(@Req() req: { actor: Actor }, @Body() dto: ReleaseAllDto) { return this.service.releaseAll(req.actor, dto); }

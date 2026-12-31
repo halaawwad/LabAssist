@@ -2660,3 +2660,7 @@ body.has-modal {
     aspect-ratio: var(--floor-ratio);
   }
 }
+
+/* Keep the proposal map inside its dialog rather than sizing to the viewport. */
+.semester-plan-map { height: clamp(180px, 30vh, 320px); min-width: 0; }
+.semester-plan-map .floor-frame { height: 100%; }
