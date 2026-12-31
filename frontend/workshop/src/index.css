@@ -2664,3 +2664,8 @@ body.has-modal {
 /* Keep the proposal map inside its dialog rather than sizing to the viewport. */
 .semester-plan-map { height: clamp(180px, 30vh, 320px); min-width: 0; }
 .semester-plan-map .floor-frame { height: 100%; }
+
+.sandbox-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.sandbox-fields label { min-width: 0; }
+.semester-plan-map .floor-code { font-size: clamp(7px, 1.3cqw, 16px); line-height: 1.1; }
+@media (max-width: 600px) { .sandbox-fields { grid-template-columns: minmax(0, 1fr); } }

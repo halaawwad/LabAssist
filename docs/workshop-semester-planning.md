@@ -8,6 +8,14 @@ Existing allocations, including other semesters, are preserved. Vacancies are fi
 
 Space is map-relative: the usable artwork area excludes perimeter fixtures, and proposed tables must fit without overlap and with the existing relative clearance. This is not a measured room survey, certified egress calculation, or proof of physical suitability. The manager must verify the actual workshop before approving. Missing geometry or inconsistent occupancy is rejected, not guessed.
 
+## Count-only trial
+
+**Try a group count** opens an independent read-only sandbox. Enter 0–200 groups, one/two groups per new table, optional spare places, and choose existing furniture without bookings or a new arrangement. Groups are numbered automatically; no names or student records are needed. It uses the same server planning engine but never saves or applies a trial. Its synthetic non-UUID semester cannot be submitted to the live approval endpoint.
+
+`POST /v1/workshop-tables/plan/sandbox` accepts `{ groupCount, capacity, spareGroups, layout: "CURRENT" | "NEW" }` for workshop managers only. The only database operation reads furniture geometry/capacity, without reading real group memberships. Real bookings are deliberately ignored in this separate hypothetical view.
+
+Map furniture now draws chairs separately from the existing tabletop artwork. Chairs on blocked sides of joined tables are omitted; they return when the surrounding geometry has enough room. This changes only the drawing, not stored table positions, capacities or allocations. Chair placement remains illustrative and is not a physical seating-capacity certification.
+
 ## API and concurrency
 
 - `POST /v1/workshop-tables/plan`: `{ termId, capacity, spareGroups }`; manager-only, read-only preview.

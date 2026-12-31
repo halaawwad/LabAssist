@@ -7,6 +7,7 @@ import { MapLegend } from '../components/WorkshopFloor'
 import { eligibleGroups, GroupSelector, groupIdentifier } from '../components/LiveTableDetails'
 import { LiveWorkshopFloor } from '../components/LiveWorkshopFloor'
 import { useI18n } from '../i18n/i18nContext'
+import { WorkshopPlanningSandbox } from '../components/WorkshopPlanningSandbox'
 
 export function LiveWorkshopMapPage() {
   const { language, t } = useI18n()
@@ -76,6 +77,7 @@ export function LiveWorkshopMapPage() {
     <div className="page-toolbar">
       <FilterChips label={t('mapPage.title')} value={filter} onChange={setFilter} options={filters.map(id => ({ id, label: t(`mapPage.filters.${id}`), count: id === 'all' ? tables.length : tables.filter(table => status(table) === id).length }))} />
       <MapLegend />
+      <WorkshopPlanningSandbox />
       <label>{text('Term', 'الفصل')} <select className="input" value={term} onChange={e => { setTerm(e.target.value); setProject(''); setSwapProject('') }}><option value="">{text('Select term', 'اختر الفصل')}</option>{terms.map(item => <option value={item.id} key={item.id}>{item.name} · {item.eligibleGroupCount} {text('groups', 'مجموعات')}</option>)}</select></label>
       <label>{text('Capacity', 'السعة')} <select className="input" value={capacity} onChange={e => setCapacity(Number(e.target.value))}><option value={1}>1</option><option value={2}>2</option></select></label>
       <button type="button" className="btn btn-ghost" draggable onDragStart={e => e.dataTransfer.setData('text/plain', 'RECT')} disabled={busy} onClick={() => void update(() => api.create('RECT', capacity), true)}>{text('Add rectangular table', 'إضافة طاولة مستطيلة')}</button>

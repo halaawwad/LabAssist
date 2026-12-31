@@ -1,9 +1,8 @@
 import type { CSSProperties } from 'react'
 import type { LiveTable } from '../api/workshopTables'
 import room from '../assets/workshop-room-clean.png'
-import rect from '../assets/workshop-table-rect.png'
-import round from '../assets/workshop-table-round.png'
 import { TableGroups } from './LiveTableDetails'
+import { TableFurniture } from './TableFurniture'
 
 export function LiveWorkshopFloor({ tables, matches = () => true, onSelect }: {
   tables: LiveTable[]; matches?: (table: LiveTable) => boolean; onSelect: (id: string) => void
@@ -15,8 +14,8 @@ export function LiveWorkshopFloor({ tables, matches = () => true, onSelect }: {
       <img className="live-workshop-room" src={room} alt="" style={{ height: `${954 / height * 100}%` }} />
       {tables.map(table => {
         const { cx, cy, w, h } = table.geometry
-        return <button key={table.id} type="button" title={table.assignments.map(a => a.name).filter(Boolean).join(', ')} className={`floor-table live-workshop-table ${table.shape === 'ROUND' ? 'is-round' : ''} ${table.assignments.some(a => a.highlighted) ? 'is-highlighted' : ''} ${matches(table) ? '' : 'is-dimmed'}`} style={{ left: `${(cx - w / 2) / 1496 * 100}%`, top: `${(cy - h / 2) / height * 100}%`, width: `${w / 1496 * 100}%`, height: `${h / height * 100}%` }} onClick={() => onSelect(table.id)} aria-label={table.assignments.map(a => a.name).filter(Boolean).join(', ') || 'Workshop table'}>
-          <img src={table.shape === 'ROUND' ? round : rect} alt="" className={table.shape === 'RECT' && h > w ? 'portrait' : ''} /><TableGroups table={table} /><span className={`floor-marker status-${table.assignments.length > 1 ? 'shared' : table.assignments.length ? 'assigned' : 'free'}`} />
+        return <button key={table.id} data-table-id={table.id} type="button" title={table.assignments.map(a => a.name).filter(Boolean).join(', ')} className={`floor-table live-workshop-table ${table.shape === 'ROUND' ? 'is-round' : ''} ${table.assignments.some(a => a.highlighted) ? 'is-highlighted' : ''} ${matches(table) ? '' : 'is-dimmed'}`} style={{ left: `${(cx - w / 2) / 1496 * 100}%`, top: `${(cy - h / 2) / height * 100}%`, width: `${w / 1496 * 100}%`, height: `${h / height * 100}%` }} onClick={() => onSelect(table.id)} aria-label={table.assignments.map(a => a.name).filter(Boolean).join(', ') || 'Workshop table'}>
+          <TableFurniture table={table} tables={tables} /><TableGroups table={table} /><span className={`floor-marker status-${table.assignments.length > 1 ? 'shared' : table.assignments.length ? 'assigned' : 'free'}`} />
         </button>
       })}
     </div>

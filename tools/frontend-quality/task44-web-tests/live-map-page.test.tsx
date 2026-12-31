@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const api = vi.hoisted(() => ({
   list: vi.fn(), terms: vi.fn(), projects: vi.fn(), create: vi.fn(), capacity: vi.fn(),
-  assign: vi.fn(), swap: vi.fn(), release: vi.fn(), remove: vi.fn(), clearance: vi.fn(), releaseAll: vi.fn(), plan: vi.fn(), applyPlan: vi.fn(),
+  assign: vi.fn(), swap: vi.fn(), release: vi.fn(), remove: vi.fn(), clearance: vi.fn(), releaseAll: vi.fn(), plan: vi.fn(), applyPlan: vi.fn(), sandbox: vi.fn(),
 }))
 const locale = vi.hoisted(() => ({ language: 'en' }))
 vi.mock('../../../frontend/workshop/src/api/workshopTables', () => ({ workshopTablesApi: api }))
@@ -44,10 +44,62 @@ describe('workshop manager map interactions', () => {
     for (const name of ['create','capacity','assign','swap','release','remove','releaseAll'] as const) api[name].mockResolvedValue({})
     api.clearance.mockResolvedValue([{ id: 'p1', name: 'Irrigation', tableId: 'table', revision: 1, outstanding: 2, damaged: 0, missing: 0 }])
     api.plan.mockResolvedValue(proposal); api.applyPlan.mockResolvedValue(proposal)
+    api.sandbox.mockResolvedValue({ ...proposal, tables: [{ ...table, occupants: ['demo-001'] }] })
     host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host)
     await act(async () => root.render(<LiveWorkshopMapPage />)); await flush()
   })
   afterEach(async () => { await act(async () => root.unmount()); host.remove() })
+  it('opens a count-only trial without modifying the semester or offering application', async () => {
+    await click('Try a group count')
+    expect(api.sandbox).not.toHaveBeenCalled()
+    expect(document.body.textContent).toContain('Actual groups and bookings are ignored')
+    expect(document.querySelector('[role=dialog]')!.textContent).not.toContain('Approve and apply distribution')
+    await click('Preview trial')
+    expect(api.sandbox).toHaveBeenCalledWith({ groupCount: 20, capacity: 2, spareGroups: 0, layout: 'CURRENT' })
+    expect(document.querySelector('[role=dialog]')!.textContent).toContain('#1')
+    expect(api.applyPlan).not.toHaveBeenCalled()
+    await act(async () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })))
+    expect(document.querySelector('[role=dialog]')).toBeNull()
+  })
+  it('uses trial controls and clears stale results when the count or options change', async () => {
+    await click('Try a group count'); await click('Preview trial')
+    const dialog = document.querySelector('[role=dialog]')!
+    const count = dialog.querySelector<HTMLInputElement>('input[type=number]')!
+    await act(async () => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(count, '250'); count.dispatchEvent(new Event('input', { bubbles: true })) })
+    expect(dialog.querySelector('[aria-live=polite]')).toBeNull()
+    await select('Layout for trial', 'NEW'); await select('Groups per new table', '1')
+    const spare = dialog.querySelectorAll<HTMLInputElement>('input[type=number]')[1]
+    await act(async () => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(spare, '3'); spare.dispatchEvent(new Event('input', { bubbles: true })) })
+    await click('Preview trial')
+    expect(api.sandbox).toHaveBeenLastCalledWith({ groupCount: 200, capacity: 1, spareGroups: 3, layout: 'NEW' })
+  })
+  it('reports trial shortage and retrieval failure without applying anything', async () => {
+    api.sandbox.mockRejectedValueOnce(new Error('offline'))
+    await click('Try a group count'); await click('Preview trial')
+    expect(document.body.textContent).toContain('Could not calculate the trial.')
+    api.sandbox.mockResolvedValueOnce({ ...proposal, unplaced: ['demo-001'], spareShortfall: 2, tables: [] })
+    await click('Preview trial')
+    expect(document.body.textContent).toContain('Map space is insufficient. Unplaced groups: 1')
+    expect(document.body.textContent).toContain('Unavailable spare places: 2')
+    expect(api.applyPlan).not.toHaveBeenCalled()
+  })
+  it.each(['resolve', 'reject'])('ignores a late trial %s after closing', async outcome => {
+    let resolve!: (value: unknown) => void, reject!: (error: Error) => void
+    api.sandbox.mockReturnValueOnce(new Promise((yes, no) => { resolve = yes; reject = no }))
+    await click('Try a group count'); await click('Preview trial')
+    expect(document.querySelector('[role=dialog]')!.textContent).toContain('Calculating…')
+    await act(async () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })))
+    await act(async () => { if (outcome === 'resolve') resolve(proposal); else reject(new Error('late')) }); await flush()
+    await click('Try a group count')
+    expect(document.querySelector('[role=dialog] [aria-live=polite]')).toBeNull()
+    expect(document.querySelector('[role=dialog] [role=alert]')).toBeNull()
+  })
+  it('presents the count-only trial in Arabic', async () => {
+    locale.language = 'ar'; await act(async () => root.render(<LiveWorkshopMapPage />))
+    await click('تجربة عدد المجموعات'); await click('معاينة التجربة')
+    expect(document.body.textContent).toContain('توزيع تجريبي — بدون حفظ')
+    expect(document.body.textContent).toContain('المجموعات: 1')
+  })
   it('previews distribution without applying and requires explicit approval', async () => {
     await click('Suggest semester distribution')
     expect(api.plan).toHaveBeenCalledWith('term', 1, 0)

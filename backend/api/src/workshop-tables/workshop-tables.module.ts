@@ -38,6 +38,11 @@ class ApplyPlanDto extends PlanDto {
   @IsString() @MaxLength(64) snapshot!: string;
   @IsIn([true]) approved!: true;
 }
+class SandboxDto extends CapacityDto {
+  @IsInt() @Min(0) @Max(200) groupCount!: number;
+  @IsInt() @Min(0) @Max(10) spareGroups!: number;
+  @IsIn(['CURRENT', 'NEW']) layout!: 'CURRENT' | 'NEW';
+}
 
 @Injectable()
 export class WorkshopTablesService {
@@ -111,6 +116,16 @@ export class WorkshopTablesService {
       for (const id of result.removals) await tx.$executeRaw`UPDATE labassist_student.workshop_tables SET deleted_at=clock_timestamp() WHERE id=${id} AND deleted_at IS NULL`;
       return result;
     }, { isolationLevel: 'Serializable', timeout: 15000 });
+  }
+  async sandbox(actor: Actor, dto: SandboxDto) {
+    this.manager(actor);
+    // Synthetic groups exist only in memory. Never read a student roster or
+    // write allocations, and never produce a UUID term usable by /plan/apply.
+    const current = await this.db.$queryRaw<PlanningTable[]>`SELECT id,shape,team_capacity AS capacity,geometry,'[]'::jsonb AS occupants FROM labassist_student.workshop_tables WHERE deleted_at IS NULL ORDER BY id`;
+    const groups = Array.from({ length: dto.groupCount }, (_, index) => ({ id: `demo-${String(index + 1).padStart(3, '0')}`, name: `#${index + 1}`, tableId: null, revision: -1 }));
+    try {
+      return { ...semesterPlan(dto.layout === 'NEW' ? [] : current, groups, { termId: 'simulation-only', capacity: dto.capacity, spareGroups: dto.spareGroups }), mode: 'simulation' as const };
+    } catch (error) { throw new ConflictException(error instanceof Error ? error.message : 'Map information is incomplete.'); }
   }
   async clearance(actor: Actor, termId: string) {
     this.manager(actor);
@@ -191,6 +206,7 @@ export class WorkshopTablesController {
   @Get("history/:projectId") history(@Req() req: { actor: Actor }, @Param("projectId", ParseUUIDPipe) projectId: string) { return this.service.history(req.actor, projectId); }
   @Post("assign") assign(@Req() req: { actor: Actor }, @Body() dto: AssignmentDto) { return this.service.assign(req.actor, dto); }
   @Post("plan") plan(@Req() req: { actor: Actor }, @Body() dto: PlanDto) { return this.service.plan(req.actor, dto); }
+  @Post("plan/sandbox") sandbox(@Req() req: { actor: Actor }, @Body() dto: SandboxDto) { return this.service.sandbox(req.actor, dto); }
   @Post("plan/apply") applyPlan(@Req() req: { actor: Actor }, @Body() dto: ApplyPlanDto) { return this.service.plan(req.actor, dto, dto); }
   @Post("release") release(@Req() req: { actor: Actor }, @Body() dto: ReleaseDto) { return this.service.release(req.actor, dto); }
   @Post("swap") swap(@Req() req: { actor: Actor }, @Body() dto: SwapDto) { return this.service.swap(req.actor, dto); }

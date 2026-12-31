@@ -6,6 +6,11 @@ import { workshopTablesApi } from '../src/api/workshopTables'
 
 describe('workshop table requests', () => {
   beforeEach(() => request.mockReset())
+  it('sends only a count and trial options, never a student roster', () => {
+    const options = { groupCount: 12, capacity: 2, spareGroups: 0, layout: 'NEW' as const }
+    workshopTablesApi.sandbox(options)
+    expect(request).toHaveBeenCalledWith('/workshop-tables/plan/sandbox', 'POST', options)
+  })
   it('keeps preview read-only and submits only server-validated approval parameters', () => {
     workshopTablesApi.plan('term', 2, 3)
     workshopTablesApi.applyPlan({ options: { termId: 'term', capacity: 2, spareGroups: 3 }, snapshot: 'hash', assignments: [{ projectId: 'do-not-trust' }] } as never)

@@ -66,7 +66,7 @@ describe('real workshop map group display', () => {
     expect(html).toContain('is-round')
     expect(html).toContain('is-dimmed')
     expect(html).toContain('status-shared')
-    expect(html).toContain('class="portrait"')
+    expect(html).toContain('transform="translate(70 0) rotate(90)"')
     expect(html).toContain('Irrigation, Second')
   })
 })

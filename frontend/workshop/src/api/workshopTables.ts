@@ -32,6 +32,7 @@ const client = () => webClient(import.meta.env)
 const termQuery = (termId: string) => `?termId=${encodeURIComponent(termId)}`
 
 export const workshopTablesApi = {
+  sandbox: (options: { groupCount: number; capacity: number; spareGroups: number; layout: 'CURRENT' | 'NEW' }) => client().authorizedRequest<SemesterPlan>('/workshop-tables/plan/sandbox', 'POST', options),
   plan: (termId: string, capacity: number, spareGroups: number) => client().authorizedRequest<SemesterPlan>('/workshop-tables/plan', 'POST', { termId, capacity, spareGroups }),
   applyPlan: (plan: SemesterPlan) => client().authorizedRequest<SemesterPlan>('/workshop-tables/plan/apply', 'POST', { ...plan.options, snapshot: plan.snapshot, approved: true }),
   list: () => client().authorizedRequest<LiveTable[]>('/workshop-tables'),
