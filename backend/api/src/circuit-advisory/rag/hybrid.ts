@@ -1,3 +1,4 @@
+import {isOperatingGuidance} from '../finding-status';
 import {missingOperatingInputs} from './missing-inputs';
 import {hybridFeedback} from './feedback';
 import {electricalAcquisitionTargets} from './acquisition-planner';
@@ -20,7 +21,8 @@ export function selectEvidenceIdentity(component:string,selectedVariant:string|n
 
 export async function enrichElectricalReview(data:ArchiveData,c:AnalysisConditions,review:WiringReview,mode:HybridMode,actor:string,language:WiringLanguage,signal?:AbortSignal,approvedFacts: Array<{model:string;variant?:string;quantity:string;verificationStatus?:string}>=[],technicalAcquisitionScope?:string){
  const candidates=review.findings.filter(f=>['MODEL','KNOWLEDGE_GAP','POWER_BUDGET','LOAD','LIMITATION','MODULE_LOAD_GAP','MODULE_HEATER','FIRMWARE_CONDITION','UART_CONDITION','DRIVER_CONDITION','DRIVER_CURRENT_SETTING'].includes(f.code)||['POLARITY','DC_LED_POLARITY'].includes(f.code)&&f.partIds.some(id=>data.parts.some(p=>p.id===id&&['led-green','led-red'].includes(p.type))));
- const unresolved=new Set([...data.parts.filter(p=>review.coverage.unverifiedModels.includes(p.type)).map(p=>p.id),...candidates.flatMap(f=>f.partIds)]);
+ const electricalCandidates=candidates.filter(f=>!isOperatingGuidance(f.code));
+ const unresolved=new Set([...data.parts.filter(p=>review.coverage.unverifiedModels.includes(p.type)).map(p=>p.id),...electricalCandidates.flatMap(f=>f.partIds)]);
  const knowledgeGaps=data.parts.filter(p=>unresolved.has(p.id)).map(p=>{const target=electricalAcquisitionTargets(p,data,review.findings),local=missingOperatingInputs(p,review.findings,c);return{partId:p.id,component:p.type,selectedVariant:c.componentVariants?.[p.id]??null,kind:target.quantities.length?(c.componentVariants?.[p.id]?'electrical_documentation':'identity_or_electrical_documentation'):'local_operating_inputs',needed:target.quantities,retrievableQuantities:target.quantities,cannotRetrieve:local,approvedParameterContract:inventory.componentParameterProfiles.find(profile=>profile.model===p.type)?.requiredParameters??[]};}).filter(g=>g.needed.length||g.cannotRetrieve.length);
 
  const requestedMode=mode;if(mode==='auto')mode=automaticHybridMode();

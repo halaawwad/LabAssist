@@ -279,9 +279,9 @@ it("C27 and C50 dynamic expectations remain explicitly outside static observatio
   }
 });
 it("writes distinct corrected-scope execution receipts without touching the original fixtures", () => {
-  fs.mkdirSync("../../docs/acceptance/wiring-final-acceptance", { recursive: true });
+  fs.mkdirSync("../../.local", { recursive: true });
   fs.writeFileSync(
-    "../../docs/acceptance/wiring-final-acceptance/engineering-corrected-v32.json",
+    process.env["WIRING_ENGINEERING_OUTPUT"] ?? "../../.local/wiring-current-engineering.json",
     JSON.stringify({ historicalInputsUnmodified: true, rows: receipt }, null, 2),
   );
   expect(receipt.length).toBeGreaterThan(20);

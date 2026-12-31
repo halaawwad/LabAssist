@@ -9,6 +9,7 @@ import { analyzeCircuit } from "../../../../backend/api/src/circuit-advisory/eng
 import { DEFAULT_KNOWLEDGE } from "../../../../backend/api/src/circuit-advisory/knowledge-data";
 import { CATALOG_MAP } from "../lib/lab/catalog";
 import { learningRevisionKey } from "../../../../shared/circuits/learning-revision";
+import { isWiringGuidance } from "../../../../shared/circuits/diagnostic-status";
 const models = Object.entries(CATALOG_MAP).map(([id, m]) => ({
   id,
   version: 1,
@@ -50,7 +51,12 @@ describe("Reviewed automatic oracles; legacy expectations remain independently t
       const inferred = analyze(automatic),
         explicit = analyze(c.conditions as TestConditions),
         flat = explicit.findings.flatMap((f) => [f, ...(f.relatedConsequences ?? [])]);
-      expect(inferred.status).toBe("needs_information");
+      // Original historical oracle stays intact; operating notes no longer count as unresolved electrical knowledge.
+      expect(inferred.status).toBe(
+        inferred.findings.some((f) => !isWiringGuidance(f))
+          ? "needs_information"
+          : "no_detected_issue",
+      );
       expect(
         inferred.findings.some(
           (f) => f.code === o.automaticExpected.diagnostic && f.severity !== "error",

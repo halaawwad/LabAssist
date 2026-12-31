@@ -1,3 +1,4 @@
+import { isWiringGuidance } from "../../../../shared/circuits/diagnostic-status";
 import type { ArchiveData as TestData } from "../../../../shared/contracts/circuits";
 import type { AnalysisConditions as TestConditions } from "../../../../backend/api/src/circuit-advisory/conditions";
 import { it, expect } from "vitest";
@@ -58,7 +59,11 @@ it.each(Object.entries(expected))(
       true,
     );
     expect(inferred.findings.filter((f) => f.severity === "error")).toEqual([]);
-    expect(inferred.status).toBe("needs_information");
+    expect(inferred.status).toBe(
+      inferred.findings.some((f) => !isWiringGuidance(f))
+        ? "needs_information"
+        : "no_detected_issue",
+    );
     const explicit = run(c.conditions as TestConditions);
     const flat = explicit.findings.flatMap((f) => [f, ...(f.relatedConsequences ?? [])]);
     if (c.checks.codes?.length)

@@ -207,7 +207,7 @@ export function expandedChecks(
               : undefined;
         const flexible=c.virtualProfiles&&(part.type==='esp32'||part.type==='esp8266'&&protocol==='i2c')&&protocol&&cap.gpio.includes(p.name)&&(!cap.inputOnly.includes(p.name)||['uart-rx','spi-miso'].includes(selected));
         if(protocol&&cap[protocol][p.name]!==selected.slice(protocol.length+1)&&!(selected==='spi-cs'&&cap.gpio.includes(p.name))){
-          if(flexible)add('FLEXIBLE_BUS','warning',[part.id],g.wireIds(g.net(part.id,p.index)),[label(part.id,p)],[cap.evidence],selected+'; configurable peripheral routing requires matching firmware, timing, pull-ups and voltage levels.');
+          if(flexible)add('FLEXIBLE_BUS','information',[part.id],g.wireIds(g.net(part.id,p.index)),[label(part.id,p)],[cap.evidence],selected+'; configurable peripheral routing requires matching firmware. This is an operating note, not a wiring fault; timing, pull-ups and voltage levels are checked separately.');
           else add('CAPABILITY','error',[part.id],g.wireIds(g.net(part.id,p.index)),[label(part.id,p)],[cap.evidence],selected+' is not a documented hardware mapping');
         }
 
@@ -492,25 +492,25 @@ export function expandedChecks(
         p.id !== rail.partId &&
         pins(p.id).some(
           (pin) =>
-            ((pin.kind === "power" && pin.direction === "in") || !!c.currentProfilesA?.[p.id]) && g.net(p.id, pin.index) === rail.net,
+            ((pin.kind === "power" && pin.direction === "in") || !!c.currentProfilesA?.[p.id] || !!c.loadCurrentsA?.[p.id]) && g.net(p.id, pin.index) === rail.net,
         ),
     );
     if (!consumers.length) continue;
+    const returned=(p:typeof consumers[number])=>{const pg=ground(p.id);return pg?g.net(p.id,pg.index)===rail.ref:["dc-motor","water-pump","buzzer"].includes(p.type)&&pins(p.id).length===2&&pins(p.id).some(pin=>g.net(p.id,pin.index)===rail.ref);};
     if(c.sourceCapacitiesA?.[rail.partId]||consumers.some(p=>c.currentProfilesA?.[p.id])){
-      const returned=(p:typeof consumers[number])=>{const pg=ground(p.id);return pg?g.net(p.id,pg.index)===rail.ref:["dc-motor","water-pump","buzzer"].includes(p.type)&&pins(p.id).length===2&&pins(p.id).some(pin=>g.net(p.id,pin.index)===rail.ref);};
-      const loadProfiles=consumers.map(p=>c.currentProfilesA?.[p.id]),missingParts=consumers.filter((p,i)=>!loadProfiles[i]||!returned(p));
+      const loadProfiles=consumers.map(p=>returned(p)?c.currentProfilesA?.[p.id]:undefined),missingParts=consumers.filter((p,i)=>!loadProfiles[i]);
       const analyzed=assessCurrentBudget(loadProfiles.filter((x):x is NonNullable<typeof x>=>!!x),c.sourceCapacitiesA?.[rail.partId]);
-      const result=missingParts.length?{...analyzed,status:"needs_information" as const}:analyzed;
-      const severity=missingParts.length?'information':result.status==='overload'?'error':result.status==='potential_overload'?'warning':'information';
+      const result=missingParts.length&&analyzed.status!=='overload'?{...analyzed,status:"needs_information" as const}:analyzed;
+      const severity=result.status==='overload'?'error':missingParts.length?'information':result.status==='potential_overload'?'warning':'information';
       add(result.status==='within_capacity'&&!missingParts.length?'DECLARED_BUDGET':'POWER_BUDGET',severity,[rail.partId,...consumers.map(p=>p.id)],g.wireIds(rail.net),[],['net-rules'],'Current-envelope analysis: '+JSON.stringify(result)+(missingParts.length?'; missing bounded load/return: '+missingParts.map(p=>p.id).join(','):'')+' '+result.scope);
       continue;
     }
     const limit=c.sourceLimitsA?.[rail.partId];
     let total=0,minimumTotal=0,complete=limit!==undefined;
-    for(const p of consumers){const load=c.loadCurrentsA?.[p.id],pg=ground(p.id);if(!load||!pg||g.net(p.id,pg.index)!==rail.ref)complete=false;else{total+=load.max;minimumTotal+=load.min;}}
+    for(const p of consumers){const load=c.loadCurrentsA?.[p.id];if(!load||!returned(p))complete=false;else{total+=load.max;minimumTotal+=load.min;}}
     const tolerance=32*Number.EPSILON*Math.max(Math.abs(total),Math.abs(limit??0),Number.MIN_VALUE);
     const parts=[rail.partId,...consumers.map(p=>p.id)];
-    if(!complete)add('POWER_BUDGET','information',parts,g.wireIds(rail.net),[],['net-rules'],'Missing operating inputs: '+[...(limit===undefined?['sourceLimitsA['+rail.partId+'] in A']:[]),...consumers.filter(p=>!c.loadCurrentsA?.[p.id]).map(p=>'loadCurrentsA['+p.id+'] {min,max,operatingCondition}; total input including downstream loads'),...consumers.filter(p=>!ground(p.id)||g.net(p.id,ground(p.id)!.index)!==rail.ref).map(p=>p.id+': established source-reference return')].join('; '));
+    if(!complete){if(limit!==undefined&&minimumTotal>limit+tolerance)add('POWER_BUDGET','error',parts,g.wireIds(rail.net),[],['net-rules'],'Known returned-load minimum '+minimumTotal+' A alone exceeds source capacity '+limit+' A. Additional unknown loads cannot remove this overload; complete demand remains unresolved.');add('POWER_BUDGET','information',parts,g.wireIds(rail.net),[],['net-rules'],'Missing operating inputs: '+[...(limit===undefined?['sourceLimitsA['+rail.partId+'] in A']:[]),...consumers.filter(p=>!c.loadCurrentsA?.[p.id]).map(p=>'loadCurrentsA['+p.id+'] {min,max,operatingCondition}; total input including downstream loads'),...consumers.filter(p=>!returned(p)).map(p=>p.id+': established source-reference return')].join('; '));}
     else if(total>limit!+tolerance)add('POWER_BUDGET',minimumTotal>limit!+tolerance?'error':'warning',parts,g.wireIds(rail.net),[],['net-rules'],'Declared load interval '+minimumTotal+'–'+total+' A versus source capacity '+limit+' A. '+(minimumTotal>limit!+tolerance?'The declared minimum exceeds capacity: overload follows under these declared operating conditions.':'Only the upper bound exceeds capacity: possible overload or insufficient worst-case design margin, not a confirmed actual load current.')+' Current state and manufacturer verification are not inferred.');
     else add('DECLARED_BUDGET','information',[rail.partId],[],[],['net-rules'],'Conditional arithmetic only: '+total+' A <= '+limit+' A. Source and load declarations are not manufacturer verification.');
   }

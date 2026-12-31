@@ -101,10 +101,9 @@ it("records both explicit and unconfigured automatic-inference atlas suites with
         rows.push({ id: c.id, mode, status: "EXECUTION_ERROR", error: String(e) });
       }
     }
-  fs.mkdirSync("../../docs/acceptance/wiring-remediation", { recursive: true });
+  fs.mkdirSync("../../.local", { recursive: true });
   fs.writeFileSync(
-    process.env["ATLAS_REPLAY_OUTPUT"] ??
-      "../../docs/acceptance/wiring-final-acceptance/engine-replay-v24.json",
+    process.env["ATLAS_REPLAY_OUTPUT"] ?? "../../.local/wiring-current-atlas.json",
     JSON.stringify(rows, null, 2),
   );
   expect(rows.filter((x) => x.status === "EXECUTION_ERROR")).toEqual([]);

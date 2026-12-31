@@ -202,6 +202,7 @@
 .lab-connection-body{padding:8px 13px 12px;border-top:1px solid #dce4d9;font-size:12px;line-height:1.65}
 .lab-connection-body p{margin:6px 0}.lab-connection-finding+article{border-top:1px solid #dce4d9;margin-top:10px;padding-top:10px}
 .lab-connection-finding>strong{color:var(--connection-status,#526443)}
+.lab-connection-finding>.lab-operating-note{display:block;margin:5px 0;font-size:11px;line-height:1.6}
 .lab-connection-finding details{margin-top:7px}.lab-connection-finding summary{cursor:pointer;color:#6c7e66}
 .lab-connection-finding dl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px}.lab-connection-finding dd{margin:0}
 .lab-connection-finding a{color:#3b7495;text-decoration:underline}.lab-connection-fix{display:grid;gap:6px;margin:8px 0}

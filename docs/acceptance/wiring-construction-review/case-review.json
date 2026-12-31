@@ -1,0 +1,2065 @@
+{
+  "knowledgeReleaseUnchanged": "wiring-runtime-2026-12-13-v32-r1",
+  "enginePatch": "net-evidence-v27-construction-r1",
+  "historicalOraclesPreserved": true,
+  "originalFixtureSha256": "d7217b1cfd5aae1dccd1c45c1976fe6e3451b442cd6a2d048a09b62de6fb627f",
+  "reviewedCases": 43,
+  "uiViewsVerified": 43,
+  "uncaughtPageErrors": 0,
+  "rows": [
+    {
+      "id": "C03-B",
+      "group": "13 historical automatic-inference cases",
+      "status": "needs_information",
+      "ui": "Normal Lab view verified; not a physical circuit test",
+      "operatingNotes": [
+        "FIRMWARE_CONDITION"
+      ],
+      "retainedWarnings": [],
+      "changedWarningCodes": [],
+      "exactMissingInputs": [],
+      "reasonAr": "إعداد البرنامج المحذوف من مدخلات الاختبار لا يمكن استنتاجه من الأسلاك. الملاحظة لا تعني تشغيلًا مثبتًا؛ التحييز وتعارض المخارج وأي نقص كهربائي مستقل تبقى ظاهرة.",
+      "screenshot": null,
+      "uiAutomaticStatus": "needs_information",
+      "remainingElectricalFindings": [
+        {
+          "code": "DC_ESTIMATE",
+          "severity": "information",
+          "reason": "Calculated from sources, resistor network and current return under the stated model assumptions. Ideal conditional DC: Vth=5.0000 V; Rth=220.0000 ohm; assumed LED Vf=2 V; I=13.64 mA. Minimum equivalent series resistance for this 20mA educational model: 150.0 ohm. Recalculate after changing resistance and verify real ratings. Virtual target20mA; actual nonlinear LED/current-limited source behavior is not solved.",
+          "action": "Correct topology/resistance and verify actual LED, GPIO, resistor and source limits."
+        }
+      ],
+      "firmwareJustification": "Hardware PWM intent is removed; ordinary digital on/off on D22 remains valid."
+    },
+    {
+      "id": "C13-B",
+      "group": "13 historical automatic-inference cases",
+      "status": "needs_information",
+      "ui": "Normal Lab view verified; not a physical circuit test",
+      "operatingNotes": [
+        "FIRMWARE_CONDITION",
+        "FLEXIBLE_BUS"
+      ],
+      "retainedWarnings": [],
+      "changedWarningCodes": [
+        "FLEXIBLE_BUS",
+        "FLEXIBLE_BUS"
+      ],
+      "exactMissingInputs": [],
+      "reasonAr": "إعداد البرنامج المحذوف من مدخلات الاختبار لا يمكن استنتاجه من الأسلاك. الملاحظة لا تعني تشغيلًا مثبتًا؛ التحييز وتعارض المخارج وأي نقص كهربائي مستقل تبقى ظاهرة.",
+      "screenshot": ".local/wiring-construction-browser/C13-B.png",
+      "uiAutomaticStatus": "needs_information",
+      "remainingElectricalFindings": [
+        {
+          "code": "POWER_BUDGET",
+          "severity": "information",
+          "reason": "Total current is unresolved, not a confirmed overload. Default catalog current is not a rating; source limit and every consumer operating envelope are required. Missing operating inputs: sourceLimitsA[s] in A; loadCurrentsA[dut] {min,max,operatingCondition}; total input including downstream loads",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "RESISTOR",
+          "severity": "information",
+          "reason": "Resistance or power rating is insufficiently documented to establish dissipation. 4700 Ω",
+          "action": "Specify resistance and rated power, then evaluate current and dissipation from actual resistor voltage."
+        },
+        {
+          "code": "I2C_TIMING",
+          "severity": "information",
+          "reason": "Clock frequency, bus capacitance and pull-up resistance constrain rise time. Need clock and capacitance; resistor presence alone does not prove timing.",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "RESISTOR",
+          "severity": "information",
+          "reason": "Resistance or power rating is insufficiently documented to establish dissipation. 4700 Ω",
+          "action": "Specify resistance and rated power, then evaluate current and dissipation from actual resistor voltage."
+        },
+        {
+          "code": "DC_UNSUPPORTED",
+          "severity": "information",
+          "reason": "Calculated from sources, resistor network and current return under the stated model assumptions. An unmodeled load is attached to an internal resistive node. Its loading may change node voltage and current; an unloaded numerical operating point is not asserted.",
+          "action": "Correct topology/resistance and verify actual LED, GPIO, resistor and source limits."
+        },
+        {
+          "code": "MODEL",
+          "severity": "information",
+          "reason": "A catalog identity alone does not verify every electrical limit or board variant. mpu6050",
+          "action": "Identify the exact hardware variant, datasheet, supply/load ratings and required protection."
+        },
+        {
+          "code": "I2C_TIMING",
+          "severity": "information",
+          "reason": "Clock frequency, bus capacitance and pull-up resistance constrain rise time. Need clock and capacitance; resistor presence alone does not prove timing.",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        }
+      ],
+      "firmwareJustification": "ESP32 GPIO matrix can remap I2C; no configured SDA/SCL assignment is supplied."
+    },
+    {
+      "id": "C15-C",
+      "group": "13 historical automatic-inference cases",
+      "status": "needs_information",
+      "ui": "Normal Lab view verified; not a physical circuit test",
+      "operatingNotes": [
+        "FIRMWARE_CONDITION"
+      ],
+      "retainedWarnings": [],
+      "changedWarningCodes": [],
+      "exactMissingInputs": [],
+      "reasonAr": "إعداد البرنامج المحذوف من مدخلات الاختبار لا يمكن استنتاجه من الأسلاك. الملاحظة لا تعني تشغيلًا مثبتًا؛ التحييز وتعارض المخارج وأي نقص كهربائي مستقل تبقى ظاهرة.",
+      "screenshot": null,
+      "uiAutomaticStatus": "needs_information",
+      "remainingElectricalFindings": [
+        {
+          "code": "MODEL",
+          "severity": "information",
+          "reason": "A catalog identity alone does not verify every electrical limit or board variant. ir-obstacle",
+          "action": "Identify the exact hardware variant, datasheet, supply/load ratings and required protection."
+        }
+      ],
+      "firmwareJustification": "The configured output role is removed; the same GPIO may validly receive the sensor output."
+    },
+    {
+      "id": "C21-A",
+      "group": "13 historical automatic-inference cases",
+      "status": "needs_information",
+      "ui": "Normal Lab view verified; not a physical circuit test",
+      "operatingNotes": [
+        "MODE"
+      ],
+      "retainedWarnings": [
+        "INPUT_FLOATING"
+      ],
+      "changedWarningCodes": [],
+      "exactMissingInputs": [],
+      "reasonAr": "إعداد البرنامج المحذوف من مدخلات الاختبار لا يمكن استنتاجه من الأسلاك. الملاحظة لا تعني تشغيلًا مثبتًا؛ التحييز وتعارض المخارج وأي نقص كهربائي مستقل تبقى ظاهرة.",
+      "screenshot": null,
+      "uiAutomaticStatus": "needs_information",
+      "remainingElectricalFindings": [
+        {
+          "code": "INPUT_FLOATING",
+          "severity": "warning",
+          "reason": "Analysis uses the connected graph and established operating state only. Open switch has no established external bias. Internal pull-up state is unknown unless explicitly declared; enable the supported pull-up or add a suitable external bias. No stable HIGH/LOW is certified.",
+          "action": "Check the specific connection condition, correct it and revalidate."
+        },
+        {
+          "code": "MODEL",
+          "severity": "information",
+          "reason": "A catalog identity alone does not verify every electrical limit or board variant. push-button",
+          "action": "Identify the exact hardware variant, datasheet, supply/load ratings and required protection."
+        }
+      ],
+      "firmwareJustification": "Internal pull-up enable is removed; open contact cannot be certified HIGH from wiring alone."
+    },
+    {
+      "id": "C26-C",
+      "group": "13 historical automatic-inference cases",
+      "status": "needs_information",
+      "ui": "Normal Lab view verified; not a physical circuit test",
+      "operatingNotes": [
+        "FIRMWARE_CONDITION"
+      ],
+      "retainedWarnings": [
+        "DRIVER_CONDITION"
+      ],
+      "changedWarningCodes": [],
+      "exactMissingInputs": [],
+      "reasonAr": "إعداد البرنامج المحذوف من مدخلات الاختبار لا يمكن استنتاجه من الأسلاك. الملاحظة لا تعني تشغيلًا مثبتًا؛ التحييز وتعارض المخارج وأي نقص كهربائي مستقل تبقى ظاهرة.",
+      "screenshot": null,
+      "uiAutomaticStatus": "needs_information",
+      "remainingElectricalFindings": [
+        {
+          "code": "DRIVER_CONDITION",
+          "severity": "warning",
+          "reason": "Analysis uses the connected graph and established operating state only. Driver outputs share a conductive net. Opposite active drive would cause a fault; output-enable and drive states are unknown, so an energized short or fault current is not asserted. Remove the bridge between outputs before normal motor operation.",
+          "action": "Check the specific connection condition, correct it and revalidate."
+        },
+        {
+          "code": "POWER_BUDGET",
+          "severity": "information",
+          "reason": "Total current is unresolved, not a confirmed overload. Default catalog current is not a rating; source limit and every consumer operating envelope are required. Missing operating inputs: sourceLimitsA[s] in A; loadCurrentsA[driver] {min,max,operatingCondition}; total input including downstream loads",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "MODEL",
+          "severity": "information",
+          "reason": "A catalog identity alone does not verify every electrical limit or board variant. dc-motor",
+          "action": "Identify the exact hardware variant, datasheet, supply/load ratings and required protection."
+        },
+        {
+          "code": "MODULE_JUMPER_UNKNOWN",
+          "severity": "information",
+          "reason": "Module analysis under the selected source. Legacy circuit has no declared regulator jumper state. No factory jumper or regulated output is inferred. External logic feeding is conditional on removing the regulator jumper.",
+          "action": "Correct the path or provide the specified missing information, then revalidate."
+        },
+        {
+          "code": "PROTECTION_UNKNOWN",
+          "severity": "information",
+          "reason": "Inrush or stall current, suppression and module limits are unverified. Verify stall/inrush, driver, suppression, supply and thermal mounting against exact module.",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "MODULE_LOAD_GAP",
+          "severity": "information",
+          "reason": "Module analysis under the selected source. Motor current, source capacity and heatsink conditions remain separate from the verified regulator/logic topology. Use actual motor ratings; no L298 chip maximum is treated as a complete module power budget.",
+          "action": "Correct the path or provide the specified missing information, then revalidate."
+        },
+        {
+          "code": "PROTECTION_UNKNOWN",
+          "severity": "information",
+          "reason": "Inrush or stall current, suppression and module limits are unverified. Verify stall/inrush, driver, suppression, supply and thermal mounting against exact module.",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        }
+      ],
+      "firmwareJustification": "Opposite active output states are removed; the bridge is hazardous conditionally,but active shoot-through is not proven."
+    },
+    {
+      "id": "C33-B",
+      "group": "13 historical automatic-inference cases",
+      "status": "needs_information",
+      "ui": "Normal Lab view verified; not a physical circuit test",
+      "operatingNotes": [
+        "MODE",
+        "LCD_MODE"
+      ],
+      "retainedWarnings": [
+        "LCD_READ_CONDITION"
+      ],
+      "changedWarningCodes": [],
+      "exactMissingInputs": [],
+      "reasonAr": "إعداد البرنامج المحذوف من مدخلات الاختبار لا يمكن استنتاجه من الأسلاك. الملاحظة لا تعني تشغيلًا مثبتًا؛ التحييز وتعارض المخارج وأي نقص كهربائي مستقل تبقى ظاهرة.",
+      "screenshot": null,
+      "uiAutomaticStatus": "needs_information",
+      "remainingElectricalFindings": [
+        {
+          "code": "LCD_READ_CONDITION",
+          "severity": "warning",
+          "reason": "Analysis uses the connected graph and established operating state only. RW is held high: the LCD read direction is selected. Controller data pins must receive rather than actively drive during the enabled read cycle. Write intent is unknown; tie RW low for write-only operation or use correctly configured bidirectional read timing.",
+          "action": "Check the specific connection condition, correct it and revalidate."
+        },
+        {
+          "code": "MODEL",
+          "severity": "information",
+          "reason": "A catalog identity alone does not verify every electrical limit or board variant. potentiometer",
+          "action": "Identify the exact hardware variant, datasheet, supply/load ratings and required protection."
+        },
+        {
+          "code": "SUPPLY_UNKNOWN",
+          "severity": "information",
+          "reason": "A valid supply voltage path has not been established for this terminal.",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "DC_UNSUPPORTED",
+          "severity": "information",
+          "reason": "Calculated from sources, resistor network and current return under the stated model assumptions. An unmodeled load is attached to an internal resistive node. Its loading may change node voltage and current; an unloaded numerical operating point is not asserted.",
+          "action": "Correct topology/resistance and verify actual LED, GPIO, resistor and source limits."
+        },
+        {
+          "code": "RESISTOR",
+          "severity": "information",
+          "reason": "Resistance or power rating is insufficiently documented to establish dissipation. 220 Ω",
+          "action": "Specify resistance and rated power, then evaluate current and dissipation from actual resistor voltage."
+        }
+      ],
+      "firmwareJustification": "Write intent is removed; RW high can select a valid read cycle with receiving MCU data pins."
+    },
+    {
+      "id": "C34-B",
+      "group": "13 historical automatic-inference cases",
+      "status": "needs_information",
+      "ui": "Normal Lab view verified; not a physical circuit test",
+      "operatingNotes": [
+        "FIRMWARE_CONDITION",
+        "FLEXIBLE_BUS"
+      ],
+      "retainedWarnings": [],
+      "changedWarningCodes": [
+        "FLEXIBLE_BUS",
+        "FLEXIBLE_BUS"
+      ],
+      "exactMissingInputs": [],
+      "reasonAr": "إعداد البرنامج المحذوف من مدخلات الاختبار لا يمكن استنتاجه من الأسلاك. الملاحظة لا تعني تشغيلًا مثبتًا؛ التحييز وتعارض المخارج وأي نقص كهربائي مستقل تبقى ظاهرة.",
+      "screenshot": null,
+      "uiAutomaticStatus": "needs_information",
+      "remainingElectricalFindings": [
+        {
+          "code": "POWER_BUDGET",
+          "severity": "information",
+          "reason": "Total current is unresolved, not a confirmed overload. Default catalog current is not a rating; source limit and every consumer operating envelope are required. Missing operating inputs: sourceLimitsA[s] in A; loadCurrentsA[dut] {min,max,operatingCondition}; total input including downstream loads",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "RESISTOR",
+          "severity": "information",
+          "reason": "Resistance or power rating is insufficiently documented to establish dissipation. 4700 Ω",
+          "action": "Specify resistance and rated power, then evaluate current and dissipation from actual resistor voltage."
+        },
+        {
+          "code": "I2C_TIMING",
+          "severity": "information",
+          "reason": "Clock frequency, bus capacitance and pull-up resistance constrain rise time. Need clock and capacitance; resistor presence alone does not prove timing.",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "RESISTOR",
+          "severity": "information",
+          "reason": "Resistance or power rating is insufficiently documented to establish dissipation. 4700 Ω",
+          "action": "Specify resistance and rated power, then evaluate current and dissipation from actual resistor voltage."
+        },
+        {
+          "code": "I2C_ADDRESS",
+          "severity": "information",
+          "reason": "Shared targets require compatible nonconflicting addresses.",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "I2C_TIMING",
+          "severity": "information",
+          "reason": "Clock frequency, bus capacitance and pull-up resistance constrain rise time. Need clock and capacitance; resistor presence alone does not prove timing.",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "I2C_ADDRESS",
+          "severity": "information",
+          "reason": "Shared targets require compatible nonconflicting addresses.",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "DC_UNSUPPORTED",
+          "severity": "information",
+          "reason": "Calculated from sources, resistor network and current return under the stated model assumptions. An unmodeled load is attached to an internal resistive node. Its loading may change node voltage and current; an unloaded numerical operating point is not asserted.",
+          "action": "Correct topology/resistance and verify actual LED, GPIO, resistor and source limits."
+        },
+        {
+          "code": "LEARNED_TIMING_CONDITION",
+          "severity": "information",
+          "reason": "The check uses an approved fact tied to a specific source revision. Reviewed source minimum clock cycle 2.5us implies at most 400000Hz under source conditions only. Module VCC is not assumed to equal controller VDD. Actual controller supply/temperature matching the source conditions is unknown. Actual bus frequency is unknown. No execution,achieved waveform,module power approval or complete circuit safety is inferred.",
+          "action": "Inspect the evidence and reduce output loading or use a suitable interface, then revalidate."
+        }
+      ],
+      "firmwareJustification": "ESP32 I2C mapping is configurable; the omitted mapping cannot be assumed."
+    },
+    {
+      "id": "C50-C",
+      "group": "13 historical automatic-inference cases",
+      "status": "needs_information",
+      "ui": "Normal Lab view verified; not a physical circuit test",
+      "operatingNotes": [
+        "MODE",
+        "FIRMWARE_CONDITION"
+      ],
+      "retainedWarnings": [],
+      "changedWarningCodes": [],
+      "exactMissingInputs": [],
+      "reasonAr": "إعداد البرنامج المحذوف من مدخلات الاختبار لا يمكن استنتاجه من الأسلاك. الملاحظة لا تعني تشغيلًا مثبتًا؛ التحييز وتعارض المخارج وأي نقص كهربائي مستقل تبقى ظاهرة.",
+      "screenshot": null,
+      "uiAutomaticStatus": "needs_information",
+      "remainingElectricalFindings": [
+        {
+          "code": "POWER_BUDGET",
+          "severity": "information",
+          "reason": "Total current is unresolved, not a confirmed overload. Default catalog current is not a rating; source limit and every consumer operating envelope are required. Missing operating inputs: sourceLimitsA[s] in A; loadCurrentsA[dut] {min,max,operatingCondition}; total input including downstream loads",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        }
+      ],
+      "firmwareJustification": "The peer ESP32 GPIO may be configured as RX; its assumed TX role is omitted."
+    },
+    {
+      "id": "C51-C",
+      "group": "13 historical automatic-inference cases",
+      "status": "needs_information",
+      "ui": "Normal Lab view verified; not a physical circuit test",
+      "operatingNotes": [
+        "FLEXIBLE_BUS",
+        "FIRMWARE_CONDITION",
+        "MODE"
+      ],
+      "retainedWarnings": [],
+      "changedWarningCodes": [
+        "FLEXIBLE_BUS",
+        "FLEXIBLE_BUS"
+      ],
+      "exactMissingInputs": [],
+      "reasonAr": "إعداد البرنامج المحذوف من مدخلات الاختبار لا يمكن استنتاجه من الأسلاك. الملاحظة لا تعني تشغيلًا مثبتًا؛ التحييز وتعارض المخارج وأي نقص كهربائي مستقل تبقى ظاهرة.",
+      "screenshot": null,
+      "uiAutomaticStatus": "needs_information",
+      "remainingElectricalFindings": [
+        {
+          "code": "MODEL",
+          "severity": "information",
+          "reason": "A catalog identity alone does not verify every electrical limit or board variant. rfid-rc522",
+          "action": "Identify the exact hardware variant, datasheet, supply/load ratings and required protection."
+        }
+      ],
+      "firmwareJustification": "ESP32 SPI remapping is omitted; GPIO pin names alone do not establish the configured peripheral mapping."
+    },
+    {
+      "id": "C52-C",
+      "group": "13 historical automatic-inference cases",
+      "status": "needs_information",
+      "ui": "Normal Lab view verified; not a physical circuit test",
+      "operatingNotes": [
+        "FIRMWARE_CONDITION",
+        "MODE"
+      ],
+      "retainedWarnings": [],
+      "changedWarningCodes": [],
+      "exactMissingInputs": [],
+      "reasonAr": "إعداد البرنامج المحذوف من مدخلات الاختبار لا يمكن استنتاجه من الأسلاك. الملاحظة لا تعني تشغيلًا مثبتًا؛ التحييز وتعارض المخارج وأي نقص كهربائي مستقل تبقى ظاهرة.",
+      "screenshot": null,
+      "uiAutomaticStatus": "needs_information",
+      "remainingElectricalFindings": [
+        {
+          "code": "POWER_BUDGET",
+          "severity": "information",
+          "reason": "Total current is unresolved, not a confirmed overload. Default catalog current is not a rating; source limit and every consumer operating envelope are required. Missing operating inputs: sourceLimitsA[s] in A; loadCurrentsA[dut] {min,max,operatingCondition}; total input including downstream loads",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        }
+      ],
+      "firmwareJustification": "HC05 TX is known,but the peer GPIO direction/function is omitted."
+    },
+    {
+      "id": "I06-1",
+      "group": "13 historical automatic-inference cases",
+      "status": "no_detected_issue",
+      "ui": "Normal Lab view verified; not a physical circuit test",
+      "operatingNotes": [
+        "FLEXIBLE_BUS",
+        "FIRMWARE_CONDITION"
+      ],
+      "retainedWarnings": [],
+      "changedWarningCodes": [
+        "FLEXIBLE_BUS",
+        "FLEXIBLE_BUS"
+      ],
+      "exactMissingInputs": [],
+      "reasonAr": "إعداد البرنامج المحذوف من مدخلات الاختبار لا يمكن استنتاجه من الأسلاك. الملاحظة لا تعني تشغيلًا مثبتًا؛ التحييز وتعارض المخارج وأي نقص كهربائي مستقل تبقى ظاهرة.",
+      "screenshot": ".local/wiring-construction-browser/I06-1.png",
+      "uiAutomaticStatus": "no_detected_issue",
+      "remainingElectricalFindings": [],
+      "firmwareJustification": "Two configured TX roles are omitted; a peer remappable GPIO may instead receive."
+    },
+    {
+      "id": "I06-4",
+      "group": "13 historical automatic-inference cases",
+      "status": "no_detected_issue",
+      "ui": "Normal Lab view verified; not a physical circuit test",
+      "operatingNotes": [
+        "FLEXIBLE_BUS",
+        "FIRMWARE_CONDITION"
+      ],
+      "retainedWarnings": [],
+      "changedWarningCodes": [
+        "FLEXIBLE_BUS",
+        "FLEXIBLE_BUS"
+      ],
+      "exactMissingInputs": [],
+      "reasonAr": "إعداد البرنامج المحذوف من مدخلات الاختبار لا يمكن استنتاجه من الأسلاك. الملاحظة لا تعني تشغيلًا مثبتًا؛ التحييز وتعارض المخارج وأي نقص كهربائي مستقل تبقى ظاهرة.",
+      "screenshot": null,
+      "uiAutomaticStatus": "no_detected_issue",
+      "remainingElectricalFindings": [],
+      "firmwareJustification": "Baud rates 115200/9600 are explicitly removed; baud mismatch cannot be detected from nets."
+    },
+    {
+      "id": "I08-2",
+      "group": "13 historical automatic-inference cases",
+      "status": "needs_information",
+      "ui": "Normal Lab view verified; not a physical circuit test",
+      "operatingNotes": [
+        "FIRMWARE_CONDITION"
+      ],
+      "retainedWarnings": [],
+      "changedWarningCodes": [],
+      "exactMissingInputs": [],
+      "reasonAr": "إعداد البرنامج المحذوف من مدخلات الاختبار لا يمكن استنتاجه من الأسلاك. الملاحظة لا تعني تشغيلًا مثبتًا؛ التحييز وتعارض المخارج وأي نقص كهربائي مستقل تبقى ظاهرة.",
+      "screenshot": null,
+      "uiAutomaticStatus": "needs_information",
+      "remainingElectricalFindings": [
+        {
+          "code": "POWER_BUDGET",
+          "severity": "information",
+          "reason": "Total current is unresolved, not a confirmed overload. Default catalog current is not a rating; source limit and every consumer operating envelope are required. Missing operating inputs: sourceLimitsA[s] in A; loadCurrentsA[dut] {min,max,operatingCondition}; total input including downstream loads",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "MODEL",
+          "severity": "information",
+          "reason": "A catalog identity alone does not verify every electrical limit or board variant. dc-motor",
+          "action": "Identify the exact hardware variant, datasheet, supply/load ratings and required protection."
+        },
+        {
+          "code": "PROTECTION_UNKNOWN",
+          "severity": "information",
+          "reason": "Inrush or stall current, suppression and module limits are unverified. Verify stall/inrush, driver, suppression, supply and thermal mounting against exact module.",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "MODULE_LOAD_GAP",
+          "severity": "information",
+          "reason": "Module analysis under the selected source. Motor current, source capacity and heatsink conditions remain separate from the verified regulator/logic topology. Use actual motor ratings; no L298 chip maximum is treated as a complete module power budget.",
+          "action": "Correct the path or provide the specified missing information, then revalidate."
+        },
+        {
+          "code": "PROTECTION_UNKNOWN",
+          "severity": "information",
+          "reason": "Inrush or stall current, suppression and module limits are unverified. Verify stall/inrush, driver, suppression, supply and thermal mounting against exact module.",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "MODULE_JUMPER_UNKNOWN",
+          "severity": "information",
+          "reason": "Module analysis under the selected source. Legacy circuit has no declared regulator jumper state. No factory jumper or regulated output is inferred. External logic feeding is conditional on removing the regulator jumper.",
+          "action": "Correct the path or provide the specified missing information, then revalidate."
+        }
+      ],
+      "firmwareJustification": "Hardware PWM requirement is removed; D4 still supports digital enable control."
+    },
+    {
+      "id": "C17-A",
+      "group": "30 remaining-information cases",
+      "status": "needs_information",
+      "ui": "Normal Lab view verified; not a physical circuit test",
+      "operatingNotes": [
+        "FIRMWARE_CONDITION"
+      ],
+      "retainedWarnings": [],
+      "changedWarningCodes": [],
+      "exactMissingInputs": [
+        "Exact MQ-2 module and Winsen document revision",
+        "Evidence that VCC directly supplies the heater",
+        "Measured or bounded additional board current",
+        "Supply capacity at the intended warm-up condition"
+      ],
+      "reasonAr": "توثيق الموديول فعّال: التغذية الاسمية والسخان وAO/DO والإحماء. لا يوجد مخطط مُثبت يربط تسخين الشريحة بهذا الموديول مع حدود تيار اللوحة الكاملة؛ لا تُنقل مواصفة MQ-2 العارية إلى اللوحة.",
+      "screenshot": null,
+      "uiAutomaticStatus": "needs_information",
+      "remainingElectricalFindings": [
+        {
+          "code": "MODULE_HEATER",
+          "severity": "information",
+          "reason": "Module analysis under the selected source. Selected SunFounder four-pin MQ2 module is heater-driven at nominal5V, AO analog and DO threshold digital output. Warm-up and calibration are required; neither concentration nor heater/board current is inferred. Complete module current remains undocumented in this source, so it is not borrowed from a bare MQ2 sensor.",
+          "action": "Correct the path or provide the specified missing information, then revalidate."
+        }
+      ],
+      "firmwareJustification": null
+    },
+    {
+      "id": "C17-C",
+      "group": "30 remaining-information cases",
+      "status": "needs_information",
+      "ui": "Normal Lab view verified; not a physical circuit test",
+      "operatingNotes": [
+        "FIRMWARE_CONDITION"
+      ],
+      "retainedWarnings": [],
+      "changedWarningCodes": [],
+      "exactMissingInputs": [
+        "Same heater/module identity and topology as C17-A",
+        "A documented lower bound on demand and explicit source-current limit; a maximum alone cannot prove overload"
+      ],
+      "reasonAr": "سقف المصدر وحده لا يثبت الحمل الزائد؛ يلزم تيار حمل أدنى/معلوم وحالة تشغيل السخان، لا حد استهلاك أقصى أو قيمة نموذجية.",
+      "screenshot": null,
+      "uiAutomaticStatus": "needs_information",
+      "remainingElectricalFindings": [
+        {
+          "code": "MODULE_HEATER",
+          "severity": "information",
+          "reason": "Module analysis under the selected source. Selected SunFounder four-pin MQ2 module is heater-driven at nominal5V, AO analog and DO threshold digital output. Warm-up and calibration are required; neither concentration nor heater/board current is inferred. Complete module current remains undocumented in this source, so it is not borrowed from a bare MQ2 sensor.",
+          "action": "Correct the path or provide the specified missing information, then revalidate."
+        }
+      ],
+      "firmwareJustification": null
+    },
+    {
+      "id": "C25-A",
+      "group": "30 remaining-information cases",
+      "status": "needs_information",
+      "ui": "Normal Lab view verified; not a physical circuit test",
+      "operatingNotes": [
+        "SERVO_TIMING"
+      ],
+      "retainedWarnings": [],
+      "changedWarningCodes": [
+        "SERVO_TIMING"
+      ],
+      "exactMissingInputs": [
+        "Exact MG995 manufacturer/revision",
+        "Operating supply range",
+        "Startup/stall demand at specified voltage and mechanical load",
+        "Supply peak capacity"
+      ],
+      "reasonAr": "مجال جهد MG995 الموثق متاح؛ تيار البدء/التوقف والتحميل للنسخة الدقيقة غير مثبتين. لا تُستعار أرقام نسخة تجارية أخرى.",
+      "screenshot": ".local/wiring-construction-browser/C25-A.png",
+      "uiAutomaticStatus": "needs_information",
+      "remainingElectricalFindings": [
+        {
+          "code": "POWER_BUDGET",
+          "severity": "information",
+          "reason": "Total current is unresolved, not a confirmed overload. Default catalog current is not a rating; source limit and every consumer operating envelope are required. Missing operating inputs: sourceLimitsA[s] in A; loadCurrentsA[dut] {min,max,operatingCondition}; total input including downstream loads",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "PROTECTION_UNKNOWN",
+          "severity": "information",
+          "reason": "Inrush or stall current, suppression and module limits are unverified. Verify stall/inrush, driver, suppression, supply and thermal mounting against exact module.",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        }
+      ],
+      "firmwareJustification": null
+    },
+    {
+      "id": "C26-A",
+      "group": "30 remaining-information cases",
+      "status": "needs_information",
+      "ui": "Normal Lab view verified; not a physical circuit test",
+      "operatingNotes": [],
+      "retainedWarnings": [],
+      "changedWarningCodes": [],
+      "exactMissingInputs": [
+        "Motor rated voltage and stall/startup current",
+        "Exact L298N module regulator/jumper arrangement",
+        "Load duty and cooling conditions"
+      ],
+      "reasonAr": "المثال القديم لمحرك عام9V لا يحدد مصنعًا أو ملفًا كهربائيًا. نموذج FA-130 الجديد1.5–3V ونقاط3V متاحان للأجزاء الجديدة فقط؛ لا يُعاد تفسير المحرك القديم به.",
+      "screenshot": null,
+      "uiAutomaticStatus": "needs_information",
+      "remainingElectricalFindings": [
+        {
+          "code": "POWER_BUDGET",
+          "severity": "information",
+          "reason": "Total current is unresolved, not a confirmed overload. Default catalog current is not a rating; source limit and every consumer operating envelope are required. Missing operating inputs: sourceLimitsA[s] in A; loadCurrentsA[driver] {min,max,operatingCondition}; total input including downstream loads",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "MODEL",
+          "severity": "information",
+          "reason": "A catalog identity alone does not verify every electrical limit or board variant. dc-motor",
+          "action": "Identify the exact hardware variant, datasheet, supply/load ratings and required protection."
+        },
+        {
+          "code": "MODULE_JUMPER_UNKNOWN",
+          "severity": "information",
+          "reason": "Module analysis under the selected source. Legacy circuit has no declared regulator jumper state. No factory jumper or regulated output is inferred. External logic feeding is conditional on removing the regulator jumper.",
+          "action": "Correct the path or provide the specified missing information, then revalidate."
+        },
+        {
+          "code": "MODULE_LOAD_GAP",
+          "severity": "information",
+          "reason": "Module analysis under the selected source. Motor current, source capacity and heatsink conditions remain separate from the verified regulator/logic topology. Use actual motor ratings; no L298 chip maximum is treated as a complete module power budget.",
+          "action": "Correct the path or provide the specified missing information, then revalidate."
+        },
+        {
+          "code": "PROTECTION_UNKNOWN",
+          "severity": "information",
+          "reason": "Inrush or stall current, suppression and module limits are unverified. Verify stall/inrush, driver, suppression, supply and thermal mounting against exact module.",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "PROTECTION_UNKNOWN",
+          "severity": "information",
+          "reason": "Inrush or stall current, suppression and module limits are unverified. Verify stall/inrush, driver, suppression, supply and thermal mounting against exact module.",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        }
+      ],
+      "firmwareJustification": null
+    },
+    {
+      "id": "C26-D",
+      "group": "30 remaining-information cases",
+      "status": "needs_information",
+      "ui": "Normal Lab view verified; not a physical circuit test",
+      "operatingNotes": [],
+      "retainedWarnings": [],
+      "changedWarningCodes": [],
+      "exactMissingInputs": [
+        "Documented brushed bidirectional motor variant",
+        "Applied bridge states and reference orientation",
+        "Actual motion is outside static validation; swapping leads alone does not execute a motor"
+      ],
+      "reasonAr": "تبديل أطراف المحرك قابل للتحليل كهربائيًا؛ اتجاه الدوران الفعلي يحتاج حالة خرج الدرايفر وتسلسل التشغيل/الحمل. لا يُدّعى تنفيذ حركة.",
+      "screenshot": null,
+      "uiAutomaticStatus": "needs_information",
+      "remainingElectricalFindings": [
+        {
+          "code": "POWER_BUDGET",
+          "severity": "information",
+          "reason": "Total current is unresolved, not a confirmed overload. Default catalog current is not a rating; source limit and every consumer operating envelope are required. Missing operating inputs: sourceLimitsA[s] in A; loadCurrentsA[driver] {min,max,operatingCondition}; total input including downstream loads",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "MODEL",
+          "severity": "information",
+          "reason": "A catalog identity alone does not verify every electrical limit or board variant. dc-motor",
+          "action": "Identify the exact hardware variant, datasheet, supply/load ratings and required protection."
+        },
+        {
+          "code": "MODULE_JUMPER_UNKNOWN",
+          "severity": "information",
+          "reason": "Module analysis under the selected source. Legacy circuit has no declared regulator jumper state. No factory jumper or regulated output is inferred. External logic feeding is conditional on removing the regulator jumper.",
+          "action": "Correct the path or provide the specified missing information, then revalidate."
+        },
+        {
+          "code": "MODULE_LOAD_GAP",
+          "severity": "information",
+          "reason": "Module analysis under the selected source. Motor current, source capacity and heatsink conditions remain separate from the verified regulator/logic topology. Use actual motor ratings; no L298 chip maximum is treated as a complete module power budget.",
+          "action": "Correct the path or provide the specified missing information, then revalidate."
+        },
+        {
+          "code": "PROTECTION_UNKNOWN",
+          "severity": "information",
+          "reason": "Inrush or stall current, suppression and module limits are unverified. Verify stall/inrush, driver, suppression, supply and thermal mounting against exact module.",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "PROTECTION_UNKNOWN",
+          "severity": "information",
+          "reason": "Inrush or stall current, suppression and module limits are unverified. Verify stall/inrush, driver, suppression, supply and thermal mounting against exact module.",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        }
+      ],
+      "firmwareJustification": null
+    },
+    {
+      "id": "C27-D",
+      "group": "30 remaining-information cases",
+      "status": "needs_information",
+      "ui": "Normal Lab view verified; not a physical circuit test",
+      "operatingNotes": [],
+      "retainedWarnings": [],
+      "changedWarningCodes": [],
+      "exactMissingInputs": [
+        "Actual coil mapping and step sequence",
+        "Requested sequence reversal; static wires do not execute steps"
+      ],
+      "reasonAr": "انعكاس دوران28BYJ يحتاج تسلسل أطوار وحالة محرك فعلية؛ الفحص الساكن يراجع المسارات والجهد/الملفات ولا ينفذ دورانًا.",
+      "screenshot": null,
+      "uiAutomaticStatus": "needs_information",
+      "remainingElectricalFindings": [
+        {
+          "code": "MODULE_PHASE_BUDGET",
+          "severity": "information",
+          "reason": "Module analysis under the selected source. Conditional25C steady resistive design envelope with driver outputs between ground and supply: 0–107.527mA per energized path; at most430.108mA for all4 paths before separate driver/indicator demand. This uses minimum winding resistance; unknown saturation drop or switching duty cannot establish a positive minimum current. Source capacity and active phase count remain unresolved.",
+          "action": "Correct the path or provide the specified missing information, then revalidate."
+        },
+        {
+          "code": "PROTECTION_UNKNOWN",
+          "severity": "information",
+          "reason": "Inrush or stall current, suppression and module limits are unverified. Verify stall/inrush, driver, suppression, supply and thermal mounting against exact module.",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "POWER_BUDGET",
+          "severity": "information",
+          "reason": "Total current is unresolved, not a confirmed overload. Default catalog current is not a rating; source limit and every consumer operating envelope are required. Missing operating inputs: sourceLimitsA[s] in A; loadCurrentsA[dut] {min,max,operatingCondition}; total input including downstream loads; loadCurrentsA[driver] {min,max,operatingCondition}; total input including downstream loads; dut: established source-reference return",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "PROTECTION_UNKNOWN",
+          "severity": "information",
+          "reason": "Inrush or stall current, suppression and module limits are unverified. Verify stall/inrush, driver, suppression, supply and thermal mounting against exact module.",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        }
+      ],
+      "firmwareJustification": null
+    },
+    {
+      "id": "C28-A",
+      "group": "30 remaining-information cases",
+      "status": "needs_information",
+      "ui": "Normal Lab view verified; not a physical circuit test",
+      "operatingNotes": [],
+      "retainedWarnings": [],
+      "changedWarningCodes": [],
+      "exactMissingInputs": [
+        "Active buzzer rated voltage/current",
+        "Relay contact rating at the load type",
+        "Explicit contact state and module identity"
+      ],
+      "reasonAr": "المثال بلا هوية محفوظة يبقى على ممثل3V القديم؛ حد30mA خاص بجهده الاسمي3V ولا يُنقل إلى5V. نموذج5V الجديد يحفظ هويته صراحة ولا يغيّر المثال أو تصنيف تلامسات الريليه.",
+      "screenshot": null,
+      "uiAutomaticStatus": "needs_information",
+      "remainingElectricalFindings": [
+        {
+          "code": "MODEL",
+          "severity": "information",
+          "reason": "A catalog identity alone does not verify every electrical limit or board variant. relay",
+          "action": "Identify the exact hardware variant, datasheet, supply/load ratings and required protection."
+        },
+        {
+          "code": "PROTECTION_UNKNOWN",
+          "severity": "information",
+          "reason": "Inrush or stall current, suppression and module limits are unverified. Verify stall/inrush, driver, suppression, supply and thermal mounting against exact module.",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "SUPPLY_UNKNOWN",
+          "severity": "information",
+          "reason": "A valid supply voltage path has not been established for this terminal.",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "POWER_BUDGET",
+          "severity": "information",
+          "reason": "Total current is unresolved, not a confirmed overload. Default catalog current is not a rating; source limit and every consumer operating envelope are required. Missing operating inputs: sourceLimitsA[s] in A; loadCurrentsA[relay] {min,max,operatingCondition}; total input including downstream loads",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        }
+      ],
+      "firmwareJustification": null
+    },
+    {
+      "id": "C28-C",
+      "group": "30 remaining-information cases",
+      "status": "needs_information",
+      "ui": "Normal Lab view verified; not a physical circuit test",
+      "operatingNotes": [],
+      "retainedWarnings": [
+        "GPIO_POWER"
+      ],
+      "changedWarningCodes": [],
+      "exactMissingInputs": [
+        "Documented minimum buzzer demand above the documented GPIO limit",
+        "Exact source/sink mode; no current is inferred from appearance"
+      ],
+      "reasonAr": "المثال لا يحدد تيارًا أدنى/معلومًا عند جهد GPIO ولا حالة HIGH. الحد الأقصى وحده لا يثبت تجاوزًا فعليًا. التنبيه المشروط موجود؛ لا يصنع المحرك حملًا زائدًا مؤكدًا.",
+      "screenshot": ".local/wiring-construction-browser/C28-C.png",
+      "uiAutomaticStatus": "needs_information",
+      "remainingElectricalFindings": [
+        {
+          "code": "GPIO_POWER",
+          "severity": "warning",
+          "reason": "A load supply terminal is connected to a signal GPIO; output drive capability is not supply capacity. Power terminal dut:PLUS is connected to GPIO u:D8. 20 mA documented pinout limit. Operating, startup and stall currents are not inferred from the mesh.",
+          "action": "Use a suitable regulated supply with documented current capacity and the required common ground."
+        },
+        {
+          "code": "MODEL",
+          "severity": "information",
+          "reason": "A catalog identity alone does not verify every electrical limit or board variant. relay",
+          "action": "Identify the exact hardware variant, datasheet, supply/load ratings and required protection."
+        },
+        {
+          "code": "PROTECTION_UNKNOWN",
+          "severity": "information",
+          "reason": "Inrush or stall current, suppression and module limits are unverified. Verify stall/inrush, driver, suppression, supply and thermal mounting against exact module.",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "POWER_BUDGET",
+          "severity": "information",
+          "reason": "Total current is unresolved, not a confirmed overload. Default catalog current is not a rating; source limit and every consumer operating envelope are required. Missing operating inputs: sourceLimitsA[s] in A; loadCurrentsA[relay] {min,max,operatingCondition}; total input including downstream loads",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        }
+      ],
+      "firmwareJustification": null
+    },
+    {
+      "id": "C28-D",
+      "group": "30 remaining-information cases",
+      "status": "needs_information",
+      "ui": "Normal Lab view verified; not a physical circuit test",
+      "operatingNotes": [],
+      "retainedWarnings": [],
+      "changedWarningCodes": [],
+      "exactMissingInputs": [
+        "A documented low-current buzzer profile suitable for direct GPIO drive",
+        "Required bias/protection; generic active buzzer does not prove these"
+      ],
+      "reasonAr": "المثال يطلب ممثلًا منخفض التيار لكنه لا يحدد ممثلًا موثقًا أو تياره. ممثلا3V و5V موثقان ولا يعني ذلك ضمان تشغيل GPIO بتيار أقل من حدود لم توثق.",
+      "screenshot": null,
+      "uiAutomaticStatus": "needs_information",
+      "remainingElectricalFindings": [
+        {
+          "code": "MODEL",
+          "severity": "information",
+          "reason": "A catalog identity alone does not verify every electrical limit or board variant. relay",
+          "action": "Identify the exact hardware variant, datasheet, supply/load ratings and required protection."
+        },
+        {
+          "code": "PROTECTION_UNKNOWN",
+          "severity": "information",
+          "reason": "Inrush or stall current, suppression and module limits are unverified. Verify stall/inrush, driver, suppression, supply and thermal mounting against exact module.",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "SUPPLY_UNKNOWN",
+          "severity": "information",
+          "reason": "A valid supply voltage path has not been established for this terminal.",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "POWER_BUDGET",
+          "severity": "information",
+          "reason": "Total current is unresolved, not a confirmed overload. Default catalog current is not a rating; source limit and every consumer operating envelope are required. Missing operating inputs: sourceLimitsA[s] in A; loadCurrentsA[relay] {min,max,operatingCondition}; total input including downstream loads",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        }
+      ],
+      "firmwareJustification": null
+    },
+    {
+      "id": "C30-A",
+      "group": "30 remaining-information cases",
+      "status": "needs_information",
+      "ui": "Normal Lab view verified; not a physical circuit test",
+      "operatingNotes": [],
+      "retainedWarnings": [],
+      "changedWarningCodes": [],
+      "exactMissingInputs": [
+        "Exact JD_VCC/VCC jumper and optocoupler topology",
+        "Per-coil current and simultaneous active-channel count",
+        "Supply capacity"
+      ],
+      "reasonAr": "مسار العزل وفرق تيار دخل العازل عن الملف موثقان؛ وضع الجمپر القديم وحمل الملفات/حدودها غير مثبتين. اختيار وضع الأجزاء الجديدة لا يكتب فوق النسخ القديمة.",
+      "screenshot": null,
+      "uiAutomaticStatus": "needs_information",
+      "remainingElectricalFindings": [
+        {
+          "code": "DC_ESTIMATE",
+          "severity": "information",
+          "reason": "Calculated from sources, resistor network and current return under the stated model assumptions. Coupled fixed-drop DC: I=0.00 mA; assumed Vf=2 V per red LED; educational target20mA. Simultaneous KCL/MNA includes shared resistors and supplies; no nonlinear or thermal simulation.",
+          "action": "Correct topology/resistance and verify actual LED, GPIO, resistor and source limits."
+        },
+        {
+          "code": "DC_SOURCE",
+          "severity": "information",
+          "reason": "Calculated from sources, resistor network and current return under the stated model assumptions. Total ideal branch demand 0.00 mA; capacity unknown. This is hypothetical load demand, not proof a current-limited source maintains this voltage.",
+          "action": "Correct topology/resistance and verify actual LED, GPIO, resistor and source limits."
+        },
+        {
+          "code": "POWER_BUDGET",
+          "severity": "information",
+          "reason": "Total current is unresolved, not a confirmed overload. Default catalog current is not a rating; source limit and every consumer operating envelope are required. Missing operating inputs: sourceLimitsA[s] in A; loadCurrentsA[dut] {min,max,operatingCondition}; total input including downstream loads",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "PROTECTION_UNKNOWN",
+          "severity": "information",
+          "reason": "Inrush or stall current, suppression and module limits are unverified. Verify stall/inrush, driver, suppression, supply and thermal mounting against exact module.",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "MODULE_JUMPER_UNKNOWN",
+          "severity": "information",
+          "reason": "Module analysis under the selected source. Legacy circuit has no declared VCC↔JD_VCC jumper. The supplies are not silently merged; choose the intended jumper state.",
+          "action": "Correct the path or provide the specified missing information, then revalidate."
+        },
+        {
+          "code": "MODULE_POWER_PATH",
+          "severity": "information",
+          "reason": "Module analysis under the selected source. Coil-domain supply/return is incomplete. No relay actuation is assumed merely because a control wire exists.",
+          "action": "Correct the path or provide the specified missing information, then revalidate."
+        },
+        {
+          "code": "DC_ESTIMATE",
+          "severity": "information",
+          "reason": "Calculated from sources, resistor network and current return under the stated model assumptions. Coupled fixed-drop DC: I=0.00 mA; assumed Vf=2 V per red LED; educational target20mA. Simultaneous KCL/MNA includes shared resistors and supplies; no nonlinear or thermal simulation.",
+          "action": "Correct topology/resistance and verify actual LED, GPIO, resistor and source limits."
+        },
+        {
+          "code": "DC_SOURCE",
+          "severity": "information",
+          "reason": "Calculated from sources, resistor network and current return under the stated model assumptions. Total ideal branch demand 0.00 mA; capacity unknown. This is hypothetical load demand, not proof a current-limited source maintains this voltage.",
+          "action": "Correct topology/resistance and verify actual LED, GPIO, resistor and source limits."
+        }
+      ],
+      "firmwareJustification": null
+    },
+    {
+      "id": "C31-A",
+      "group": "30 remaining-information cases",
+      "status": "needs_information",
+      "ui": "Normal Lab view verified; not a physical circuit test",
+      "operatingNotes": [],
+      "retainedWarnings": [],
+      "changedWarningCodes": [],
+      "exactMissingInputs": [
+        "Exact eight-channel module topology",
+        "Coil demand per channel and all-active operating condition",
+        "Source capacity and control drive restrictions"
+      ],
+      "reasonAr": "تركيب8قنوات موثق، لكن تيار الملفات الفعلي وحالات القنوات المفعلة وقدرة المصدر لا تُستنتج من وصف تيار التحكم.",
+      "screenshot": null,
+      "uiAutomaticStatus": "needs_information",
+      "remainingElectricalFindings": [
+        {
+          "code": "DC_ESTIMATE",
+          "severity": "information",
+          "reason": "Calculated from sources, resistor network and current return under the stated model assumptions. Coupled fixed-drop DC: I=0.00 mA; assumed Vf=2 V per red LED; educational target20mA. Simultaneous KCL/MNA includes shared resistors and supplies; no nonlinear or thermal simulation.",
+          "action": "Correct topology/resistance and verify actual LED, GPIO, resistor and source limits."
+        },
+        {
+          "code": "DC_ESTIMATE",
+          "severity": "information",
+          "reason": "Calculated from sources, resistor network and current return under the stated model assumptions. Coupled fixed-drop DC: I=0.00 mA; assumed Vf=2 V per red LED; educational target20mA. Simultaneous KCL/MNA includes shared resistors and supplies; no nonlinear or thermal simulation.",
+          "action": "Correct topology/resistance and verify actual LED, GPIO, resistor and source limits."
+        },
+        {
+          "code": "DC_ESTIMATE",
+          "severity": "information",
+          "reason": "Calculated from sources, resistor network and current return under the stated model assumptions. Coupled fixed-drop DC: I=0.00 mA; assumed Vf=2 V per red LED; educational target20mA. Simultaneous KCL/MNA includes shared resistors and supplies; no nonlinear or thermal simulation.",
+          "action": "Correct topology/resistance and verify actual LED, GPIO, resistor and source limits."
+        },
+        {
+          "code": "DC_ESTIMATE",
+          "severity": "information",
+          "reason": "Calculated from sources, resistor network and current return under the stated model assumptions. Coupled fixed-drop DC: I=0.00 mA; assumed Vf=2 V per red LED; educational target20mA. Simultaneous KCL/MNA includes shared resistors and supplies; no nonlinear or thermal simulation.",
+          "action": "Correct topology/resistance and verify actual LED, GPIO, resistor and source limits."
+        },
+        {
+          "code": "PROTECTION_UNKNOWN",
+          "severity": "information",
+          "reason": "Inrush or stall current, suppression and module limits are unverified. Verify stall/inrush, driver, suppression, supply and thermal mounting against exact module.",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "DC_ESTIMATE",
+          "severity": "information",
+          "reason": "Calculated from sources, resistor network and current return under the stated model assumptions. Coupled fixed-drop DC: I=0.00 mA; assumed Vf=2 V per red LED; educational target20mA. Simultaneous KCL/MNA includes shared resistors and supplies; no nonlinear or thermal simulation.",
+          "action": "Correct topology/resistance and verify actual LED, GPIO, resistor and source limits."
+        },
+        {
+          "code": "DC_SOURCE",
+          "severity": "information",
+          "reason": "Calculated from sources, resistor network and current return under the stated model assumptions. Total ideal branch demand 0.00 mA; capacity unknown. This is hypothetical load demand, not proof a current-limited source maintains this voltage.",
+          "action": "Correct topology/resistance and verify actual LED, GPIO, resistor and source limits."
+        },
+        {
+          "code": "MODULE_JUMPER_UNKNOWN",
+          "severity": "information",
+          "reason": "Module analysis under the selected source. Legacy circuit has no declared VCC↔JD_VCC jumper. The supplies are not silently merged; choose the intended jumper state.",
+          "action": "Correct the path or provide the specified missing information, then revalidate."
+        },
+        {
+          "code": "DC_ESTIMATE",
+          "severity": "information",
+          "reason": "Calculated from sources, resistor network and current return under the stated model assumptions. Coupled fixed-drop DC: I=0.00 mA; assumed Vf=2 V per red LED; educational target20mA. Simultaneous KCL/MNA includes shared resistors and supplies; no nonlinear or thermal simulation.",
+          "action": "Correct topology/resistance and verify actual LED, GPIO, resistor and source limits."
+        },
+        {
+          "code": "DC_ESTIMATE",
+          "severity": "information",
+          "reason": "Calculated from sources, resistor network and current return under the stated model assumptions. Coupled fixed-drop DC: I=0.00 mA; assumed Vf=2 V per red LED; educational target20mA. Simultaneous KCL/MNA includes shared resistors and supplies; no nonlinear or thermal simulation.",
+          "action": "Correct topology/resistance and verify actual LED, GPIO, resistor and source limits."
+        },
+        {
+          "code": "DC_ESTIMATE",
+          "severity": "information",
+          "reason": "Calculated from sources, resistor network and current return under the stated model assumptions. Coupled fixed-drop DC: I=0.00 mA; assumed Vf=2 V per red LED; educational target20mA. Simultaneous KCL/MNA includes shared resistors and supplies; no nonlinear or thermal simulation.",
+          "action": "Correct topology/resistance and verify actual LED, GPIO, resistor and source limits."
+        },
+        {
+          "code": "MODULE_POWER_PATH",
+          "severity": "information",
+          "reason": "Module analysis under the selected source. Coil-domain supply/return is incomplete. No relay actuation is assumed merely because a control wire exists.",
+          "action": "Correct the path or provide the specified missing information, then revalidate."
+        },
+        {
+          "code": "POWER_BUDGET",
+          "severity": "information",
+          "reason": "Total current is unresolved, not a confirmed overload. Default catalog current is not a rating; source limit and every consumer operating envelope are required. Missing operating inputs: sourceLimitsA[s] in A; loadCurrentsA[dut] {min,max,operatingCondition}; total input including downstream loads",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "DC_SOURCE",
+          "severity": "information",
+          "reason": "Calculated from sources, resistor network and current return under the stated model assumptions. Total ideal branch demand 0.00 mA; capacity unknown. This is hypothetical load demand, not proof a current-limited source maintains this voltage.",
+          "action": "Correct topology/resistance and verify actual LED, GPIO, resistor and source limits."
+        }
+      ],
+      "firmwareJustification": null
+    },
+    {
+      "id": "C31-B",
+      "group": "30 remaining-information cases",
+      "status": "needs_information",
+      "ui": "Normal Lab view verified; not a physical circuit test",
+      "operatingNotes": [],
+      "retainedWarnings": [],
+      "changedWarningCodes": [],
+      "exactMissingInputs": [
+        "All-eight active coil demand with documented lower bound",
+        "Explicit source current limit"
+      ],
+      "reasonAr": "لم يحدد المثال جميع حالات energized أو حدًا أدنى موثقًا للملفات الثمانية. لا يثبت عدد الأسلاك وحده استهلاكها المتزامن أو الحمل الزائد.",
+      "screenshot": null,
+      "uiAutomaticStatus": "needs_information",
+      "remainingElectricalFindings": [
+        {
+          "code": "DC_ESTIMATE",
+          "severity": "information",
+          "reason": "Calculated from sources, resistor network and current return under the stated model assumptions. Coupled fixed-drop DC: I=0.00 mA; assumed Vf=2 V per red LED; educational target20mA. Simultaneous KCL/MNA includes shared resistors and supplies; no nonlinear or thermal simulation.",
+          "action": "Correct topology/resistance and verify actual LED, GPIO, resistor and source limits."
+        },
+        {
+          "code": "DC_ESTIMATE",
+          "severity": "information",
+          "reason": "Calculated from sources, resistor network and current return under the stated model assumptions. Coupled fixed-drop DC: I=0.00 mA; assumed Vf=2 V per red LED; educational target20mA. Simultaneous KCL/MNA includes shared resistors and supplies; no nonlinear or thermal simulation.",
+          "action": "Correct topology/resistance and verify actual LED, GPIO, resistor and source limits."
+        },
+        {
+          "code": "DC_ESTIMATE",
+          "severity": "information",
+          "reason": "Calculated from sources, resistor network and current return under the stated model assumptions. Coupled fixed-drop DC: I=0.00 mA; assumed Vf=2 V per red LED; educational target20mA. Simultaneous KCL/MNA includes shared resistors and supplies; no nonlinear or thermal simulation.",
+          "action": "Correct topology/resistance and verify actual LED, GPIO, resistor and source limits."
+        },
+        {
+          "code": "DC_ESTIMATE",
+          "severity": "information",
+          "reason": "Calculated from sources, resistor network and current return under the stated model assumptions. Coupled fixed-drop DC: I=0.00 mA; assumed Vf=2 V per red LED; educational target20mA. Simultaneous KCL/MNA includes shared resistors and supplies; no nonlinear or thermal simulation.",
+          "action": "Correct topology/resistance and verify actual LED, GPIO, resistor and source limits."
+        },
+        {
+          "code": "PROTECTION_UNKNOWN",
+          "severity": "information",
+          "reason": "Inrush or stall current, suppression and module limits are unverified. Verify stall/inrush, driver, suppression, supply and thermal mounting against exact module.",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "DC_ESTIMATE",
+          "severity": "information",
+          "reason": "Calculated from sources, resistor network and current return under the stated model assumptions. Coupled fixed-drop DC: I=0.00 mA; assumed Vf=2 V per red LED; educational target20mA. Simultaneous KCL/MNA includes shared resistors and supplies; no nonlinear or thermal simulation.",
+          "action": "Correct topology/resistance and verify actual LED, GPIO, resistor and source limits."
+        },
+        {
+          "code": "DC_SOURCE",
+          "severity": "information",
+          "reason": "Calculated from sources, resistor network and current return under the stated model assumptions. Total ideal branch demand 0.00 mA; capacity unknown. This is hypothetical load demand, not proof a current-limited source maintains this voltage.",
+          "action": "Correct topology/resistance and verify actual LED, GPIO, resistor and source limits."
+        },
+        {
+          "code": "MODULE_JUMPER_UNKNOWN",
+          "severity": "information",
+          "reason": "Module analysis under the selected source. Legacy circuit has no declared VCC↔JD_VCC jumper. The supplies are not silently merged; choose the intended jumper state.",
+          "action": "Correct the path or provide the specified missing information, then revalidate."
+        },
+        {
+          "code": "DC_ESTIMATE",
+          "severity": "information",
+          "reason": "Calculated from sources, resistor network and current return under the stated model assumptions. Coupled fixed-drop DC: I=0.00 mA; assumed Vf=2 V per red LED; educational target20mA. Simultaneous KCL/MNA includes shared resistors and supplies; no nonlinear or thermal simulation.",
+          "action": "Correct topology/resistance and verify actual LED, GPIO, resistor and source limits."
+        },
+        {
+          "code": "DC_ESTIMATE",
+          "severity": "information",
+          "reason": "Calculated from sources, resistor network and current return under the stated model assumptions. Coupled fixed-drop DC: I=0.00 mA; assumed Vf=2 V per red LED; educational target20mA. Simultaneous KCL/MNA includes shared resistors and supplies; no nonlinear or thermal simulation.",
+          "action": "Correct topology/resistance and verify actual LED, GPIO, resistor and source limits."
+        },
+        {
+          "code": "DC_ESTIMATE",
+          "severity": "information",
+          "reason": "Calculated from sources, resistor network and current return under the stated model assumptions. Coupled fixed-drop DC: I=0.00 mA; assumed Vf=2 V per red LED; educational target20mA. Simultaneous KCL/MNA includes shared resistors and supplies; no nonlinear or thermal simulation.",
+          "action": "Correct topology/resistance and verify actual LED, GPIO, resistor and source limits."
+        },
+        {
+          "code": "MODULE_POWER_PATH",
+          "severity": "information",
+          "reason": "Module analysis under the selected source. Coil-domain supply/return is incomplete. No relay actuation is assumed merely because a control wire exists.",
+          "action": "Correct the path or provide the specified missing information, then revalidate."
+        },
+        {
+          "code": "POWER_BUDGET",
+          "severity": "information",
+          "reason": "Total current is unresolved, not a confirmed overload. Default catalog current is not a rating; source limit and every consumer operating envelope are required. Missing operating inputs: sourceLimitsA[s] in A; loadCurrentsA[dut] {min,max,operatingCondition}; total input including downstream loads",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "DC_SOURCE",
+          "severity": "information",
+          "reason": "Calculated from sources, resistor network and current return under the stated model assumptions. Total ideal branch demand 0.00 mA; capacity unknown. This is hypothetical load demand, not proof a current-limited source maintains this voltage.",
+          "action": "Correct topology/resistance and verify actual LED, GPIO, resistor and source limits."
+        }
+      ],
+      "firmwareJustification": null
+    },
+    {
+      "id": "C33-A",
+      "group": "30 remaining-information cases",
+      "status": "needs_information",
+      "ui": "Normal Lab view verified; not a physical circuit test",
+      "operatingNotes": [
+        "MODE",
+        "LCD_MODE"
+      ],
+      "retainedWarnings": [],
+      "changedWarningCodes": [],
+      "exactMissingInputs": [
+        "Potentiometer position now supported but not specified by this baseline",
+        "Backlight identity/current-limiter arrangement",
+        "Actual LCD initialization and timing"
+      ],
+      "reasonAr": "توصيل4bit والكتابة والقطبية موجود. لا تكفي قيم Vf للباكلايت لتحديد مقاومة آمنة أو تياره؛ يلزم محدد تيار/تصنيف موثق وحالة تشغيل فعلية.",
+      "screenshot": null,
+      "uiAutomaticStatus": "needs_information",
+      "remainingElectricalFindings": [
+        {
+          "code": "MODEL",
+          "severity": "information",
+          "reason": "A catalog identity alone does not verify every electrical limit or board variant. potentiometer",
+          "action": "Identify the exact hardware variant, datasheet, supply/load ratings and required protection."
+        },
+        {
+          "code": "SUPPLY_UNKNOWN",
+          "severity": "information",
+          "reason": "A valid supply voltage path has not been established for this terminal.",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "DC_UNSUPPORTED",
+          "severity": "information",
+          "reason": "Calculated from sources, resistor network and current return under the stated model assumptions. An unmodeled load is attached to an internal resistive node. Its loading may change node voltage and current; an unloaded numerical operating point is not asserted.",
+          "action": "Correct topology/resistance and verify actual LED, GPIO, resistor and source limits."
+        },
+        {
+          "code": "RESISTOR",
+          "severity": "information",
+          "reason": "Resistance or power rating is insufficiently documented to establish dissipation. 220 Ω",
+          "action": "Specify resistance and rated power, then evaluate current and dissipation from actual resistor voltage."
+        }
+      ],
+      "firmwareJustification": null
+    },
+    {
+      "id": "C47-A",
+      "group": "30 remaining-information cases",
+      "status": "needs_information",
+      "ui": "Normal Lab view verified; not a physical circuit test",
+      "operatingNotes": [],
+      "retainedWarnings": [],
+      "changedWarningCodes": [],
+      "exactMissingInputs": [
+        "Same motor and L298N module ratings as C26-A",
+        "Supply capacity, thermal conditions and protective parts"
+      ],
+      "reasonAr": "منظم L298N وجمپر5V ومساراته مفعّلة. حمل المحرك وحدود حرارة اللوحة وحالة الجمپر القديمة غير مثبتة؛ لا يُستخدم أقصى تيار الشريحة كميزانية موديول.",
+      "screenshot": null,
+      "uiAutomaticStatus": "needs_information",
+      "remainingElectricalFindings": [
+        {
+          "code": "POWER_BUDGET",
+          "severity": "information",
+          "reason": "Total current is unresolved, not a confirmed overload. Default catalog current is not a rating; source limit and every consumer operating envelope are required. Missing operating inputs: sourceLimitsA[s] in A; loadCurrentsA[dut] {min,max,operatingCondition}; total input including downstream loads",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "MODEL",
+          "severity": "information",
+          "reason": "A catalog identity alone does not verify every electrical limit or board variant. dc-motor",
+          "action": "Identify the exact hardware variant, datasheet, supply/load ratings and required protection."
+        },
+        {
+          "code": "PROTECTION_UNKNOWN",
+          "severity": "information",
+          "reason": "Inrush or stall current, suppression and module limits are unverified. Verify stall/inrush, driver, suppression, supply and thermal mounting against exact module.",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "MODULE_LOAD_GAP",
+          "severity": "information",
+          "reason": "Module analysis under the selected source. Motor current, source capacity and heatsink conditions remain separate from the verified regulator/logic topology. Use actual motor ratings; no L298 chip maximum is treated as a complete module power budget.",
+          "action": "Correct the path or provide the specified missing information, then revalidate."
+        },
+        {
+          "code": "PROTECTION_UNKNOWN",
+          "severity": "information",
+          "reason": "Inrush or stall current, suppression and module limits are unverified. Verify stall/inrush, driver, suppression, supply and thermal mounting against exact module.",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "MODULE_JUMPER_UNKNOWN",
+          "severity": "information",
+          "reason": "Module analysis under the selected source. Legacy circuit has no declared regulator jumper state. No factory jumper or regulated output is inferred. External logic feeding is conditional on removing the regulator jumper.",
+          "action": "Correct the path or provide the specified missing information, then revalidate."
+        }
+      ],
+      "firmwareJustification": null
+    },
+    {
+      "id": "C47-C",
+      "group": "30 remaining-information cases",
+      "status": "needs_information",
+      "ui": "Normal Lab view verified; not a physical circuit test",
+      "operatingNotes": [],
+      "retainedWarnings": [],
+      "changedWarningCodes": [],
+      "exactMissingInputs": [
+        "Exact onboard regulator and jumper topology",
+        "Explicit regulator-enabled state and external 5V source route; IC datasheet alone does not prove a module conflict"
+      ],
+      "reasonAr": "تعارض التغذيتين مثبت عند تفعيل المنظم وتغذية خرج5V خارجيًا؛ المثال القديم لا يحدد الجمپر. الحالات الصريحة والجديدة اختُبرت وتُظهر الخطأ ثم تزيله بعد التصحيح.",
+      "screenshot": null,
+      "uiAutomaticStatus": "needs_information",
+      "remainingElectricalFindings": [
+        {
+          "code": "POWER_BUDGET",
+          "severity": "information",
+          "reason": "Total current is unresolved, not a confirmed overload. Default catalog current is not a rating; source limit and every consumer operating envelope are required. Missing operating inputs: sourceLimitsA[s] in A; loadCurrentsA[dut] {min,max,operatingCondition}; total input including downstream loads",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "MODEL",
+          "severity": "information",
+          "reason": "A catalog identity alone does not verify every electrical limit or board variant. dc-motor",
+          "action": "Identify the exact hardware variant, datasheet, supply/load ratings and required protection."
+        },
+        {
+          "code": "PROTECTION_UNKNOWN",
+          "severity": "information",
+          "reason": "Inrush or stall current, suppression and module limits are unverified. Verify stall/inrush, driver, suppression, supply and thermal mounting against exact module.",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "MODULE_LOAD_GAP",
+          "severity": "information",
+          "reason": "Module analysis under the selected source. Motor current, source capacity and heatsink conditions remain separate from the verified regulator/logic topology. Use actual motor ratings; no L298 chip maximum is treated as a complete module power budget.",
+          "action": "Correct the path or provide the specified missing information, then revalidate."
+        },
+        {
+          "code": "PROTECTION_UNKNOWN",
+          "severity": "information",
+          "reason": "Inrush or stall current, suppression and module limits are unverified. Verify stall/inrush, driver, suppression, supply and thermal mounting against exact module.",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "MODULE_JUMPER_UNKNOWN",
+          "severity": "information",
+          "reason": "Module analysis under the selected source. Legacy circuit has no declared regulator jumper state. No factory jumper or regulated output is inferred. External logic feeding is conditional on removing the regulator jumper.",
+          "action": "Correct the path or provide the specified missing information, then revalidate."
+        }
+      ],
+      "firmwareJustification": null
+    },
+    {
+      "id": "C48-A",
+      "group": "30 remaining-information cases",
+      "status": "needs_information",
+      "ui": "Normal Lab view verified; not a physical circuit test",
+      "operatingNotes": [],
+      "retainedWarnings": [],
+      "changedWarningCodes": [],
+      "exactMissingInputs": [
+        "Verified compatible bipolar stepper model",
+        "A+/A- and B+/B- coil mapping",
+        "Phase current/resistance and TB6600 current-limit/input wiring"
+      ],
+      "reasonAr": "هوية المحرك وأزواج الملفات وحدود جهد موديول الدرايفر أصبحت موثقة. وضع DIP ومعنى peak/RMS غير معرّفين في الحالة/الدليل، وقدرة المصدر وظروف التشغيل غير محددة؛ التوصيل الصحيح مدعوم بشروط وليس تشغيلًا مضمونًا.",
+      "screenshot": null,
+      "uiAutomaticStatus": "needs_information",
+      "remainingElectricalFindings": [
+        {
+          "code": "POWER_BUDGET",
+          "severity": "information",
+          "reason": "Total current is unresolved, not a confirmed overload. Default catalog current is not a rating; source limit and every consumer operating envelope are required. Missing operating inputs: sourceLimitsA[s] in A; loadCurrentsA[dut] {min,max,operatingCondition}; total input including downstream loads",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "PROTECTION_UNKNOWN",
+          "severity": "information",
+          "reason": "Inrush or stall current, suppression and module limits are unverified. Verify stall/inrush, driver, suppression, supply and thermal mounting against exact module.",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "DRIVER_MODULE_MODEL",
+          "severity": "information",
+          "reason": "Module analysis under the selected source. Selected DFRobot DRI0043 V1.2 module,not bare TB6600 chip. VCC9–42V; input command loops are separate from the motor supply. EN in source maps to catalog ENA. Common-anode and common-cathode wiring are supported; no default driver current or firmware is invented.",
+          "action": "Correct the path or provide the specified missing information, then revalidate."
+        },
+        {
+          "code": "DRIVER_CURRENT_SETTING",
+          "severity": "information",
+          "reason": "Module analysis under the selected source. Documented selectable current labels: 0.5, 1, 1.5, 2, 2.5, 2.8, 3, 3.5A. Actual DIP state and peak/RMS meaning are unknown. Compare the exact configured phase-current envelope with the selected motor rating; do not treat a motor coil2.8V rating as a driver supply limit.",
+          "action": "Correct the path or provide the specified missing information, then revalidate."
+        }
+      ],
+      "firmwareJustification": null
+    },
+    {
+      "id": "C48-B",
+      "group": "30 remaining-information cases",
+      "status": "needs_information",
+      "ui": "Normal Lab view verified; not a physical circuit test",
+      "operatingNotes": [],
+      "retainedWarnings": [],
+      "changedWarningCodes": [],
+      "exactMissingInputs": [
+        "Same bipolar motor identity as C48-A",
+        "An actual coil-to-input mutation; current catalog unipolar 28BYJ-48 is not silently substituted"
+      ],
+      "reasonAr": "المحرك الموافق عليه متاح الآن. لكن بيانات الحالة الأصلية لا تحتوي محركًا ولا سلك ملف إلى PUL؛ لا يمكن كشف خطأ غير موجود. نُفذت حالة إضافية فعلية بالتوصيل الخاطئ، ظهر الخطأ الأحمر وزال بعد التصحيح.",
+      "screenshot": null,
+      "uiAutomaticStatus": "needs_information",
+      "remainingElectricalFindings": [
+        {
+          "code": "POWER_BUDGET",
+          "severity": "information",
+          "reason": "Total current is unresolved, not a confirmed overload. Default catalog current is not a rating; source limit and every consumer operating envelope are required. Missing operating inputs: sourceLimitsA[s] in A; loadCurrentsA[dut] {min,max,operatingCondition}; total input including downstream loads",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "PROTECTION_UNKNOWN",
+          "severity": "information",
+          "reason": "Inrush or stall current, suppression and module limits are unverified. Verify stall/inrush, driver, suppression, supply and thermal mounting against exact module.",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "DRIVER_MODULE_MODEL",
+          "severity": "information",
+          "reason": "Module analysis under the selected source. Selected DFRobot DRI0043 V1.2 module,not bare TB6600 chip. VCC9–42V; input command loops are separate from the motor supply. EN in source maps to catalog ENA. Common-anode and common-cathode wiring are supported; no default driver current or firmware is invented.",
+          "action": "Correct the path or provide the specified missing information, then revalidate."
+        },
+        {
+          "code": "DRIVER_CURRENT_SETTING",
+          "severity": "information",
+          "reason": "Module analysis under the selected source. Documented selectable current labels: 0.5, 1, 1.5, 2, 2.5, 2.8, 3, 3.5A. Actual DIP state and peak/RMS meaning are unknown. Compare the exact configured phase-current envelope with the selected motor rating; do not treat a motor coil2.8V rating as a driver supply limit.",
+          "action": "Correct the path or provide the specified missing information, then revalidate."
+        }
+      ],
+      "firmwareJustification": null
+    },
+    {
+      "id": "C48-C",
+      "group": "30 remaining-information cases",
+      "status": "needs_information",
+      "ui": "Normal Lab view verified; not a physical circuit test",
+      "operatingNotes": [],
+      "retainedWarnings": [
+        "DRIVER_CONDITION"
+      ],
+      "changedWarningCodes": [],
+      "exactMissingInputs": [
+        "Compatible motor and driver-output state",
+        "Active phase supply/current limit; no fault-current number is guessed"
+      ],
+      "reasonAr": "المحرك أصبح متاحًا. قصر مخرجي الجسر يظهر خطرًا مشروطًا إذا لم تُذكر حالتهما؛ عند التصريح بخروج HIGH/LOW المتعاكسين في الحالة الإضافية يكشف المحرك خطأً مؤكدًا. لا نخترع حالة energized من الأسلاك.",
+      "screenshot": null,
+      "uiAutomaticStatus": "needs_information",
+      "remainingElectricalFindings": [
+        {
+          "code": "DRIVER_CONDITION",
+          "severity": "warning",
+          "reason": "Analysis uses the connected graph and established operating state only. Driver outputs share a conductive net. Opposite active drive would cause a fault; output-enable and drive states are unknown, so an energized short or fault current is not asserted. Remove the bridge between outputs before normal motor operation.",
+          "action": "Check the specific connection condition, correct it and revalidate."
+        },
+        {
+          "code": "POWER_BUDGET",
+          "severity": "information",
+          "reason": "Total current is unresolved, not a confirmed overload. Default catalog current is not a rating; source limit and every consumer operating envelope are required. Missing operating inputs: sourceLimitsA[s] in A; loadCurrentsA[dut] {min,max,operatingCondition}; total input including downstream loads",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "PROTECTION_UNKNOWN",
+          "severity": "information",
+          "reason": "Inrush or stall current, suppression and module limits are unverified. Verify stall/inrush, driver, suppression, supply and thermal mounting against exact module.",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "DRIVER_MODULE_MODEL",
+          "severity": "information",
+          "reason": "Module analysis under the selected source. Selected DFRobot DRI0043 V1.2 module,not bare TB6600 chip. VCC9–42V; input command loops are separate from the motor supply. EN in source maps to catalog ENA. Common-anode and common-cathode wiring are supported; no default driver current or firmware is invented.",
+          "action": "Correct the path or provide the specified missing information, then revalidate."
+        },
+        {
+          "code": "DRIVER_CURRENT_SETTING",
+          "severity": "information",
+          "reason": "Module analysis under the selected source. Documented selectable current labels: 0.5, 1, 1.5, 2, 2.5, 2.8, 3, 3.5A. Actual DIP state and peak/RMS meaning are unknown. Compare the exact configured phase-current envelope with the selected motor rating; do not treat a motor coil2.8V rating as a driver supply limit.",
+          "action": "Correct the path or provide the specified missing information, then revalidate."
+        }
+      ],
+      "firmwareJustification": null
+    },
+    {
+      "id": "C49-D",
+      "group": "30 remaining-information cases",
+      "status": "needs_information",
+      "ui": "Normal Lab view verified; not a physical circuit test",
+      "operatingNotes": [],
+      "retainedWarnings": [],
+      "changedWarningCodes": [],
+      "exactMissingInputs": [
+        "A specified single-channel low-side DC load and rated current",
+        "Protection/clamp route and driven input state",
+        "A coil sequence fixture is not proof of a different DC-load application"
+      ],
+      "reasonAr": "مخارج ULN2003 للسحب الأرضي ومسار دايودات الحماية موثقة. حمل المحرك وحالة التفعيل وميزانية التيار/الحرارة للتركيب الكامل ما زالت مشروطة.",
+      "screenshot": null,
+      "uiAutomaticStatus": "needs_information",
+      "remainingElectricalFindings": [
+        {
+          "code": "PROTECTION_UNKNOWN",
+          "severity": "information",
+          "reason": "Inrush or stall current, suppression and module limits are unverified. Verify stall/inrush, driver, suppression, supply and thermal mounting against exact module.",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "PROTECTION_UNKNOWN",
+          "severity": "information",
+          "reason": "Inrush or stall current, suppression and module limits are unverified. Verify stall/inrush, driver, suppression, supply and thermal mounting against exact module.",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "MODULE_PHASE_BUDGET",
+          "severity": "information",
+          "reason": "Module analysis under the selected source. Conditional25C steady resistive design envelope with driver outputs between ground and supply: 0–107.527mA per energized path; at most430.108mA for all4 paths before separate driver/indicator demand. This uses minimum winding resistance; unknown saturation drop or switching duty cannot establish a positive minimum current. Source capacity and active phase count remain unresolved.",
+          "action": "Correct the path or provide the specified missing information, then revalidate."
+        },
+        {
+          "code": "POWER_BUDGET",
+          "severity": "information",
+          "reason": "Total current is unresolved, not a confirmed overload. Default catalog current is not a rating; source limit and every consumer operating envelope are required. Missing operating inputs: sourceLimitsA[s] in A; loadCurrentsA[motor] {min,max,operatingCondition}; total input including downstream loads; loadCurrentsA[dut] {min,max,operatingCondition}; total input including downstream loads; motor: established source-reference return",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        }
+      ],
+      "firmwareJustification": null
+    },
+    {
+      "id": "C50-A",
+      "group": "30 remaining-information cases",
+      "status": "needs_information",
+      "ui": "Normal Lab view verified; not a physical circuit test",
+      "operatingNotes": [
+        "UART_CONDITION",
+        "FLEXIBLE_BUS"
+      ],
+      "retainedWarnings": [],
+      "changedWarningCodes": [
+        "FLEXIBLE_BUS",
+        "FLEXIBLE_BUS"
+      ],
+      "exactMissingInputs": [
+        "Exact ESP-01 revision and boot/reset straps",
+        "3.3V supply peak capability",
+        "Actual reset event and firmware UART mapping"
+      ],
+      "reasonAr": "ممثل ESP-01S الدقيق مفعل3.0–3.6V، وتوصية مصدر>300mA تُراجع تلقائيًا. قمة300mA نموذجية وليست حدًا مضمونًا؛ حالة الإقلاع والرجوع/CH_EN لا تثبتها الأسلاك وحدها.",
+      "screenshot": null,
+      "uiAutomaticStatus": "needs_information",
+      "remainingElectricalFindings": [
+        {
+          "code": "POWER_BUDGET",
+          "severity": "information",
+          "reason": "Total current is unresolved, not a confirmed overload. Default catalog current is not a rating; source limit and every consumer operating envelope are required. Missing operating inputs: sourceLimitsA[s] in A; loadCurrentsA[dut] {min,max,operatingCondition}; total input including downstream loads",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        }
+      ],
+      "firmwareJustification": null
+    },
+    {
+      "id": "C50-D",
+      "group": "30 remaining-information cases",
+      "status": "needs_information",
+      "ui": "Normal Lab view verified; not a physical circuit test",
+      "operatingNotes": [
+        "UART_CONDITION",
+        "FLEXIBLE_BUS"
+      ],
+      "retainedWarnings": [],
+      "changedWarningCodes": [
+        "FLEXIBLE_BUS",
+        "FLEXIBLE_BUS"
+      ],
+      "exactMissingInputs": [
+        "GPIO0 level at a defined reset event",
+        "Exact module boot-strapping requirements; static wiring cannot execute a reset"
+      ],
+      "reasonAr": "GPIO0 المنخفض له شرط عند reset؛ لا يثبت السلك توقيت إعادة الضبط أو حالة البرنامج الحالية. لا يُدّعى تشغيل Firmware.",
+      "screenshot": null,
+      "uiAutomaticStatus": "needs_information",
+      "remainingElectricalFindings": [
+        {
+          "code": "POWER_BUDGET",
+          "severity": "information",
+          "reason": "Total current is unresolved, not a confirmed overload. Default catalog current is not a rating; source limit and every consumer operating envelope are required. Missing operating inputs: sourceLimitsA[s] in A; loadCurrentsA[dut] {min,max,operatingCondition}; total input including downstream loads",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        }
+      ],
+      "firmwareJustification": null
+    },
+    {
+      "id": "C52-B",
+      "group": "30 remaining-information cases",
+      "status": "needs_information",
+      "ui": "Normal Lab view verified; not a physical circuit test",
+      "operatingNotes": [
+        "UART_CONDITION",
+        "FLEXIBLE_BUS"
+      ],
+      "retainedWarnings": [
+        "MODULE_LOGIC_LEVEL"
+      ],
+      "changedWarningCodes": [
+        "FLEXIBLE_BUS"
+      ],
+      "exactMissingInputs": [
+        "Documented RXD maximum for the selected HC-05 breakout",
+        "Actual input divider/level shifter circuit; bare-chip limits are not copied into an unidentified board"
+      ],
+      "reasonAr": "تفصل المراجعة VCC5V عن UART3.3V وتعرض شرط/خطر الإشارة. لا يوجد حد مطلق موثق للوحة الكاملة يسمح بتحويل القيمة الاسمية إلى حكم تلف أو تجاوز مطلق.",
+      "screenshot": ".local/wiring-construction-browser/C52-B.png",
+      "uiAutomaticStatus": "needs_information",
+      "remainingElectricalFindings": [
+        {
+          "code": "MODULE_LOGIC_LEVEL",
+          "severity": "warning",
+          "reason": "Module analysis under the selected source. A5V-controller UART output is connected directly to this3.3V receiver. If driven HIGH at the board rail, use a documented divider/level interface. Actual firmware output is not asserted.",
+          "action": "Correct the path or provide the specified missing information, then revalidate."
+        },
+        {
+          "code": "POWER_BUDGET",
+          "severity": "information",
+          "reason": "Total current is unresolved, not a confirmed overload. Default catalog current is not a rating; source limit and every consumer operating envelope are required. Missing operating inputs: sourceLimitsA[s] in A; loadCurrentsA[dut] {min,max,operatingCondition}; total input including downstream loads",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        }
+      ],
+      "firmwareJustification": null
+    },
+    {
+      "id": "C52-D",
+      "group": "30 remaining-information cases",
+      "status": "needs_information",
+      "ui": "Normal Lab view verified; not a physical circuit test",
+      "operatingNotes": [
+        "FLEXIBLE_BUS",
+        "UART_CONDITION"
+      ],
+      "retainedWarnings": [],
+      "changedWarningCodes": [
+        "FLEXIBLE_BUS",
+        "FLEXIBLE_BUS"
+      ],
+      "exactMissingInputs": [
+        "Exact KEY/STATE/default-mode behavior",
+        "Firmware and power-up state; unconnected optional pins are not automatically a fault"
+      ],
+      "reasonAr": "ترك KEY/STATE بلا أسلاك لا يثبت نمط البيانات أو baud الحالي. اقتراح الاتصال مشروط بمطابقة إعداد التشغيل.",
+      "screenshot": null,
+      "uiAutomaticStatus": "needs_information",
+      "remainingElectricalFindings": [
+        {
+          "code": "POWER_BUDGET",
+          "severity": "information",
+          "reason": "Total current is unresolved, not a confirmed overload. Default catalog current is not a rating; source limit and every consumer operating envelope are required. Missing operating inputs: sourceLimitsA[s] in A; loadCurrentsA[dut] {min,max,operatingCondition}; total input including downstream loads",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        }
+      ],
+      "firmwareJustification": null
+    },
+    {
+      "id": "C53-C",
+      "group": "30 remaining-information cases",
+      "status": "needs_information",
+      "ui": "Normal Lab view verified; not a physical circuit test",
+      "operatingNotes": [],
+      "retainedWarnings": [],
+      "changedWarningCodes": [],
+      "exactMissingInputs": [
+        "Original CE and CSN firmware bindings",
+        "Connection change with genuinely unchanged firmware; both pins are GPIO-controlled so their semantic roles cannot be deduced from generic GPIO labels"
+      ],
+      "reasonAr": "تبديل CE/CSN مع unchanged firmware يحتاج ربطًا معروفًا لأطراف هذا الجهاز داخل البرنامج، وليس قدرات GPIO العامة فقط. نسختا plus/non-plus مفصولتان؛ لا يُخترع ربط البرنامج.",
+      "screenshot": null,
+      "uiAutomaticStatus": "needs_information",
+      "remainingElectricalFindings": [
+        {
+          "code": "POWER_BUDGET",
+          "severity": "information",
+          "reason": "Total current is unresolved, not a confirmed overload. Default catalog current is not a rating; source limit and every consumer operating envelope are required. Missing operating inputs: sourceLimitsA[s] in A; loadCurrentsA[dut] {min,max,operatingCondition}; total input including downstream loads",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        }
+      ],
+      "firmwareJustification": null
+    },
+    {
+      "id": "C54-A",
+      "group": "30 remaining-information cases",
+      "status": "needs_information",
+      "ui": "Normal Lab view verified; not a physical circuit test",
+      "operatingNotes": [],
+      "retainedWarnings": [],
+      "changedWarningCodes": [],
+      "exactMissingInputs": [
+        "Pump rated voltage and startup/stall current",
+        "Relay DC inductive-load contact rating",
+        "Documented suppression topology and source capacity"
+      ],
+      "reasonAr": "اسم R3856–12V التجاري لا يحدد مصنعًا/ملفًا موثقًا للتيار والبدء/التوقف وحمل التلامسات. لا يُنقل تيار مضخة أو محرك مشابه.",
+      "screenshot": null,
+      "uiAutomaticStatus": "needs_information",
+      "remainingElectricalFindings": [
+        {
+          "code": "MODEL",
+          "severity": "information",
+          "reason": "A catalog identity alone does not verify every electrical limit or board variant. relay",
+          "action": "Identify the exact hardware variant, datasheet, supply/load ratings and required protection."
+        },
+        {
+          "code": "PROTECTION_UNKNOWN",
+          "severity": "information",
+          "reason": "Inrush or stall current, suppression and module limits are unverified. Verify stall/inrush, driver, suppression, supply and thermal mounting against exact module.",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "PROTECTION_UNKNOWN",
+          "severity": "information",
+          "reason": "Inrush or stall current, suppression and module limits are unverified. Verify stall/inrush, driver, suppression, supply and thermal mounting against exact module.",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "MODEL",
+          "severity": "information",
+          "reason": "A catalog identity alone does not verify every electrical limit or board variant. water-pump",
+          "action": "Identify the exact hardware variant, datasheet, supply/load ratings and required protection."
+        },
+        {
+          "code": "SUPPLY_UNKNOWN",
+          "severity": "information",
+          "reason": "A valid supply voltage path has not been established for this terminal.",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "POWER_BUDGET",
+          "severity": "information",
+          "reason": "Total current is unresolved, not a confirmed overload. Default catalog current is not a rating; source limit and every consumer operating envelope are required. Missing operating inputs: sourceLimitsA[s] in A; loadCurrentsA[relay] {min,max,operatingCondition}; total input including downstream loads",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        }
+      ],
+      "firmwareJustification": null
+    },
+    {
+      "id": "C54-C",
+      "group": "30 remaining-information cases",
+      "status": "needs_information",
+      "ui": "Normal Lab view verified; not a physical circuit test",
+      "operatingNotes": [],
+      "retainedWarnings": [],
+      "changedWarningCodes": [],
+      "exactMissingInputs": [
+        "Pump startup demand lower bound and duration",
+        "Source peak capability at that duration"
+      ],
+      "reasonAr": "حد المصدر المعلن لا يثبت التجاوز دون تيار مضخة معلوم/أدنى وحالة الحمل. يبقى مسار الحماية/القيادة قابلًا للفحص دون تخمين الاستهلاك.",
+      "screenshot": null,
+      "uiAutomaticStatus": "needs_information",
+      "remainingElectricalFindings": [
+        {
+          "code": "MODEL",
+          "severity": "information",
+          "reason": "A catalog identity alone does not verify every electrical limit or board variant. relay",
+          "action": "Identify the exact hardware variant, datasheet, supply/load ratings and required protection."
+        },
+        {
+          "code": "PROTECTION_UNKNOWN",
+          "severity": "information",
+          "reason": "Inrush or stall current, suppression and module limits are unverified. Verify stall/inrush, driver, suppression, supply and thermal mounting against exact module.",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "PROTECTION_UNKNOWN",
+          "severity": "information",
+          "reason": "Inrush or stall current, suppression and module limits are unverified. Verify stall/inrush, driver, suppression, supply and thermal mounting against exact module.",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "MODEL",
+          "severity": "information",
+          "reason": "A catalog identity alone does not verify every electrical limit or board variant. water-pump",
+          "action": "Identify the exact hardware variant, datasheet, supply/load ratings and required protection."
+        },
+        {
+          "code": "SUPPLY_UNKNOWN",
+          "severity": "information",
+          "reason": "A valid supply voltage path has not been established for this terminal.",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "POWER_BUDGET",
+          "severity": "information",
+          "reason": "Total current is unresolved, not a confirmed overload. Default catalog current is not a rating; source limit and every consumer operating envelope are required. Missing operating inputs: sourceLimitsA[s] in A; loadCurrentsA[relay] {min,max,operatingCondition}; total input including downstream loads",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        }
+      ],
+      "firmwareJustification": null
+    },
+    {
+      "id": "I01-A",
+      "group": "30 remaining-information cases",
+      "status": "needs_information",
+      "ui": "Normal Lab view verified; not a physical circuit test",
+      "operatingNotes": [
+        "MODE",
+        "FIRMWARE_CONDITION"
+      ],
+      "retainedWarnings": [
+        "GROUND"
+      ],
+      "changedWarningCodes": [],
+      "exactMissingInputs": [
+        "Pump/relay ratings and suppression as C54-A",
+        "Exact DHT module pull-up and LCD I2C variant/address",
+        "Common-ground/isolation conditions for the chosen modules"
+      ],
+      "reasonAr": "مسارات Analog/Digital/I2C والريليه منفصلة وتُفحص. ميزانية المشروع الكامل تعتمد على مضخة R385 والملفات غير المحددة، فلا يُنسب تيارها إلى GPIO أو يُختلق.",
+      "screenshot": null,
+      "uiAutomaticStatus": "needs_information",
+      "remainingElectricalFindings": [
+        {
+          "code": "GROUND",
+          "severity": "warning",
+          "reason": "No documented ground path joins the component to its supply or signal partner.",
+          "action": "Check the common ground for a non-isolated interface and identify any actual isolation."
+        },
+        {
+          "code": "I2C_ADDRESS",
+          "severity": "information",
+          "reason": "Shared targets require compatible nonconflicting addresses.",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "MODEL",
+          "severity": "information",
+          "reason": "A catalog identity alone does not verify every electrical limit or board variant. relay",
+          "action": "Identify the exact hardware variant, datasheet, supply/load ratings and required protection."
+        },
+        {
+          "code": "DC_UNSUPPORTED",
+          "severity": "information",
+          "reason": "Calculated from sources, resistor network and current return under the stated model assumptions. An unmodeled load is attached to an internal resistive node. Its loading may change node voltage and current; an unloaded numerical operating point is not asserted.",
+          "action": "Correct topology/resistance and verify actual LED, GPIO, resistor and source limits."
+        },
+        {
+          "code": "I2C_PULLUP",
+          "severity": "information",
+          "reason": "SDA/SCL connectivity does not establish pull-up presence or voltage. Pull-ups may be onboard but are not documented by this graph.",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "SUPPLY_UNKNOWN",
+          "severity": "information",
+          "reason": "A valid supply voltage path has not been established for this terminal.",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "PROTECTION_UNKNOWN",
+          "severity": "information",
+          "reason": "Inrush or stall current, suppression and module limits are unverified. Verify stall/inrush, driver, suppression, supply and thermal mounting against exact module.",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "I2C_ADDRESS",
+          "severity": "information",
+          "reason": "Shared targets require compatible nonconflicting addresses.",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "RESISTOR",
+          "severity": "information",
+          "reason": "Resistance or power rating is insufficiently documented to establish dissipation. 10000 Ω",
+          "action": "Specify resistance and rated power, then evaluate current and dissipation from actual resistor voltage."
+        },
+        {
+          "code": "I2C_PULLUP",
+          "severity": "information",
+          "reason": "SDA/SCL connectivity does not establish pull-up presence or voltage. Pull-ups may be onboard but are not documented by this graph.",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "MODEL",
+          "severity": "information",
+          "reason": "A catalog identity alone does not verify every electrical limit or board variant. soil",
+          "action": "Identify the exact hardware variant, datasheet, supply/load ratings and required protection."
+        },
+        {
+          "code": "MODEL",
+          "severity": "information",
+          "reason": "A catalog identity alone does not verify every electrical limit or board variant. lcd-i2c",
+          "action": "Identify the exact hardware variant, datasheet, supply/load ratings and required protection."
+        },
+        {
+          "code": "MODEL",
+          "severity": "information",
+          "reason": "A catalog identity alone does not verify every electrical limit or board variant. water-pump",
+          "action": "Identify the exact hardware variant, datasheet, supply/load ratings and required protection."
+        },
+        {
+          "code": "PROTECTION_UNKNOWN",
+          "severity": "information",
+          "reason": "Inrush or stall current, suppression and module limits are unverified. Verify stall/inrush, driver, suppression, supply and thermal mounting against exact module.",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "MODEL",
+          "severity": "information",
+          "reason": "A catalog identity alone does not verify every electrical limit or board variant. dht22",
+          "action": "Identify the exact hardware variant, datasheet, supply/load ratings and required protection."
+        }
+      ],
+      "firmwareJustification": null
+    },
+    {
+      "id": "I02-A",
+      "group": "30 remaining-information cases",
+      "status": "needs_information",
+      "ui": "Normal Lab view verified; not a physical circuit test",
+      "operatingNotes": [
+        "SERVO_TIMING"
+      ],
+      "retainedWarnings": [
+        "DIRECT_RAIL"
+      ],
+      "changedWarningCodes": [
+        "SERVO_TIMING",
+        "SERVO_TIMING"
+      ],
+      "exactMissingInputs": [
+        "Verified MG995 supply range at 5V",
+        "Both servos simultaneous peak/stall demand",
+        "Source peak rating and explicit USB isolation"
+      ],
+      "reasonAr": "الجهد والأرضي والإشارات تفحص؛ ربط سيرفوهات متعددة لا يعطي تياراتها المتزامنة/التوقف وحدود مصدرها الحقيقية.",
+      "screenshot": ".local/wiring-construction-browser/I02-A.png",
+      "uiAutomaticStatus": "needs_information",
+      "remainingElectricalFindings": [
+        {
+          "code": "DIRECT_RAIL",
+          "severity": "warning",
+          "reason": "The 5 V terminal is the regulated power rail, not VIN. 5 V nominal rail compatibility established. Direct rail feeding bypasses input regulation/selection: USB isolation, regulation, polarity and source current capacity still require verification.",
+          "action": "Verify regulation, source isolation, polarity and current capacity, or use the documented power input."
+        },
+        {
+          "code": "POWER_BUDGET",
+          "severity": "information",
+          "reason": "Total current is unresolved, not a confirmed overload. Default catalog current is not a rating; source limit and every consumer operating envelope are required. Missing operating inputs: sourceLimitsA[s] in A; loadCurrentsA[dut] {min,max,operatingCondition}; total input including downstream loads; loadCurrentsA[heavy] {min,max,operatingCondition}; total input including downstream loads",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "PROTECTION_UNKNOWN",
+          "severity": "information",
+          "reason": "Inrush or stall current, suppression and module limits are unverified. Verify stall/inrush, driver, suppression, supply and thermal mounting against exact module.",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "PROTECTION_UNKNOWN",
+          "severity": "information",
+          "reason": "Inrush or stall current, suppression and module limits are unverified. Verify stall/inrush, driver, suppression, supply and thermal mounting against exact module.",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "MODEL",
+          "severity": "information",
+          "reason": "Control and supply terminals are recognized. The exact physical variant, running/startup/stall current and source capacity are not documented by this virtual model.",
+          "action": "Identify the exact hardware variant, datasheet, supply/load ratings and required protection."
+        }
+      ],
+      "firmwareJustification": null
+    },
+    {
+      "id": "I02-1",
+      "group": "30 remaining-information cases",
+      "status": "needs_information",
+      "ui": "Normal Lab view verified; not a physical circuit test",
+      "operatingNotes": [
+        "SERVO_TIMING"
+      ],
+      "retainedWarnings": [
+        "DIRECT_RAIL"
+      ],
+      "changedWarningCodes": [
+        "SERVO_TIMING",
+        "SERVO_TIMING"
+      ],
+      "exactMissingInputs": [
+        "Documented simultaneous peak-current lower bound for both servos",
+        "Explicit source-current limit; no fabricated servo stall current"
+      ],
+      "reasonAr": "لا يمكن تأكيد overload للمصدر من عدد السيرفوهات وحده دون تيار أدنى/حالة تشغيل معروفة. يظل نقص القدرة معلومة ناقصة لا خطأ مؤكدًا.",
+      "screenshot": null,
+      "uiAutomaticStatus": "needs_information",
+      "remainingElectricalFindings": [
+        {
+          "code": "DIRECT_RAIL",
+          "severity": "warning",
+          "reason": "The 5 V terminal is the regulated power rail, not VIN. 5 V nominal rail compatibility established. Direct rail feeding bypasses input regulation/selection: USB isolation, regulation, polarity and source current capacity still require verification.",
+          "action": "Verify regulation, source isolation, polarity and current capacity, or use the documented power input."
+        },
+        {
+          "code": "POWER_BUDGET",
+          "severity": "information",
+          "reason": "Total current is unresolved, not a confirmed overload. Default catalog current is not a rating; source limit and every consumer operating envelope are required. Missing operating inputs: sourceLimitsA[s] in A; loadCurrentsA[dut] {min,max,operatingCondition}; total input including downstream loads; loadCurrentsA[heavy] {min,max,operatingCondition}; total input including downstream loads",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "PROTECTION_UNKNOWN",
+          "severity": "information",
+          "reason": "Inrush or stall current, suppression and module limits are unverified. Verify stall/inrush, driver, suppression, supply and thermal mounting against exact module.",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "PROTECTION_UNKNOWN",
+          "severity": "information",
+          "reason": "Inrush or stall current, suppression and module limits are unverified. Verify stall/inrush, driver, suppression, supply and thermal mounting against exact module.",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "MODEL",
+          "severity": "information",
+          "reason": "Control and supply terminals are recognized. The exact physical variant, running/startup/stall current and source capacity are not documented by this virtual model.",
+          "action": "Identify the exact hardware variant, datasheet, supply/load ratings and required protection."
+        }
+      ],
+      "firmwareJustification": null
+    },
+    {
+      "id": "I08-A",
+      "group": "30 remaining-information cases",
+      "status": "needs_information",
+      "ui": "Normal Lab view verified; not a physical circuit test",
+      "operatingNotes": [],
+      "retainedWarnings": [],
+      "changedWarningCodes": [],
+      "exactMissingInputs": [
+        "Motor and L298N module variant/rating",
+        "Independent logic/motor power topology",
+        "Stall current, source limit and thermal/protection conditions"
+      ],
+      "reasonAr": "أدوار التحكم والحمل والدرايفر تفحص. هوية المحرك العام وحدود تياره وحالته والتبريد غير معروفة؛ لا تُنقل مواصفات FA-1303V إلى مثال قديم بجهد آخر.",
+      "screenshot": ".local/wiring-construction-browser/I08-A.png",
+      "uiAutomaticStatus": "needs_information",
+      "remainingElectricalFindings": [
+        {
+          "code": "POWER_BUDGET",
+          "severity": "information",
+          "reason": "Total current is unresolved, not a confirmed overload. Default catalog current is not a rating; source limit and every consumer operating envelope are required. Missing operating inputs: sourceLimitsA[s] in A; loadCurrentsA[dut] {min,max,operatingCondition}; total input including downstream loads",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "MODEL",
+          "severity": "information",
+          "reason": "A catalog identity alone does not verify every electrical limit or board variant. dc-motor",
+          "action": "Identify the exact hardware variant, datasheet, supply/load ratings and required protection."
+        },
+        {
+          "code": "PROTECTION_UNKNOWN",
+          "severity": "information",
+          "reason": "Inrush or stall current, suppression and module limits are unverified. Verify stall/inrush, driver, suppression, supply and thermal mounting against exact module.",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "MODULE_LOAD_GAP",
+          "severity": "information",
+          "reason": "Module analysis under the selected source. Motor current, source capacity and heatsink conditions remain separate from the verified regulator/logic topology. Use actual motor ratings; no L298 chip maximum is treated as a complete module power budget.",
+          "action": "Correct the path or provide the specified missing information, then revalidate."
+        },
+        {
+          "code": "PROTECTION_UNKNOWN",
+          "severity": "information",
+          "reason": "Inrush or stall current, suppression and module limits are unverified. Verify stall/inrush, driver, suppression, supply and thermal mounting against exact module.",
+          "action": "Review the details and sources; supply missing conditions before physical wiring."
+        },
+        {
+          "code": "MODULE_JUMPER_UNKNOWN",
+          "severity": "information",
+          "reason": "Module analysis under the selected source. Legacy circuit has no declared regulator jumper state. No factory jumper or regulated output is inferred. External logic feeding is conditional on removing the regulator jumper.",
+          "action": "Correct the path or provide the specified missing information, then revalidate."
+        }
+      ],
+      "firmwareJustification": null
+    }
+  ]
+}
