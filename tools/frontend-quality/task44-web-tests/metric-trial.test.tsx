@@ -29,6 +29,19 @@ describe('physical planning trial', () => {
     expect(host.textContent).toContain('375 m²'); expect(host.textContent).toContain('Capacity of the proposed layout: 27')
     expect(host.querySelectorAll('[data-metric-station]')).toHaveLength(25)
     expect(host.textContent).toContain('Preserved fixed benches (2 × 1 m): 25')
+    expect(host.querySelectorAll('.metric-floor .live-furniture-art')).toHaveLength(25)
+    expect(host.querySelector('.metric-floor [data-table-seat]')).not.toBeNull()
+    expect(host.querySelector('.metric-floor image[href*="workshop-table-rect"]')).not.toBeNull()
+    expect(host.querySelector('[data-metric-clearances]')).toBeNull()
+  })
+  it('reveals clearances on demand without changing the calculation or furniture size', async () => {
+    await run()
+    const before = [...host.querySelectorAll('[data-metric-station]')].map(s => [s.getAttribute('data-table-length'), s.getAttribute('data-table-depth')])
+    const controls = [...host.querySelectorAll('label')].find(l => l.textContent?.trim() === 'Show aisles and working clearances')!
+    await act(async () => controls.querySelector<HTMLInputElement>('input')!.click())
+    expect(host.querySelector('[data-metric-clearances]')).not.toBeNull()
+    expect([...host.querySelectorAll('[data-metric-station]')].map(s => [s.getAttribute('data-table-length'), s.getAttribute('data-table-depth')])).toEqual(before)
+    expect(api.metricSandbox).toHaveBeenCalledTimes(1)
   })
   it('reports 40 requested versus 27 places without cramming', async () => {
     await change('Number of groups', '40'); await run()
@@ -38,6 +51,7 @@ describe('physical planning trial', () => {
   it('shows exact smaller sizes and recomputes when they are disabled', async () => {
     await change('Number of groups', '80'); await change('Project length (m)', '0.4'); await change('Project width (m)', '0.4'); await run()
     expect(host.textContent).toContain('0.8 × 0.6 m'); expect(host.textContent).toContain('Capacity of the proposed layout: 56')
+    expect(host.querySelectorAll('[data-smaller-proposal]')).toHaveLength(3)
     await act(async () => host.querySelector<HTMLInputElement>('input[type=checkbox]')!.click())
     expect(host.querySelector('[aria-live=polite]')).toBeNull()
     await run(); expect(host.textContent).toContain('Capacity of the proposed layout: 54')

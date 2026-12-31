@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { workshopTablesApi, type MetricOptions, type MetricPlan } from '../api/workshopTables'
 import { useI18n } from '../i18n/i18nContext'
+import { MetricFurnitureFloor } from './MetricFurnitureFloor'
 
 const defaults: MetricOptions = { groupCount: 25, capacity: 2, spareGroups: 0, roomWidth: 25, roomDepth: 15, tableWidth: 2, tableDepth: 1, projectWidth: 2, projectDepth: 1, workClearance: 0.6, aisle: 1.2, wallMargin: 0.6, serviceDepth: 1.2, allowSmaller: true, smallMinWidth: 0.8, smallMinDepth: 0.6 }
 
@@ -58,28 +59,8 @@ export function MetricPlanningTrial() {
       {!!result.unusedRoundTables && <p>{text('Round tables not retained in this proposed room layout', 'طاولات دائرية غير مستخدمة في مخطط الغرفة المقترح')}: {result.unusedRoundTables}</p>}
       <ul>{result.tableProposals.map(p => <li key={`${p.width}x${p.depth}`}>{p.count} × <strong>{p.width} × {p.depth} m</strong> — {p.smaller ? text('smaller proposed table', 'طاولة أصغر مقترحة') : text('standard-size new table', 'طاولة جديدة بالقياس الأساسي')}</li>)}</ul>
       {!!result.spareShortfall && <p>{text('Unavailable spare places', 'أماكن احتياطية غير متاحة')}: {result.spareShortfall}</p>}
-      <MetricFloor plan={result} />
-      <small>{text('Blue: circulation. Grey: reserved services. Green: working zones. Purple borders: smaller proposed benches. Capacity is for evaluated parallel-row layouts with uniform projects, not a proof of global optimal packing or certified safety/egress. Room and clearance values are planning assumptions. No data is saved.', 'الأزرق للممرات، الرمادي للخدمات، والأخضر لحيّز العمل؛ الإطار البنفسجي لطاولة أصغر مقترحة. السعة تخص توزيعات الصفوف المدروسة والمشاريع موحدة الحجم، وليست برهاناً على أفضل رص عالمي أو اعتماد سلامة ومخارج. الأبعاد والفراغات افتراضات تخطيط. لا تُحفظ بيانات.')}</small>
+      <MetricFurnitureFloor plan={result} />
+      <small>{text('The existing workshop table and chair artwork is shown at the calculated dimensions. Use the clearances switch to inspect circulation and working space. Purple borders identify smaller proposed benches. Capacity is for evaluated parallel-row layouts with uniform projects, not a proof of global optimal packing or certified safety/egress. Room and clearance values are planning assumptions. No data is saved.', 'الطاولات والكراسي بشكلها المعتاد وبالأبعاد المحسوبة؛ زر إظهار الفراغات يوضح الممرات وحيّز العمل. الإطار البنفسجي لطاولة أصغر مقترحة. السعة تخص توزيعات الصفوف المدروسة والمشاريع موحدة الحجم، وليست برهاناً على أفضل رص عالمي أو اعتماد سلامة ومخارج. الأبعاد والفراغات افتراضات تخطيط. لا تُحفظ بيانات.')}</small>
     </section>}
   </form>
-}
-
-function MetricFloor({ plan }: { plan: MetricPlan }) {
-  const { options: o, workZone: z } = plan
-  const { language } = useI18n()
-  const ar = language === 'ar'
-  return <svg className="metric-floor" role="img" aria-label={ar ? 'مخطط المساحة بالأمتار' : 'Metric planning diagram'} viewBox={`0 0 ${o.roomWidth} ${o.roomDepth}`}>
-    <rect width={o.roomWidth} height={o.roomDepth} fill="#f7f4ec" stroke="#526648" strokeWidth="0.08" />
-    <rect x={o.wallMargin} y={o.wallMargin} width={o.aisle} height={Math.max(0, o.roomDepth - o.wallMargin * 2 - o.serviceDepth)} fill="#c5dce8" />
-    <rect x={o.wallMargin} y={o.wallMargin} width={Math.max(0, o.roomWidth - o.wallMargin * 2)} height={o.aisle} fill="#c5dce8" />
-    <rect x={o.wallMargin} y={Math.max(0, o.roomDepth - o.wallMargin - o.serviceDepth)} width={Math.max(0, o.roomWidth - o.wallMargin * 2)} height={Math.min(o.serviceDepth, o.roomDepth)} fill="#c9ccc6" />
-    <rect x={z.x} y={z.y} width={z.width} height={z.depth} fill="#e4eef1" />
-    {plan.placements.map((p, i) => <g key={i} data-metric-station={i}>
-      <rect x={p.x} y={p.y} width={p.width} height={p.depth} rx="0.06" fill={p.groups.length ? '#dce8ce' : '#eef0e9'} stroke="#708763" strokeWidth="0.035" />
-      <title>{p.fixedId ? `${p.fixedId} · 2 × 1 m` : `${p.tableWidth} × ${p.tableDepth} m`}</title>
-      <rect x={p.x + p.table.x} y={p.y + p.table.y} width={p.table.width} height={p.table.depth} fill="#dec49b" stroke={p.smaller ? '#875aaf' : '#a88e66'} strokeWidth={p.smaller ? '0.08' : '0.035'} />
-      {p.project && <rect x={p.x + p.project.x} y={p.y + p.project.y} width={p.project.width} height={p.project.depth} fill="none" stroke="#477f94" strokeWidth="0.035" strokeDasharray="0.1 0.08" />}
-      <text x={p.x + p.width / 2} y={p.y + p.depth / 2} textAnchor="middle" dominantBaseline="central" fontSize={Math.min(0.38, p.width / 4)} fill="#293a23">{p.groups.map(n => `#${n}`).join(' · ') || '—'}</text>
-    </g>)}
-  </svg>
 }

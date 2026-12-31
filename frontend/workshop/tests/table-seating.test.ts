@@ -3,6 +3,15 @@ import { visibleTableSeats } from '../src/components/tableSeating'
 import type { LiveTable } from '../src/api/workshopTables'
 const table = (id: string, cx: number, cy: number, w = 140, h = 70): LiveTable => ({ id, shape: 'RECT', capacity: 2, assignments: [], geometry: { cx, cy, w, h } })
 describe('joined table chair placement', () => {
+  it('uses one chair per side on a small proposed bench instead of overlapping chairs', () => {
+    const small = table('small', 400, 300, 56, 42)
+    expect(visibleTableSeats(small, [small])).toHaveLength(2)
+  })
+  it('uses the metric station bounds instead of clipping to the old artwork size', () => {
+    const a = table('metric', 1600, 500)
+    expect(visibleTableSeats(a, [a], { left: 1500, top: 400, right: 1700, bottom: 600 })).toHaveLength(4)
+    expect(visibleTableSeats(a, [a], { left: 1530, top: 465, right: 1670, bottom: 535 })).toHaveLength(0)
+  })
   it('places chairs outside both long edges of an isolated table', () => {
     const a = table('a', 400, 300)
     expect(visibleTableSeats(a, [a])).toHaveLength(4)
