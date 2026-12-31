@@ -130,6 +130,12 @@ export function checkedReview(
   return {
     summary: `عُثر على أدلة مرتبطة بـ${present} بنود، و${partial} ملاحظات لها دليل محدد، و${manual} بنود لم يُحسم تحققها. هذه مراجعة أدلة وليست علامة أو حكمًا على جودة التقرير.`,
     assessmentMode: "evidence-review",
+    assessmentBasis: {
+      method: "criterion-scoped-source-extracts",
+      criteria: rubric.map(([id, requirement]) => ({ id, requirement })),
+      meaning: "Evidence presence and supported observations, not requirement certification.",
+      notEstablished: ["academic-grade", "abet-student-outcomes", "experimental-validity", "full-visual-compliance"],
+    },
     findings,
     advisory: true,
     reviewSchema: 2,

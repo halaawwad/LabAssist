@@ -601,13 +601,10 @@ export function SourceReportPanel({
             )}
           </div>
           {review.result && (
-            <aside className="report-review-score" aria-label="Report requirement compliance">
-              <h3>Requirement review</h3>
+            <aside className="report-review-score" aria-label="Report evidence summary">
+              <h3>Evidence summary · ملخص الأدلة</h3>
               {!outdated && (
                 <>
-                  <div className="report-score-ring">
-                    <strong>—</strong>
-                  </div>
                   <p>Evidence review, not a grade · مراجعة أدلة وليست علامة</p>
                   <small>
                     {findings.length} متطلبًا للمراجعة. وجود دليل لا يثبت استيفاء جميع تفاصيل
@@ -628,9 +625,22 @@ export function SourceReportPanel({
                 </>
               )}
               {outdated && (
-                <p role="status">Older review — update before relying on the percentage.</p>
+                <p role="status">Older review — update before relying on its findings.</p>
               )}
               <p>البنود غير المحسومة ليست أخطاء مؤكدة، ولا تُحسب مستوفاة بدون دليل.</p>
+              <details>
+                <summary>Review basis · أساس المراجعة</summary>
+                {outdated ? (
+                  <p>المراجعة القديمة لا تمثل تحققًا حاليًا من الملف وسياق المشروع؛ حدّثيها قبل الاعتماد على نتائجها.</p>
+                ) : (
+                  <p>
+                    تُربط مقتطفات النص ببنود قائمة التقرير أو العرض المضبوطة في LabAssist.
+                    وجود اقتباس يدعم ملاحظة على المحتوى، ولا يثبت جودة النتائج التجريبية أو
+                    استيفاء مخرجات ABET. التنسيق البصري وصحة التجارب والقرار الأكاديمي
+                    تحتاج مراجعة المشرف. هذه النتيجة لا تؤكد بنود قائمة المشرف تلقائيًا.
+                  </p>
+                )}
+              </details>
             </aside>
           )}
         </div>

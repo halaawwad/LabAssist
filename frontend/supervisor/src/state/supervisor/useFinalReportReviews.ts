@@ -132,8 +132,9 @@ export function reviewState(row: Row): FinalReportReview {
       version: "v" + (s.versionNumber ?? index + 1),
       fileName: row.project.name + ".pdf",
       submittedAt: s.submittedAt,
-      fileSizeMb: 0,
-      pageCount: row.opened?.content?.sections?.length ?? 0,
+      // Native sections are not PDF pages, and no generated file size was measured here.
+      fileSizeMb: null,
+      pageCount: null,
       status: (s.state === "SUBMITTED"
         ? (s.reviewDecision ?? (s.id === newest(row.final)?.id ? decision : undefined)) ===
           "APPROVED"
@@ -150,8 +151,8 @@ export function reviewState(row: Row): FinalReportReview {
       version: "—",
       fileName: "",
       submittedAt: null as any,
-      fileSizeMb: 0,
-      pageCount: 0,
+      fileSizeMb: null,
+      pageCount: null,
       status: "draft" as any,
       reviewedAt: null,
     });

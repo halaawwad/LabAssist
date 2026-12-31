@@ -1355,6 +1355,23 @@
   font-size: 0.78rem;
 }
 
+.fr-checklist-scope {
+  margin: 8px 0 12px;
+  color: var(--muted);
+  font-size: 0.76rem;
+  line-height: 1.6;
+}
+
+.is-unconfirmed .fr-criterion-check {
+  border: 1.5px dashed var(--muted);
+  background: transparent;
+  color: var(--muted);
+}
+
+.is-unconfirmed .fr-criterion-link small {
+  color: var(--muted);
+}
+
 .fr-criteria {
   display: grid;
   gap: 1px;
