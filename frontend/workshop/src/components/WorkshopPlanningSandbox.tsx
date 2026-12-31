@@ -3,12 +3,14 @@ import { workshopTablesApi, type SemesterPlan } from '../api/workshopTables'
 import { useI18n } from '../i18n/i18nContext'
 import { Modal } from './Modal'
 import { LiveWorkshopFloor } from './LiveWorkshopFloor'
+import { MetricPlanningTrial } from './MetricPlanningTrial'
 
 export function WorkshopPlanningSandbox() {
   const { language } = useI18n()
   const ar = language === 'ar'
   const text = (en: string, arabic: string) => ar ? arabic : en
   const [open, setOpen] = useState(false)
+  const [metric, setMetric] = useState(true)
   const [groupCount, setGroupCount] = useState(20)
   const [capacity, setCapacity] = useState(2)
   const [spareGroups, setSpareGroups] = useState(0)
@@ -31,6 +33,8 @@ export function WorkshopPlanningSandbox() {
   return <>
     <button className="btn btn-ghost" onClick={() => setOpen(true)}>{text('Try a group count', 'تجربة عدد المجموعات')}</button>
     {open && <Modal size="lg" title={text('Trial distribution — no saving', 'توزيع تجريبي — بدون حفظ')} onClose={close}>
+      <div className="sandbox-mode"><button className={metric ? 'btn btn-primary' : 'btn btn-ghost'} onClick={() => setMetric(true)}>{text('Floor area and project size', 'مساحة الورشة وحجم المشروع')}</button><button className={!metric ? 'btn btn-primary' : 'btn btn-ghost'} onClick={() => setMetric(false)}>{text('Legacy drawing', 'الرسم السابق')}</button></div>
+      {metric ? <MetricPlanningTrial /> :
       <div className="form-stack" dir={ar ? 'rtl' : 'ltr'}>
         <p>{text('Enter a number only. Groups are numbered automatically. Actual groups and bookings are ignored in this trial and stay unchanged. There is no apply button.', 'أدخلي العدد فقط؛ المجموعات مرقمة تلقائياً. التجربة تتجاهل المجموعات والحجوزات الحقيقية ولا تغيّرها، ولا يوجد زر لتطبيقها.')}</p>
         <div className="sandbox-fields">
@@ -49,7 +53,7 @@ export function WorkshopPlanningSandbox() {
           <div className="semester-plan-map"><LiveWorkshopFloor tables={plan.tables.map(table => ({ ...table, assignments: table.occupants.map(id => ({ projectId: id, name: `#${Number(id.split('-')[1])}`, projectNumber: null, termId: 'simulation-only', revision: -1, members: [] })) }))} onSelect={() => {}} /></div>
         </section>}
         <small>{text('Map-relative space estimate; chair positions are illustrative, not a certified physical seating plan.', 'تقدير حسب مساحة الخريطة؛ أماكن الكراسي توضيحية وليست مخطط جلوس واقعي معتمداً.')}</small>
-      </div>
+      </div>}
     </Modal>}
   </>
 }

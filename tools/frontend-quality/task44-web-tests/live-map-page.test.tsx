@@ -30,6 +30,7 @@ async function click(text: string) {
   await act(async () => button.click())
   await flush()
 }
+async function openLegacyTrial() { await click('Try a group count'); await click('Legacy drawing') }
 async function select(label: string, value: string) {
   const element = [...document.querySelectorAll('label')].find(item => item.textContent?.startsWith(label))?.querySelector('select')
   if (!element) throw new Error(`Select missing: ${label}`)
@@ -50,7 +51,7 @@ describe('workshop manager map interactions', () => {
   })
   afterEach(async () => { await act(async () => root.unmount()); host.remove() })
   it('opens a count-only trial without modifying the semester or offering application', async () => {
-    await click('Try a group count')
+    await openLegacyTrial()
     expect(api.sandbox).not.toHaveBeenCalled()
     expect(document.body.textContent).toContain('Actual groups and bookings are ignored')
     expect(document.querySelector('[role=dialog]')!.textContent).not.toContain('Approve and apply distribution')
@@ -62,7 +63,7 @@ describe('workshop manager map interactions', () => {
     expect(document.querySelector('[role=dialog]')).toBeNull()
   })
   it('uses trial controls and clears stale results when the count or options change', async () => {
-    await click('Try a group count'); await click('Preview trial')
+    await openLegacyTrial(); await click('Preview trial')
     const dialog = document.querySelector('[role=dialog]')!
     const count = dialog.querySelector<HTMLInputElement>('input[type=number]')!
     await act(async () => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(count, '250'); count.dispatchEvent(new Event('input', { bubbles: true })) })
@@ -75,7 +76,7 @@ describe('workshop manager map interactions', () => {
   })
   it('reports trial shortage and retrieval failure without applying anything', async () => {
     api.sandbox.mockRejectedValueOnce(new Error('offline'))
-    await click('Try a group count'); await click('Preview trial')
+    await openLegacyTrial(); await click('Preview trial')
     expect(document.body.textContent).toContain('Could not calculate the trial.')
     api.sandbox.mockResolvedValueOnce({ ...proposal, unplaced: ['demo-001'], spareShortfall: 2, tables: [] })
     await click('Preview trial')
@@ -86,17 +87,17 @@ describe('workshop manager map interactions', () => {
   it.each(['resolve', 'reject'])('ignores a late trial %s after closing', async outcome => {
     let resolve!: (value: unknown) => void, reject!: (error: Error) => void
     api.sandbox.mockReturnValueOnce(new Promise((yes, no) => { resolve = yes; reject = no }))
-    await click('Try a group count'); await click('Preview trial')
+    await openLegacyTrial(); await click('Preview trial')
     expect(document.querySelector('[role=dialog]')!.textContent).toContain('Calculating…')
     await act(async () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })))
     await act(async () => { if (outcome === 'resolve') resolve(proposal); else reject(new Error('late')) }); await flush()
-    await click('Try a group count')
+    await openLegacyTrial()
     expect(document.querySelector('[role=dialog] [aria-live=polite]')).toBeNull()
     expect(document.querySelector('[role=dialog] [role=alert]')).toBeNull()
   })
   it('presents the count-only trial in Arabic', async () => {
     locale.language = 'ar'; await act(async () => root.render(<LiveWorkshopMapPage />))
-    await click('تجربة عدد المجموعات'); await click('معاينة التجربة')
+    await click('تجربة عدد المجموعات'); await click('الرسم السابق'); await click('معاينة التجربة')
     expect(document.body.textContent).toContain('توزيع تجريبي — بدون حفظ')
     expect(document.body.textContent).toContain('المجموعات: 1')
   })

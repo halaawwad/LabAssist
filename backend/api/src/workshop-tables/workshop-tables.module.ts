@@ -1,9 +1,10 @@
 import { BadRequestException, Body, ConflictException, Controller, Delete, ForbiddenException, Get, Injectable, Module, NotFoundException, Param, ParseUUIDPipe, Patch, Post, Query, Req, UseGuards } from "@nestjs/common";
-import { IsArray, IsIn, IsInt, IsString, IsUUID, Max, MaxLength, Min, ValidateNested } from "class-validator";
+import { IsArray, IsBoolean, IsIn, IsInt, IsNumber, IsString, IsUUID, Max, MaxLength, Min, ValidateNested } from "class-validator";
 import { Type } from "class-transformer";
 import { randomUUID } from "node:crypto";
 import { planTablePlacement, type TableGeometry } from "./table-layout";
 import { semesterPlan, type PlanningTable, type PlanningGroup } from "./semester-plan";
+import { metricPlan } from "./metric-capacity";
 import { AuthModule } from "../auth/auth.module";
 import { SessionGuard } from "../auth/guards/session.guard";
 import { Actor, Role } from "../common/security/identity";
@@ -42,6 +43,23 @@ class SandboxDto extends CapacityDto {
   @IsInt() @Min(0) @Max(200) groupCount!: number;
   @IsInt() @Min(0) @Max(10) spareGroups!: number;
   @IsIn(['CURRENT', 'NEW']) layout!: 'CURRENT' | 'NEW';
+}
+class MetricDto extends CapacityDto {
+  @IsInt() @Min(0) @Max(200) groupCount!: number;
+  @IsInt() @Min(0) @Max(10) spareGroups!: number;
+  @IsNumber({ maxDecimalPlaces: 2 }) @Min(1) @Max(100) roomWidth!: number;
+  @IsNumber({ maxDecimalPlaces: 2 }) @Min(1) @Max(100) roomDepth!: number;
+  @IsIn([2]) tableWidth!: number;
+  @IsIn([1]) tableDepth!: number;
+  @IsNumber({ maxDecimalPlaces: 2 }) @Min(0.1) @Max(20) projectWidth!: number;
+  @IsNumber({ maxDecimalPlaces: 2 }) @Min(0.1) @Max(20) projectDepth!: number;
+  @IsNumber({ maxDecimalPlaces: 2 }) @Min(0) @Max(3) workClearance!: number;
+  @IsNumber({ maxDecimalPlaces: 2 }) @Min(0.3) @Max(10) aisle!: number;
+  @IsNumber({ maxDecimalPlaces: 2 }) @Min(0) @Max(5) wallMargin!: number;
+  @IsNumber({ maxDecimalPlaces: 2 }) @Min(0) @Max(20) serviceDepth!: number;
+  @IsBoolean() allowSmaller!: boolean;
+  @IsNumber({ maxDecimalPlaces: 2 }) @Min(0.5) @Max(2) smallMinWidth!: number;
+  @IsNumber({ maxDecimalPlaces: 2 }) @Min(0.4) @Max(1) smallMinDepth!: number;
 }
 
 @Injectable()
@@ -127,6 +145,13 @@ export class WorkshopTablesService {
       return { ...semesterPlan(dto.layout === 'NEW' ? [] : current, groups, { termId: 'simulation-only', capacity: dto.capacity, spareGroups: dto.spareGroups }), mode: 'simulation' as const };
     } catch (error) { throw new ConflictException(error instanceof Error ? error.message : 'Map information is incomplete.'); }
   }
+  async metricSandbox(actor: Actor, dto: MetricDto) {
+    this.manager(actor);
+    const inventory = await this.db.$queryRaw<{ id: string; shape: string }[]>`SELECT id,shape FROM labassist_student.workshop_tables WHERE deleted_at IS NULL ORDER BY id`;
+    const fixed = inventory.filter(t => t.shape === 'RECT').map(t => t.id);
+    if (fixed.length > 200) throw new BadRequestException('Metric trial supports up to 200 fixed benches.');
+    return metricPlan(dto, fixed, inventory.filter(t => t.shape === 'ROUND').map(t => t.id));
+  }
   async clearance(actor: Actor, termId: string) {
     this.manager(actor);
     return this.db.$queryRaw`SELECT p.id,p.name,a.table_id AS "tableId",a.revision,COALESCE(sum(h.outstanding),0)::int AS outstanding,COALESCE(sum(h.damaged),0)::int AS damaged,COALESCE(sum(h.flagged_missing),0)::int AS missing FROM labassist_student.workshop_table_assignments a JOIN labassist_student.projects p ON p.id=a.project_id LEFT JOIN labassist_student.workshop_handover_summary h ON h.project_id=p.id WHERE a.term_id=${termId}::uuid AND a.released_at IS NULL GROUP BY p.id,p.name,a.table_id,a.revision ORDER BY p.name`;
@@ -207,6 +232,7 @@ export class WorkshopTablesController {
   @Post("assign") assign(@Req() req: { actor: Actor }, @Body() dto: AssignmentDto) { return this.service.assign(req.actor, dto); }
   @Post("plan") plan(@Req() req: { actor: Actor }, @Body() dto: PlanDto) { return this.service.plan(req.actor, dto); }
   @Post("plan/sandbox") sandbox(@Req() req: { actor: Actor }, @Body() dto: SandboxDto) { return this.service.sandbox(req.actor, dto); }
+  @Post("plan/metric-sandbox") metricSandbox(@Req() req: { actor: Actor }, @Body() dto: MetricDto) { return this.service.metricSandbox(req.actor, dto); }
   @Post("plan/apply") applyPlan(@Req() req: { actor: Actor }, @Body() dto: ApplyPlanDto) { return this.service.plan(req.actor, dto, dto); }
   @Post("release") release(@Req() req: { actor: Actor }, @Body() dto: ReleaseDto) { return this.service.release(req.actor, dto); }
   @Post("swap") swap(@Req() req: { actor: Actor }, @Body() dto: SwapDto) { return this.service.swap(req.actor, dto); }

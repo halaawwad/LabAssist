@@ -29,9 +29,12 @@ export type SemesterPlan = {
   tables: (Omit<LiveTable, 'assignments'> & { occupants: string[] })[]
 }
 const client = () => webClient(import.meta.env)
+export type MetricOptions = { groupCount: number; capacity: number; spareGroups: number; roomWidth: number; roomDepth: number; tableWidth: number; tableDepth: number; projectWidth: number; projectDepth: number; workClearance: number; aisle: number; wallMargin: number; serviceDepth: number; allowSmaller: boolean; smallMinWidth: number; smallMinDepth: number }
+export type MetricPlan = { options: MetricOptions; roomArea: number; usableArea: number; reservedArea: number; maximumGroups: number; groupsPerTable: number; placedGroups: number; unplacedGroups: number; proposedTables: number; spareShortfall: number; currentTables: number; additionalTablesNeeded: number; newTables: number; replacedRoundTables: number; unusedRoundTables: number; fixedTableCount: number; fixedFurnitureFits: boolean; tableProposals: { width: number; depth: number; count: number; smaller: boolean }[]; workZone: { x: number; y: number; width: number; depth: number }; placements: { x: number; y: number; width: number; depth: number; groups: number[]; rotated: boolean; fixedId: string | null; smaller: boolean; tableWidth: number; tableDepth: number; table: { x: number; y: number; width: number; depth: number }; project: { x: number; y: number; width: number; depth: number } | null }[] }
 const termQuery = (termId: string) => `?termId=${encodeURIComponent(termId)}`
 
 export const workshopTablesApi = {
+  metricSandbox: (options: MetricOptions) => client().authorizedRequest<MetricPlan>('/workshop-tables/plan/metric-sandbox', 'POST', options),
   sandbox: (options: { groupCount: number; capacity: number; spareGroups: number; layout: 'CURRENT' | 'NEW' }) => client().authorizedRequest<SemesterPlan>('/workshop-tables/plan/sandbox', 'POST', options),
   plan: (termId: string, capacity: number, spareGroups: number) => client().authorizedRequest<SemesterPlan>('/workshop-tables/plan', 'POST', { termId, capacity, spareGroups }),
   applyPlan: (plan: SemesterPlan) => client().authorizedRequest<SemesterPlan>('/workshop-tables/plan/apply', 'POST', { ...plan.options, snapshot: plan.snapshot, approved: true }),

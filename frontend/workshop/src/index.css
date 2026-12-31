@@ -2669,3 +2669,8 @@ body.has-modal {
 .sandbox-fields label { min-width: 0; }
 .semester-plan-map .floor-code { font-size: clamp(7px, 1.3cqw, 16px); line-height: 1.1; }
 @media (max-width: 600px) { .sandbox-fields { grid-template-columns: minmax(0, 1fr); } }
+
+.sandbox-mode { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.metric-floor { display: block; width: 100%; max-height: 440px; margin: 14px 0; border-radius: 10px; overflow: hidden; }
+.metric-limit { padding: 10px; border-inline-start: 4px solid #b55048; background: #faeeeb; border-radius: 6px; color: #843c35; }
+.metric-trial details > summary { cursor: pointer; font-weight: 600; }
