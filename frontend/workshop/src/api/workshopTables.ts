@@ -20,10 +20,20 @@ export type TableProject = { id: string; name: string; projectNumber: string | n
 export type Clearance = { id: string; name: string; tableId: string; revision: number; outstanding: number; damaged: number; missing: number }
 export type WorkshopTerm = { id: string; name: string; isCurrent: boolean; eligibleGroupCount: number }
 
+export type SemesterPlan = {
+  snapshot: string; options: { termId: string; capacity: number; spareGroups: number }
+  groupCount: number; existingAssignments: number; currentTableCount: number; proposedTableCount: number
+  currentCapacity: number; proposedCapacity: number; spareGroups: number; spareShortfall: number
+  assignments: { projectId: string; name: string; tableId: string; expectedRevision: number }[]
+  additions: { id: string }[]; removals: string[]; unplaced: string[]
+  tables: (Omit<LiveTable, 'assignments'> & { occupants: string[] })[]
+}
 const client = () => webClient(import.meta.env)
 const termQuery = (termId: string) => `?termId=${encodeURIComponent(termId)}`
 
 export const workshopTablesApi = {
+  plan: (termId: string, capacity: number, spareGroups: number) => client().authorizedRequest<SemesterPlan>('/workshop-tables/plan', 'POST', { termId, capacity, spareGroups }),
+  applyPlan: (plan: SemesterPlan) => client().authorizedRequest<SemesterPlan>('/workshop-tables/plan/apply', 'POST', { ...plan.options, snapshot: plan.snapshot, approved: true }),
   list: () => client().authorizedRequest<LiveTable[]>('/workshop-tables'),
   terms: () => client().authorizedRequest<WorkshopTerm[]>('/workshop-tables/terms'),
   projects: (termId: string) => client().authorizedRequest<TableProject[]>(`/workshop-tables/projects${termQuery(termId)}`),
