@@ -14,6 +14,7 @@ describe('specific workshop plan errors',()=>{
  it('distinguishes stale drafts, collisions, invalid dimensions and offline retries',()=>{
   expect(planErrorMessage({status:409,detail:'Map or groups changed. Preview again.'},true)).toContain('تغيّرت');
   expect(planErrorMessage({status:409,detail:'Leave chair space and a clear aisle between separate tables.'},true)).toContain('الكراسي');
+  expect(planErrorMessage({status:409,detail:'Table R4: Leave chair space and a clear aisle between separate tables.'},true)).toContain('الطاولة R4');
   expect(planErrorMessage({status:400},false)).toContain('0.5–4');
   expect(planErrorMessage({status:0},false)).toContain('Connection interrupted');
  });

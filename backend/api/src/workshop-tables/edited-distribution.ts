@@ -17,7 +17,9 @@ export function editedDistribution(base:ReturnType<typeof semesterPlan>, invento
   for(const id of base.baseTableIds) if(!working.some(t=>t.id===id)) throw Error('Original workshop base tables must remain in the distribution.');
   for(const t of working) {
     const old=original.get(t.id)?.geometry,g=t.geometry;
-    if(!old||g.cx!==old.cx||g.cy!==old.cy||g.w!==old.w||g.h!==old.h) validateManualPlacement(working,g,t.id,inventory);
+    if(!old||g.cx!==old.cx||g.cy!==old.cy||g.w!==old.w||g.h!==old.h) {
+      try{validateManualPlacement(working,g,t.id,inventory)}catch(error){throw Error(`Table ${t.id}: ${error instanceof Error?error.message:'Invalid position.'}`)}
+    }
   }
   const assignments:typeof base.assignments=[],unplaced:string[]=[];
   for(const group of [...groups].sort((a,b)=>a.id.localeCompare(b.id)).filter(g=>!g.tableId)) {

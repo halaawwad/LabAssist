@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 import { useI18n } from '../i18n/i18nContext'
@@ -22,7 +22,8 @@ export function Modal({ title, subtitle, icon, size = 'md', onClose, children, f
   const titleId = useId()
   const panelRef = useRef<HTMLDivElement>(null)
   const bodyRef = useRef<HTMLDivElement>(null)
-  const scroll = (direction:number) => {const body=bodyRef.current;if(body)body.scrollBy({top:direction*Math.max(160,body.clientHeight*.75),behavior:'smooth'})}
+  const [progress,setProgress]=useState(0)
+  const syncScroll=()=>{const b=bodyRef.current;if(b)setProgress(b.scrollHeight>b.clientHeight?Math.round(b.scrollTop/(b.scrollHeight-b.clientHeight)*1000):0)}
   const closeRef = useRef(onClose)
 
   useEffect(() => {
@@ -83,12 +84,11 @@ export function Modal({ title, subtitle, icon, size = 'md', onClose, children, f
             <h2 id={titleId}>{title}</h2>
             {subtitle ? <p>{subtitle}</p> : null}
           </div>
-          {scrollControls&&<div className="modal-scroll-buttons"><button type="button" className="btn btn-ghost" aria-label="Scroll preview up" onClick={()=>scroll(-1)}>↑ {language==='ar'?'للأعلى':'Up'}</button><button type="button" className="btn btn-ghost" aria-label="Scroll preview down" onClick={()=>scroll(1)}>↓ {language==='ar'?'للأسفل':'Down'}</button></div>}
           <button className="modal-close" type="button" onClick={onClose} aria-label={t('common.close')}>
             <X size={20} />
           </button>
         </header>
-        <div className="modal-body" ref={bodyRef}>{children}</div>
+        {scrollControls?<div className="modal-scroll-area"><div className="modal-body" dir={language==='ar'?'rtl':'ltr'} ref={bodyRef} onScroll={syncScroll}>{children}</div><input className="modal-side-scroll" aria-label="Preview vertical scrollbar" type="range" min="0" max="1000" value={progress} onChange={e=>{const b=bodyRef.current;if(b){b.scrollTop=(b.scrollHeight-b.clientHeight)*Number(e.target.value)/1000;setProgress(Number(e.target.value))}}}/></div>:<div className="modal-body" ref={bodyRef}>{children}</div>}
         {footer ? <footer className="modal-footer">{footer}</footer> : null}
       </div>
     </div>,

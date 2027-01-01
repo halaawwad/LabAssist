@@ -1,5 +1,5 @@
 export function planErrorMessage(error:unknown,ar:boolean) {
- const e=error as {status?:number;detail?:string},d=e?.detail||'',t=(en:string,a:string)=>ar?a:en
+ const e=error as {status?:number;detail?:string},d=e?.detail||'',id=d.match(/^Table ((?:R|C)\d+):/)?.[1],t=(en:string,a:string)=>(id?(ar?`الطاولة ${id}: `:`Table ${id}: `):'')+(ar?a:en)
  if(e?.status===0)return t('Connection interrupted. Your draft is still here; check the connection and retry.','انقطع الاتصال. المسودة ما زالت موجودة؛ تحقق من الاتصال وأعد المحاولة.')
  if(e?.status===401)return t('Sign in again, then reopen the distribution.','سجّل الدخول مجددًا ثم افتح التوزيع.')
  if(/Map or groups changed|Plan changed|Unknown table identifier/.test(d))return t('The saved map or group roster changed since this draft. Close it and request a fresh suggestion; nothing from this attempt was saved.','تغيّرت الخريطة المحفوظة أو المجموعات منذ إنشاء المسودة. أغلقها واطلب اقتراحًا جديدًا؛ لم يُحفظ تعديل من هذه المحاولة.')
