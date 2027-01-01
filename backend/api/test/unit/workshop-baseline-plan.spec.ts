@@ -14,6 +14,28 @@ function projects(count: number): TrialProject[] {
 }
 const options = (count: number) => ({ groupCount: count, projects: projects(count), allowSmaller: true, roomWidth: 25, roomDepth: 15, aisle: 1, clearance: 0.4 });
 describe('original layout with individual project sizes', () => {
+  it.each([
+    [0,0.4,0.3,'TABLETOP'],[12,0.3,0.2,'TABLETOP'],[25,2,1,'TABLETOP'],
+    [40,0.9,0.7,'TABLETOP'],[60,0.4,0.3,'TABLETOP'],[10,3,2,'TABLETOP'],[12,2,1,'FLOOR'],
+  ] as const)('keeps every group accounted for with %i groups of %im × %im (%s)', (count,width,depth,mode) => {
+    const o=options(count);o.projects=o.projects.map(p=>({...p,width,depth,mode,basis:'USER'}));
+    const inventory=originalTables(), before=JSON.stringify(inventory), result=baselinePlan(inventory,o);
+    const ids=[...result.tables.flatMap(t=>t.groups),...result.unplaced.map(t=>t.group)].sort((a,b)=>a-b);
+    expect(ids).toEqual(Array.from({length:count},(_,i)=>i+1));expect(new Set(ids).size).toBe(count);
+    expect(result.placed+result.unplaced.length).toBe(count);expect(JSON.stringify(inventory)).toBe(before);
+    if(width>2 && mode==='TABLETOP') expect(result.unplaced).toHaveLength(count);
+    for(const t of result.tables.filter(t=>t.proposed)) for(const c of result.corridors) {
+      expect(t.geometry.cx+t.geometry.w/2<=c.x || t.geometry.cx-t.geometry.w/2>=c.x+c.w || t.geometry.cy+t.geometry.h/2<=c.y || t.geometry.cy-t.geometry.h/2>=c.y+c.h).toBe(true);
+    }
+    for(const t of result.tables.filter(t=>t.proposed && !t.replaced)) for(const other of result.tables.filter(o=>o.id!==t.id)) {
+      expect(Math.max(Math.abs(t.geometry.cx-other.geometry.cx)-(t.geometry.w+other.geometry.w)/2,Math.abs(t.geometry.cy-other.geometry.cy)-(t.geometry.h+other.geometry.h)/2)).toBeGreaterThanOrEqual(140-1e-6);
+    }
+    for(const f of result.floors) {
+      for(const t of result.tables) expect(Math.max(Math.abs(f.geometry.cx-t.geometry.cx)-(f.geometry.w+t.geometry.w)/2,Math.abs(f.geometry.cy-t.geometry.cy)-(f.geometry.h+t.geometry.h)/2)).toBeGreaterThanOrEqual(140-1e-6);
+      for(const c of result.corridors) expect(f.geometry.cx+f.geometry.w/2<=c.x || f.geometry.cx-f.geometry.w/2>=c.x+c.w || f.geometry.cy+f.geometry.h/2<=c.y || f.geometry.cy-f.geometry.h/2>=c.y+c.h).toBe(true);
+    }
+    expect(result.unplaced.every(t=>t.reason==='SPACE_OR_SIZE')).toBe(true);
+  });
   it('places all 30 numbered groups without turning the original joined blocks into rows', () => {
     const inventory = originalTables(), before = JSON.stringify(inventory), result = baselinePlan(inventory, options(30));
     expect(result.placed).toBe(30); expect(result.unplaced).toEqual([]); expect(result.proposals).toEqual([]);

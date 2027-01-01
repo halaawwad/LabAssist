@@ -129,12 +129,12 @@ export function baselinePlan(inventory: BaselineTable[], options: BaselineOption
         inRoom({ x: t.geometry.cx - size.w / 2, y: t.geometry.cy - size.h / 2, w: size.w, h: size.h }) &&
         !tables.some(other => other.id !== t.id && overlaps(padded({ x: t.geometry.cx - size.w / 2, y: t.geometry.cy - size.h / 2, w: size.w, h: size.h }, options.clearance * scale), bounds(other.geometry))) &&
         !corridors.some(c => overlaps(c, { x: t.geometry.cx - size.w / 2, y: t.geometry.cy - size.h / 2, w: size.w, h: size.h })) &&
-        !floors.some(f => overlaps(padded({ x: t.geometry.cx - size.w / 2, y: t.geometry.cy - size.h / 2, w: size.w, h: size.h }, options.clearance * scale), bounds(f.geometry))));
+        !floors.some(f => overlaps(padded({ x: t.geometry.cx - size.w / 2, y: t.geometry.cy - size.h / 2, w: size.w, h: size.h }, Math.max(options.clearance, 1 + options.aisle) * scale), bounds(f.geometry))));
       const geometry = round ? { cx: round.geometry.cx, cy: round.geometry.cy, ...size } : findSpace(size.w, size.h);
       if (!geometry) continue;
       const candidate = { id: round?.id || `baseline-proposal-${proposals.length + 1}`, shape: 'RECT' as const, capacity: 1, geometry, groups: [] as number[], proposed: true, replaced: !!round };
       if (project.mode === 'TABLETOP' && !surfaceFits(candidate, [project])) continue;
-      const floor = project.mode === 'FLOOR' ? findSpace(project.width! * scale, project.depth! * scale, round?.id, [padded(bounds(geometry), options.clearance * scale)]) : null;
+      const floor = project.mode === 'FLOOR' ? findSpace(project.width! * scale, project.depth! * scale, round?.id, [padded(bounds(geometry), Math.max(options.clearance, 1 + options.aisle) * scale)]) : null;
       if (project.mode === 'FLOOR' && !floor) continue;
       candidate.groups.push(project.number);
       if (round) tables[tables.indexOf(round)] = candidate; else tables.push(candidate);

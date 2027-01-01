@@ -1,0 +1,1273 @@
+{
+  "scope": "Synthetic projects on isolated development database; no physical seating certification",
+  "roomMetres": {
+    "width": 25,
+    "depth": 15
+  },
+  "fixedBenchMetres": {
+    "length": 2,
+    "width": 1
+  },
+  "baselineTables": 28,
+  "aisleMetres": 1,
+  "interStationEdgeSeparationMetres": 2,
+  "engineScenarios": [
+    {
+      "name": "empty",
+      "requested": 0,
+      "placed": 0,
+      "unplaced": [],
+      "provisional": 0,
+      "proposals": 0,
+      "floors": 0,
+      "milliseconds": 3
+    },
+    {
+      "name": "one-large",
+      "requested": 1,
+      "placed": 1,
+      "unplaced": [],
+      "provisional": 0,
+      "proposals": 0,
+      "floors": 0,
+      "milliseconds": 9
+    },
+    {
+      "name": "12-small",
+      "requested": 12,
+      "placed": 12,
+      "unplaced": [],
+      "provisional": 0,
+      "proposals": 0,
+      "floors": 0,
+      "milliseconds": 5
+    },
+    {
+      "name": "25-full-benches",
+      "requested": 25,
+      "placed": 25,
+      "unplaced": [],
+      "provisional": 0,
+      "proposals": 0,
+      "floors": 0,
+      "milliseconds": 10
+    },
+    {
+      "name": "40-medium",
+      "requested": 40,
+      "placed": 35,
+      "unplaced": [
+        {
+          "group": 36,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 37,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 38,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 39,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 40,
+          "reason": "SPACE_OR_SIZE"
+        }
+      ],
+      "provisional": 0,
+      "proposals": 7,
+      "floors": 0,
+      "milliseconds": 324
+    },
+    {
+      "name": "60-small",
+      "requested": 60,
+      "placed": 40,
+      "unplaced": [
+        {
+          "group": 41,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 42,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 43,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 44,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 45,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 46,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 47,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 48,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 49,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 50,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 51,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 52,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 53,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 54,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 55,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 56,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 57,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 58,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 59,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 60,
+          "reason": "SPACE_OR_SIZE"
+        }
+      ],
+      "provisional": 0,
+      "proposals": 9,
+      "floors": 0,
+      "milliseconds": 593
+    },
+    {
+      "name": "80-mixed",
+      "requested": 80,
+      "placed": 35,
+      "unplaced": [
+        {
+          "group": 7,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 10,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 13,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 16,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 19,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 22,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 23,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 25,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 26,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 28,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 29,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 31,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 32,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 34,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 35,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 37,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 38,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 40,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 41,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 43,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 44,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 46,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 47,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 49,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 50,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 52,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 53,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 55,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 56,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 58,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 59,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 61,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 62,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 64,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 65,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 67,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 68,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 70,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 71,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 73,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 74,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 76,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 77,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 79,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 80,
+          "reason": "SPACE_OR_SIZE"
+        }
+      ],
+      "provisional": 0,
+      "proposals": 6,
+      "floors": 0,
+      "milliseconds": 1341
+    },
+    {
+      "name": "200-small",
+      "requested": 200,
+      "placed": 40,
+      "unplaced": [
+        {
+          "group": 41,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 42,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 43,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 44,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 45,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 46,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 47,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 48,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 49,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 50,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 51,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 52,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 53,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 54,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 55,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 56,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 57,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 58,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 59,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 60,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 61,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 62,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 63,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 64,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 65,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 66,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 67,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 68,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 69,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 70,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 71,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 72,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 73,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 74,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 75,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 76,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 77,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 78,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 79,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 80,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 81,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 82,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 83,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 84,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 85,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 86,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 87,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 88,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 89,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 90,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 91,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 92,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 93,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 94,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 95,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 96,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 97,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 98,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 99,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 100,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 101,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 102,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 103,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 104,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 105,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 106,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 107,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 108,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 109,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 110,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 111,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 112,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 113,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 114,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 115,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 116,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 117,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 118,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 119,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 120,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 121,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 122,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 123,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 124,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 125,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 126,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 127,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 128,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 129,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 130,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 131,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 132,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 133,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 134,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 135,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 136,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 137,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 138,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 139,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 140,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 141,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 142,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 143,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 144,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 145,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 146,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 147,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 148,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 149,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 150,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 151,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 152,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 153,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 154,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 155,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 156,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 157,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 158,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 159,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 160,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 161,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 162,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 163,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 164,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 165,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 166,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 167,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 168,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 169,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 170,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 171,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 172,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 173,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 174,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 175,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 176,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 177,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 178,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 179,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 180,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 181,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 182,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 183,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 184,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 185,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 186,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 187,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 188,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 189,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 190,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 191,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 192,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 193,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 194,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 195,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 196,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 197,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 198,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 199,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 200,
+          "reason": "SPACE_OR_SIZE"
+        }
+      ],
+      "provisional": 0,
+      "proposals": 9,
+      "floors": 0,
+      "milliseconds": 3567
+    },
+    {
+      "name": "10-oversized",
+      "requested": 10,
+      "placed": 0,
+      "unplaced": [
+        {
+          "group": 1,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 2,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 3,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 4,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 5,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 6,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 7,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 8,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 9,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 10,
+          "reason": "SPACE_OR_SIZE"
+        }
+      ],
+      "provisional": 0,
+      "proposals": 0,
+      "floors": 0,
+      "milliseconds": 53
+    },
+    {
+      "name": "12-floor",
+      "requested": 12,
+      "placed": 4,
+      "unplaced": [
+        {
+          "group": 5,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 6,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 7,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 8,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 9,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 10,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 11,
+          "reason": "SPACE_OR_SIZE"
+        },
+        {
+          "group": 12,
+          "reason": "SPACE_OR_SIZE"
+        }
+      ],
+      "provisional": 0,
+      "proposals": 0,
+      "floors": 4,
+      "milliseconds": 862
+    },
+    {
+      "name": "45-unknown",
+      "requested": 45,
+      "placed": 31,
+      "unplaced": [
+        {
+          "group": 32,
+          "reason": "NEEDS_INFORMATION"
+        },
+        {
+          "group": 33,
+          "reason": "NEEDS_INFORMATION"
+        },
+        {
+          "group": 34,
+          "reason": "NEEDS_INFORMATION"
+        },
+        {
+          "group": 35,
+          "reason": "NEEDS_INFORMATION"
+        },
+        {
+          "group": 36,
+          "reason": "NEEDS_INFORMATION"
+        },
+        {
+          "group": 37,
+          "reason": "NEEDS_INFORMATION"
+        },
+        {
+          "group": 38,
+          "reason": "NEEDS_INFORMATION"
+        },
+        {
+          "group": 39,
+          "reason": "NEEDS_INFORMATION"
+        },
+        {
+          "group": 40,
+          "reason": "NEEDS_INFORMATION"
+        },
+        {
+          "group": 41,
+          "reason": "NEEDS_INFORMATION"
+        },
+        {
+          "group": 42,
+          "reason": "NEEDS_INFORMATION"
+        },
+        {
+          "group": 43,
+          "reason": "NEEDS_INFORMATION"
+        },
+        {
+          "group": 44,
+          "reason": "NEEDS_INFORMATION"
+        },
+        {
+          "group": 45,
+          "reason": "NEEDS_INFORMATION"
+        }
+      ],
+      "provisional": 31,
+      "proposals": 0,
+      "floors": 0,
+      "milliseconds": 17
+    },
+    {
+      "name": "30-mixed-floor",
+      "requested": 30,
+      "placed": 30,
+      "unplaced": [],
+      "provisional": 0,
+      "proposals": 0,
+      "floors": 6,
+      "milliseconds": 11
+    }
+  ],
+  "actualUi": {
+    "outcomes": [
+      {
+        "name": "empty",
+        "requested": 0,
+        "placed": 0,
+        "unplaced": 0,
+        "visibleGroupLabels": 0
+      },
+      {
+        "name": "one-large",
+        "requested": 1,
+        "placed": 1,
+        "unplaced": 0,
+        "visibleGroupLabels": 1
+      },
+      {
+        "name": "12-small",
+        "requested": 12,
+        "placed": 12,
+        "unplaced": 0,
+        "visibleGroupLabels": 12
+      },
+      {
+        "name": "25-full-benches",
+        "requested": 25,
+        "placed": 25,
+        "unplaced": 0,
+        "visibleGroupLabels": 25
+      },
+      {
+        "name": "40-medium",
+        "requested": 40,
+        "placed": 35,
+        "unplaced": 5,
+        "visibleGroupLabels": 35
+      },
+      {
+        "name": "60-small",
+        "requested": 60,
+        "placed": 40,
+        "unplaced": 20,
+        "visibleGroupLabels": 40
+      },
+      {
+        "name": "10-oversized",
+        "requested": 10,
+        "placed": 0,
+        "unplaced": 10,
+        "visibleGroupLabels": 0
+      },
+      {
+        "name": "12-floor",
+        "requested": 12,
+        "placed": 4,
+        "unplaced": 8,
+        "visibleGroupLabels": 4
+      },
+      {
+        "name": "45-unknown",
+        "requested": 45,
+        "placed": 31,
+        "unplaced": 14,
+        "visibleGroupLabels": 31
+      },
+      {
+        "name": "30-mixed-floor",
+        "requested": 30,
+        "placed": 30,
+        "unplaced": 0,
+        "visibleGroupLabels": 30
+      }
+    ],
+    "errors": [],
+    "writes": [],
+    "mockedEndpoints": false
+  },
+  "fix": "Apply the same chair/aisle separation between floor projects and newly proposed or replacement tables",
+  "limitations": [
+    "Results describe the bounded placement search, not a proof of global maximum capacity",
+    "Unspecified dimensions remain provisional; not confirmed compatible"
+  ]
+}
