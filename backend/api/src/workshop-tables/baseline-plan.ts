@@ -1,4 +1,4 @@
-import { originalFloor, placementArea, type TableGeometry } from './table-layout';
+import { originalFloor, type TableGeometry } from './table-layout';
 export type BaselineTable = { id: string; shape: 'RECT' | 'ROUND'; capacity: number; geometry: TableGeometry };
 export type TrialProject = { number: number; mode: 'TABLETOP' | 'FLOOR' | 'UNSPECIFIED'; width?: number; depth?: number; basis: 'DEMO' | 'USER' | 'UNKNOWN' };
 export type BaselineOptions = { groupCount: number; projects: TrialProject[]; allowSmaller: boolean; roomWidth: number; roomDepth: number; aisle: number; clearance: number };
@@ -8,18 +8,30 @@ const bounds = (g: TableGeometry): Box => ({ x: g.cx - g.w / 2, y: g.cy - g.h / 
 const overlaps = (a: Box, b: Box) => a.x < b.x + b.w - 1e-6 && b.x < a.x + a.w - 1e-6 && a.y < b.y + b.h - 1e-6 && b.y < a.y + a.h - 1e-6;
 const padded = (a: Box, p: number): Box => ({ x: a.x - p, y: a.y - p, w: a.w + 2 * p, h: a.h + 2 * p });
 
-/** Keep the actual baseline furniture and its joined blocks. Do not stretch the
- * picture into more available area. 140 drawing units represent the adopted 2m
- * bench; physical room dimensions are only upper bounds, not a surveyed map. */
+/** Use one metric scale for the adopted room and furniture. Reposition whole
+ * baseline blocks without changing tabletop sizes or their internal joins.
+ * Room dimensions are user-adopted, not a certified survey. */
 export function baselinePlan(inventory: BaselineTable[], options: BaselineOptions) {
   const tables = inventory.map(t => ({ ...t, geometry: { ...t.geometry }, groups: [] as number[], proposed: false, replaced: false }));
   const groupByNumber = new Map(options.projects.map(p => [p.number, p]));
-  const floorWidth = Math.min(originalFloor.width, options.roomWidth * scale), floorHeight = Math.min(originalFloor.height, options.roomDepth * scale);
+  const floorWidth = options.roomWidth * scale, floorHeight = options.roomDepth * scale;
+  // Translate whole touching blocks into the measured room, never stretch a
+  // tabletop or split a joined block. Only the trial copy is transformed.
+  const remaining = new Set(tables.map(t => t.id));
+  while (remaining.size) {
+    const ids = [remaining.values().next().value!]; remaining.delete(ids[0]);
+    for (let i = 0; i < ids.length; i++) for (const id of [...remaining]) {
+      if (overlaps(padded(bounds(tables.find(t => t.id === ids[i])!.geometry), 1), bounds(tables.find(t => t.id === id)!.geometry))) { ids.push(id); remaining.delete(id); }
+    }
+    const members = tables.filter(t => ids.includes(t.id));
+    const cx = members.reduce((n,t) => n+t.geometry.cx,0)/members.length, cy = members.reduce((n,t) => n+t.geometry.cy,0)/members.length;
+    for (const t of members) { t.geometry.cx += cx * (floorWidth / originalFloor.width - 1); t.geometry.cy += cy * (floorHeight / originalFloor.height - 1); }
+  }
   for (const t of tables) {
     const g = t.geometry;
     if (![g.cx, g.cy, g.w, g.h].every(Number.isFinite) || g.w <= 0 || g.h <= 0) throw Error('Existing table geometry is incomplete');
   }
-  const corridors: Box[] = [{ x: 1300, y: 50, w: Math.max(0, floorWidth - 1350), h: Math.max(0, floorHeight - 100) }];
+  const corridors: Box[] = [{ x: floorWidth - 180, y: 50, w: 110, h: floorHeight - 100 }];
   // Find touching furniture islands, so a joined eight-table block is not
   // mistaken for eight independent stations with invented aisles between them.
   const pending = new Set(tables.filter(t => t.shape === 'RECT').map(t => t.id)), islands: Box[] = [];
@@ -39,8 +51,8 @@ export function baselinePlan(inventory: BaselineTable[], options: BaselineOption
   // The side gaps beside joined blocks are circulation routes, not spare desks.
   // Reserve the full lane, including access to the end seats.
   for (const island of islands) {
-    corridors.push({ x: 149, y: island.y - 35, w: Math.max(0, island.x - 149), h: island.h + 70 });
-    corridors.push({ x: island.x + island.w, y: island.y - 35, w: Math.max(0, 1300 - island.x - island.w), h: island.h + 70 });
+    corridors.push({ x: island.x - options.aisle * scale - 35, y: island.y - 35, w: options.aisle * scale + 35, h: island.h + 70 });
+    corridors.push({ x: island.x + island.w, y: island.y - 35, w: options.aisle * scale + 35, h: island.h + 70 });
   }
   const warnings: string[] = [];
   for (let i = 1; i < islands.length; i++) {
@@ -80,8 +92,8 @@ export function baselinePlan(inventory: BaselineTable[], options: BaselineOption
     const obstacles = [...tables.filter(t => t.id !== ignore).map(t => padded(bounds(t.geometry), pad)), ...floors.map(f => padded(bounds(f.geometry), pad)), ...corridors, ...extra];
     // Search the lower room too; its round tables, chairs and wall furniture
     // remain obstacles rather than treating the whole lower band as unusable.
-    for (let y = placementArea.top + 35; y + h + 35 <= Math.min(880, floorHeight); y += 14) {
-      for (let x = placementArea.left + 35; x + w + 35 <= Math.min(placementArea.right, floorWidth); x += 14) {
+    for (let y = floorHeight - 105 - h; y >= 175; y -= 14) {
+      for (let x = 210; x + w + 35 <= floorWidth - 180; x += 14) {
         const box = { x, y, w, h };
         if (inRoom(box) && !obstacles.some(o => overlaps(box, o))) return { cx: x + w / 2, cy: y + h / 2, w, h };
       }
@@ -136,5 +148,5 @@ export function baselinePlan(inventory: BaselineTable[], options: BaselineOption
     placed: tables.reduce((sum, t) => sum + t.groups.length, 0), provisional: tables.flatMap(t => t.groups).filter(n => groupByNumber.get(n)!.mode === 'UNSPECIFIED').length,
     unplaced: unplaced.sort((a, b) => a.group - b.group), floors, proposals, warnings,
     roomArea: options.roomWidth * options.roomDepth, calibratedDrawingArea: floorWidth * floorHeight / (scale * scale),
-    drawing: { width: originalFloor.width, height: originalFloor.height, unitsPerMeter: scale }, corridors };
+    drawing: { width: floorWidth, height: floorHeight, unitsPerMeter: scale }, corridors };
 }

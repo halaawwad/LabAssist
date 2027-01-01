@@ -18,7 +18,11 @@ describe('original layout with individual project sizes', () => {
     const inventory = originalTables(), before = JSON.stringify(inventory), result = baselinePlan(inventory, options(30));
     expect(result.placed).toBe(30); expect(result.unplaced).toEqual([]); expect(result.proposals).toEqual([]);
     expect(result.tables.flatMap(t => t.groups).sort((a, b) => a - b)).toEqual(Array.from({ length: 30 }, (_, i) => i + 1));
-    for (const t of inventory) expect(result.tables.find(r => r.id === t.id)?.geometry).toEqual(t.geometry);
+    for (const t of inventory) expect(result.tables.find(r => r.id === t.id)?.geometry).toMatchObject({ w: t.geometry.w, h: t.geometry.h });
+    const left = result.tables.find(t => t.id === 'R11')!.geometry, right = result.tables.find(t => t.id === 'R12')!.geometry;
+    expect(right.cx - left.cx).toBeCloseTo(140); expect(right.cy).toBeCloseTo(left.cy);
+    expect(left.w / result.drawing.unitsPerMeter).toBe(2);
+    expect(left.h / result.drawing.unitsPerMeter).toBe(1);
     expect(JSON.stringify(inventory)).toBe(before);
   });
   it('keeps unplaced group IDs visible and distinguishes missing dimensions from space faults', () => {
@@ -32,16 +36,23 @@ describe('original layout with individual project sizes', () => {
     const o = options(3); o.projects = [{ number: 1, mode: 'FLOOR', width: 2, depth: 1, basis: 'USER' }, { number: 2, mode: 'TABLETOP', width: 3, depth: 2, basis: 'USER' }, { number: 3, mode: 'TABLETOP', width: 0.4, depth: 0.3, basis: 'USER' }];
     const result = baselinePlan(originalTables(), o);
     // The old placement occupied chair/circulation space beside an island.
-    expect(result.floors).toEqual([]); expect(result.unplaced).toContainEqual({ group: 1, reason: 'SPACE_OR_SIZE' }); expect(result.unplaced).toContainEqual({ group: 2, reason: 'SPACE_OR_SIZE' });
+    expect(result.floors.map(f => f.group)).toEqual([1]); expect(result.unplaced).toContainEqual({ group: 2, reason: 'SPACE_OR_SIZE' });
     expect(result.tables.some(t => t.groups.includes(3))).toBe(true);
     for (const f of result.floors) for (const t of result.tables) expect(Math.abs(f.geometry.cx - t.geometry.cx) >= (f.geometry.w + t.geometry.w) / 2 || Math.abs(f.geometry.cy - t.geometry.cy) >= (f.geometry.h + t.geometry.h) / 2).toBe(true);
   });
   it('does not fill the side circulation lanes with small tables for 40 groups', () => {
     const result = baselinePlan(originalTables(), options(40));
     expect(result.unplaced.length).toBeGreaterThan(0);
+    expect(result.proposals.length).toBeGreaterThan(0);
+    expect(result.tables.some(t => t.proposed && t.geometry.cy > 900)).toBe(true);
     for (const t of result.tables.filter(t => t.proposed && !t.replaced)) {
       const b = { left: t.geometry.cx - t.geometry.w / 2, right: t.geometry.cx + t.geometry.w / 2, top: t.geometry.cy - t.geometry.h / 2, bottom: t.geometry.cy + t.geometry.h / 2 };
       for (const c of result.corridors) expect(b.left >= c.x + c.w || b.right <= c.x || b.top >= c.y + c.h || b.bottom <= c.y).toBe(true);
+      for (const other of result.tables.filter(o => o.id !== t.id)) {
+        const dx = Math.abs(t.geometry.cx - other.geometry.cx) - (t.geometry.w + other.geometry.w) / 2;
+        const dy = Math.abs(t.geometry.cy - other.geometry.cy) - (t.geometry.h + other.geometry.h) / 2;
+        expect(Math.max(dx, dy)).toBeGreaterThanOrEqual(140 - 1e-6);
+      }
     }
     expect(result.placed + result.unplaced.length).toBe(40);
   });
@@ -54,8 +65,9 @@ describe('original layout with individual project sizes', () => {
   });
   it('does not treat a round tabletop as its whole rectangular bounding box', () => {
     const inventory: BaselineTable[] = [{ id: 'C', shape: 'ROUND', capacity: 2, geometry: { cx: 61, cy: 61, w: 122, h: 122 } }];
-    const o = { ...options(1), allowSmaller: false, roomWidth: 1.75, roomDepth: 1.75, projects: [{ number: 1, mode: 'TABLETOP' as const, width: 1.7, depth: 1, basis: 'USER' as const }] };
-    expect(baselinePlan(inventory, o).placed).toBe(0);
+    const o = { ...options(1), allowSmaller: false, roomWidth: 25, roomDepth: 15, projects: [{ number: 1, mode: 'TABLETOP' as const, width: 1.7, depth: 1, basis: 'USER' as const }] };
+    const tooWide = baselinePlan(inventory, o);
+    expect(tooWide.tables.filter(t => t.shape === 'ROUND').flatMap(t => t.groups)).toEqual([]);
     expect(baselinePlan(inventory, { ...o, projects: [{ ...o.projects[0], width: 1.2, depth: 1.2 }] }).placed).toBe(1);
     const replacement = baselinePlan(inventory, { ...o, allowSmaller: true });
     expect(replacement.tables[0]).toMatchObject({ shape: 'RECT', replaced: true });
@@ -64,13 +76,13 @@ describe('original layout with individual project sizes', () => {
     const inventory = originalTables(), o = options(200); o.projects = o.projects.map(p => ({ ...p, width: 2, depth: 1 }));
     const result = baselinePlan(inventory, o), assigned = result.tables.flatMap(t => t.groups), all = [...assigned, ...result.unplaced.map(p => p.group)];
     expect(new Set(all).size).toBe(200); expect(all).toHaveLength(200); expect(result.unplaced.length).toBeGreaterThan(0);
-    for (const t of inventory.filter(t => t.shape === 'RECT')) expect(result.tables.find(r => r.id === t.id)?.geometry).toEqual(t.geometry);
+    for (const t of inventory.filter(t => t.shape === 'RECT')) expect(result.tables.find(r => r.id === t.id)?.geometry).toMatchObject({ w: t.geometry.w, h: t.geometry.h });
     for (const t of result.tables.filter(t => t.proposed)) for (const other of result.tables) if (t !== other) expect(Math.abs(t.geometry.cx - other.geometry.cx) >= (t.geometry.w + other.geometry.w) / 2 || Math.abs(t.geometry.cy - other.geometry.cy) >= (t.geometry.h + other.geometry.h) / 2).toBe(true);
   });
-  it('does not turn a larger assumed room size into extra drawn floor space', () => {
+  it('draws the adopted full room dimensions using the same scale as the benches', () => {
     const result = baselinePlan(originalTables(), options(0));
-    expect(result.roomArea).toBe(375); expect(result.calibratedDrawingArea).toBeCloseTo(1496 * 954 / 4900);
-    expect(result.drawing).toEqual({ width: 1496, height: 954, unitsPerMeter: 70 });
+    expect(result.roomArea).toBe(375); expect(result.calibratedDrawingArea).toBe(375);
+    expect(result.drawing).toEqual({ width: 1750, height: 1050, unitsPerMeter: 70 });
   });
   it('guards roles and duplicate profiles before reading inventory', async () => {
     const query = jest.fn().mockResolvedValue(originalTables()), service = new WorkshopTablesService({ $queryRaw: query } as never);

@@ -26,14 +26,18 @@ describe('baseline trial with per-group footprints', () => {
     await act(async () => root.render(<BaselinePlanningTrial />)); await flush()
   })
   afterEach(async () => { await act(async () => root.unmount()); host.remove() })
-  it('shows all 30 group IDs on their actual tables and keeps the original joined-block coordinates', async () => {
+  it('shows all 30 group IDs while rendering metric benches and intact joined blocks in the full room', async () => {
     await run()
     const labels = [...host.querySelectorAll('.baseline-plan-map .live-group-labels > span')].map(s => s.textContent)
     expect(labels).toHaveLength(30); expect(new Set(labels).size).toBe(30); expect(labels).toContain('G30')
     expect(host.textContent).toContain('Requested groups: 30 · Placed: 30 · Without a place: 0')
     const original = inventory.find(t => t.id === 'R10')!
     const button = host.querySelector<HTMLButtonElement>('[data-table-id=R10]')!
-    expect(button.style.left).toBe(`${(original.geometry.cx - original.geometry.w / 2) / 1496 * 100}%`)
+    expect(parseFloat(button.style.left)).toBeCloseTo((original.geometry.cx + 731 * (1750 / 1496 - 1) - original.geometry.w / 2) / 1750 * 100)
+    const bench = host.querySelector<HTMLButtonElement>('[data-table-id=R11]')!
+    expect(parseFloat(bench.style.width)).toBeCloseTo(2 / 25 * 100)
+    expect(parseFloat(bench.style.height)).toBeCloseTo(1 / 15 * 100)
+    expect(host.querySelector('.live-workshop-floor')?.getAttribute('style')).toContain('1750 / 1050')
     await act(async () => button.click()); expect(host.querySelector('.baseline-selection')?.textContent).toContain('R10')
     expect(api.baselineSandbox.mock.calls[0][0].projects.map((p: { width: number }) => p.width).filter((w: number, i: number, a: number[]) => a.indexOf(w) === i).length).toBe(3)
   })
