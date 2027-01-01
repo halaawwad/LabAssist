@@ -1,0 +1,10 @@
+{
+  "actualUi": true,
+  "isolatedDatabase": true,
+  "ownerChosenGapMetres": 0.93,
+  "spacingRedMarkers": 0,
+  "spacingDoesNotBlockApproval": true,
+  "persistedCoordinatesVerified": true,
+  "previewWrites": 0,
+  "trueTabletopOverlapStillRejected": true
+}

@@ -7,7 +7,7 @@ export class PlacementError extends Error {
 
 type PlacementTable={id:string;geometry:TableGeometry;shape?:string};
 const chairDepth=(g:TableGeometry,shape:string|undefined,axis:'x'|'y')=>shape==='ROUND'||(shape===undefined&&g.w===g.h)?35:axis==='x'?(g.h>g.w?35:0):(g.w>=g.h?35:0);
-export function validateManualPlacement(tables: PlacementTable[], geometry: TableGeometry, movingId?: string, originalLayout: PlacementTable[] = [],candidateShape?:string) {
+export function validateManualPlacement(tables: PlacementTable[], geometry: TableGeometry, movingId?: string, originalLayout: PlacementTable[] = [],candidateShape?:string,allowNarrowAisle=false) {
   const g=geometry;
   if(![g.cx,g.cy,g.w,g.h].every(Number.isFinite)||g.w<=0||g.h<=0) throw new PlacementError('Invalid table geometry.','GEOMETRY');
   // Existing artwork: cabinets/walls and the right-hand entrance stay clear.
@@ -35,7 +35,7 @@ export function validateManualPlacement(tables: PlacementTable[], geometry: Tabl
     const horizontal=dx-requiredX>=dy-requiredY,gap=horizontal?dx:dy,required=horizontal?requiredX:requiredY;
     if(dx-requiredX< -1e-6&&dy-requiredY< -1e-6&&!clearance) clearance=new PlacementError('Leave chair space and a clear aisle between separate tables.','CLEARANCE',other.id,gap,required);
   }
-  if(clearance)throw clearance;
+  if(clearance&&!allowNarrowAisle)throw clearance;
 }
 
 export function nextApprovedTableGeometry(tables:PlacementTable[],shape:'RECT'|'ROUND'):TableGeometry {

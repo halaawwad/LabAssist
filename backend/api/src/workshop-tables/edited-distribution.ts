@@ -18,7 +18,7 @@ export function editedDistribution(base:ReturnType<typeof semesterPlan>, invento
   for(const t of working) {
     const old=original.get(t.id)?.geometry,g=t.geometry;
     if(!old||g.cx!==old.cx||g.cy!==old.cy||g.w!==old.w||g.h!==old.h) {
-      try{validateManualPlacement(working,g,t.id,inventory)}catch(error){throw Error(`Table ${t.id}: ${error instanceof Error?error.message:'Invalid position.'}`)}
+      try{validateManualPlacement(working,g,t.id,inventory,undefined,true)}catch(error){throw Error(`Table ${t.id}: ${error instanceof Error?error.message:'Invalid position.'}`)}
     }
   }
   const assignments:typeof base.assignments=[],unplaced:string[]=[];

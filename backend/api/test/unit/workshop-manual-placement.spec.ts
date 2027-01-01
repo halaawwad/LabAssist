@@ -3,6 +3,11 @@ import { WorkshopTablesService } from '../../src/workshop-tables/workshop-tables
 import { Role } from '../../src/common/security/identity';
 const existing={id:'R1',geometry:{cx:300,cy:200,w:140,h:70}};
 describe('manual workshop preview approval',()=>{
+  it('lets the owner approve narrow aisle spacing but never an overlapping tabletop',()=>{
+    const a={id:'a',shape:'RECT',geometry:{cx:400,cy:400,w:140,h:70}},b={id:'b',shape:'RECT',geometry:{cx:600,cy:400,w:140,h:70}};
+    expect(()=>validateManualPlacement([a,b],b.geometry,'b',[],undefined,true)).not.toThrow();
+    expect(()=>validateManualPlacement([a,b],{...b.geometry,cx:450},'b',[],undefined,true)).toThrow();
+  });
   it('uses the facing chair sides instead of imposing two metres in every direction',()=>{
     const a={id:'R25',shape:'RECT',geometry:{cx:500,cy:300,w:70,h:140}};
     const b={id:'new',shape:'RECT',geometry:{cx:500,cy:531,w:140,h:70}};
