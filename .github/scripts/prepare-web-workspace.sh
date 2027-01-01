@@ -19,8 +19,16 @@ cp -a shared/. "$target/shared/"
 if [ "$role" != workshop ]; then
   mkdir -p "$target/frontend/workshop/src/"{api,assets,components}
   cp frontend/workshop/src/api/workshopTables.ts "$target/frontend/workshop/src/api/"
-  cp frontend/workshop/src/components/{LiveWorkshopFloor,LiveTableDetails}.tsx "$target/frontend/workshop/src/components/"
+  cp frontend/workshop/src/components/{LiveWorkshopFloor,LiveTableDetails,TableFurniture}.tsx "$target/frontend/workshop/src/components/"
+  cp frontend/workshop/src/components/tableSeating.ts "$target/frontend/workshop/src/components/"
   cp frontend/workshop/src/assets/{workshop-room-clean,workshop-table-rect,workshop-table-round}.png "$target/frontend/workshop/src/assets/"
+fi
+
+# The editable workshop preview reuses these pure placement rules in-browser.
+# Copy only their dependency-free modules; no backend service or secrets.
+if [ "$role" = workshop ]; then
+  mkdir -p "$target/backend/api/src/workshop-tables"
+  cp backend/api/src/workshop-tables/{manual-placement,table-layout}.ts "$target/backend/api/src/workshop-tables/"
 fi
 
 # The student lab and shared build plan reuse the backend's dependency-free catalog geometry

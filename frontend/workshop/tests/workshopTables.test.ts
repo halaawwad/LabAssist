@@ -5,6 +5,16 @@ vi.mock('../../../shared/auth/web-session', () => ({ webClient: () => ({ authori
 import { workshopTablesApi } from '../src/api/workshopTables'
 
 describe('workshop table requests', () => {
+  it('sends edited geometry without synthetic occupants and distinguishes preview from approval',()=>{
+    const table={id:'R1',shape:'RECT',capacity:1,geometry:{cx:700,cy:490,w:140,h:70},assignments:[]};
+    workshopTablesApi.manualMove(table as never,{cx:710,cy:500,w:70,h:140});workshopTablesApi.manualCreate('ROUND',{cx:800,cy:600,w:122,h:122});
+    const p={options:{termId:'term',capacity:1,spareGroups:0},snapshot:'hash',tables:[{...table,occupants:['do-not-send']}]} as never;
+    workshopTablesApi.previewPlanEdits(p);workshopTablesApi.applyPlan(p,true);
+    expect(request.mock.calls[0][2]).toMatchObject({approved:true,rotated:true,expectedGeometry:JSON.stringify(table.geometry)});
+    expect(request.mock.calls[1][2]).toMatchObject({shape:'ROUND',approved:true,rotated:false});
+    expect(request.mock.calls[2][2].approved).toBeUndefined();expect(request.mock.calls[2][2].editedTables[0].occupants).toBeUndefined();
+    expect(request.mock.calls[3][2].approved).toBe(true);
+  });
   beforeEach(() => request.mockReset())
   it('sends only a count and trial options, never a student roster', () => {
     const options = { groupCount: 12, capacity: 2, spareGroups: 0, layout: 'NEW' as const }
