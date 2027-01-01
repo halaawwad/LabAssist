@@ -2701,3 +2701,4 @@ body.has-modal {
 @media (max-width: 1199px) { .workshop-map-page > .split-layout { height: auto; } .workshop-map-page .list-panel { max-height: 350px; } }
 .sandbox-chevron::before { content: '▸'; }
 .sandbox-toggle[aria-expanded=true] .sandbox-chevron::before { content: '▾'; }
+.manual-workshop-editor>summary{padding:16px;font-weight:650;cursor:pointer}.manual-drag-handle{position:absolute;top:-20px;left:0;z-index:5;padding:3px 8px;border-radius:8px;background:#fff;color:#33533b;cursor:grab;touch-action:none}.manual-workshop-editor .baseline-plan-map{min-height:450px}

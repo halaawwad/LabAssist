@@ -14,6 +14,11 @@ function projects(count: number): TrialProject[] {
 }
 const options = (count: number) => ({ groupCount: count, projects: projects(count), allowSmaller: true, roomWidth: 25, roomDepth: 15, aisle: 1, clearance: 0.4 });
 describe('original layout with individual project sizes', () => {
+  it('does not rescale a manually positioned metric table a second time',()=>{
+    const geometry={cx:1400,cy:850,w:140,h:70,metricRoom:true};
+    const result=baselinePlan([{id:'manual',shape:'RECT',capacity:1,geometry}],options(0));
+    expect(result.tables[0].geometry).toEqual(geometry);
+  });
   it.each([
     [0,0.4,0.3,'TABLETOP'],[12,0.3,0.2,'TABLETOP'],[25,2,1,'TABLETOP'],
     [40,0.9,0.7,'TABLETOP'],[60,0.4,0.3,'TABLETOP'],[10,3,2,'TABLETOP'],[12,2,1,'FLOOR'],

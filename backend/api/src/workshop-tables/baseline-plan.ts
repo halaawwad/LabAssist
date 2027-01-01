@@ -25,7 +25,7 @@ export function baselinePlan(inventory: BaselineTable[], options: BaselineOption
     }
     const members = tables.filter(t => ids.includes(t.id));
     const cx = members.reduce((n,t) => n+t.geometry.cx,0)/members.length, cy = members.reduce((n,t) => n+t.geometry.cy,0)/members.length;
-    for (const t of members) { t.geometry.cx += cx * (floorWidth / originalFloor.width - 1); t.geometry.cy += cy * (floorHeight / originalFloor.height - 1); }
+    if(!members.some(t=>t.geometry.metricRoom)) for (const t of members) { t.geometry.cx += cx * (floorWidth / originalFloor.width - 1); t.geometry.cy += cy * (floorHeight / originalFloor.height - 1); }
   }
   for (const t of tables) {
     const g = t.geometry;
@@ -165,7 +165,7 @@ export function baselinePlan(inventory: BaselineTable[], options: BaselineOption
     const moved = inventory.map(t => {
       if(t.shape !== 'ROUND') return t;
       const cx = x+t.geometry.w/2, cy = floorHeight-95-t.geometry.h/2; x += t.geometry.w+gap;
-      return {...t,geometry:{...t.geometry,cx:cx*originalFloor.width/floorWidth,cy:cy*originalFloor.height/floorHeight}};
+      return {...t,geometry:{...t.geometry,cx,cy,metricRoom:true}};
     });
     const candidate = baselinePlan(moved, options, false);
     const movedRounds = candidate.tables.filter(t => rounds.some(r => r.id === t.id));

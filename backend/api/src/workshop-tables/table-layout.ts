@@ -1,4 +1,4 @@
-export type TableGeometry = { cx: number; cy: number; w: number; h: number };
+export type TableGeometry = { cx: number; cy: number; w: number; h: number; metricRoom?: boolean };
 export type TableLayout = { geometry: TableGeometry };
 
 // The floor artwork and table sizes are the same pixels used by the existing map.

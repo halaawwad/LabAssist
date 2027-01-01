@@ -8,6 +8,7 @@ import { eligibleGroups, GroupSelector, groupIdentifier } from '../components/Li
 import { LiveWorkshopFloor } from '../components/LiveWorkshopFloor'
 import { useI18n } from '../i18n/i18nContext'
 import { WorkshopPlanningSandbox } from '../components/WorkshopPlanningSandbox'
+import { ManualWorkshopEditor } from '../components/ManualWorkshopEditor'
 
 export function LiveWorkshopMapPage() {
   const { language, t } = useI18n()
@@ -88,10 +89,11 @@ export function LiveWorkshopMapPage() {
     <button className="btn btn-primary" disabled={!term || busy} onClick={() => { setBusy(true); setPlanError(''); void api.plan(term, capacity, spareGroups).then(setPlan).catch(() => setError('load')).finally(() => setBusy(false)) }}>{text('Suggest semester distribution', 'اقتراح توزيع الفصل')}</button>
     <div className="split-layout">
       <section className="panel map-panel map-panel-large" aria-label={t('map.title')} onDragOver={e => e.preventDefault()} onDrop={drop}>
-        <LiveWorkshopFloor tables={tables} matches={matches} onSelect={id => { setSelected(id); setProject(''); setSwapProject('') }} />
+        <LiveWorkshopFloor drawing={{width:1750,height:1050}} tables={tables} matches={matches} onSelect={id => { setSelected(id); setProject(''); setSwapProject('') }} />
       </section>
       <section className="panel list-panel"><ul className="table-list">{tables.filter(matches).map(table => <li key={table.id}><button type="button" onClick={() => setSelected(table.id)}><span className={`table-badge is-${table.shape === 'RECT' ? 'rect' : 'round'}`}>{table.id}</span><span className="table-list-text"><strong>{table.assignments.map(a => a.name).join(' · ') || text('Available', 'متاحة')}</strong><span>{text('Capacity', 'السعة')}: {table.capacity}</span></span></button></li>)}</ul></section>
     </div>
+    <ManualWorkshopEditor tables={tables} onApplied={load}/>
     {chosen && <Modal title={t('table.title', { code: chosen.id })} onClose={() => setSelected(null)}>
       <div className="form-stack">
         <label>{text('Capacity', 'السعة')} <select className="input" value={chosen.capacity} disabled={busy} onChange={e => void update(() => api.capacity(chosen.id, Number(e.target.value)))}><option value={1}>1</option><option value={2}>2</option></select></label>

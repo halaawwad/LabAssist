@@ -6,6 +6,7 @@ import { planTablePlacement, type TableGeometry } from "./table-layout";
 import { semesterPlan, type PlanningTable, type PlanningGroup } from "./semester-plan";
 import { metricPlan } from "./metric-capacity";
 import { baselinePlan, type BaselineTable } from "./baseline-plan";
+import { validateManualPlacement } from './manual-placement';
 import { AuthModule } from "../auth/auth.module";
 import { SessionGuard } from "../auth/guards/session.guard";
 import { Actor, Role } from "../common/security/identity";
@@ -32,6 +33,19 @@ class ReleaseAllDto {
 }
 class CapacityDto { @IsInt() @Min(1) @Max(2) capacity!: number; }
 class CreateTableDto extends CapacityDto { @IsIn(["RECT", "ROUND"]) shape!: "RECT" | "ROUND"; }
+class ManualPositionDto {
+  @IsNumber() @Min(0) @Max(1750) cx!: number;
+  @IsNumber() @Min(0) @Max(1050) cy!: number;
+  @IsBoolean() rotated!: boolean;
+  @IsIn([true]) approved!: true;
+  @IsString() @MaxLength(200) expectedGeometry!: string;
+}
+class ManualCreateDto extends CreateTableDto {
+  @IsNumber() @Min(0) @Max(1750) cx!: number;
+  @IsNumber() @Min(0) @Max(1050) cy!: number;
+  @IsBoolean() rotated!: boolean;
+  @IsIn([true]) approved!: true;
+}
 class PlanDto extends CapacityDto {
   @IsUUID() termId!: string;
   @IsInt() @Min(0) @Max(10) spareGroups!: number;
@@ -224,6 +238,27 @@ export class WorkshopTablesService {
       return { id, shape: dto.shape, capacity: dto.capacity, geometry };
     });
   }
+  async manualPosition(actor: Actor, dto: ManualPositionDto | ManualCreateDto, tableId?: string) {
+    this.manager(actor);
+    if(dto.approved!==true) throw new BadRequestException('Explicit approval is required.');
+    return this.db.$transaction(async tx=>{
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(25102702)`;
+      const rows=await tx.$queryRaw<{id:string;geometry:TableGeometry}[]>`SELECT id,geometry FROM labassist_student.workshop_tables WHERE deleted_at IS NULL ORDER BY id FOR UPDATE`;
+      const current=tableId?rows.find(t=>t.id===tableId):undefined;
+      if(tableId&&!current) throw new NotFoundException('Table not found.');
+      if(current&&JSON.stringify(current.geometry)!==(dto as ManualPositionDto).expectedGeometry) throw new ConflictException('Table changed. Reload the map before approving.');
+      const shape=(dto as ManualCreateDto).shape;
+      const dimensions=current?current.geometry:shape==='ROUND'?{w:122,h:122}:{w:140,h:70};
+      const geometry={cx:dto.cx,cy:dto.cy,w:dto.rotated?dimensions.h:dimensions.w,h:dto.rotated?dimensions.w:dimensions.h,metricRoom:true};
+      try {validateManualPlacement(rows,geometry,tableId);} catch(error){throw new ConflictException(error instanceof Error?error.message:'Invalid placement.');}
+      if(tableId) await tx.$executeRaw`UPDATE labassist_student.workshop_tables SET geometry=${JSON.stringify(geometry)}::jsonb WHERE id=${tableId}`;
+      else {
+        tableId=`T-${randomUUID()}`;
+        await tx.$executeRaw`INSERT INTO labassist_student.workshop_tables(id,shape,team_capacity,geometry) VALUES(${tableId},${shape},${(dto as ManualCreateDto).capacity}::int,${JSON.stringify(geometry)}::jsonb)`;
+      }
+      return {id:tableId,geometry};
+    });
+  }
   async remove(actor: Actor, tableId: string) {
     this.manager(actor);
     try {
@@ -266,6 +301,8 @@ export class WorkshopTablesController {
   @Post("swap") swap(@Req() req: { actor: Actor }, @Body() dto: SwapDto) { return this.service.swap(req.actor, dto); }
   @Post("release-all") releaseAll(@Req() req: { actor: Actor }, @Body() dto: ReleaseAllDto) { return this.service.releaseAll(req.actor, dto); }
   @Post() create(@Req() req: { actor: Actor }, @Body() dto: CreateTableDto) { return this.service.create(req.actor, dto); }
+  @Post('manual') manualCreate(@Req() req: { actor: Actor }, @Body() dto: ManualCreateDto) { return this.service.manualPosition(req.actor,dto); }
+  @Patch(':tableId/position') manualPosition(@Req() req: { actor: Actor }, @Param('tableId') tableId:string, @Body() dto:ManualPositionDto) { return this.service.manualPosition(req.actor,dto,tableId); }
   @Patch(":tableId/capacity") capacity(@Req() req: { actor: Actor }, @Param("tableId") tableId: string, @Body() dto: CapacityDto) { return this.service.capacity(req.actor, tableId, dto.capacity); }
   @Delete(":tableId") remove(@Req() req: { actor: Actor }, @Param("tableId") tableId: string) { return this.service.remove(req.actor, tableId); }
 }

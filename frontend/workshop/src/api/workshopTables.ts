@@ -40,6 +40,8 @@ export type MetricPlan = { options: MetricOptions; roomArea: number; usableArea:
 const termQuery = (termId: string) => `?termId=${encodeURIComponent(termId)}`
 
 export const workshopTablesApi = {
+  manualMove: (table:LiveTable, geometry:LiveTable['geometry']) => client().authorizedRequest(`/workshop-tables/${encodeURIComponent(table.id)}/position`,'PATCH',{cx:geometry.cx,cy:geometry.cy,rotated:geometry.w!==table.geometry.w,expectedGeometry:JSON.stringify(table.geometry),approved:true}),
+  manualCreate: (shape:LiveTable['shape'],geometry:LiveTable['geometry']) => client().authorizedRequest('/workshop-tables/manual','POST',{shape,capacity:1,cx:geometry.cx,cy:geometry.cy,rotated:shape==='RECT'&&geometry.h>geometry.w,approved:true}),
   baselineSandbox: (options: BaselineOptions) => client().authorizedRequest<BaselinePlan>('/workshop-tables/plan/baseline-sandbox', 'POST', options),
   metricSandbox: (options: MetricOptions) => client().authorizedRequest<MetricPlan>('/workshop-tables/plan/metric-sandbox', 'POST', options),
   sandbox: (options: { groupCount: number; capacity: number; spareGroups: number; layout: 'CURRENT' | 'NEW' }) => client().authorizedRequest<SemesterPlan>('/workshop-tables/plan/sandbox', 'POST', options),

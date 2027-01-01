@@ -1,0 +1,15 @@
+{
+  "isolatedDatabase": true,
+  "actualUi": true,
+  "previewWrites": 0,
+  "occupiedTableMove": true,
+  "assignmentsPreserved": true,
+  "dragPreviewCancelled": true,
+  "newTableApproved": true,
+  "reloadRestores": true,
+  "stalePreviewBlocked": true,
+  "collisionBlocked": true,
+  "explicitApprovalRequired": true,
+  "studentDenied": true,
+  "errors": []
+}
