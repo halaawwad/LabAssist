@@ -11,15 +11,18 @@ type ModalProps = {
   onClose: () => void
   children: ReactNode
   footer?: ReactNode
+  scrollControls?: boolean
 }
 
 const focusableSelector = 'input, select, textarea, button:not(.modal-close), [href], [tabindex]:not([tabindex="-1"])'
 
 /** Light glass dialog: Escape or a backdrop click closes it, and focus returns to the opener. */
-export function Modal({ title, subtitle, icon, size = 'md', onClose, children, footer }: ModalProps) {
-  const { t } = useI18n()
+export function Modal({ title, subtitle, icon, size = 'md', onClose, children, footer, scrollControls = false }: ModalProps) {
+  const { t,language } = useI18n()
   const titleId = useId()
   const panelRef = useRef<HTMLDivElement>(null)
+  const bodyRef = useRef<HTMLDivElement>(null)
+  const scroll = (direction:number) => {const body=bodyRef.current;if(body)body.scrollBy({top:direction*Math.max(160,body.clientHeight*.75),behavior:'smooth'})}
   const closeRef = useRef(onClose)
 
   useEffect(() => {
@@ -67,7 +70,7 @@ export function Modal({ title, subtitle, icon, size = 'md', onClose, children, f
   return createPortal(
     <div className="modal-backdrop" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
       <div
-        className={`modal-panel modal-${size}`}
+        className={`modal-panel modal-${size}${scrollControls?' modal-scroll-controls':''}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -80,11 +83,12 @@ export function Modal({ title, subtitle, icon, size = 'md', onClose, children, f
             <h2 id={titleId}>{title}</h2>
             {subtitle ? <p>{subtitle}</p> : null}
           </div>
+          {scrollControls&&<div className="modal-scroll-buttons"><button type="button" className="btn btn-ghost" aria-label="Scroll preview up" onClick={()=>scroll(-1)}>↑ {language==='ar'?'للأعلى':'Up'}</button><button type="button" className="btn btn-ghost" aria-label="Scroll preview down" onClick={()=>scroll(1)}>↓ {language==='ar'?'للأسفل':'Down'}</button></div>}
           <button className="modal-close" type="button" onClick={onClose} aria-label={t('common.close')}>
             <X size={20} />
           </button>
         </header>
-        <div className="modal-body">{children}</div>
+        <div className="modal-body" ref={bodyRef}>{children}</div>
         {footer ? <footer className="modal-footer">{footer}</footer> : null}
       </div>
     </div>,

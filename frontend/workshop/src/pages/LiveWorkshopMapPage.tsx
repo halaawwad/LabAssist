@@ -107,7 +107,7 @@ export function LiveWorkshopMapPage() {
         <button className="btn btn-ghost" disabled={chosen.assignments.length > 0 || busy} onClick={() => void update(async () => { await api.remove(chosen.id); setSelected(null) })}>{text('Delete empty table', 'حذف الطاولة الفارغة')}</button>
       </div>
     </Modal>}
-    {plan && <Modal size="lg" title={text('Semester distribution preview', 'معاينة توزيع الفصل')} onClose={() => !busy && setPlan(null)}>
+    {plan && <Modal scrollControls size="lg" title={text('Semester distribution preview', 'معاينة توزيع الفصل')} onClose={() => !busy && setPlan(null)} footer={<>{planError&&<p className="distribution-plan-error" role="alert">{planError}</p>}<button className="btn btn-primary" disabled={busy || !!plan.unplaced.length} onClick={() => { setBusy(true); void (planEdited?api.applyPlan(plan,true):api.applyPlan(plan)).then(async () => { setPlan(null); await load() }).catch(cause => setPlanError(planErrorMessage(cause,ar))).finally(() => setBusy(false)) }}>{text('Approve and apply distribution', 'موافقة وتطبيق التوزيع')}</button></>}>
       <div className="form-stack">
         <p>{terms.find(item => item.id === plan.options.termId)?.name} · {text('Groups', 'المجموعات')}: {plan.groupCount} · {text('Already assigned', 'موزعة سابقاً')}: {plan.existingAssignments}</p>
         <p>{text('Tables', 'الطاولات')}: {plan.currentTableCount} → {plan.proposedTableCount} · {text('Group capacity', 'سعة المجموعات')}: {plan.currentCapacity} → {plan.proposedCapacity}</p>
@@ -118,8 +118,8 @@ export function LiveWorkshopMapPage() {
         {!!plan.removals.length && <p>{text('Empty tables to remove', 'الطاولات الفارغة المقترح إزالتها')}: {plan.removals.join(', ')}</p>}
         {!!plan.unplaced.length && <p role="alert">{text('Insufficient map space; application is blocked. Unplaced groups', 'المساحة المتاحة بالخريطة غير كافية؛ التطبيق متوقف. مجموعات بلا مكان')}: {plan.unplaced.length}</p>}
         {!!plan.spareShortfall && <p>{text('Requested spare places not available', 'أماكن احتياطية مطلوبة غير متاحة')}: {plan.spareShortfall}</p>}
-        {planError && <p role="alert">{planError}</p>}
-        <button className="btn btn-primary" disabled={busy || !!plan.unplaced.length} onClick={() => { setBusy(true); void (planEdited?api.applyPlan(plan,true):api.applyPlan(plan)).then(async () => { setPlan(null); await load() }).catch(cause => setPlanError(planErrorMessage(cause,ar))).finally(() => setBusy(false)) }}>{text('Approve and apply distribution', 'موافقة وتطبيق التوزيع')}</button>
+
+
       </div>
     </Modal>}
     {clearance && <Modal title={text('End-of-term clearance', 'إخلاء نهاية الفصل')} onClose={() => setClearance(null)}><div className="form-stack">{clearance.map(item => <article className="team-card" key={item.id}><strong>{item.name}</strong><p>{text('Outstanding', 'المستحق')}: {item.outstanding} · {text('Damaged', 'تالف')}: {item.damaged} · {text('Missing', 'مفقود')}: {item.missing}</p></article>)}<button className="btn btn-primary" disabled={busy || !clearance.length} onClick={() => void update(async () => { await api.releaseAll(term, clearance); setClearance(null) })}>{text('Confirm release', 'تأكيد التحرير')}</button></div></Modal>}
