@@ -1,0 +1,56 @@
+{
+  "actualUi": true,
+  "pointerCapture": true,
+  "results": [
+    {
+      "zoom": 100,
+      "direction": "backward",
+      "maximumModelErrorMetres": 0.04983945288753781,
+      "noGrabJump": true,
+      "noReleaseJump": true,
+      "canvasStable": true
+    },
+    {
+      "zoom": 100,
+      "direction": "forward",
+      "maximumModelErrorMetres": 0.04783861671469692,
+      "noGrabJump": true,
+      "noReleaseJump": true,
+      "canvasStable": true
+    },
+    {
+      "zoom": 150,
+      "direction": "backward",
+      "maximumModelErrorMetres": 0.04783861671469692,
+      "noGrabJump": true,
+      "noReleaseJump": true,
+      "canvasStable": true
+    },
+    {
+      "zoom": 150,
+      "direction": "forward",
+      "maximumModelErrorMetres": 0.04783861671469692,
+      "noGrabJump": true,
+      "noReleaseJump": true,
+      "canvasStable": true
+    },
+    {
+      "zoom": 200,
+      "direction": "backward",
+      "maximumModelErrorMetres": 0.04783861671469692,
+      "noGrabJump": true,
+      "noReleaseJump": true,
+      "canvasStable": true
+    },
+    {
+      "zoom": 200,
+      "direction": "forward",
+      "maximumModelErrorMetres": 0.04783861671469692,
+      "noGrabJump": true,
+      "noReleaseJump": true,
+      "canvasStable": true
+    }
+  ],
+  "errors": [],
+  "writes": []
+}
