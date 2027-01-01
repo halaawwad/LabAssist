@@ -3,6 +3,12 @@ import { WorkshopTablesService } from '../../src/workshop-tables/workshop-tables
 import { Role } from '../../src/common/security/identity';
 const existing={id:'R1',geometry:{cx:300,cy:200,w:140,h:70}};
 describe('manual workshop preview approval',()=>{
+  it('allows shrinking a joined baseline table without inventing a new aisle or worsening existing clearance',()=>{
+    const baseline=[existing,{id:'R2',geometry:{cx:440,cy:200,w:140,h:70}}];
+    expect(()=>validateManualPlacement(baseline,{cx:300,cy:200,w:126,h:63},'R1',baseline)).not.toThrow();
+    expect(()=>validateManualPlacement(baseline,{cx:310,cy:200,w:140,h:70},'R1',baseline)).toThrow();
+    expect(()=>validateManualPlacement(baseline,{cx:300,cy:200,w:154,h:77},'R1',baseline)).toThrow();
+  });
   it('allows a separated position without mutating input',()=>{
     const before=JSON.stringify(existing);expect(()=>validateManualPlacement([existing],{cx:700,cy:500,w:140,h:70})).not.toThrow();expect(JSON.stringify(existing)).toBe(before);
   });

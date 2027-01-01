@@ -54,8 +54,8 @@ class PlanDto extends CapacityDto {
 class DraftGeometryDto {
   @IsNumber() @Min(0) @Max(1750) cx!:number;
   @IsNumber() @Min(0) @Max(1050) cy!:number;
-  @IsNumber() @Min(1) @Max(200) w!:number;
-  @IsNumber() @Min(1) @Max(200) h!:number;
+  @IsNumber() @Min(35) @Max(280) w!:number;
+  @IsNumber() @Min(35) @Max(280) h!:number;
 }
 class DraftTableDto extends CreateTableDto {
   @IsString() @MaxLength(100) id!:string;

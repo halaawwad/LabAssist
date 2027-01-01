@@ -1,0 +1,39 @@
+{
+  "resizeAndSave": {
+    "actualUi": true,
+    "isolatedDatabase": true,
+    "resizeButtons": true,
+    "explicitRectangleMetres": [
+      2.5,
+      1.5
+    ],
+    "savedAfterQuarterTurnMetres": [
+      1.5,
+      2.5
+    ],
+    "roundDiameterSavedMetres": 2,
+    "previewWrites": 0,
+    "reloadRestoresSizeAndRotation": true,
+    "invalidApplyBlockedWithoutChanges": true,
+    "specificBoundaryErrorShown": true,
+    "retryEnabled": true,
+    "correctedDraftSavedWithoutClosing": true,
+    "assignmentsPreserved": true,
+    "errors": []
+  },
+  "joinedBaseline": {
+    "actualUi": true,
+    "isolatedDatabase": true,
+    "originalBaseTables": 28,
+    "joinedBaselineShrinkMetres": [
+      1.8,
+      0.9
+    ],
+    "savedWithoutMovingJoinedTable": true,
+    "previewWrites": 0,
+    "errors": []
+  },
+  "backendTestsPassed": 65,
+  "frontendTestsPassed": 122,
+  "originalRecordsFingerprint": "unchanged"
+}

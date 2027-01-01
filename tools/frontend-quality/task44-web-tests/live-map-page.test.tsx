@@ -144,10 +144,10 @@ describe('workshop manager map interactions', () => {
     expect(approve.disabled).toBe(true)
   })
   it('requires a fresh preview after failed application', async () => {
-    api.applyPlan.mockRejectedValueOnce(new Error('stale'))
+    api.applyPlan.mockRejectedValueOnce({status:409,detail:'Map or groups changed. Preview again.'})
     await click('Suggest semester distribution'); await click('Approve and apply distribution')
-    expect(document.body.textContent).toContain('Close and preview again.')
-    expect([...document.querySelectorAll('button')].find(b => b.textContent === 'Approve and apply distribution')!.disabled).toBe(true)
+    expect(document.body.textContent).toContain('Close it and request a fresh suggestion')
+    expect([...document.querySelectorAll('button')].find(b => b.textContent === 'Approve and apply distribution')!.disabled).toBe(false)
   })
   it('bounds spare places and reports preview failures', async () => {
     const input = host.querySelector<HTMLInputElement>('input[type=number]')!

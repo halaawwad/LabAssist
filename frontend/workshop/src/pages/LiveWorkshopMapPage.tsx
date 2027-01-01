@@ -1,3 +1,4 @@
+import {planErrorMessage} from '../api/planError'
 import { useCallback, useEffect, useState, type DragEvent } from 'react'
 import { workshopTablesApi as api, type Clearance, type LiveTable, type TableProject, type WorkshopTerm, type SemesterPlan } from '../api/workshopTables'
 import { PageHeader } from '../components/PageHeader'
@@ -118,7 +119,7 @@ export function LiveWorkshopMapPage() {
         {!!plan.unplaced.length && <p role="alert">{text('Insufficient map space; application is blocked. Unplaced groups', 'المساحة المتاحة بالخريطة غير كافية؛ التطبيق متوقف. مجموعات بلا مكان')}: {plan.unplaced.length}</p>}
         {!!plan.spareShortfall && <p>{text('Requested spare places not available', 'أماكن احتياطية مطلوبة غير متاحة')}: {plan.spareShortfall}</p>}
         {planError && <p role="alert">{planError}</p>}
-        <button className="btn btn-primary" disabled={busy || !!plan.unplaced.length || !!planError} onClick={() => { setBusy(true); void (planEdited?api.applyPlan(plan,true):api.applyPlan(plan)).then(async () => { setPlan(null); await load() }).catch(() => setPlanError(text('Could not apply; the map or groups may have changed. Close and preview again.', 'تعذّر التطبيق؛ قد تكون الخريطة أو المجموعات تغيرت. أغلق وأعد المعاينة.'))).finally(() => setBusy(false)) }}>{text('Approve and apply distribution', 'موافقة وتطبيق التوزيع')}</button>
+        <button className="btn btn-primary" disabled={busy || !!plan.unplaced.length} onClick={() => { setBusy(true); void (planEdited?api.applyPlan(plan,true):api.applyPlan(plan)).then(async () => { setPlan(null); await load() }).catch(cause => setPlanError(planErrorMessage(cause,ar))).finally(() => setBusy(false)) }}>{text('Approve and apply distribution', 'موافقة وتطبيق التوزيع')}</button>
       </div>
     </Modal>}
     {clearance && <Modal title={text('End-of-term clearance', 'إخلاء نهاية الفصل')} onClose={() => setClearance(null)}><div className="form-stack">{clearance.map(item => <article className="team-card" key={item.id}><strong>{item.name}</strong><p>{text('Outstanding', 'المستحق')}: {item.outstanding} · {text('Damaged', 'تالف')}: {item.damaged} · {text('Missing', 'مفقود')}: {item.missing}</p></article>)}<button className="btn btn-primary" disabled={busy || !clearance.length} onClick={() => void update(async () => { await api.releaseAll(term, clearance); setClearance(null) })}>{text('Confirm release', 'تأكيد التحرير')}</button></div></Modal>}

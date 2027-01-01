@@ -28,4 +28,10 @@ describe('one editable suggested distribution',()=>{
  it('keeps invalid edits as an unsaved draft',async()=>{
   api.previewPlanEdits.mockRejectedValueOnce(new Error('collision'));await click('Add rectangular table to draft');await input('Draft horizontal position','0');await click('Check draft and update group placement');expect(host.querySelector('[role=alert]')?.textContent).toContain('Nothing was saved');expect(current.tables).toHaveLength(2);expect(api.applyPlan).not.toHaveBeenCalled();
  })
+ it('resizes the selected tabletop and rotates its real dimensions without saving',async()=>{
+  await click('Add rectangular table to draft');await input('Draft table length','2.5');await input('Draft table width','1.5');expect(current.tables[1].geometry).toMatchObject({w:175,h:105});await click('Rotate selected table');expect(current.tables[1].geometry).toMatchObject({w:105,h:175});await click('Enlarge table');expect(current.tables[1].geometry.w).toBeGreaterThan(105);const before=current.tables[1].geometry.w;await click('Shrink table');expect(current.tables[1].geometry.w).toBeLessThan(before);expect(api.applyPlan).not.toHaveBeenCalled();expect(api.previewPlanEdits).not.toHaveBeenCalled();
+ })
+ it('resizes round tables using one diameter',async()=>{
+  await click('Add round table to draft');await input('Draft table length','2');expect(current.tables[1].geometry).toMatchObject({w:140,h:140});expect(host.querySelector('[aria-label="Draft table width"]')).toBeNull();expect(api.applyPlan).not.toHaveBeenCalled();
+ })
 });

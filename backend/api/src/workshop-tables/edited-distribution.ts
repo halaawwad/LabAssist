@@ -9,15 +9,15 @@ export function editedDistribution(base:ReturnType<typeof semesterPlan>, invento
     const old=original.get(t.id),g=t.geometry;
     if(!old&&!knownNew.has(t.id)&&!/^T-draft-[0-9a-f-]{36}$/i.test(t.id)) throw Error('Unknown table identifier.');
     if(old&&(t.shape!==old.shape||t.capacity!==old.capacity)) throw Error('Existing table shape and capacity must remain unchanged.');
-    const size=old?.geometry||(t.shape==='ROUND'?{w:122,h:122}:{w:140,h:70});
-    if(!((g.w===size.w&&g.h===size.h)||(g.w===size.h&&g.h===size.w))) throw Error('Existing tables cannot be resized.');
+    if(![g.w,g.h].every(n=>Number.isFinite(n)&&n>=35&&n<=280)) throw Error('Table dimensions must be between 0.5 and 4 metres.');
+    if(t.shape==='ROUND'&&Math.abs(g.w-g.h)>1e-6) throw Error('A round table must have one equal diameter.');
     return {...t,geometry:{...g},occupants:[...(old?.occupants||[])]};
   });
   for(const old of inventory) if(old.occupants.length&&!working.some(t=>t.id===old.id)) throw Error('An occupied table cannot be removed.');
   for(const id of base.baseTableIds) if(!working.some(t=>t.id===id)) throw Error('Original workshop base tables must remain in the distribution.');
   for(const t of working) {
     const old=original.get(t.id)?.geometry,g=t.geometry;
-    if(!old||g.cx!==old.cx||g.cy!==old.cy||g.w!==old.w||g.h!==old.h) validateManualPlacement(working,g,t.id);
+    if(!old||g.cx!==old.cx||g.cy!==old.cy||g.w!==old.w||g.h!==old.h) validateManualPlacement(working,g,t.id,inventory);
   }
   const assignments:typeof base.assignments=[],unplaced:string[]=[];
   for(const group of [...groups].sort((a,b)=>a.id.localeCompare(b.id)).filter(g=>!g.tableId)) {

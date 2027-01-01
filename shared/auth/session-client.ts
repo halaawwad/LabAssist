@@ -87,7 +87,7 @@ export class SessionClient {
         try {
           const detail: unknown = await res.json();
           if (
-            path.startsWith("/circuits/") &&
+            (path.startsWith("/circuits/") || (/^\/workshop-tables\/plan\/(?:apply|preview-edits)$/.test(path) && (res.status===400||res.status===409))) &&
             detail &&
             typeof detail === "object" &&
             "message" in detail &&
