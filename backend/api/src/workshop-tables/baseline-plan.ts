@@ -36,6 +36,12 @@ export function baselinePlan(inventory: BaselineTable[], options: BaselineOption
     }
   }
   islands.sort((a, b) => a.y - b.y);
+  // The side gaps beside joined blocks are circulation routes, not spare desks.
+  // Reserve the full lane, including access to the end seats.
+  for (const island of islands) {
+    corridors.push({ x: 149, y: island.y - 35, w: Math.max(0, island.x - 149), h: island.h + 70 });
+    corridors.push({ x: island.x + island.w, y: island.y - 35, w: Math.max(0, 1300 - island.x - island.w), h: island.h + 70 });
+  }
   const warnings: string[] = [];
   for (let i = 1; i < islands.length; i++) {
     const top = islands[i - 1].y + islands[i - 1].h, bottom = islands[i].y, gap = bottom - top;
@@ -67,10 +73,15 @@ export function baselinePlan(inventory: BaselineTable[], options: BaselineOption
     }));
   }
   function findSpace(w: number, h: number, ignore?: string, extra: Box[] = []): TableGeometry | null {
-    const pad = options.clearance * scale;
+    // A tabletop fitting does not imply that people can use it: allow two
+    // occupied chair depths (0.5m each) and the requested clear aisle between
+    // separate furniture stations. Joined existing blocks remain unchanged.
+    const pad = Math.max(options.clearance, 1 + options.aisle) * scale;
     const obstacles = [...tables.filter(t => t.id !== ignore).map(t => padded(bounds(t.geometry), pad)), ...floors.map(f => padded(bounds(f.geometry), pad)), ...corridors, ...extra];
-    for (let y = placementArea.top + pad; y + h + pad <= Math.min(placementArea.bottom, floorHeight); y += 14) {
-      for (let x = placementArea.left + pad; x + w + pad <= Math.min(placementArea.right, floorWidth); x += 14) {
+    // Search the lower room too; its round tables, chairs and wall furniture
+    // remain obstacles rather than treating the whole lower band as unusable.
+    for (let y = placementArea.top + 35; y + h + 35 <= Math.min(880, floorHeight); y += 14) {
+      for (let x = placementArea.left + 35; x + w + 35 <= Math.min(placementArea.right, floorWidth); x += 14) {
         const box = { x, y, w, h };
         if (inRoom(box) && !obstacles.some(o => overlaps(box, o))) return { cx: x + w / 2, cy: y + h / 2, w, h };
       }

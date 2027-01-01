@@ -31,9 +31,26 @@ describe('original layout with individual project sizes', () => {
   it('supports differently sized floor/table projects and rejects an unsupported over-sized desktop', () => {
     const o = options(3); o.projects = [{ number: 1, mode: 'FLOOR', width: 2, depth: 1, basis: 'USER' }, { number: 2, mode: 'TABLETOP', width: 3, depth: 2, basis: 'USER' }, { number: 3, mode: 'TABLETOP', width: 0.4, depth: 0.3, basis: 'USER' }];
     const result = baselinePlan(originalTables(), o);
-    expect(result.floors.map(f => f.group)).toEqual([1]); expect(result.unplaced).toContainEqual({ group: 2, reason: 'SPACE_OR_SIZE' });
+    // The old placement occupied chair/circulation space beside an island.
+    expect(result.floors).toEqual([]); expect(result.unplaced).toContainEqual({ group: 1, reason: 'SPACE_OR_SIZE' }); expect(result.unplaced).toContainEqual({ group: 2, reason: 'SPACE_OR_SIZE' });
     expect(result.tables.some(t => t.groups.includes(3))).toBe(true);
     for (const f of result.floors) for (const t of result.tables) expect(Math.abs(f.geometry.cx - t.geometry.cx) >= (f.geometry.w + t.geometry.w) / 2 || Math.abs(f.geometry.cy - t.geometry.cy) >= (f.geometry.h + t.geometry.h) / 2).toBe(true);
+  });
+  it('does not fill the side circulation lanes with small tables for 40 groups', () => {
+    const result = baselinePlan(originalTables(), options(40));
+    expect(result.unplaced.length).toBeGreaterThan(0);
+    for (const t of result.tables.filter(t => t.proposed && !t.replaced)) {
+      const b = { left: t.geometry.cx - t.geometry.w / 2, right: t.geometry.cx + t.geometry.w / 2, top: t.geometry.cy - t.geometry.h / 2, bottom: t.geometry.cy + t.geometry.h / 2 };
+      for (const c of result.corridors) expect(b.left >= c.x + c.w || b.right <= c.x || b.top >= c.y + c.h || b.bottom <= c.y).toBe(true);
+    }
+    expect(result.placed + result.unplaced.length).toBe(40);
+  });
+  it('uses genuine lower free space when the lower furniture is absent', () => {
+    const inventory = originalTables().filter(t => t.shape !== 'ROUND');
+    const o = options(26);
+    o.projects = o.projects.map(p => ({ ...p, width: 0.4, depth: 0.3 }));
+    const result = baselinePlan(inventory, o);
+    expect(result.tables.some(t => t.proposed && t.geometry.cy > 680)).toBe(true);
   });
   it('does not treat a round tabletop as its whole rectangular bounding box', () => {
     const inventory: BaselineTable[] = [{ id: 'C', shape: 'ROUND', capacity: 2, geometry: { cx: 61, cy: 61, w: 122, h: 122 } }];
