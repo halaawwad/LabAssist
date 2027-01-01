@@ -70,20 +70,20 @@ export function LiveWorkshopMapPage() {
     const shape = event.dataTransfer.getData('text/plain')
     if (!busy && (shape === 'RECT' || shape === 'ROUND')) void update(() => api.create(shape, capacity), true)
   }
-  return <div className="page">
+  return <div className="page workshop-map-page">
     <PageHeader title={t('mapPage.title')} subtitle={t('mapPage.subtitle', { total: tables.length })} search={{ value: query, onChange: setQuery }} />
     {loading && <p>{text('Loading map…', 'جارٍ تحميل الخريطة…')}</p>}
     {error && <div role="alert">{error === 'space' ? text('No available space in the workshop.', 'لا توجد مساحة متاحة في الورشة.') : text('Unable to complete the request. Reload and try again.', 'تعذّر إكمال الطلب. أعد التحميل وحاول مجدداً.')} <button className="btn btn-ghost" onClick={() => void update(load)}>{text('Retry', 'إعادة المحاولة')}</button></div>}
     <div className="page-toolbar">
       <FilterChips label={t('mapPage.title')} value={filter} onChange={setFilter} options={filters.map(id => ({ id, label: t(`mapPage.filters.${id}`), count: id === 'all' ? tables.length : tables.filter(table => status(table) === id).length }))} />
       <MapLegend />
-      <WorkshopPlanningSandbox />
       <label>{text('Term', 'الفصل')} <select className="input" value={term} onChange={e => { setTerm(e.target.value); setProject(''); setSwapProject('') }}><option value="">{text('Select term', 'اختر الفصل')}</option>{terms.map(item => <option value={item.id} key={item.id}>{item.name} · {item.eligibleGroupCount} {text('groups', 'مجموعات')}</option>)}</select></label>
       <label>{text('Capacity', 'السعة')} <select className="input" value={capacity} onChange={e => setCapacity(Number(e.target.value))}><option value={1}>1</option><option value={2}>2</option></select></label>
       <button type="button" className="btn btn-ghost" draggable onDragStart={e => e.dataTransfer.setData('text/plain', 'RECT')} disabled={busy} onClick={() => void update(() => api.create('RECT', capacity), true)}>{text('Add rectangular table', 'إضافة طاولة مستطيلة')}</button>
       <button type="button" className="btn btn-ghost" draggable onDragStart={e => e.dataTransfer.setData('text/plain', 'ROUND')} disabled={busy} onClick={() => void update(() => api.create('ROUND', capacity), true)}>{text('Add circular table', 'إضافة طاولة دائرية')}</button>
       <button className="btn btn-ghost" disabled={!term || busy} onClick={() => void api.clearance(term).then(setClearance).catch(() => setError('load'))}>{text('Release all tables', 'تحرير جميع الطاولات')}</button>
     </div>
+    <WorkshopPlanningSandbox />
     <label>{text('Spare group places', 'أماكن مجموعات احتياطية')} <input className="input" type="number" min={0} max={10} value={spareGroups} onChange={e => setSpareGroups(Math.min(10, Math.max(0, Number(e.target.value))))} /></label>
     <button className="btn btn-primary" disabled={!term || busy} onClick={() => { setBusy(true); setPlanError(''); void api.plan(term, capacity, spareGroups).then(setPlan).catch(() => setError('load')).finally(() => setBusy(false)) }}>{text('Suggest semester distribution', 'اقتراح توزيع الفصل')}</button>
     <div className="split-layout">

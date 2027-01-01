@@ -8,7 +8,7 @@ export function trialProject(n: number): TrialProject {
   return { number: n, mode: 'TABLETOP', width: size[0], depth: size[1], basis: 'DEMO' }
 }
 
-export function BaselinePlanningTrial() {
+export function BaselinePlanningTrial({ active = true }: { active?: boolean }) {
   const { language } = useI18n()
   const text = (en: string, ar: string) => language === 'ar' ? ar : en
   const [count, setCount] = useState(30)
@@ -21,6 +21,7 @@ export function BaselinePlanningTrial() {
   const [error, setError] = useState(false)
   const request = useRef(0)
   useEffect(() => () => { request.current++ }, [])
+  useEffect(() => { if (!active) { request.current++; setBusy(false) } }, [active])
   const reset = () => { setPlan(null); setSelected(null); setError(false) }
   const changeCount = (value: number) => {
     const n = Math.min(200, Math.max(0, Math.trunc(value)))

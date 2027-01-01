@@ -50,21 +50,36 @@ describe('workshop manager map interactions', () => {
     await act(async () => root.render(<LiveWorkshopMapPage />)); await flush()
   })
   afterEach(async () => { await act(async () => root.unmount()); host.remove() })
+  it('keeps the trial inline and preserves individual project inputs when collapsed and reopened', async () => {
+    await click('Try a group count')
+    expect(document.querySelector('[role=dialog]')).toBeNull()
+    expect(document.body.classList.contains('has-modal')).toBe(false)
+    const input = document.querySelector<HTMLInputElement>('input[aria-label="G01 length"]')!
+    await act(async () => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, '1.25'); input.dispatchEvent(new Event('input', { bubbles: true })) })
+    await click('Collapse trial')
+    expect(document.querySelector('.workshop-planning-content')?.hasAttribute('hidden')).toBe(true)
+    await click('Try a group count')
+    expect(document.querySelector<HTMLInputElement>('input[aria-label="G01 length"]')!.value).toBe('1.25')
+    await click('Try a group count')
+    expect(document.querySelector('.sandbox-toggle')?.getAttribute('aria-expanded')).toBe('false')
+  })
   it('opens a count-only trial without modifying the semester or offering application', async () => {
     await openLegacyTrial()
     expect(api.sandbox).not.toHaveBeenCalled()
     expect(document.body.textContent).toContain('Actual groups and bookings are ignored')
-    expect(document.querySelector('[role=dialog]')!.textContent).not.toContain('Approve and apply distribution')
+    expect(document.querySelector('.workshop-planning-content')!.textContent).not.toContain('Approve and apply distribution')
     await click('Preview trial')
     expect(api.sandbox).toHaveBeenCalledWith({ groupCount: 20, capacity: 2, spareGroups: 0, layout: 'CURRENT' })
-    expect(document.querySelector('[role=dialog]')!.textContent).toContain('#1')
+    expect(document.querySelector('.workshop-planning-content')!.textContent).toContain('#1')
     expect(api.applyPlan).not.toHaveBeenCalled()
-    await act(async () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })))
+    await click('Collapse trial')
+    expect(document.querySelector('.workshop-planning-content')?.hasAttribute('hidden')).toBe(true)
     expect(document.querySelector('[role=dialog]')).toBeNull()
+    expect(document.body.classList.contains('has-modal')).toBe(false)
   })
   it('uses trial controls and clears stale results when the count or options change', async () => {
     await openLegacyTrial(); await click('Preview trial')
-    const dialog = document.querySelector('[role=dialog]')!
+    const dialog = document.querySelector('.workshop-planning-content')!
     const count = dialog.querySelector<HTMLInputElement>('input[type=number]')!
     await act(async () => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(count, '250'); count.dispatchEvent(new Event('input', { bubbles: true })) })
     expect(dialog.querySelector('[aria-live=polite]')).toBeNull()
@@ -88,12 +103,12 @@ describe('workshop manager map interactions', () => {
     let resolve!: (value: unknown) => void, reject!: (error: Error) => void
     api.sandbox.mockReturnValueOnce(new Promise((yes, no) => { resolve = yes; reject = no }))
     await openLegacyTrial(); await click('Preview trial')
-    expect(document.querySelector('[role=dialog]')!.textContent).toContain('Calculating…')
-    await act(async () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })))
+    expect(document.querySelector('.workshop-planning-content')!.textContent).toContain('Calculating…')
+    await click('Collapse trial')
     await act(async () => { if (outcome === 'resolve') resolve(proposal); else reject(new Error('late')) }); await flush()
     await openLegacyTrial()
-    expect(document.querySelector('[role=dialog] [aria-live=polite]')).toBeNull()
-    expect(document.querySelector('[role=dialog] [role=alert]')).toBeNull()
+    expect(document.querySelector('.workshop-planning-content [aria-live=polite]')).toBeNull()
+    expect(document.querySelector('.workshop-planning-content [role=alert]')).toBeNull()
   })
   it('presents the count-only trial in Arabic', async () => {
     locale.language = 'ar'; await act(async () => root.render(<LiveWorkshopMapPage />))

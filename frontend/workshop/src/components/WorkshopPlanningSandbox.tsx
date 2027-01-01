@@ -1,7 +1,6 @@
-import { useRef, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { workshopTablesApi, type SemesterPlan } from '../api/workshopTables'
 import { useI18n } from '../i18n/i18nContext'
-import { Modal } from './Modal'
 import { LiveWorkshopFloor } from './LiveWorkshopFloor'
 import { BaselinePlanningTrial } from './BaselinePlanningTrial'
 
@@ -10,6 +9,9 @@ export function WorkshopPlanningSandbox() {
   const ar = language === 'ar'
   const text = (en: string, arabic: string) => ar ? arabic : en
   const [open, setOpen] = useState(false)
+  const [visited, setVisited] = useState(false)
+  const sectionId = useId()
+  const toggle = useRef<HTMLButtonElement>(null)
   const [metric, setMetric] = useState(true)
   const [groupCount, setGroupCount] = useState(20)
   const [capacity, setCapacity] = useState(2)
@@ -29,12 +31,13 @@ export function WorkshopPlanningSandbox() {
     } catch { if (version === request.current) setError(true) }
     finally { if (version === request.current) setBusy(false) }
   }
-  const close = () => { request.current++; setBusy(false); setOpen(false); reset() }
-  return <>
-    <button className="btn btn-ghost" onClick={() => setOpen(true)}>{text('Try a group count', 'تجربة عدد المجموعات')}</button>
-    {open && <Modal size="lg" title={text('Trial distribution — no saving', 'توزيع تجريبي — بدون حفظ')} onClose={close}>
+  const close = () => { request.current++; setBusy(false); setOpen(false); reset(); toggle.current?.focus() }
+  return <section className="workshop-planning-sandbox">
+    <h2><button ref={toggle} type="button" className="sandbox-toggle" id={`${sectionId}-toggle`} aria-expanded={open} aria-controls={`${sectionId}-content`} onClick={() => { if (open) close(); else { setVisited(true); setOpen(true) } }}><span className="sandbox-chevron" aria-hidden="true" /> {text('Try a group count', 'تجربة عدد المجموعات')}</button></h2>
+    {visited && <div className="workshop-planning-content" id={`${sectionId}-content`} role="region" aria-labelledby={`${sectionId}-toggle`} hidden={!open}>
+      <div className="sandbox-inline-heading"><strong>{text('Trial distribution — no saving', 'توزيع تجريبي — بدون حفظ')}</strong><button type="button" className="btn btn-ghost" onClick={close}>{text('Collapse trial', 'طي التجربة')}</button></div>
       <div className="sandbox-mode"><button className={metric ? 'btn btn-primary' : 'btn btn-ghost'} onClick={() => setMetric(true)}>{text('Original workshop layout', 'التقسيمة الأصلية')}</button><button className={!metric ? 'btn btn-primary' : 'btn btn-ghost'} onClick={() => setMetric(false)}>{text('Legacy drawing', 'الرسم السابق')}</button></div>
-      {metric ? <BaselinePlanningTrial /> :
+      {metric ? <BaselinePlanningTrial active={open} /> :
       <div className="form-stack" dir={ar ? 'rtl' : 'ltr'}>
         <p>{text('Enter a number only. Groups are numbered automatically. Actual groups and bookings are ignored in this trial and stay unchanged. There is no apply button.', 'أدخلي العدد فقط؛ المجموعات مرقمة تلقائياً. التجربة تتجاهل المجموعات والحجوزات الحقيقية ولا تغيّرها، ولا يوجد زر لتطبيقها.')}</p>
         <div className="sandbox-fields">
@@ -54,6 +57,6 @@ export function WorkshopPlanningSandbox() {
         </section>}
         <small>{text('Map-relative space estimate; chair positions are illustrative, not a certified physical seating plan.', 'تقدير حسب مساحة الخريطة؛ أماكن الكراسي توضيحية وليست مخطط جلوس واقعي معتمداً.')}</small>
       </div>}
-    </Modal>}
-  </>
+    </div>}
+  </section>
 }

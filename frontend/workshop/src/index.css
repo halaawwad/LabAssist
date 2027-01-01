@@ -2688,3 +2688,16 @@ body.has-modal {
 .floor-marker.status-pending { background: #7a838e; }
 .floor-table.is-proposed-table { outline: 2px solid #9269b5; }
 .trial-assumption { border-inline-start: 3px solid #b7934f; padding-inline-start: 10px; }
+
+/* Trial planning is part of the normal page, not a viewport-sized dialog. */
+.page.workshop-map-page { height: auto; min-height: 100%; }
+.workshop-planning-sandbox { flex: none; min-width: 0; border: 1px solid var(--line); border-radius: 16px; background: rgba(255, 255, 255, 0.85); }
+.workshop-planning-sandbox h2 { margin: 0; font-size: 1rem; }
+.sandbox-toggle { display: flex; align-items: center; gap: 8px; width: 100%; padding: 16px; border: 0; border-radius: 16px; background: transparent; color: var(--olive-dark); text-align: start; font: inherit; font-weight: 650; cursor: pointer; }
+.workshop-planning-content { min-width: 0; padding: 0 16px 20px; }
+.workshop-planning-content[hidden] { display: none; }
+.sandbox-inline-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.workshop-map-page > .split-layout { flex: none; height: clamp(440px, 65vh, 700px); }
+@media (max-width: 1199px) { .workshop-map-page > .split-layout { height: auto; } .workshop-map-page .list-panel { max-height: 350px; } }
+.sandbox-chevron::before { content: '▸'; }
+.sandbox-toggle[aria-expanded=true] .sandbox-chevron::before { content: '▾'; }
