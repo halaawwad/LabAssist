@@ -42,7 +42,9 @@ describe('original layout with individual project sizes', () => {
   });
   it('does not fill the side circulation lanes with small tables for 40 groups', () => {
     const result = baselinePlan(originalTables(), options(40));
-    expect(result.unplaced.length).toBeGreaterThan(0);
+    expect(result.unplaced).toEqual([]);
+    expect(result.placed).toBe(40);
+    expect(result.relocations).toHaveLength(3);
     expect(result.proposals.length).toBeGreaterThan(0);
     expect(result.tables.some(t => t.proposed && t.geometry.cy > 900)).toBe(true);
     for (const t of result.tables.filter(t => t.proposed && !t.replaced)) {
@@ -55,6 +57,19 @@ describe('original layout with individual project sizes', () => {
       }
     }
     expect(result.placed + result.unplaced.length).toBe(40);
+  });
+  it('reallocates every group after compacting rounds without moving the fixed rectangular blocks', () => {
+    const inventory = originalTables(), before = JSON.stringify(inventory), o = options(40);
+    const fixed = baselinePlan(inventory,o,false), packed = baselinePlan(inventory,o);
+    expect(packed.placed).toBeGreaterThan(fixed.placed);
+    expect(packed.tables.flatMap(t=>t.groups).sort((a,b)=>a-b)).toEqual(Array.from({length:40},(_,i)=>i+1));
+    for(const t of fixed.tables.filter(t=>!t.proposed && t.shape==='RECT')) expect(packed.tables.find(p=>p.id===t.id)?.geometry).toEqual(t.geometry);
+    for(const t of packed.tables.filter(t=>t.shape==='ROUND')) for(const other of packed.tables.filter(o=>o.id!==t.id)) {
+      const dx=Math.abs(t.geometry.cx-other.geometry.cx)-(t.geometry.w+other.geometry.w)/2;
+      const dy=Math.abs(t.geometry.cy-other.geometry.cy)-(t.geometry.h+other.geometry.h)/2;
+      expect(Math.max(dx,dy)).toBeGreaterThanOrEqual(140-1e-6);
+    }
+    expect(JSON.stringify(inventory)).toBe(before);
   });
   it('uses genuine lower free space when the lower furniture is absent', () => {
     const inventory = originalTables().filter(t => t.shape !== 'ROUND');

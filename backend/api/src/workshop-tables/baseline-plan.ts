@@ -11,7 +11,7 @@ const padded = (a: Box, p: number): Box => ({ x: a.x - p, y: a.y - p, w: a.w + 2
 /** Use one metric scale for the adopted room and furniture. Reposition whole
  * baseline blocks without changing tabletop sizes or their internal joins.
  * Room dimensions are user-adopted, not a certified survey. */
-export function baselinePlan(inventory: BaselineTable[], options: BaselineOptions) {
+export function baselinePlan(inventory: BaselineTable[], options: BaselineOptions, exploreRoundMoves = true) {
   const tables = inventory.map(t => ({ ...t, geometry: { ...t.geometry }, groups: [] as number[], proposed: false, replaced: false }));
   const groupByNumber = new Map(options.projects.map(p => [p.number, p]));
   const floorWidth = options.roomWidth * scale, floorHeight = options.roomDepth * scale;
@@ -118,7 +118,7 @@ export function baselinePlan(inventory: BaselineTable[], options: BaselineOption
     }
     if (assigned) continue;
     if (project.mode === 'UNSPECIFIED') { unplaced.push({ group: project.number, reason: 'NEEDS_INFORMATION' }); continue; }
-    const variants = [{ w: 140, h: 70 }];
+    const variants = [{ w: 140, h: 70 }, { w: 70, h: 140 }];
     if (options.allowSmaller && project.mode === 'TABLETOP') for (const [width, depth] of [[project.width!, project.depth!], [project.depth!, project.width!]]) {
       const w = Math.max(0.8, width) * scale, h = Math.max(0.6, depth) * scale;
       if (w <= 140 && h <= 70 && w * h < 9800) variants.unshift({ w, h });
@@ -144,9 +144,43 @@ export function baselinePlan(inventory: BaselineTable[], options: BaselineOption
     }
     if (!assigned) unplaced.push({ group: project.number, reason: 'SPACE_OR_SIZE' });
   }
-  return { mode: 'baseline-simulation' as const, tables, projects: options.projects, requested: options.groupCount,
+  const result = { mode: 'baseline-simulation' as const, tables, projects: options.projects, requested: options.groupCount,
+    relocations: [] as { id: string; from: TableGeometry; to: TableGeometry }[],
     placed: tables.reduce((sum, t) => sum + t.groups.length, 0), provisional: tables.flatMap(t => t.groups).filter(n => groupByNumber.get(n)!.mode === 'UNSPECIFIED').length,
     unplaced: unplaced.sort((a, b) => a.group - b.group), floors, proposals, warnings,
     roomArea: options.roomWidth * options.roomDepth, calibratedDrawingArea: floorWidth * floorHeight / (scale * scale),
     drawing: { width: floorWidth, height: floorHeight, unitsPerMeter: scale }, corridors };
+  if (!exploreRoundMoves || !unplaced.some(p => p.reason === 'SPACE_OR_SIZE')) return result;
+  // Before declaring no place, try compacting the movable round tables into
+  // a lower row. Retain their identities, capacities and occupied groups; each
+  // alternative is fully allocated again, not patched into an old result.
+  let best = result;
+  const rounds = inventory.filter(t => t.shape === 'ROUND');
+  const gap = Math.max(options.clearance, 1 + options.aisle) * scale;
+  const rowWidth = rounds.reduce((n,t) => n+t.geometry.w,0) + Math.max(0,rounds.length-1)*gap;
+  const starts = new Set([360, floorWidth - 215 - rowWidth, (floorWidth-rowWidth)/2]);
+  for(let start = 280; start + rowWidth <= floorWidth - 215; start += 70) starts.add(start);
+  for (const start of starts) {
+    let x = start;
+    const moved = inventory.map(t => {
+      if(t.shape !== 'ROUND') return t;
+      const cx = x+t.geometry.w/2, cy = floorHeight-95-t.geometry.h/2; x += t.geometry.w+gap;
+      return {...t,geometry:{...t.geometry,cx:cx*originalFloor.width/floorWidth,cy:cy*originalFloor.height/floorHeight}};
+    });
+    const candidate = baselinePlan(moved, options, false);
+    const movedRounds = candidate.tables.filter(t => rounds.some(r => r.id === t.id));
+    const valid = movedRounds.every(t => {
+      const b = bounds(t.geometry);
+      return inRoom(b) && b.y+b.h <= floorHeight-70 && b.x >= 175 && b.x+b.w <= floorWidth-180 &&
+        !candidate.corridors.some(c => overlaps(b,c)) &&
+        !candidate.tables.some(o => o.id !== t.id && overlaps(padded(b,gap-1e-6),bounds(o.geometry))) &&
+        !candidate.floors.some(f => overlaps(padded(b,gap-1e-6),bounds(f.geometry)));
+    });
+    if(valid && candidate.placed > best.placed) best = candidate;
+  }
+  if(best !== result) best.relocations = best.tables.filter(t => rounds.some(r => r.id === t.id)).flatMap(t => {
+    const before = result.tables.find(r => r.id === t.id)!;
+    return Math.abs(before.geometry.cx-t.geometry.cx)+Math.abs(before.geometry.cy-t.geometry.cy)>0.01 ? [{id:t.id,from:before.geometry,to:t.geometry}] : [];
+  });
+  return best;
 }
