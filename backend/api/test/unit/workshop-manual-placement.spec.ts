@@ -3,6 +3,15 @@ import { WorkshopTablesService } from '../../src/workshop-tables/workshop-tables
 import { Role } from '../../src/common/security/identity';
 const existing={id:'R1',geometry:{cx:300,cy:200,w:140,h:70}};
 describe('manual workshop preview approval',()=>{
+  it('uses the facing chair sides instead of imposing two metres in every direction',()=>{
+    const a={id:'R25',shape:'RECT',geometry:{cx:500,cy:300,w:70,h:140}};
+    const b={id:'new',shape:'RECT',geometry:{cx:500,cy:531,w:140,h:70}};
+    expect(()=>validateManualPlacement([a,b],a.geometry,a.id)).not.toThrow(); // 1.8m vertical gap; required 1.5m.
+    const round={id:'C3',shape:'ROUND',geometry:{cx:400,cy:600,w:122,h:122}};
+    const end={id:'new',shape:'RECT',geometry:{cx:596.1,cy:600,w:140,h:70}};
+    try{validateManualPlacement([round,end],end.geometry,end.id);throw Error('Expected rejection')}catch(e){expect(e).toMatchObject({code:'CLEARANCE',otherId:'C3',requiredGap:105});expect((e as {gap:number}).gap).toBeCloseTo(65.1)}
+    expect(()=>validateManualPlacement([round,end],{...end.geometry,cx:637},end.id)).not.toThrow();
+  });
   it('identifies the overlapping table ahead of a lesser clearance issue',()=>{
     const tables=[existing,{id:'near',geometry:{cx:500,cy:200,w:140,h:70}},{id:'overlap',geometry:{cx:300,cy:200,w:140,h:70}}];
     try{validateManualPlacement(tables,existing.geometry,'R1');throw Error('Expected rejection')}catch(e){expect(e).toMatchObject({code:'OVERLAP',otherId:'overlap'})}

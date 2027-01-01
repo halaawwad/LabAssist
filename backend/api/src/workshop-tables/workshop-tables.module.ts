@@ -268,14 +268,14 @@ export class WorkshopTablesService {
     if(dto.approved!==true) throw new BadRequestException('Explicit approval is required.');
     return this.db.$transaction(async tx=>{
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(25102702)`;
-      const rows=await tx.$queryRaw<{id:string;geometry:TableGeometry}[]>`SELECT id,geometry FROM labassist_student.workshop_tables WHERE deleted_at IS NULL ORDER BY id FOR UPDATE`;
+      const rows=await tx.$queryRaw<{id:string;shape:string;geometry:TableGeometry}[]>`SELECT id,shape,geometry FROM labassist_student.workshop_tables WHERE deleted_at IS NULL ORDER BY id FOR UPDATE`;
       const current=tableId?rows.find(t=>t.id===tableId):undefined;
       if(tableId&&!current) throw new NotFoundException('Table not found.');
       if(current&&JSON.stringify(current.geometry)!==(dto as ManualPositionDto).expectedGeometry) throw new ConflictException('Table changed. Reload the map before approving.');
       const shape=(dto as ManualCreateDto).shape;
       const dimensions=current?current.geometry:shape==='ROUND'?{w:122,h:122}:{w:140,h:70};
       const geometry={cx:dto.cx,cy:dto.cy,w:dto.rotated?dimensions.h:dimensions.w,h:dto.rotated?dimensions.w:dimensions.h,metricRoom:true};
-      try {validateManualPlacement(rows,geometry,tableId);} catch(error){throw new ConflictException(error instanceof Error?error.message:'Invalid placement.');}
+      try {validateManualPlacement(rows,geometry,tableId,[],current?.shape||shape);} catch(error){throw new ConflictException(error instanceof Error?error.message:'Invalid placement.');}
       if(tableId) await tx.$executeRaw`UPDATE labassist_student.workshop_tables SET geometry=${JSON.stringify(geometry)}::jsonb WHERE id=${tableId}`;
       else {
         tableId=`T-${randomUUID()}`;

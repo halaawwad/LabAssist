@@ -1,0 +1,13 @@
+{
+  "actualUi": true,
+  "isolatedDatabase": true,
+  "restoreButtonClearsFalseError": true,
+  "dragReturnRestoresExactSavedCoordinates": true,
+  "verticalGap180cmAccepted": true,
+  "roundToBenchGap93cmStillFlagged": true,
+  "correctRequiredGap150cmShown": true,
+  "correctedLayoutSaved": true,
+  "originalR25PositionAndSizePreserved": true,
+  "previewWrites": 0,
+  "errors": []
+}
