@@ -3,6 +3,10 @@ import { WorkshopTablesService } from '../../src/workshop-tables/workshop-tables
 import { Role } from '../../src/common/security/identity';
 const existing={id:'R1',geometry:{cx:300,cy:200,w:140,h:70}};
 describe('manual workshop preview approval',()=>{
+  it('identifies the overlapping table ahead of a lesser clearance issue',()=>{
+    const tables=[existing,{id:'near',geometry:{cx:500,cy:200,w:140,h:70}},{id:'overlap',geometry:{cx:300,cy:200,w:140,h:70}}];
+    try{validateManualPlacement(tables,existing.geometry,'R1');throw Error('Expected rejection')}catch(e){expect(e).toMatchObject({code:'OVERLAP',otherId:'overlap'})}
+  });
   it('allows shrinking a joined baseline table without inventing a new aisle or worsening existing clearance',()=>{
     const baseline=[existing,{id:'R2',geometry:{cx:440,cy:200,w:140,h:70}}];
     expect(()=>validateManualPlacement(baseline,{cx:300,cy:200,w:126,h:63},'R1',baseline)).not.toThrow();

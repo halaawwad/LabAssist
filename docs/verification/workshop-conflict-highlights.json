@@ -1,0 +1,16 @@
+{
+  "actualUi": true,
+  "isolatedDatabase": true,
+  "redTables": [
+    "R4",
+    "R5"
+  ],
+  "cssRedVerified": true,
+  "pairExplanationVisible": true,
+  "clickSelectsAffectedTable": true,
+  "backendRejectsConflict": true,
+  "previewWrites": 0,
+  "correctedLayoutSaved": true,
+  "errors": [],
+  "correctingTableClearsHighlights": true
+}
