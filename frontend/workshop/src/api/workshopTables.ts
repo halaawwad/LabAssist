@@ -24,6 +24,7 @@ export type Clearance = { id: string; name: string; tableId: string; revision: n
 export type WorkshopTerm = { id: string; name: string; isCurrent: boolean; eligibleGroupCount: number }
 
 export type SemesterPlan = {
+  baseTableIds?:string[]
   snapshot: string; options: { termId: string; capacity: number; spareGroups: number }
   groupCount: number; existingAssignments: number; currentTableCount: number; proposedTableCount: number
   currentCapacity: number; proposedCapacity: number; spareGroups: number; spareShortfall: number

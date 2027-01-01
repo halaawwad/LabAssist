@@ -22,6 +22,9 @@ describe('one editable suggested distribution',()=>{
  it('revalidates the edited draft without applying it',async()=>{
   await click('Add round table to draft');await click('Check draft and update group placement');expect(api.previewPlanEdits).toHaveBeenCalledOnce();expect(api.previewPlanEdits.mock.calls[0][0].tables).toHaveLength(2);expect(api.applyPlan).not.toHaveBeenCalled();
  })
+ it('adds a full 2 by 1 metre bench and zoom never changes its dimensions',async()=>{
+  await click('Add rectangular table to draft');const g={...current.tables[1].geometry};expect(g.w).toBe(140);expect(g.h).toBe(70);expect(host.querySelector('.draft-table-measurement')?.textContent).toContain('2.00 × 1.00 m');await click('Zoom in');expect(host.querySelector<HTMLElement>('.draft-zoom-surface')?.style.width).toBe('125%');expect(current.tables[1].geometry).toEqual(g);await click('Fit room');expect(host.querySelector<HTMLElement>('.draft-zoom-surface')?.style.width).toBe('100%');await click('Add rectangular table to draft');const other=current.tables[2].geometry;expect(Math.max(Math.abs(g.cx-other.cx)-(g.w+other.w)/2,Math.abs(g.cy-other.cy)-(g.h+other.h)/2)).toBeGreaterThanOrEqual(140-1e-6);expect(api.applyPlan).not.toHaveBeenCalled();
+ })
  it('keeps invalid edits as an unsaved draft',async()=>{
   api.previewPlanEdits.mockRejectedValueOnce(new Error('collision'));await click('Add rectangular table to draft');await input('Draft horizontal position','0');await click('Check draft and update group placement');expect(host.querySelector('[role=alert]')?.textContent).toContain('Nothing was saved');expect(current.tables).toHaveLength(2);expect(api.applyPlan).not.toHaveBeenCalled();
  })

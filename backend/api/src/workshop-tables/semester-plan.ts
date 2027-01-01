@@ -49,12 +49,16 @@ export function semesterPlan(tables: PlanningTable[], groups: PlanningGroup[], o
   }
   const removals: string[] = [];
   for (const table of [...working].reverse()) {
+    // The original workshop is the reference layout, not surplus furniture
+    // simply because this semester has fewer groups. Keep all existing R1–R25
+    // benches and C1–C3 round tables in the suggestion.
+    if (/^(?:R(?:[1-9]|1\d|2[0-5])|C[1-3])$/.test(table.id)) continue;
     if (!table.occupants.length && spare - table.capacity >= options.spareGroups) {
       removals.push(table.id); spare -= table.capacity;
     }
   }
   const resultTables = working.filter(t => !removals.includes(t.id));
-  return { snapshot, options, groupCount: roster.length, existingAssignments: roster.filter(g => g.tableId).length,
+  return { snapshot, options, baseTableIds:ordered.filter(t=>/^(?:R(?:[1-9]|1\d|2[0-5])|C[1-3])$/.test(t.id)).map(t=>t.id), groupCount: roster.length, existingAssignments: roster.filter(g => g.tableId).length,
     assignments, additions, removals, unplaced, spareGroups: spare, spareShortfall: Math.max(0, options.spareGroups - spare),
     currentTableCount: tables.length, proposedTableCount: resultTables.length,
     currentCapacity: tables.reduce((n, t) => n + t.capacity, 0), proposedCapacity: resultTables.reduce((n, t) => n + t.capacity, 0),

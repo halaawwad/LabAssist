@@ -1,0 +1,16 @@
+{
+  "actualUi": true,
+  "isolatedDatabase": true,
+  "baseTablesRetained": 28,
+  "baseTableDimensionsUnchanged": true,
+  "rectangularAdditionMetres": [
+    2,
+    1
+  ],
+  "roundAdditionDiameterMetres": 1.7428571428571429,
+  "newTablesDoNotStack": true,
+  "zoomPreservesMetricRatios": true,
+  "previewWrites": 0,
+  "approvedTableCount": 30,
+  "errors": []
+}

@@ -4,6 +4,13 @@ const options = { termId: 'term', capacity: 2, spareGroups: 0 };
 const group = (id: string, tableId: string | null = null) => ({ id, name: id, tableId, revision: -1 });
 const table = (id: string, occupants: string[] = [], capacity = 2): PlanningTable => ({ id, shape: 'RECT', capacity, occupants, geometry: { cx: 350, cy: 250, w: 140, h: 70 } });
 describe('semester allocation planning', () => {
+  it('retains the original base furniture even for an empty or small semester',()=>{
+    const base=[...Array.from({length:25},(_,i)=>table(`R${i+1}`,[],1)),...Array.from({length:3},(_,i)=>({...table(`C${i+1}`),shape:'ROUND',geometry:{cx:300+i*300,cy:780,w:122,h:122}}))];
+    const result=semesterPlan(base,[group('one')],options);
+    expect(result.baseTableIds).toHaveLength(28);expect(result.tables).toHaveLength(28);expect(result.removals).toEqual([]);
+    for(const t of result.tables)expect(t.geometry).toEqual(base.find(b=>b.id===t.id)?.geometry);
+    expect(semesterPlan(base,[],options).tables).toHaveLength(28);
+  });
   it('counts groups rather than assuming a fixed 25 and fills vacancies first', () => {
     const plan = semesterPlan([table('a', ['other-term'])], [group('one')], options);
     expect(plan.groupCount).toBe(1); expect(plan.assignments[0].tableId).toBe('a');

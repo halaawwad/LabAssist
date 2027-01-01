@@ -14,6 +14,7 @@ export function editedDistribution(base:ReturnType<typeof semesterPlan>, invento
     return {...t,geometry:{...g},occupants:[...(old?.occupants||[])]};
   });
   for(const old of inventory) if(old.occupants.length&&!working.some(t=>t.id===old.id)) throw Error('An occupied table cannot be removed.');
+  for(const id of base.baseTableIds) if(!working.some(t=>t.id===id)) throw Error('Original workshop base tables must remain in the distribution.');
   for(const t of working) {
     const old=original.get(t.id)?.geometry,g=t.geometry;
     if(!old||g.cx!==old.cx||g.cy!==old.cy||g.w!==old.w||g.h!==old.h) validateManualPlacement(working,g,t.id);
