@@ -8,7 +8,7 @@ import { eligibleGroups, GroupSelector, groupIdentifier } from '../components/Li
 import { LiveWorkshopFloor } from '../components/LiveWorkshopFloor'
 import { useI18n } from '../i18n/i18nContext'
 import { WorkshopPlanningSandbox } from '../components/WorkshopPlanningSandbox'
-import { ManualWorkshopEditor } from '../components/ManualWorkshopEditor'
+import { DistributionDraftEditor } from '../components/DistributionDraftEditor'
 
 export function LiveWorkshopMapPage() {
   const { language, t } = useI18n()
@@ -28,6 +28,7 @@ export function LiveWorkshopMapPage() {
   const [plan, setPlan] = useState<SemesterPlan | null>(null)
   const [spareGroups, setSpareGroups] = useState(0)
   const [planError, setPlanError] = useState('')
+  const [planEdited,setPlanEdited]=useState(false)
   const [clearance, setClearance] = useState<Clearance[] | null>(null)
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<'all' | 'assigned' | 'free' | 'shared'>('all')
@@ -86,14 +87,14 @@ export function LiveWorkshopMapPage() {
     </div>
     <WorkshopPlanningSandbox />
     <label>{text('Spare group places', 'أماكن مجموعات احتياطية')} <input className="input" type="number" min={0} max={10} value={spareGroups} onChange={e => setSpareGroups(Math.min(10, Math.max(0, Number(e.target.value))))} /></label>
-    <button className="btn btn-primary" disabled={!term || busy} onClick={() => { setBusy(true); setPlanError(''); void api.plan(term, capacity, spareGroups).then(setPlan).catch(() => setError('load')).finally(() => setBusy(false)) }}>{text('Suggest semester distribution', 'اقتراح توزيع الفصل')}</button>
+    <button className="btn btn-primary" disabled={!term || busy} onClick={() => { setBusy(true); setPlanError(''); setPlanEdited(false); void api.plan(term, capacity, spareGroups).then(setPlan).catch(() => setError('load')).finally(() => setBusy(false)) }}>{text('Suggest semester distribution', 'اقتراح توزيع الفصل')}</button>
     <div className="split-layout">
       <section className="panel map-panel map-panel-large" aria-label={t('map.title')} onDragOver={e => e.preventDefault()} onDrop={drop}>
         <LiveWorkshopFloor drawing={{width:1750,height:1050}} tables={tables} matches={matches} onSelect={id => { setSelected(id); setProject(''); setSwapProject('') }} />
       </section>
       <section className="panel list-panel"><ul className="table-list">{tables.filter(matches).map(table => <li key={table.id}><button type="button" onClick={() => setSelected(table.id)}><span className={`table-badge is-${table.shape === 'RECT' ? 'rect' : 'round'}`}>{table.id}</span><span className="table-list-text"><strong>{table.assignments.map(a => a.name).join(' · ') || text('Available', 'متاحة')}</strong><span>{text('Capacity', 'السعة')}: {table.capacity}</span></span></button></li>)}</ul></section>
     </div>
-    <ManualWorkshopEditor tables={tables} onApplied={load}/>
+
     {chosen && <Modal title={t('table.title', { code: chosen.id })} onClose={() => setSelected(null)}>
       <div className="form-stack">
         <label>{text('Capacity', 'السعة')} <select className="input" value={chosen.capacity} disabled={busy} onChange={e => void update(() => api.capacity(chosen.id, Number(e.target.value)))}><option value={1}>1</option><option value={2}>2</option></select></label>
@@ -111,13 +112,13 @@ export function LiveWorkshopMapPage() {
         <p>{text('Tables', 'الطاولات')}: {plan.currentTableCount} → {plan.proposedTableCount} · {text('Group capacity', 'سعة المجموعات')}: {plan.currentCapacity} → {plan.proposedCapacity}</p>
         <p>{text('Add', 'إضافة')}: {plan.additions.length} · {text('Remove empty tables', 'إزالة طاولات فارغة')}: {plan.removals.length} · {text('Spare places', 'أماكن احتياطية')}: {plan.spareGroups}</p>
         <p>{text('Existing assignments and other semesters stay unchanged. Space is estimated from the map, not measured floor dimensions. Verify the actual room before approval. No changes occur until you approve.', 'التوزيع الحالي وحجوزات الفصول الأخرى تبقى كما هي. المساحة تقديرية حسب الخريطة وليست أبعاداً واقعية مقاسة؛ تحقق من مساحة الورشة قبل الموافقة. لا يُطبّق شيء قبل موافقتك.')}</p>
-        <div className="semester-plan-map"><LiveWorkshopFloor tables={plan.tables.map(table => ({ ...table, assignments: table.occupants.map(id => tables.flatMap(t => t.assignments).find(a => a.projectId === id) || { projectId: id, name: projects.find(p => p.id === id)?.name || id, projectNumber: null, termId: plan.options.termId, revision: -1, members: [] }) }))} matches={() => true} onSelect={() => {}} /></div>
+        <DistributionDraftEditor plan={plan} tables={tables} projects={projects} onChange={next=>{setPlan(next);setPlanEdited(true);setPlanError('')}}/>
         <ul>{plan.assignments.map(item => <li key={item.projectId}>{item.name} → {item.tableId}</li>)}</ul>
         {!!plan.removals.length && <p>{text('Empty tables to remove', 'الطاولات الفارغة المقترح إزالتها')}: {plan.removals.join(', ')}</p>}
         {!!plan.unplaced.length && <p role="alert">{text('Insufficient map space; application is blocked. Unplaced groups', 'المساحة المتاحة بالخريطة غير كافية؛ التطبيق متوقف. مجموعات بلا مكان')}: {plan.unplaced.length}</p>}
         {!!plan.spareShortfall && <p>{text('Requested spare places not available', 'أماكن احتياطية مطلوبة غير متاحة')}: {plan.spareShortfall}</p>}
         {planError && <p role="alert">{planError}</p>}
-        <button className="btn btn-primary" disabled={busy || !!plan.unplaced.length || !!planError} onClick={() => { setBusy(true); void api.applyPlan(plan).then(async () => { setPlan(null); await load() }).catch(() => setPlanError(text('Could not apply; the map or groups may have changed. Close and preview again.', 'تعذّر التطبيق؛ قد تكون الخريطة أو المجموعات تغيرت. أغلق وأعد المعاينة.'))).finally(() => setBusy(false)) }}>{text('Approve and apply distribution', 'موافقة وتطبيق التوزيع')}</button>
+        <button className="btn btn-primary" disabled={busy || !!plan.unplaced.length || !!planError} onClick={() => { setBusy(true); void (planEdited?api.applyPlan(plan,true):api.applyPlan(plan)).then(async () => { setPlan(null); await load() }).catch(() => setPlanError(text('Could not apply; the map or groups may have changed. Close and preview again.', 'تعذّر التطبيق؛ قد تكون الخريطة أو المجموعات تغيرت. أغلق وأعد المعاينة.'))).finally(() => setBusy(false)) }}>{text('Approve and apply distribution', 'موافقة وتطبيق التوزيع')}</button>
       </div>
     </Modal>}
     {clearance && <Modal title={text('End-of-term clearance', 'إخلاء نهاية الفصل')} onClose={() => setClearance(null)}><div className="form-stack">{clearance.map(item => <article className="team-card" key={item.id}><strong>{item.name}</strong><p>{text('Outstanding', 'المستحق')}: {item.outstanding} · {text('Damaged', 'تالف')}: {item.damaged} · {text('Missing', 'مفقود')}: {item.missing}</p></article>)}<button className="btn btn-primary" disabled={busy || !clearance.length} onClick={() => void update(async () => { await api.releaseAll(term, clearance); setClearance(null) })}>{text('Confirm release', 'تأكيد التحرير')}</button></div></Modal>}

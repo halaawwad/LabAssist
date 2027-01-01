@@ -7,6 +7,7 @@ import { semesterPlan, type PlanningTable, type PlanningGroup } from "./semester
 import { metricPlan } from "./metric-capacity";
 import { baselinePlan, type BaselineTable } from "./baseline-plan";
 import { validateManualPlacement } from './manual-placement';
+import { editedDistribution } from './edited-distribution';
 import { AuthModule } from "../auth/auth.module";
 import { SessionGuard } from "../auth/guards/session.guard";
 import { Actor, Role } from "../common/security/identity";
@@ -50,9 +51,24 @@ class PlanDto extends CapacityDto {
   @IsUUID() termId!: string;
   @IsInt() @Min(0) @Max(10) spareGroups!: number;
 }
+class DraftGeometryDto {
+  @IsNumber() @Min(0) @Max(1750) cx!:number;
+  @IsNumber() @Min(0) @Max(1050) cy!:number;
+  @IsNumber() @Min(1) @Max(200) w!:number;
+  @IsNumber() @Min(1) @Max(200) h!:number;
+}
+class DraftTableDto extends CreateTableDto {
+  @IsString() @MaxLength(100) id!:string;
+  @ValidateNested() @Type(()=>DraftGeometryDto) geometry!:DraftGeometryDto;
+}
 class ApplyPlanDto extends PlanDto {
   @IsString() @MaxLength(64) snapshot!: string;
   @IsIn([true]) approved!: true;
+  @ValidateIf(o=>o.editedTables!==undefined) @IsArray() @ArrayMaxSize(200) @ValidateNested({each:true}) @Type(()=>DraftTableDto) editedTables?:DraftTableDto[];
+}
+class PreviewEditsDto extends PlanDto {
+  @IsString() @MaxLength(64) snapshot!:string;
+  @IsArray() @ArrayMaxSize(200) @ValidateNested({each:true}) @Type(()=>DraftTableDto) editedTables!:DraftTableDto[];
 }
 class SandboxDto extends CapacityDto {
   @IsInt() @Min(0) @Max(200) groupCount!: number;
@@ -137,7 +153,7 @@ export class WorkshopTablesService {
     this.manager(actor);
     return this.db.$queryRaw`SELECT id,table_id AS "tableId",actor_id AS "actorId",revision,action,created_at AS "createdAt" FROM labassist_student.workshop_table_history WHERE project_id=${projectId}::uuid ORDER BY revision DESC`;
   }
-  async plan(actor: Actor, dto: PlanDto, approval?: ApplyPlanDto) {
+  async plan(actor: Actor, dto: PlanDto, approval?: ApplyPlanDto, preview?:PreviewEditsDto) {
     this.manager(actor);
     return this.db.$transaction(async tx => {
       // Same lock as every existing table mutation; roster lock also prevents
@@ -157,10 +173,19 @@ export class WorkshopTablesService {
       let result: ReturnType<typeof semesterPlan>;
       try { result = semesterPlan(tables, groups, { termId: dto.termId, capacity: dto.capacity, spareGroups: dto.spareGroups }); }
       catch (error) { throw new ConflictException(error instanceof Error ? error.message : 'Map information is incomplete.'); }
+      const editRequest=approval?.editedTables?approval:preview;
+      if(editRequest) {
+        if(editRequest.snapshot!==result.snapshot) throw new ConflictException('Map or groups changed. Preview again.');
+        try {result=editedDistribution(result,tables,groups,editRequest.editedTables!);} catch(error){throw new ConflictException(error instanceof Error?error.message:'Invalid edited layout.');}
+      }
       if (!approval) return result;
       if (approval.approved !== true || approval.snapshot !== result.snapshot) throw new ConflictException("Plan changed. Preview again before approving.");
       if (result.unplaced.length) throw new ConflictException("Insufficient map space. No changes applied.");
-      for (const table of result.additions) await tx.$executeRaw`INSERT INTO labassist_student.workshop_tables(id,shape,team_capacity,geometry) VALUES(${table.id},${table.shape},${table.capacity}::int,${JSON.stringify(table.geometry)}::jsonb)`;
+      if(approval.editedTables) for(const t of result.tables.filter(t=>tables.some(old=>old.id===t.id))) {
+        const old=tables.find(old=>old.id===t.id)!;
+        if(JSON.stringify(old.geometry)!==JSON.stringify(t.geometry)) await tx.$executeRaw`UPDATE labassist_student.workshop_tables SET geometry=${JSON.stringify({...t.geometry,metricRoom:true})}::jsonb WHERE id=${t.id}`;
+      }
+      for (const table of result.additions) await tx.$executeRaw`INSERT INTO labassist_student.workshop_tables(id,shape,team_capacity,geometry) VALUES(${table.id},${table.shape},${table.capacity}::int,${JSON.stringify(approval.editedTables?{...table.geometry,metricRoom:true}:table.geometry)}::jsonb)`;
       for (const assignment of result.assignments) await tx.$queryRaw`SELECT labassist_student.assign_workshop_table(${actor.id}::uuid,${assignment.projectId}::uuid,${assignment.tableId},${assignment.expectedRevision}::int)`;
       for (const id of result.removals) await tx.$executeRaw`UPDATE labassist_student.workshop_tables SET deleted_at=clock_timestamp() WHERE id=${id} AND deleted_at IS NULL`;
       return result;
@@ -297,6 +322,7 @@ export class WorkshopTablesController {
   @Post("plan/metric-sandbox") metricSandbox(@Req() req: { actor: Actor }, @Body() dto: MetricDto) { return this.service.metricSandbox(req.actor, dto); }
   @Post("plan/baseline-sandbox") baselineSandbox(@Req() req: { actor: Actor }, @Body() dto: BaselineDto) { return this.service.baselineSandbox(req.actor, dto); }
   @Post("plan/apply") applyPlan(@Req() req: { actor: Actor }, @Body() dto: ApplyPlanDto) { return this.service.plan(req.actor, dto, dto); }
+  @Post('plan/preview-edits') previewEdits(@Req() req:{actor:Actor},@Body() dto:PreviewEditsDto){return this.service.plan(req.actor,dto,undefined,dto);}
   @Post("release") release(@Req() req: { actor: Actor }, @Body() dto: ReleaseDto) { return this.service.release(req.actor, dto); }
   @Post("swap") swap(@Req() req: { actor: Actor }, @Body() dto: SwapDto) { return this.service.swap(req.actor, dto); }
   @Post("release-all") releaseAll(@Req() req: { actor: Actor }, @Body() dto: ReleaseAllDto) { return this.service.releaseAll(req.actor, dto); }

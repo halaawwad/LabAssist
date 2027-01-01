@@ -11,3 +11,12 @@ export function validateManualPlacement(tables: { id: string; geometry: TableGeo
     if(Math.max(dx,dy)<140-1e-6) throw Error('Leave chair space and a clear aisle between separate tables.');
   }
 }
+
+export function nextApprovedTableGeometry(tables:{id:string;geometry:TableGeometry}[],shape:'RECT'|'ROUND'):TableGeometry {
+  const w=shape==='ROUND'?122:140,h=shape==='ROUND'?122:70;
+  for(let cy=945-h/2;cy>=105+h/2;cy-=14) for(let cx=105+w/2;cx+w/2<=1570;cx+=14) {
+    const g={cx,cy,w,h,metricRoom:true};
+    try{validateManualPlacement(tables,g);return g}catch{/* Try the next location; never reduce clearance. */}
+  }
+  throw Error('No available space in the workshop');
+}

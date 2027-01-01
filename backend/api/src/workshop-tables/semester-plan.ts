@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
-import { nextTableGeometry, type TableGeometry } from './table-layout';
+import { type TableGeometry } from './table-layout';
+import { nextApprovedTableGeometry } from './manual-placement';
 
 export type PlanningTable = { id: string; shape: string; capacity: number; geometry: TableGeometry; occupants: string[] };
 export type PlanningGroup = { id: string; name: string; tableId: string | null; revision: number };
@@ -24,7 +25,7 @@ export function semesterPlan(tables: PlanningTable[], groups: PlanningGroup[], o
     if (!table) {
       try {
         table = { id: `T-plan-${snapshot.slice(0, 24)}-${additions.length + 1}`, shape: 'RECT', capacity: options.capacity,
-          geometry: nextTableGeometry(working, 'RECT'), occupants: [] };
+          geometry: nextApprovedTableGeometry(working, 'RECT'), occupants: [] };
         working.push(table); additions.push(table);
       } catch (error) {
         if (!(error instanceof Error) || error.message !== 'No available space in the workshop') throw error;
@@ -39,7 +40,7 @@ export function semesterPlan(tables: PlanningTable[], groups: PlanningGroup[], o
   while (!unplaced.length && spare < options.spareGroups) {
     try {
       const table: PlanningTable = { id: `T-plan-${snapshot.slice(0, 24)}-${additions.length + 1}`, shape: 'RECT', capacity: options.capacity,
-        geometry: nextTableGeometry(working, 'RECT'), occupants: [] };
+        geometry: nextApprovedTableGeometry(working, 'RECT'), occupants: [] };
       working.push(table); additions.push(table); spare += table.capacity;
     } catch (error) {
       if (!(error instanceof Error) || error.message !== 'No available space in the workshop') throw error;

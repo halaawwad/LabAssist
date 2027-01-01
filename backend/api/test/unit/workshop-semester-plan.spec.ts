@@ -20,7 +20,8 @@ describe('semester allocation planning', () => {
     for (const a of plan.tables) for (const b of plan.tables) if (a !== b) expect(Math.abs(a.geometry.cx - b.geometry.cx) >= 210 || Math.abs(a.geometry.cy - b.geometry.cy) >= 140).toBe(true);
   });
   it('reports map exhaustion instead of inventing physical space', () => {
-    const plan = semesterPlan([{ ...table('wall', ['reserved'], 1), geometry: { cx: 750, cy: 430, w: 1100, h: 500 } }], [group('one')], options);
+    // The usable room is now 25 × 15m, not the old cropped placement area.
+    const plan = semesterPlan([{ ...table('wall', ['reserved'], 1), geometry: { cx: 875, cy: 525, w: 1750, h: 1050 } }], [group('one')], options);
     expect(plan.unplaced).toEqual(['one']); expect(plan.removals).toEqual([]);
   });
   it('reserves requested spare capacity and handles empty semesters', () => {

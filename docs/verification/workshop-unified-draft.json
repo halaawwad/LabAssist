@@ -1,0 +1,15 @@
+{
+  "isolatedDatabase": true,
+  "actualUi": true,
+  "singleSuggestedMap": true,
+  "manualMoveAndNativeDrag": true,
+  "addToSameDraft": true,
+  "previewWrites": 0,
+  "approvalAtomic": true,
+  "reloadRestores": true,
+  "assignmentsPreserved": true,
+  "cancelDiscards": true,
+  "invalidDraftBlocked": true,
+  "staleDraftBlocked": true,
+  "errors": []
+}

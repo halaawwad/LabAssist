@@ -1,0 +1,20 @@
+import { useState,useRef,useEffect } from 'react'
+import {workshopTablesApi as api,type SemesterPlan,type LiveTable,type TableProject} from '../api/workshopTables'
+import {LiveWorkshopFloor} from './LiveWorkshopFloor'
+import {useI18n} from '../i18n/i18nContext'
+
+export function DistributionDraftEditor({plan,tables,projects,onChange}:{plan:SemesterPlan;tables:LiveTable[];projects:TableProject[];onChange:(p:SemesterPlan)=>void}) {
+ const {language}=useI18n(),text=(en:string,ar:string)=>language==='ar'?ar:en
+ const [selected,setSelected]=useState<string|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState('')
+ const alive=useRef(true);useEffect(()=>{alive.current=true;return()=>{alive.current=false}},[])
+ const chosen=plan.tables.find(t=>t.id===selected)
+ const update=(id:string,g:LiveTable['geometry'])=>{setSelected(id);setError('');onChange({...plan,tables:plan.tables.map(t=>t.id===id?{...t,geometry:g}:t)})}
+ const add=(shape:'RECT'|'ROUND')=>{const id=`T-draft-${crypto.randomUUID()}`;setSelected(id);setError('');onChange({...plan,tables:[...plan.tables,{id,shape,capacity:plan.options.capacity,geometry:{cx:1400,cy:850,w:shape==='ROUND'?122:140,h:shape==='ROUND'?122:70},occupants:[]}]})}
+ const recalculate=async()=>{setBusy(true);setError('');try{const next=await api.previewPlanEdits(plan);if(alive.current)onChange(next)}catch{if(alive.current)setError(text('Cannot validate this draft. Check table spacing and walls, or reload if the map changed. Nothing was saved.','تعذّر اعتماد المعاينة؛ تحقق من المسافات والجدران، أو أعد الاقتراح إذا تغيرت الخريطة. لم يُحفظ شيء.'))}finally{if(alive.current)setBusy(false)}}
+ return <div className="form-stack distribution-draft-editor"><p>{text('Edit this proposed distribution directly. Drag a move handle, add a table, or change its position. All edits stay in this draft until approval.','عدّل نفس التوزيع المقترح: اسحب علامة التحريك، أضف طاولة أو غيّر موقعها. كل التعديلات تبقى مسودة حتى الموافقة.')}</p>
+ <div className="page-toolbar"><button type="button" className="btn btn-ghost" disabled={busy} onClick={()=>add('RECT')}>{text('Add rectangular table to draft','إضافة طاولة مستطيلة للمسودة')}</button><button type="button" className="btn btn-ghost" disabled={busy} onClick={()=>add('ROUND')}>{text('Add round table to draft','إضافة طاولة دائرية للمسودة')}</button></div>
+ <div className="semester-plan-map"><LiveWorkshopFloor drawing={{width:1750,height:1050}} tables={plan.tables.map(t=>({...t,assignments:t.occupants.map(id=>tables.flatMap(t=>t.assignments).find(a=>a.projectId===id)||{projectId:id,name:projects.find(p=>p.id===id)?.name||id,projectNumber:null,termId:plan.options.termId,revision:-1,members:[]})}))} showCodes onSelect={setSelected} onMove={busy?undefined:(id,cx,cy)=>{const t=plan.tables.find(t=>t.id===id)!;update(id,{...t.geometry,cx:Math.round(cx/7)*7,cy:Math.round(cy/7)*7})}}/></div>
+ {chosen&&<div className="sandbox-fields"><label>{text('Horizontal position (m)','الموقع الأفقي (م)')}<input className="input" aria-label="Draft horizontal position" type="number" step="0.1" disabled={busy} value={Number((chosen.geometry.cx/70).toFixed(2))} onChange={e=>update(chosen.id,{...chosen.geometry,cx:Number(e.target.value)*70})}/></label><label>{text('Vertical position (m)','الموقع العمودي (م)')}<input className="input" aria-label="Draft vertical position" type="number" step="0.1" disabled={busy} value={Number((chosen.geometry.cy/70).toFixed(2))} onChange={e=>update(chosen.id,{...chosen.geometry,cy:Number(e.target.value)*70})}/></label><button type="button" className="btn btn-ghost" disabled={busy} onClick={()=>update(chosen.id,{...chosen.geometry,w:chosen.geometry.h,h:chosen.geometry.w})}>{text('Rotate selected table','تدوير الطاولة المحددة')}</button></div>}
+ <button type="button" className="btn btn-ghost" disabled={busy} onClick={()=>void recalculate()}>{text('Check draft and update group placement','فحص المسودة وتحديث توزيع المجموعات')}</button>{error&&<p role="alert">{error}</p>}
+ </div>
+}
